@@ -13,6 +13,8 @@ import '../../tasks/presentation/tasks_screen.dart';
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
 
+  static void Function(int tabIndex)? onSwitchTab;
+
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
@@ -23,9 +25,22 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   void initState() {
     super.initState();
+    MainNavigationScreen.onSwitchTab = (idx) {
+      if (mounted) {
+        setState(() => _currentIndex = idx);
+      }
+    };
     WidgetsBinding.instance.addPostFrameCallback((_) {
       NotificationService().checkPendingNotification();
     });
+  }
+
+  @override
+  void dispose() {
+    if (MainNavigationScreen.onSwitchTab != null) {
+      MainNavigationScreen.onSwitchTab = null;
+    }
+    super.dispose();
   }
 
   void _onSelectTab(int index) {

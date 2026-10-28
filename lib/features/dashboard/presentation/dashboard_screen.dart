@@ -131,32 +131,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
             }
 
             if (state is DashboardError) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.cloud_off_rounded,
-                          size: 54, color: AppColors.rose),
-                      const SizedBox(height: 16),
-                      Text(
-                        state.message,
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.cairo(
-                          fontSize: 15,
-                          color: AppColors.textSecondary,
+              return LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.cloud_off_rounded,
+                                size: 54, color: AppColors.rose),
+                            const SizedBox(height: 16),
+                            Text(
+                              state.message,
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.cairo(
+                                fontSize: 15,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            ElevatedButton.icon(
+                              onPressed: () =>
+                                  context.read<DashboardCubit>().loadStats(),
+                              icon: const Icon(Icons.refresh),
+                              label: Text('إعادة المحاولة',
+                                  style: GoogleFonts.cairo()),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      ElevatedButton.icon(
-                        onPressed: () =>
-                            context.read<DashboardCubit>().loadStats(),
-                        icon: const Icon(Icons.refresh),
-                        label: Text('إعادة المحاولة',
-                            style: GoogleFonts.cairo()),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               );

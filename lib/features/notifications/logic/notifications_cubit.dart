@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/network/signalr_service.dart';
 import '../data/notification_model.dart';
 import '../data/notifications_repository.dart';
 
@@ -29,26 +31,41 @@ class NotificationsError extends NotificationsState {
 
 class NotificationsCubit extends Cubit<NotificationsState> {
   final NotificationsRepository _repository = NotificationsRepository();
+  StreamSubscription? _notifSub;
 
-  NotificationsCubit() : super(NotificationsInitial());
+  NotificationsCubit() : super(NotificationsInitial()) {
+    _notifSub = SignalRService().onNotificationCreated.listen((_) {
+      loadNotifications(silent: true);
+    });
+  }
 
-  Future<void> loadNotifications() async {
-    emit(NotificationsLoading());
+  @override
+  Future<void> close() {
+    _notifSub?.cancel();
+    return super.close();
+  }
+
+  Future<void> loadNotifications({bool silent = false}) async {
+    if (!silent || state is! NotificationsLoaded) {
+      emit(NotificationsLoading());
+    }
     try {
       final notifs = await _repository.getNotifications();
       emit(NotificationsLoaded(notifs));
     } catch (e) {
-      emit(NotificationsError(e.toString().replaceAll('Exception: ', '')));
+      if (state is! NotificationsLoaded) {
+        emit(NotificationsError(e.toString().replaceAll('Exception: ', '')));
+      }
     }
   }
 
   Future<void> markAsRead(String id) async {
     await _repository.markAsRead(id);
-    await loadNotifications();
+    await loadNotifications(silent: true);
   }
 
   Future<void> markAllAsRead() async {
     await _repository.markAllAsRead();
-    await loadNotifications();
+    await loadNotifications(silent: true);
   }
 }

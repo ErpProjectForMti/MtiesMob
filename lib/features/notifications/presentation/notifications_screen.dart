@@ -91,23 +91,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             }
 
             if (state is NotificationsError) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.notifications_off_outlined,
-                        size: 48, color: AppColors.rose),
-                    const SizedBox(height: 12),
-                    Text(state.message, style: GoogleFonts.cairo()),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () => context
-                          .read<NotificationsCubit>()
-                          .loadNotifications(),
-                      child: Text('إعادة المحاولة',
-                          style: GoogleFonts.cairo()),
+              return LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.notifications_off_outlined,
+                              size: 48, color: AppColors.rose),
+                          const SizedBox(height: 12),
+                          Text(state.message, style: GoogleFonts.cairo()),
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: () => context
+                                .read<NotificationsCubit>()
+                                .loadNotifications(),
+                            child: Text('إعادة المحاولة',
+                                style: GoogleFonts.cairo()),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
+                  ),
                 ),
               );
             }
@@ -116,50 +124,59 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               final notifs = state.notifications;
 
               if (notifs.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: AppColors.card,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: AppColors.cardBorder),
-                          ),
-                          child: const Icon(
-                            Icons.notifications_none_rounded,
-                            size: 48,
-                            color: AppColors.primary,
+                return LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(20),
+                                decoration: BoxDecoration(
+                                  color: AppColors.card,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: AppColors.cardBorder),
+                                ),
+                                child: const Icon(
+                                  Icons.notifications_none_rounded,
+                                  size: 48,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              Text(
+                                'لا توجد إشعارات جديدة حالياً',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'كافة تنبيهات المهام والتقارير والاعتمادات الإدارية تظهر هنا لحظياً.',
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 18),
-                        Text(
-                          'لا توجد إشعارات جديدة حالياً',
-                          style: GoogleFonts.cairo(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'كافة تنبيهات المهام والتقارير والاعتمادات الإدارية تظهر هنا لحظياً.',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.cairo(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 );
               }
 
               return ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(12),
                 itemCount: notifs.length,
                 itemBuilder: (context, index) {

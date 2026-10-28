@@ -1,3 +1,5 @@
+import '../network/signalr_service.dart';
+import '../../features/home/presentation/main_navigation_screen.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -144,6 +146,8 @@ class NotificationService {
         // Listen for foreground FCM messages
         FirebaseMessaging.onMessage.listen((RemoteMessage message) {
           debugPrint('Foreground FCM message: ${message.notification?.title}');
+          final entityType = message.data['entityType']?.toString() ?? message.data['type']?.toString() ?? '';
+          SignalRService().notifyLocalRealtimeEvent(entityType, message.data);
           showNotification(
             id: message.hashCode,
             title: message.notification?.title ?? message.data['title'] ?? 'إشعار MTI',
@@ -268,6 +272,24 @@ class NotificationService {
           ),
         ),
       );
+    } else {
+      // Deep routing for Projects, Tasks, Reports, and Notifications
+      final rawType = (data['type']?.toString() ?? '').toLowerCase();
+      final entityType = (data['entityType']?.toString() ?? '').toLowerCase();
+
+      if (rawType.contains('project') || entityType.contains('project')) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        MainNavigationScreen.onSwitchTab?.call(1);
+      } else if (rawType.contains('task') || entityType.contains('task')) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        MainNavigationScreen.onSwitchTab?.call(2);
+      } else if (rawType.contains('report') || entityType.contains('report')) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        MainNavigationScreen.onSwitchTab?.call(3);
+      } else if (rawType.contains('notif') || entityType.contains('notif')) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        MainNavigationScreen.onSwitchTab?.call(6);
+      }
     }
   }
 

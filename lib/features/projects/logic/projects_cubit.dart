@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/network/signalr_service.dart';
 import '../data/project_model.dart';
 import '../data/projects_repository.dart';
 
@@ -30,17 +32,32 @@ class ProjectsError extends ProjectsState {
 
 class ProjectsCubit extends Cubit<ProjectsState> {
   final ProjectsRepository _repository = ProjectsRepository();
+  StreamSubscription? _projectSub;
 
-  ProjectsCubit() : super(ProjectsInitial());
+  ProjectsCubit() : super(ProjectsInitial()) {
+    _projectSub = SignalRService().onProjectUpdated.listen((_) {
+      loadProjectsAndSites(silent: true);
+    });
+  }
 
-  Future<void> loadProjectsAndSites() async {
-    emit(ProjectsLoading());
+  @override
+  Future<void> close() {
+    _projectSub?.cancel();
+    return super.close();
+  }
+
+  Future<void> loadProjectsAndSites({bool silent = false}) async {
+    if (!silent || state is! ProjectsLoaded) {
+      emit(ProjectsLoading());
+    }
     try {
       final projects = await _repository.getProjects();
       final sites = await _repository.getSites();
       emit(ProjectsLoaded(projects: projects, sites: sites));
     } catch (e) {
-      emit(ProjectsError(e.toString().replaceAll('Exception: ', '')));
+      if (state is! ProjectsLoaded) {
+        emit(ProjectsError(e.toString().replaceAll('Exception: ', '')));
+      }
     }
   }
 }

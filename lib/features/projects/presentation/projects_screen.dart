@@ -51,96 +51,118 @@ class _ProjectsScreenState extends State<ProjectsScreen>
           ],
         ),
       ),
-      body: BlocBuilder<ProjectsCubit, ProjectsState>(
-        builder: (context, state) {
-          if (state is ProjectsLoading) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            );
-          }
+      body: RefreshIndicator(
+        onRefresh: () => context.read<ProjectsCubit>().loadProjectsAndSites(),
+        color: AppColors.primary,
+        backgroundColor: AppColors.surface,
+        child: BlocBuilder<ProjectsCubit, ProjectsState>(
+          builder: (context, state) {
+            if (state is ProjectsLoading) {
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              );
+            }
 
-          if (state is ProjectsError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline,
-                      size: 48, color: AppColors.rose),
-                  const SizedBox(height: 12),
-                  Text(state.message, style: GoogleFonts.cairo()),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () =>
-                        context.read<ProjectsCubit>().loadProjectsAndSites(),
-                    child: Text('إعادة المحاولة', style: GoogleFonts.cairo()),
+            if (state is ProjectsError) {
+              return LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.error_outline,
+                              size: 48, color: AppColors.rose),
+                          const SizedBox(height: 12),
+                          Text(state.message, style: GoogleFonts.cairo()),
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: () =>
+                                context.read<ProjectsCubit>().loadProjectsAndSites(),
+                            child: Text('إعادة المحاولة', style: GoogleFonts.cairo()),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
+                ),
+              );
+            }
+
+            if (state is ProjectsLoaded) {
+              return TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildProjectsList(state.projects),
+                  _buildSitesList(state.sites),
                 ],
-              ),
-            );
-          }
+              );
+            }
 
-          if (state is ProjectsLoaded) {
-            return TabBarView(
-              controller: _tabController,
-              children: [
-                _buildProjectsList(state.projects),
-                _buildSitesList(state.sites),
-              ],
-            );
-          }
-
-          return const SizedBox.shrink();
-        },
+            return const SizedBox.shrink();
+          },
+        ),
       ),
     );
   }
 
   Widget _buildProjectsList(List<ProjectModel> projects) {
     if (projects.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: const Icon(
-                  Icons.apartment_rounded,
-                  size: 48,
-                  color: AppColors.primary,
+      return LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: AppColors.card,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: const Icon(
+                        Icons.apartment_rounded,
+                        size: 48,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'المشروعات الهندسية المخصصة',
+                      style: GoogleFonts.cairo(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'يتم عزل المشاريع تلقائياً بحسب تكليف الإدارة لحسابك الميداني.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.cairo(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 18),
-              Text(
-                'المشروعات الهندسية المخصصة',
-                style: GoogleFonts.cairo(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'يتم عزل المشاريع تلقائياً بحسب تكليف الإدارة لحسابك الميداني.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.cairo(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       );
     }
 
     return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       itemCount: projects.length,
       itemBuilder: (context, index) {
@@ -261,50 +283,59 @@ class _ProjectsScreenState extends State<ProjectsScreen>
 
   Widget _buildSitesList(List<SiteModel> sites) {
     if (sites.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: const Icon(
-                  Icons.location_on_rounded,
-                  size: 48,
-                  color: AppColors.teal,
+      return LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: AppColors.card,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: const Icon(
+                        Icons.location_on_rounded,
+                        size: 48,
+                        color: AppColors.teal,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'المواقع الميدانية',
+                      style: GoogleFonts.cairo(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'ستظهر هنا المواقع الإنشائية والتنفيذية التابعة لمشاريعك.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.cairo(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 18),
-              Text(
-                'المواقع الميدانية',
-                style: GoogleFonts.cairo(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'ستظهر هنا المواقع الإنشائية والتنفيذية التابعة لمشاريعك.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.cairo(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       );
     }
 
     return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       itemCount: sites.length,
       itemBuilder: (context, index) {

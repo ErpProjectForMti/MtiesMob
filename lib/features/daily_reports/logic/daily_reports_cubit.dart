@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/network/signalr_service.dart';
 import '../data/daily_report_model.dart';
 import '../data/daily_reports_repository.dart';
 
@@ -29,16 +31,31 @@ class DailyReportsError extends DailyReportsState {
 
 class DailyReportsCubit extends Cubit<DailyReportsState> {
   final DailyReportsRepository _repository = DailyReportsRepository();
+  StreamSubscription? _reportSub;
 
-  DailyReportsCubit() : super(DailyReportsInitial());
+  DailyReportsCubit() : super(DailyReportsInitial()) {
+    _reportSub = SignalRService().onReportUpdated.listen((_) {
+      loadReports(silent: true);
+    });
+  }
 
-  Future<void> loadReports() async {
-    emit(DailyReportsLoading());
+  @override
+  Future<void> close() {
+    _reportSub?.cancel();
+    return super.close();
+  }
+
+  Future<void> loadReports({bool silent = false}) async {
+    if (!silent || state is! DailyReportsLoaded) {
+      emit(DailyReportsLoading());
+    }
     try {
       final reports = await _repository.getReports();
       emit(DailyReportsLoaded(reports));
     } catch (e) {
-      emit(DailyReportsError(e.toString().replaceAll('Exception: ', '')));
+      if (state is! DailyReportsLoaded) {
+        emit(DailyReportsError(e.toString().replaceAll('Exception: ', '')));
+      }
     }
   }
 

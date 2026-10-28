@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/network/signalr_service.dart';
 import '../data/dashboard_repository.dart';
 import '../data/engineer_stats_model.dart';
 
@@ -29,16 +31,31 @@ class DashboardError extends DashboardState {
 
 class DashboardCubit extends Cubit<DashboardState> {
   final DashboardRepository _repository = DashboardRepository();
+  StreamSubscription? _realtimeSub;
 
-  DashboardCubit() : super(DashboardInitial());
+  DashboardCubit() : super(DashboardInitial()) {
+    _realtimeSub = SignalRService().onRealtimeSync.listen((_) {
+      loadStats(silent: true);
+    });
+  }
 
-  Future<void> loadStats() async {
-    emit(DashboardLoading());
+  @override
+  Future<void> close() {
+    _realtimeSub?.cancel();
+    return super.close();
+  }
+
+  Future<void> loadStats({bool silent = false}) async {
+    if (!silent || state is! DashboardLoaded) {
+      emit(DashboardLoading());
+    }
     try {
       final stats = await _repository.getEngineerStats();
       emit(DashboardLoaded(stats));
     } catch (e) {
-      emit(DashboardError(e.toString().replaceAll('Exception: ', '')));
+      if (state is! DashboardLoaded) {
+        emit(DashboardError(e.toString().replaceAll('Exception: ', '')));
+      }
     }
   }
 }

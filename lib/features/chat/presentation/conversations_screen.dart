@@ -323,24 +323,32 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                       }
 
                       if (state is ChatError && _searchQuery.isEmpty) {
-                        return Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.chat_bubble_outline,
-                                  size: 48, color: AppColors.rose),
-                              const SizedBox(height: 12),
-                              Text(state.message, style: GoogleFonts.cairo()),
-                              const SizedBox(height: 16),
-                              ElevatedButton(
-                                onPressed: () {
-                                  context.read<ChatCubit>().loadConversations();
-                                  _fetchContacts();
-                                },
-                                child: Text('إعادة المحاولة',
-                                    style: GoogleFonts.cairo()),
+                        return LayoutBuilder(
+                          builder: (context, constraints) => SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.chat_bubble_outline,
+                                        size: 48, color: AppColors.rose),
+                                    const SizedBox(height: 12),
+                                    Text(state.message, style: GoogleFonts.cairo()),
+                                    const SizedBox(height: 16),
+                                    ElevatedButton(
+                                      onPressed: () {
+                                        context.read<ChatCubit>().loadConversations();
+                                        _fetchContacts();
+                                      },
+                                      child: Text('إعادة المحاولة',
+                                          style: GoogleFonts.cairo()),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ],
+                            ),
                           ),
                         );
                       }

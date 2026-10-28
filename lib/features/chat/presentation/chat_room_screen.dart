@@ -294,43 +294,61 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           children: [
             // Messages List
             Expanded(
-              child: BlocConsumer<ChatCubit, ChatState>(
-                listener: (context, state) {
-                  if (state is MessagesLoaded) {
-                    _scrollToBottom();
-                  }
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  final user = context.read<AuthCubit>().currentUser;
+                  await context
+                      .read<ChatCubit>()
+                      .openConversation(widget.conversation.id, user?.id);
                 },
-                builder: (context, state) {
-                  if (state is ChatLoading) {
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.primary,
-                      ),
-                    );
-                  }
-
-                  if (state is MessagesLoaded) {
-                    final messages = state.messages;
-
-                    if (messages.isEmpty) {
-                      return Center(
-                        child: Text(
-                          'لا توجد رسائل سابقة. ابدأ المحادثة الميدانية الآن!',
-                          style: GoogleFonts.cairo(
-                            color: AppColors.textMuted,
-                          ),
+                color: AppColors.primary,
+                backgroundColor: AppColors.surface,
+                child: BlocConsumer<ChatCubit, ChatState>(
+                  listener: (context, state) {
+                    if (state is MessagesLoaded) {
+                      _scrollToBottom();
+                    }
+                  },
+                  builder: (context, state) {
+                    if (state is ChatLoading) {
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
                         ),
                       );
                     }
 
-                    return ListView.builder(
-                      controller: _scrollController,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                      itemCount: messages.length,
-                      itemBuilder: (context, index) {
+                    if (state is MessagesLoaded) {
+                      final messages = state.messages;
+
+                      if (messages.isEmpty) {
+                        return LayoutBuilder(
+                          builder: (context, constraints) => SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                              child: Center(
+                                child: Text(
+                                  'لا توجد رسائل سابقة. ابدأ المحادثة الميدانية الآن!',
+                                  style: GoogleFonts.cairo(
+                                    color: AppColors.textMuted,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+
+                      return ListView.builder(
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        itemCount: messages.length,
+                        itemBuilder: (context, index) {
                         final msg = messages[index];
                         final showDateHeader =
                             _shouldShowDateHeader(messages, index);
@@ -355,6 +373,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 },
               ),
             ),
+          ),
 
             if (_isUploading)
               Container(

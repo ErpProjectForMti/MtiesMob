@@ -50,6 +50,7 @@ class ChatCubit extends Cubit<ChatState> {
   StreamSubscription? _msgSub;
   StreamSubscription? _typingStartSub;
   StreamSubscription? _typingStopSub;
+  StreamSubscription? _userStatusSub;
   Timer? _pollingTimer;
 
   String? _activeConversationId;
@@ -98,6 +99,20 @@ class ChatCubit extends Cubit<ChatState> {
             _signalR.acknowledgeDelivery(newMsg.id, convId);
           }
         }
+      } else {
+        // Live update conversation preview in conversations list
+        loadConversations(silent: true);
+      }
+    });
+
+    _userStatusSub = _signalR.onUserStatus.listen((data) {
+      final userId = data['userId']?.toString() ?? data['id']?.toString();
+      final isOnline = data['isOnline'] == true;
+      if (userId != null && _contacts.isNotEmpty) {
+        final idx = _contacts.indexWhere((c) => c.id == userId);
+        if (idx >= 0) {
+          _contacts[idx] = _contacts[idx].copyWith(isOnline: isOnline);
+        }
       }
     });
 
@@ -141,16 +156,20 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
-  Future<void> loadConversations() async {
+  Future<void> loadConversations({bool silent = false}) async {
     _pollingTimer?.cancel();
     _pollingTimer = null;
     _activeConversationId = null;
-    emit(ChatLoading());
+    if (!silent || state is! ConversationsLoaded) {
+      emit(ChatLoading());
+    }
     try {
       final convs = await _repository.getConversations();
       emit(ConversationsLoaded(convs));
     } catch (e) {
-      emit(ChatError(e.toString().replaceAll('Exception: ', '')));
+      if (state is! ConversationsLoaded) {
+        emit(ChatError(e.toString().replaceAll('Exception: ', '')));
+      }
     }
   }
 
@@ -331,6 +350,7 @@ class ChatCubit extends Cubit<ChatState> {
     _msgSub?.cancel();
     _typingStartSub?.cancel();
     _typingStopSub?.cancel();
+    _userStatusSub?.cancel();
     return super.close();
   }
 }

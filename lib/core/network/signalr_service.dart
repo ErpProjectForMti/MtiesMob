@@ -31,6 +31,12 @@ class SignalRService {
       StreamController<Map<String, dynamic>>.broadcast();
   final _taskUpdatedController =
       StreamController<Map<String, dynamic>>.broadcast();
+  final _projectUpdatedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _reportUpdatedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _realtimeSyncController =
+      StreamController<Map<String, dynamic>>.broadcast();
   final _connectionStateController = StreamController<bool>.broadcast();
 
   // Streams exposed to UI & Cubits
@@ -47,6 +53,12 @@ class SignalRService {
       _notificationCreatedController.stream;
   Stream<Map<String, dynamic>> get onTaskUpdated =>
       _taskUpdatedController.stream;
+  Stream<Map<String, dynamic>> get onProjectUpdated =>
+      _projectUpdatedController.stream;
+  Stream<Map<String, dynamic>> get onReportUpdated =>
+      _reportUpdatedController.stream;
+  Stream<Map<String, dynamic>> get onRealtimeSync =>
+      _realtimeSyncController.stream;
   Stream<bool> get onConnectionStateChanged =>
       _connectionStateController.stream;
 
@@ -141,6 +153,7 @@ class SignalRService {
         final data = _safeMap(arguments[0]);
         if (data.isNotEmpty) {
           _messageReceivedController.add(data);
+          _realtimeSyncController.add({'type': 'message', ...data});
         }
       }
     }
@@ -213,6 +226,7 @@ class SignalRService {
         final data = _safeMap(arguments[0]);
         if (data.isNotEmpty) {
           _notificationCreatedController.add(data);
+          _realtimeSyncController.add({'type': 'notification', ...data});
         }
       }
     });
@@ -223,6 +237,7 @@ class SignalRService {
         final data = _safeMap(arguments[0]);
         if (data.isNotEmpty) {
           _taskUpdatedController.add(data);
+          _realtimeSyncController.add({'type': 'task', ...data});
         }
       }
     }
@@ -230,7 +245,69 @@ class SignalRService {
     _hubConnection?.on('TaskUpdated', handleTask);
     _hubConnection?.on('taskUpdated', handleTask);
     _hubConnection?.on('TaskCreated', handleTask);
+    _hubConnection?.on('taskCreated', handleTask);
     _hubConnection?.on('TaskAssigned', handleTask);
+    _hubConnection?.on('taskAssigned', handleTask);
+
+    // 7. Real-time Project & Site Updates
+    void handleProject(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _projectUpdatedController.add(data);
+          _realtimeSyncController.add({'type': 'project', ...data});
+        }
+      }
+    }
+
+    _hubConnection?.on('ProjectUpdated', handleProject);
+    _hubConnection?.on('projectUpdated', handleProject);
+    _hubConnection?.on('ProjectCreated', handleProject);
+    _hubConnection?.on('projectCreated', handleProject);
+    _hubConnection?.on('ProjectAssigned', handleProject);
+    _hubConnection?.on('projectAssigned', handleProject);
+    _hubConnection?.on('SiteUpdated', handleProject);
+    _hubConnection?.on('siteUpdated', handleProject);
+    _hubConnection?.on('SiteCreated', handleProject);
+
+    // 8. Real-time Daily Site Reports Updates
+    void handleReport(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _reportUpdatedController.add(data);
+          _realtimeSyncController.add({'type': 'report', ...data});
+        }
+      }
+    }
+
+    _hubConnection?.on('ReportCreated', handleReport);
+    _hubConnection?.on('reportCreated', handleReport);
+    _hubConnection?.on('ReportUpdated', handleReport);
+    _hubConnection?.on('reportUpdated', handleReport);
+    _hubConnection?.on('DailyReportCreated', handleReport);
+    _hubConnection?.on('dailyReportCreated', handleReport);
+    _hubConnection?.on('DailyReportApproved', handleReport);
+    _hubConnection?.on('dailyReportApproved', handleReport);
+  }
+
+  /// Dispatches real-time events triggered from external notifications (e.g. FCM foreground)
+  void notifyLocalRealtimeEvent(String entityType, Map<String, dynamic> data) {
+    final lower = entityType.toLowerCase();
+    final enrichedData = Map<String, dynamic>.from(data);
+    _realtimeSyncController.add({'type': lower, ...enrichedData});
+
+    if (lower.contains('task')) {
+      _taskUpdatedController.add(enrichedData);
+    } else if (lower.contains('project') || lower.contains('site')) {
+      _projectUpdatedController.add(enrichedData);
+    } else if (lower.contains('report')) {
+      _reportUpdatedController.add(enrichedData);
+    } else if (lower.contains('message') || lower.contains('chat')) {
+      _messageReceivedController.add(enrichedData);
+    } else if (lower.contains('notification')) {
+      _notificationCreatedController.add(enrichedData);
+    }
   }
 
   // Client-to-Server Methods

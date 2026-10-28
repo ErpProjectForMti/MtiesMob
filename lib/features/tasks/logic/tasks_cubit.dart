@@ -39,7 +39,7 @@ class TasksCubit extends Cubit<TasksState> {
       final currentFilter = (state is TasksLoaded)
           ? (state as TasksLoaded).selectedFilter
           : null;
-      loadTasks(status: currentFilter);
+      loadTasks(status: currentFilter, silent: true);
     });
   }
 
@@ -49,13 +49,17 @@ class TasksCubit extends Cubit<TasksState> {
     return super.close();
   }
 
-  Future<void> loadTasks({String? status}) async {
-    emit(TasksLoading());
+  Future<void> loadTasks({String? status, bool silent = false}) async {
+    if (!silent || state is! TasksLoaded) {
+      emit(TasksLoading());
+    }
     try {
       final tasks = await _repository.getTasks(status: status);
       emit(TasksLoaded(tasks: tasks, selectedFilter: status));
     } catch (e) {
-      emit(TasksError(e.toString().replaceAll('Exception: ', '')));
+      if (state is! TasksLoaded) {
+        emit(TasksError(e.toString().replaceAll('Exception: ', '')));
+      }
     }
   }
 
@@ -76,7 +80,7 @@ class TasksCubit extends Cubit<TasksState> {
         final currentFilter = (state is TasksLoaded)
             ? (state as TasksLoaded).selectedFilter
             : null;
-        await loadTasks(status: currentFilter);
+        await loadTasks(status: currentFilter, silent: true);
         return true;
       }
     } catch (_) {}
