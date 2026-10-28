@@ -36,6 +36,7 @@ class ApiConstants {
   static const String notifications = '/api/Notifications';
   static const String notificationDevices = '/api/notifications/devices';
   static const String notificationTestPush = '/api/notifications/test-push';
+  static const String notificationFcmStatus = '/api/notifications/fcm-status';
   static const String sync = '/api/Sync';
 
   // Media & Storage

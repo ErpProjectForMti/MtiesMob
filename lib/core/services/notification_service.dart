@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import '../../features/chat/data/chat_model.dart';
+import '../../features/chat/presentation/chat_room_screen.dart';
 import '../../firebase_options.dart';
 import '../constants/api_constants.dart';
 import '../network/dio_client.dart';
@@ -18,6 +21,9 @@ class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
   NotificationService._internal();
+
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
 
   final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
@@ -53,6 +59,12 @@ class NotificationService {
         initSettings,
         onDidReceiveNotificationResponse: (response) {
           debugPrint('Local Notification tapped: ${response.payload}');
+          if (response.payload != null && response.payload!.isNotEmpty) {
+            try {
+              final data = jsonDecode(response.payload!) as Map<String, dynamic>;
+              handleNotificationNavigation(data);
+            } catch (_) {}
+          }
         },
       );
 
@@ -135,18 +147,44 @@ class NotificationService {
         // App opened from background by tapping notification
         FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
           debugPrint('User opened app from notification: ${message.data}');
+          handleNotificationNavigation(message.data);
         });
 
         // App launched from terminated state by tapping notification
         messaging.getInitialMessage().then((RemoteMessage? message) {
           if (message != null) {
             debugPrint('App launched from terminated state via notification: ${message.data}');
+            handleNotificationNavigation(message.data);
           }
         });
       }
     } catch (e) {
       debugPrint(
           'Firebase initialization skipped or not configured for current platform: $e');
+    }
+  }
+
+  void handleNotificationNavigation(Map<String, dynamic> data) {
+    debugPrint('Navigating for notification data: $data');
+    final context = navigatorKey.currentContext;
+    if (context == null) return;
+
+    final type = data['type']?.toString();
+    final conversationId = data['conversationId']?.toString();
+
+    if (type == 'ChatMessage' && conversationId != null && conversationId.isNotEmpty) {
+      final senderName = data['senderName']?.toString() ?? 'محادثة هندسية';
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ChatRoomScreen(
+            conversation: ConversationModel(
+              id: conversationId,
+              title: senderName,
+            ),
+          ),
+        ),
+      );
     }
   }
 
@@ -160,7 +198,7 @@ class NotificationService {
       channelId,
       channelName,
       channelDescription: channelDesc,
-      importance: Importance.high,
+      importance: Importance.max,
       priority: Priority.high,
       icon: '@mipmap/ic_launcher',
       playSound: true,
@@ -241,12 +279,9 @@ class NotificationService {
       final response = await dio.post(
         ApiConstants.notificationTestPush,
         data: {
+          'deviceToken': _fcmToken,
           'title': title,
           'body': body,
-          'data': {
-            'type': 'TestPush',
-            'timestamp': DateTime.now().toIso8601String(),
-          },
         },
       );
       return response.statusCode == 200;

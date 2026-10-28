@@ -58,6 +58,7 @@ class MtiEngineeringApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp(
+        navigatorKey: NotificationService.navigatorKey,
         title: 'MTIES',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.darkTheme,
