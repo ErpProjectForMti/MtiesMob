@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/date_helper.dart';
 import '../data/notification_model.dart';
 import '../logic/notifications_cubit.dart';
 
@@ -233,13 +234,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 color: AppColors.textSecondary,
               ),
             ),
-            if (notif.createdAt != null) ...[
+            if (notif.createdAt != null &&
+                DateHelper.formatConversationTime(notif.createdAt).isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
-                notif.createdAt!.contains('T')
-                    ? notif.createdAt!.split('T').first
-                    : notif.createdAt!,
-                style: GoogleFonts.outfit(
+                DateHelper.formatConversationTime(notif.createdAt),
+                style: GoogleFonts.cairo(
                   fontSize: 11,
                   color: AppColors.textMuted,
                 ),

@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/services/media_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/date_helper.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../data/chat_model.dart';
 import '../logic/chat_cubit.dart';
@@ -50,16 +51,35 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     });
   }
 
-  String _formatTime(String? dateStr) {
-    if (dateStr == null || dateStr.isEmpty) return '';
-    try {
-      final dt = DateTime.parse(dateStr).toLocal();
-      final hour = dt.hour.toString().padLeft(2, '0');
-      final minute = dt.minute.toString().padLeft(2, '0');
-      return '$hour:$minute';
-    } catch (_) {
-      return '';
-    }
+  bool _shouldShowDateHeader(List<MessageModel> msgs, int index) {
+    if (index == 0) return true;
+    final currentDate = DateHelper.parseSafeDateTime(msgs[index].createdAt);
+    final previousDate = DateHelper.parseSafeDateTime(msgs[index - 1].createdAt);
+    if (currentDate == null) return false;
+    if (previousDate == null) return true;
+    return !DateHelper.isSameDay(currentDate, previousDate);
+  }
+
+  Widget _buildDateHeader(DateTime date) {
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppColors.card.withValues(alpha: 0.9),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.cardBorder),
+        ),
+        child: Text(
+          DateHelper.formatDateHeader(date),
+          style: GoogleFonts.cairo(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
+          ),
+        ),
+      ),
+    );
   }
 
   void _sendMessage({List<String> mediaIds = const []}) {
@@ -312,6 +332,20 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       itemCount: messages.length,
                       itemBuilder: (context, index) {
                         final msg = messages[index];
+                        final showDateHeader =
+                            _shouldShowDateHeader(messages, index);
+                        final date =
+                            DateHelper.parseSafeDateTime(msg.createdAt);
+
+                        if (showDateHeader && date != null) {
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _buildDateHeader(date),
+                              _buildMessageBubble(msg),
+                            ],
+                          );
+                        }
                         return _buildMessageBubble(msg);
                       },
                     );
@@ -509,9 +543,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  _formatTime(msg.createdAt),
-                  style: GoogleFonts.outfit(
+                  DateHelper.formatTime12h(msg.createdAt),
+                  style: GoogleFonts.cairo(
                     fontSize: 10,
+                    fontWeight: FontWeight.w500,
                     color: isMine ? Colors.black54 : AppColors.textMuted,
                   ),
                 ),

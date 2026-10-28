@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/date_helper.dart';
 import '../data/chat_model.dart';
 import '../logic/chat_cubit.dart';
 import 'chat_room_screen.dart';
@@ -18,22 +19,6 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   void initState() {
     super.initState();
     context.read<ChatCubit>().loadConversations();
-  }
-
-  String _formatTime(String? dateStr) {
-    if (dateStr == null || dateStr.isEmpty) return '';
-    try {
-      final dt = DateTime.parse(dateStr).toLocal();
-      final now = DateTime.now();
-      if (dt.year == now.year && dt.month == now.month && dt.day == now.day) {
-        final hour = dt.hour.toString().padLeft(2, '0');
-        final minute = dt.minute.toString().padLeft(2, '0');
-        return '$hour:$minute';
-      }
-      return '${dt.day}/${dt.month}';
-    } catch (_) {
-      return '';
-    }
   }
 
   @override
@@ -169,9 +154,10 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                 ),
               ),
             ),
-            if (conv.lastMessageTime != null)
+            if (conv.lastMessageTime != null &&
+                DateHelper.formatConversationTime(conv.lastMessageTime).isNotEmpty)
               Text(
-                _formatTime(conv.lastMessageTime),
+                DateHelper.formatConversationTime(conv.lastMessageTime),
                 style: GoogleFonts.outfit(
                   fontSize: 11,
                   color: AppColors.textMuted,

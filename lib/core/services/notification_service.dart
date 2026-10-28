@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +31,9 @@ class NotificationService {
 
   bool _isFirebaseInitialized = false;
   String? _fcmToken;
+  Map<String, dynamic>? _pendingNotificationData;
+  Timer? _retryTimer;
+  int _retryCount = 0;
 
   String? get fcmToken => _fcmToken;
   bool get isFirebaseInitialized => _isFirebaseInitialized;
@@ -94,6 +98,18 @@ class NotificationService {
         importance: Importance.high,
       );
       await androidPlugin?.createNotificationChannel(legacyChannel);
+
+      // Check if local notification launched the app
+      final details = await _localNotifications.getNotificationAppLaunchDetails();
+      if (details != null &&
+          details.didNotificationLaunchApp &&
+          details.notificationResponse?.payload != null) {
+        try {
+          final data = jsonDecode(details.notificationResponse!.payload!)
+              as Map<String, dynamic>;
+          handleNotificationNavigation(data);
+        } catch (_) {}
+      }
     } catch (e) {
       debugPrint('Local Notifications init error: $e');
     }
@@ -164,16 +180,83 @@ class NotificationService {
     }
   }
 
-  void handleNotificationNavigation(Map<String, dynamic> data) {
-    debugPrint('Navigating for notification data: $data');
+  Map<String, dynamic> _extractNotificationData(Map<String, dynamic> rawData) {
+    final result = Map<String, dynamic>.from(rawData);
+    if (result.containsKey('payload')) {
+      final payloadVal = result['payload'];
+      if (payloadVal is String && payloadVal.trim().isNotEmpty) {
+        try {
+          final decoded = jsonDecode(payloadVal);
+          if (decoded is Map<String, dynamic>) {
+            result.addAll(decoded);
+          }
+        } catch (e) {
+          debugPrint('Error decoding notification payload: $e');
+        }
+      } else if (payloadVal is Map) {
+        result.addAll(Map<String, dynamic>.from(payloadVal));
+      }
+    }
+    return result;
+  }
+
+  void checkPendingNotification() {
+    if (_pendingNotificationData != null) {
+      final data = _pendingNotificationData!;
+      _pendingNotificationData = null;
+      _retryTimer?.cancel();
+      _retryTimer = null;
+      debugPrint('Executing pending notification navigation: $data');
+      handleNotificationNavigation(data);
+    }
+  }
+
+  void _scheduleContextRetry() {
+    _retryTimer?.cancel();
+    _retryCount = 0;
+    _retryTimer = Timer.periodic(const Duration(milliseconds: 300), (timer) {
+      _retryCount++;
+      if (_pendingNotificationData == null || _retryCount > 20) {
+        timer.cancel();
+        _retryTimer = null;
+        return;
+      }
+      if (navigatorKey.currentContext != null) {
+        timer.cancel();
+        _retryTimer = null;
+        checkPendingNotification();
+      }
+    });
+  }
+
+  void handleNotificationNavigation(Map<String, dynamic> rawData) {
+    final data = _extractNotificationData(rawData);
+    debugPrint('Navigating for resolved notification data: $data');
+
     final context = navigatorKey.currentContext;
-    if (context == null) return;
+    if (context == null) {
+      debugPrint('Navigator context is currently null. Caching notification data.');
+      _pendingNotificationData = data;
+      _scheduleContextRetry();
+      return;
+    }
 
-    final type = data['type']?.toString();
-    final conversationId = data['conversationId']?.toString();
+    final conversationId = data['conversationId']?.toString() ??
+        data['chatId']?.toString() ??
+        data['id']?.toString();
 
-    if (type == 'ChatMessage' && conversationId != null && conversationId.isNotEmpty) {
-      final senderName = data['senderName']?.toString() ?? 'محادثة هندسية';
+    final type = data['type']?.toString().toLowerCase();
+    final isChat = (type == 'chatmessage' || type == 'chat' || type == 'message') ||
+        (conversationId != null &&
+            conversationId.isNotEmpty &&
+            type != 'task' &&
+            type != 'report');
+
+    if (isChat && conversationId != null && conversationId.isNotEmpty) {
+      final senderName = data['senderName']?.toString() ??
+          data['title']?.toString() ??
+          'محادثة هندسية';
+
       Navigator.push(
         context,
         MaterialPageRoute(

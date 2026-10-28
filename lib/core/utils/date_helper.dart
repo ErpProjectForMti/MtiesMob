@@ -1,0 +1,100 @@
+class DateHelper {
+  DateHelper._();
+
+  /// Parse a date string or DateTime safely.
+  /// Returns null if the value is null, empty, uninitialized (0001-01-01),
+  /// or before year 2000.
+  static DateTime? parseSafeDateTime(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is DateTime) {
+      if (raw.year < 2000) return null;
+      return raw.toLocal();
+    }
+    final str = raw.toString().trim();
+    if (str.isEmpty ||
+        str == '0' ||
+        str.startsWith('0001-01-01') ||
+        str.startsWith('0000-00-00')) {
+      return null;
+    }
+    try {
+      final dt = DateTime.parse(str).toLocal();
+      if (dt.year < 2000) return null;
+      return dt;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Converts a date to 12-hour format with Arabic AM/PM (e.g. 4:58 م or 9:15 ص).
+  /// Returns empty string if invalid or uninitialized.
+  static String formatTime12h(dynamic raw) {
+    final dt = parseSafeDateTime(raw);
+    if (dt == null) return '';
+
+    final hour = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final minute = dt.minute.toString().padLeft(2, '0');
+    final period = dt.hour >= 12 ? 'م' : 'ص';
+
+    return '$hour:$minute $period';
+  }
+
+  /// Checks if two dates are on the exact same calendar day.
+  static bool isSameDay(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  /// Formats date for conversation list (Today: 4:58 م, Yesterday: أمس 4:58 م, else: 28/10 4:58 م).
+  static String formatConversationTime(dynamic raw) {
+    final dt = parseSafeDateTime(raw);
+    if (dt == null) return '';
+
+    final now = DateTime.now();
+    final timeStr = formatTime12h(dt);
+
+    if (isSameDay(dt, now)) {
+      return timeStr;
+    }
+
+    final yesterday = now.subtract(const Duration(days: 1));
+    if (isSameDay(dt, yesterday)) {
+      return 'أمس $timeStr';
+    }
+
+    if (dt.year == now.year) {
+      return '${dt.day}/${dt.month} $timeStr';
+    }
+
+    return '${dt.day}/${dt.month}/${dt.year}';
+  }
+
+  /// Formats a day separator header in chat room (اليوم, أمس, or 28 أكتوبر 2026).
+  static String formatDateHeader(DateTime dt) {
+    final now = DateTime.now();
+    if (isSameDay(dt, now)) {
+      return 'اليوم';
+    }
+
+    final yesterday = now.subtract(const Duration(days: 1));
+    if (isSameDay(dt, yesterday)) {
+      return 'أمس';
+    }
+
+    const months = [
+      'يناير',
+      'فبراير',
+      'مارس',
+      'أبريل',
+      'مايو',
+      'يونيو',
+      'يوليو',
+      'أغسطس',
+      'سبتمبر',
+      'أكتوبر',
+      'نوفمبر',
+      'ديسمبر'
+    ];
+    final monthName = months[dt.month - 1];
+    return '${dt.day} $monthName ${dt.year}';
+  }
+}

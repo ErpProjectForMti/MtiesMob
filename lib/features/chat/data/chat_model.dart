@@ -1,3 +1,5 @@
+import '../../../core/utils/date_helper.dart';
+
 class MessageModel {
   final String id;
   final String conversationId;
@@ -52,6 +54,15 @@ class MessageModel {
       }
     }
 
+    var rawCreatedAt = json['createdAt']?.toString() ??
+        json['sentAt']?.toString() ??
+        json['createdOn']?.toString() ??
+        json['timestamp']?.toString();
+
+    if (rawCreatedAt != null && DateHelper.parseSafeDateTime(rawCreatedAt) == null) {
+      rawCreatedAt = null;
+    }
+
     return MessageModel(
       id: json['id']?.toString() ?? '',
       conversationId: json['conversationId']?.toString() ?? '',
@@ -59,9 +70,7 @@ class MessageModel {
       senderName: json['senderName']?.toString() ??
           (isMine ? 'أنا' : 'مهندس MTI'),
       content: json['content']?.toString() ?? json['text']?.toString() ?? '',
-      createdAt: json['createdAt']?.toString() ??
-          json['sentAt']?.toString() ??
-          DateTime.now().toIso8601String(),
+      createdAt: rawCreatedAt ?? DateTime.now().toIso8601String(),
       isMine: isMine,
       isEdited: json['isEdited'] == true,
       clientMessageId: json['clientMessageId']?.toString(),
@@ -122,8 +131,25 @@ class ConversationModel {
     String? lastTime;
     if (json['lastMessage'] != null && json['lastMessage'] is Map) {
       final lm = json['lastMessage'] as Map;
-      lastTxt = lm['content']?.toString() ?? lm['text']?.toString();
-      lastTime = lm['createdAt']?.toString() ?? lm['sentAt']?.toString();
+      lastTxt = lm['content']?.toString() ?? lm['text']?.toString() ?? lm['body']?.toString();
+      lastTime = lm['createdAt']?.toString() ??
+          lm['sentAt']?.toString() ??
+          lm['createdOn']?.toString() ??
+          lm['timestamp']?.toString();
+    }
+
+    lastTxt ??= json['lastMessageText']?.toString() ??
+        json['lastMessageContent']?.toString() ??
+        json['lastMessage']?.toString();
+
+    lastTime ??= json['lastMessageTime']?.toString() ??
+        json['lastMessageAt']?.toString() ??
+        json['lastActivityAt']?.toString() ??
+        json['updatedAt']?.toString() ??
+        json['createdAt']?.toString();
+
+    if (lastTime != null && DateHelper.parseSafeDateTime(lastTime) == null) {
+      lastTime = null;
     }
 
     return ConversationModel(
