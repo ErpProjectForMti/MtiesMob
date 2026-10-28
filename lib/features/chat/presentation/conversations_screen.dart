@@ -240,6 +240,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'conversations_new_chat_fab',
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.black87,
         icon: const Icon(Icons.chat_bubble_outline_rounded),

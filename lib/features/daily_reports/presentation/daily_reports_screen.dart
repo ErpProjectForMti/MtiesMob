@@ -30,6 +30,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'daily_reports_create_fab',
         onPressed: () async {
           final cubit = context.read<DailyReportsCubit>();
           await Navigator.push(
