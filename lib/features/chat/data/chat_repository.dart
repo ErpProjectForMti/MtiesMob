@@ -247,10 +247,6 @@ class ChatRepository {
       if (data is Map) {
         backendMsg = data['message']?.toString();
       }
-      if (backendMsg != null && backendMsg.contains('not allowed')) {
-        throw Exception(
-            'غير مصرح ببدء محادثة مباشرة مع هذا المستخدم وفقاً لتوزيع المشاريع والمواقع الحالية.');
-      }
       throw Exception(backendMsg ?? 'تعذر بدء المحادثة مع هذا المستخدم.');
     } catch (e) {
       throw Exception('تعذر فتح المحادثة: $e');
