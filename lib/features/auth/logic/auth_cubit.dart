@@ -1,0 +1,65 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/network/signalr_service.dart';
+import '../../../core/services/notification_service.dart';
+import '../../../core/services/sync_service.dart';
+import '../data/auth_repository.dart';
+import '../data/user_model.dart';
+import 'auth_state.dart';
+
+class AuthCubit extends Cubit<AuthState> {
+  final AuthRepository _authRepository = AuthRepository();
+  final SignalRService _signalRService = SignalRService();
+  final SyncService _syncService = SyncService();
+
+  AuthCubit() : super(AuthInitial());
+
+  UserModel? get currentUser {
+    if (state is Authenticated) {
+      return (state as Authenticated).user;
+    }
+    return null;
+  }
+
+  Future<void> checkAuth() async {
+    emit(AuthLoading());
+    try {
+      final user = await _authRepository.checkAuth();
+      if (user != null) {
+        emit(Authenticated(user));
+        _onAuthenticated();
+      } else {
+        emit(Unauthenticated());
+      }
+    } catch (_) {
+      emit(Unauthenticated());
+    }
+  }
+
+  Future<void> login(String email, String password) async {
+    emit(AuthLoading());
+    try {
+      final user = await _authRepository.login(
+        email: email,
+        password: password,
+      );
+      emit(Authenticated(user));
+      _onAuthenticated();
+    } catch (e) {
+      emit(AuthError(e.toString().replaceAll('Exception: ', '')));
+    }
+  }
+
+  void _onAuthenticated() {
+    _signalRService.connect();
+    _syncService.syncDelta();
+    NotificationService().registerDeviceWithBackend();
+  }
+
+  Future<void> logout() async {
+    emit(AuthLoading());
+    await NotificationService().unregisterDeviceFromBackend();
+    await _signalRService.disconnect();
+    await _authRepository.logout();
+    emit(Unauthenticated());
+  }
+}

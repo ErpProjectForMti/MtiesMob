@@ -1,0 +1,85 @@
+import 'dart:async';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/network/signalr_service.dart';
+import '../data/task_model.dart';
+import '../data/tasks_repository.dart';
+
+abstract class TasksState extends Equatable {
+  const TasksState();
+  @override
+  List<Object?> get props => [];
+}
+
+class TasksInitial extends TasksState {}
+
+class TasksLoading extends TasksState {}
+
+class TasksLoaded extends TasksState {
+  final List<TaskModel> tasks;
+  final String? selectedFilter;
+  const TasksLoaded({required this.tasks, this.selectedFilter});
+  @override
+  List<Object?> get props => [tasks, selectedFilter];
+}
+
+class TasksError extends TasksState {
+  final String message;
+  const TasksError(this.message);
+  @override
+  List<Object?> get props => [message];
+}
+
+class TasksCubit extends Cubit<TasksState> {
+  final TasksRepository _repository = TasksRepository();
+  StreamSubscription? _taskSubscription;
+
+  TasksCubit() : super(TasksInitial()) {
+    _taskSubscription = SignalRService().onTaskUpdated.listen((_) {
+      final currentFilter = (state is TasksLoaded)
+          ? (state as TasksLoaded).selectedFilter
+          : null;
+      loadTasks(status: currentFilter);
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _taskSubscription?.cancel();
+    return super.close();
+  }
+
+  Future<void> loadTasks({String? status}) async {
+    emit(TasksLoading());
+    try {
+      final tasks = await _repository.getTasks(status: status);
+      emit(TasksLoaded(tasks: tasks, selectedFilter: status));
+    } catch (e) {
+      emit(TasksError(e.toString().replaceAll('Exception: ', '')));
+    }
+  }
+
+  Future<bool> updateStatus({
+    required String id,
+    required String status,
+    required int progress,
+    String? notes,
+  }) async {
+    try {
+      final ok = await _repository.updateTaskStatus(
+        id: id,
+        status: status,
+        progressPercentage: progress,
+        notes: notes,
+      );
+      if (ok) {
+        final currentFilter = (state is TasksLoaded)
+            ? (state as TasksLoaded).selectedFilter
+            : null;
+        await loadTasks(status: currentFilter);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+}

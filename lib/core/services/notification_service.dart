@@ -1,0 +1,258 @@
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import '../../firebase_options.dart';
+import '../constants/api_constants.dart';
+import '../network/dio_client.dart';
+
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  debugPrint('Handling background message: ${message.messageId}');
+  debugPrint('Background Notification: ${message.notification?.title} - ${message.notification?.body}');
+  debugPrint('Background Data: ${message.data}');
+}
+
+class NotificationService {
+  static final NotificationService _instance = NotificationService._internal();
+  factory NotificationService() => _instance;
+  NotificationService._internal();
+
+  final FlutterLocalNotificationsPlugin _localNotifications =
+      FlutterLocalNotificationsPlugin();
+
+  bool _isFirebaseInitialized = false;
+  String? _fcmToken;
+
+  String? get fcmToken => _fcmToken;
+  bool get isFirebaseInitialized => _isFirebaseInitialized;
+
+  // Channel IDs matching backend specification
+  static const String channelId = 'mti_notifications';
+  static const String channelName = 'MTI Engineering Notifications';
+  static const String channelDesc = 'MTI Real-Time Site & Task Notifications';
+
+  Future<void> initialize() async {
+    // 1. Initialize Local Notifications
+    const androidSettings =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const darwinSettings = DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
+    const initSettings = InitializationSettings(
+      android: androidSettings,
+      iOS: darwinSettings,
+      macOS: darwinSettings,
+    );
+
+    try {
+      await _localNotifications.initialize(
+        initSettings,
+        onDidReceiveNotificationResponse: (response) {
+          debugPrint('Local Notification tapped: ${response.payload}');
+        },
+      );
+
+      // Create primary high-importance notification channel for Android
+      const androidChannel = AndroidNotificationChannel(
+        channelId,
+        channelName,
+        description: channelDesc,
+        importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+        showBadge: true,
+      );
+
+      final androidPlugin = _localNotifications
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+
+      await androidPlugin?.createNotificationChannel(androidChannel);
+      await androidPlugin?.requestNotificationsPermission();
+
+      // Also create legacy channel for backward compatibility
+      const legacyChannel = AndroidNotificationChannel(
+        'mti_engineering_channel',
+        'MTI Notifications',
+        description: 'MTI Engineering Solutions Real-Time Notifications',
+        importance: Importance.high,
+      );
+      await androidPlugin?.createNotificationChannel(legacyChannel);
+    } catch (e) {
+      debugPrint('Local Notifications init error: $e');
+    }
+
+    // 2. Initialize Firebase Messaging gracefully
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      }
+      _isFirebaseInitialized = true;
+      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+      final messaging = FirebaseMessaging.instance;
+      final settings = await messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+        provisional: false,
+      );
+
+      if (settings.authorizationStatus == AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional) {
+        // ignore: deprecated_member_use
+        _fcmToken = await messaging.getToken();
+        debugPrint('FCM Token Obtained: $_fcmToken');
+        if (_fcmToken != null && _fcmToken!.isNotEmpty) {
+          registerDeviceWithBackend();
+        }
+
+        // Listen for foreground FCM messages
+        FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+          debugPrint('Foreground FCM message: ${message.notification?.title}');
+          showNotification(
+            id: message.hashCode,
+            title: message.notification?.title ?? message.data['title'] ?? 'إشعار MTI',
+            body: message.notification?.body ?? message.data['body'] ?? '',
+            payload: jsonEncode(message.data),
+          );
+        });
+
+        // Listen for token refresh and register with backend automatically
+        // ignore: deprecated_member_use
+        messaging.onTokenRefresh.listen((newToken) {
+          debugPrint('FCM Token Refreshed: $newToken');
+          _fcmToken = newToken;
+          registerDeviceWithBackend();
+        });
+
+        // App opened from background by tapping notification
+        FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+          debugPrint('User opened app from notification: ${message.data}');
+        });
+
+        // App launched from terminated state by tapping notification
+        messaging.getInitialMessage().then((RemoteMessage? message) {
+          if (message != null) {
+            debugPrint('App launched from terminated state via notification: ${message.data}');
+          }
+        });
+      }
+    } catch (e) {
+      debugPrint(
+          'Firebase initialization skipped or not configured for current platform: $e');
+    }
+  }
+
+  Future<void> showNotification({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    const androidDetails = AndroidNotificationDetails(
+      channelId,
+      channelName,
+      channelDescription: channelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+      playSound: true,
+      enableVibration: true,
+    );
+    const iosDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    );
+    const details = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
+
+    try {
+      await _localNotifications.show(id, title, body, details, payload: payload);
+    } catch (e) {
+      debugPrint('Error showing local notification: $e');
+    }
+  }
+
+  /// Register device FCM token with backend: POST /api/notifications/devices
+  Future<void> registerDeviceWithBackend() async {
+    try {
+      final token = _fcmToken;
+      if (token == null || token.isEmpty) {
+        debugPrint('No FCM token available to register.');
+        return;
+      }
+
+      String platformName = 'Android';
+      if (kIsWeb) {
+        platformName = 'Web';
+      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
+        platformName = 'iOS';
+      } else if (defaultTargetPlatform == TargetPlatform.android) {
+        platformName = 'Android';
+      }
+
+      final dio = DioClient().dio;
+      final response = await dio.post(
+        ApiConstants.notificationDevices,
+        data: {
+          'deviceToken': token,
+          'platform': platformName,
+          'deviceName': 'MTIES App (${defaultTargetPlatform.name})',
+        },
+      );
+
+      debugPrint('Device token registered with backend successfully: ${response.statusCode}');
+    } catch (e) {
+      debugPrint('Failed to register device token with backend: $e');
+    }
+  }
+
+  /// Unregister device FCM token on logout: DELETE /api/notifications/devices/{deviceToken}
+  Future<void> unregisterDeviceFromBackend() async {
+    try {
+      final token = _fcmToken;
+      if (token == null || token.isEmpty) return;
+
+      final dio = DioClient().dio;
+      await dio.delete('${ApiConstants.notificationDevices}/$token');
+      debugPrint('Device token unregistered from backend.');
+    } catch (e) {
+      debugPrint('Failed to unregister device token: $e');
+    }
+  }
+
+  /// Send immediate Test Push Notification from Backend: POST /api/notifications/test-push
+  Future<bool> sendTestPush({
+    String title = 'اختبار الإشعارات - MTI',
+    String body = 'تم توصيل إشعارات Firebase Cloud Messaging (FCM) بنجاح مع تطبيق المهندس! 🚀',
+  }) async {
+    try {
+      final dio = DioClient().dio;
+      final response = await dio.post(
+        ApiConstants.notificationTestPush,
+        data: {
+          'title': title,
+          'body': body,
+          'data': {
+            'type': 'TestPush',
+            'timestamp': DateTime.now().toIso8601String(),
+          },
+        },
+      );
+      return response.statusCode == 200;
+    } catch (e) {
+      debugPrint('Failed to send test push: $e');
+      return false;
+    }
+  }
+}

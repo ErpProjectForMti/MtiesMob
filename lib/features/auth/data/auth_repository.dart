@@ -1,0 +1,85 @@
+import 'package:dio/dio.dart';
+import '../../../core/constants/api_constants.dart';
+import '../../../core/network/dio_client.dart';
+import '../../../core/storage/storage_service.dart';
+import 'user_model.dart';
+
+class AuthRepository {
+  final DioClient _dioClient = DioClient();
+  final StorageService _storage = StorageService();
+
+  Future<UserModel> login({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await _dioClient.dio.post(
+        ApiConstants.login,
+        data: {
+          'email': email.trim(),
+          'password': password,
+        },
+      );
+
+      if (response.statusCode == 200 && response.data['success'] == true) {
+        final data = response.data['data'];
+        final accessToken = data['accessToken'] as String;
+        final refreshToken = data['refreshToken'] as String?;
+        final userJson = data['user'] as Map<String, dynamic>;
+        final assignedProjects =
+            data['assignedProjectIds'] ?? data['assignedProjects'] ?? [];
+        final assignedSites =
+            data['assignedSiteIds'] ?? data['assignedSites'] ?? [];
+
+        await _storage.saveAccessToken(accessToken);
+        if (refreshToken != null) {
+          await _storage.saveRefreshToken(refreshToken);
+        }
+
+        final user = UserModel.fromJson(
+          userJson,
+          assignedProjects: assignedProjects,
+          assignedSites: assignedSites,
+        );
+        await _storage.saveUser(user.toJson());
+
+        return user;
+      } else {
+        final message = response.data['message'] ?? 'فشل تسجيل الدخول';
+        throw Exception(message);
+      }
+    } on DioException catch (e) {
+      final serverMsg = e.response?.data?['message'];
+      if (serverMsg != null) {
+        throw Exception(serverMsg);
+      }
+      throw Exception('تعذر الاتصال بالخادم. يرجى التحقق من الشبكة.');
+    } catch (e) {
+      throw Exception(e.toString().replaceAll('Exception: ', ''));
+    }
+  }
+
+  Future<UserModel?> checkAuth() async {
+    final token = await _storage.getAccessToken();
+    if (token == null || token.isEmpty) return null;
+
+    final cachedUser = await _storage.getUser();
+    if (cachedUser != null) {
+      return UserModel.fromJson(cachedUser);
+    }
+    return null;
+  }
+
+  Future<void> logout() async {
+    try {
+      final refreshToken = await _storage.getRefreshToken();
+      if (refreshToken != null) {
+        await _dioClient.dio.post(
+          ApiConstants.logout,
+          data: {'refreshToken': refreshToken},
+        );
+      }
+    } catch (_) {}
+    await _storage.clearAll();
+  }
+}

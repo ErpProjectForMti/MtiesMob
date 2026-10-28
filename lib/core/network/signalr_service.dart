@@ -1,0 +1,347 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'package:signalr_netcore/signalr_client.dart';
+import '../constants/api_constants.dart';
+import '../storage/storage_service.dart';
+
+class SignalRService {
+  static final SignalRService _instance = SignalRService._internal();
+  factory SignalRService() => _instance;
+  SignalRService._internal();
+
+  HubConnection? _hubConnection;
+  final StorageService _storage = StorageService();
+
+  String? _currentJoinedConversationId;
+  String? _currentJoinedProjectId;
+  String? _currentJoinedSiteId;
+
+  // Stream Controllers for UI
+  final _messageReceivedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _typingStartedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _typingStoppedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _messageReadController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _userStatusController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _notificationCreatedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _taskUpdatedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _connectionStateController = StreamController<bool>.broadcast();
+
+  // Streams exposed to UI & Cubits
+  Stream<Map<String, dynamic>> get onMessageReceived =>
+      _messageReceivedController.stream;
+  Stream<Map<String, dynamic>> get onTypingStarted =>
+      _typingStartedController.stream;
+  Stream<Map<String, dynamic>> get onTypingStopped =>
+      _typingStoppedController.stream;
+  Stream<Map<String, dynamic>> get onMessageRead =>
+      _messageReadController.stream;
+  Stream<Map<String, dynamic>> get onUserStatus => _userStatusController.stream;
+  Stream<Map<String, dynamic>> get onNotificationCreated =>
+      _notificationCreatedController.stream;
+  Stream<Map<String, dynamic>> get onTaskUpdated =>
+      _taskUpdatedController.stream;
+  Stream<bool> get onConnectionStateChanged =>
+      _connectionStateController.stream;
+
+  bool get isConnected =>
+      _hubConnection?.state == HubConnectionState.Connected;
+
+  Future<void> connect() async {
+    if (isConnected || _hubConnection?.state == HubConnectionState.Connecting) {
+      return;
+    }
+
+    try {
+      final token = await _storage.getAccessToken();
+      if (token == null || token.isEmpty) return;
+
+      _hubConnection = HubConnectionBuilder()
+          .withUrl(
+            ApiConstants.signalRHubUrl,
+            options: HttpConnectionOptions(
+              accessTokenFactory: () async => token,
+              transport: HttpTransportType.WebSockets,
+              skipNegotiation: true,
+            ),
+          )
+          .withAutomaticReconnect()
+          .build();
+
+      _setupHandlers();
+
+      _hubConnection?.onreconnecting(({error}) {
+        debugPrint('SignalR Reconnecting: $error');
+        _connectionStateController.add(false);
+      });
+
+      _hubConnection?.onreconnected(({connectionId}) async {
+        debugPrint('SignalR Reconnected: $connectionId');
+        _connectionStateController.add(true);
+
+        // Rejoin active groups after reconnect
+        final cId = _currentJoinedConversationId;
+        if (cId != null && cId.isNotEmpty) {
+          try {
+            await _hubConnection?.invoke('JoinConversation', args: [cId]);
+            debugPrint('SignalR Re-joined conversation: $cId');
+          } catch (e) {
+            debugPrint('SignalR Re-join conversation error: $e');
+          }
+        }
+        final pId = _currentJoinedProjectId;
+        if (pId != null && pId.isNotEmpty) {
+          try {
+            await _hubConnection?.invoke('JoinProject', args: [pId]);
+          } catch (_) {}
+        }
+        final sId = _currentJoinedSiteId;
+        if (sId != null && sId.isNotEmpty) {
+          try {
+            await _hubConnection?.invoke('JoinSite', args: [sId]);
+          } catch (_) {}
+        }
+      });
+
+      _hubConnection?.onclose(({error}) {
+        debugPrint('SignalR Closed: $error');
+        _connectionStateController.add(false);
+      });
+
+      await _hubConnection?.start();
+      debugPrint('SignalR Connected Successfully to ProjectHub');
+      _connectionStateController.add(true);
+    } catch (e) {
+      debugPrint('SignalR Connection Error: $e');
+      _connectionStateController.add(false);
+    }
+  }
+
+  Map<String, dynamic> _safeMap(dynamic arg) {
+    if (arg is Map) {
+      return Map<String, dynamic>.from(arg);
+    }
+    if (arg is List && arg.isNotEmpty && arg[0] is Map) {
+      return Map<String, dynamic>.from(arg[0] as Map);
+    }
+    return {};
+  }
+
+  void _setupHandlers() {
+    if (_hubConnection == null) return;
+
+    void handleMessage(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _messageReceivedController.add(data);
+        }
+      }
+    }
+
+    void handleTypingStart(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _typingStartedController.add(data);
+        }
+      }
+    }
+
+    void handleTypingStop(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _typingStoppedController.add(data);
+        }
+      }
+    }
+
+    void handleMessageRead(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _messageReadController.add(data);
+        }
+      }
+    }
+
+    // 1. Message Events (PascalCase & camelCase)
+    _hubConnection?.on('MessageCreated', handleMessage);
+    _hubConnection?.on('messageCreated', handleMessage);
+    _hubConnection?.on('MessageSent', handleMessage);
+    _hubConnection?.on('messageSent', handleMessage);
+    _hubConnection?.on('ReceiveMessage', handleMessage);
+    _hubConnection?.on('receiveMessage', handleMessage);
+    _hubConnection?.on('NewMessage', handleMessage);
+    _hubConnection?.on('newMessage', handleMessage);
+
+    // 2. Typing Indicators
+    _hubConnection?.on('TypingStarted', handleTypingStart);
+    _hubConnection?.on('typingStarted', handleTypingStart);
+    _hubConnection?.on('TypingStopped', handleTypingStop);
+    _hubConnection?.on('typingStopped', handleTypingStop);
+
+    // 3. Read Receipts
+    _hubConnection?.on('MessageRead', handleMessageRead);
+    _hubConnection?.on('messageRead', handleMessageRead);
+
+    // 4. Online / Offline Presence
+    _hubConnection?.on('UserOnline', (arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        _userStatusController.add({...data, 'isOnline': true});
+      }
+    });
+
+    _hubConnection?.on('UserOffline', (arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        _userStatusController.add({...data, 'isOnline': false});
+      }
+    });
+
+    // 5. Notifications
+    _hubConnection?.on('NotificationCreated', (arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _notificationCreatedController.add(data);
+        }
+      }
+    });
+
+    // 6. Real-time Task Updates
+    void handleTask(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _taskUpdatedController.add(data);
+        }
+      }
+    }
+
+    _hubConnection?.on('TaskUpdated', handleTask);
+    _hubConnection?.on('taskUpdated', handleTask);
+    _hubConnection?.on('TaskCreated', handleTask);
+    _hubConnection?.on('TaskAssigned', handleTask);
+  }
+
+  // Client-to-Server Methods
+  Future<void> joinConversation(String conversationId) async {
+    _currentJoinedConversationId = conversationId;
+    if (!isConnected) {
+      await connect();
+    }
+    if (!isConnected) return;
+    try {
+      await _hubConnection?.invoke('JoinConversation', args: [conversationId]);
+      debugPrint('SignalR joined conversation: $conversationId');
+    } catch (e) {
+      debugPrint('invoke JoinConversation error: $e');
+    }
+  }
+
+  Future<void> leaveConversation(String conversationId) async {
+    if (_currentJoinedConversationId == conversationId) {
+      _currentJoinedConversationId = null;
+    }
+    if (!isConnected) return;
+    try {
+      await _hubConnection?.invoke('LeaveConversation', args: [conversationId]);
+      debugPrint('SignalR left conversation: $conversationId');
+    } catch (e) {
+      debugPrint('invoke LeaveConversation error: $e');
+    }
+  }
+
+  Future<void> startTyping(String conversationId) async {
+    if (!isConnected) return;
+    try {
+      await _hubConnection?.invoke('StartTyping', args: [conversationId]);
+    } catch (e) {
+      debugPrint('invoke StartTyping error: $e');
+    }
+  }
+
+  Future<void> stopTyping(String conversationId) async {
+    if (!isConnected) return;
+    try {
+      await _hubConnection?.invoke('StopTyping', args: [conversationId]);
+    } catch (e) {
+      debugPrint('invoke StopTyping error: $e');
+    }
+  }
+
+  Future<void> acknowledgeDelivery(
+      String messageId, String conversationId) async {
+    if (!isConnected) return;
+    try {
+      await _hubConnection
+          ?.invoke('AcknowledgeDelivery', args: [messageId, conversationId]);
+    } catch (e) {
+      debugPrint('invoke AcknowledgeDelivery error: $e');
+    }
+  }
+
+  Future<void> joinProject(String projectId) async {
+    _currentJoinedProjectId = projectId;
+    if (!isConnected) return;
+    try {
+      await _hubConnection?.invoke('JoinProject', args: [projectId]);
+    } catch (e) {
+      debugPrint('invoke JoinProject error: $e');
+    }
+  }
+
+  Future<void> leaveProject(String projectId) async {
+    if (_currentJoinedProjectId == projectId) {
+      _currentJoinedProjectId = null;
+    }
+    if (!isConnected) return;
+    try {
+      await _hubConnection?.invoke('LeaveProject', args: [projectId]);
+    } catch (e) {
+      debugPrint('invoke LeaveProject error: $e');
+    }
+  }
+
+  Future<void> joinSite(String siteId) async {
+    _currentJoinedSiteId = siteId;
+    if (!isConnected) return;
+    try {
+      await _hubConnection?.invoke('JoinSite', args: [siteId]);
+    } catch (e) {
+      debugPrint('invoke JoinSite error: $e');
+    }
+  }
+
+  Future<void> leaveSite(String siteId) async {
+    if (_currentJoinedSiteId == siteId) {
+      _currentJoinedSiteId = null;
+    }
+    if (!isConnected) return;
+    try {
+      await _hubConnection?.invoke('LeaveSite', args: [siteId]);
+    } catch (e) {
+      debugPrint('invoke LeaveSite error: $e');
+    }
+  }
+
+  Future<void> disconnect() async {
+    _currentJoinedConversationId = null;
+    _currentJoinedProjectId = null;
+    _currentJoinedSiteId = null;
+    if (_hubConnection != null) {
+      await _hubConnection?.stop();
+      _hubConnection = null;
+      _connectionStateController.add(false);
+    }
+  }
+}
