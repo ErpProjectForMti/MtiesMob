@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../core/services/media_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../projects/data/project_model.dart';
 import '../../projects/data/projects_repository.dart';
-import '../data/daily_reports_repository.dart';
 import '../logic/daily_reports_cubit.dart';
 
 class CreateReportScreen extends StatefulWidget {
@@ -20,8 +20,6 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   final _formKey = GlobalKey<FormState>();
 
   final _projectsRepo = ProjectsRepository();
-  final _reportsRepo = DailyReportsRepository();
-  final _picker = ImagePicker();
 
   List<ProjectModel> _availableProjects = [];
   List<SiteModel> _availableSites = [];
@@ -89,22 +87,111 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   }
 
   Future<void> _pickAndUploadPhoto() async {
-    try {
-      final image = await _picker.pickImage(
-        source: ImageSource.camera,
-        imageQuality: 80,
-      );
-      if (image == null) return;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'اختيار مصدر صورة التقرير الميداني',
+                style: GoogleFonts.cairo(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _buildSourceTile(
+                    icon: Icons.camera_alt_rounded,
+                    label: 'الكاميرا الميدانية',
+                    color: AppColors.primary,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _executePhotoUpload(ImageSource.camera);
+                    },
+                  ),
+                  _buildSourceTile(
+                    icon: Icons.photo_library_rounded,
+                    label: 'معرض الصور',
+                    color: AppColors.secondary,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _executePhotoUpload(ImageSource.gallery);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
+  Widget _buildSourceTile({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: 130,
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.cardBorder),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 28),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              label,
+              style: GoogleFonts.cairo(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _executePhotoUpload(ImageSource source) async {
+    try {
       setState(() {
         _isUploadingPhoto = true;
       });
 
-      final bytes = await image.readAsBytes();
-      final id = await _reportsRepo.uploadMedia(
-        fileBytes: bytes,
-        fileName: image.name,
-        purpose: 'report_photo',
+      final id = await MediaService().pickAndUploadImage(
+        source: source,
+        entityType: 'DailySiteReport',
+        projectId: _selectedProjectId,
+        siteId: _selectedSiteId,
       );
 
       if (id != null) {
@@ -124,7 +211,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('فشل رفع الصورة: $e'),
+            content: Text('فشل رفع الصورة: '),
             backgroundColor: AppColors.rose,
           ),
         );

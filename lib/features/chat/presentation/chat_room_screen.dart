@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/constants/api_constants.dart';
+import '../../../core/services/media_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/logic/auth_cubit.dart';
-import '../../daily_reports/data/daily_reports_repository.dart';
 import '../data/chat_model.dart';
 import '../logic/chat_cubit.dart';
 
@@ -20,8 +20,6 @@ class ChatRoomScreen extends StatefulWidget {
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
   final _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  final ImagePicker _picker = ImagePicker();
-  final DailyReportsRepository _mediaRepo = DailyReportsRepository();
   bool _isUploading = false;
 
   @override
@@ -82,20 +80,131 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   }
 
   Future<void> _pickAndSendPhoto() async {
-    try {
-      final image = await _picker.pickImage(
-        source: ImageSource.camera,
-        imageQuality: 75,
-      );
-      if (image == null) return;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'إرفاق وسائط أو مخططات هندسية',
+                style: GoogleFonts.cairo(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _buildPickerOption(
+                    icon: Icons.camera_alt_rounded,
+                    label: 'الكاميرا',
+                    color: AppColors.primary,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _uploadAndSend(ImageSource.camera);
+                    },
+                  ),
+                  _buildPickerOption(
+                    icon: Icons.photo_library_rounded,
+                    label: 'المعرض',
+                    color: AppColors.secondary,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _uploadAndSend(ImageSource.gallery);
+                    },
+                  ),
+                  _buildPickerOption(
+                    icon: Icons.description_rounded,
+                    label: 'مستند / CAD',
+                    color: AppColors.emerald,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _uploadAndSendDocument();
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
+  Widget _buildPickerOption({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: 95,
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.cardBorder),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 24),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: GoogleFonts.cairo(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _uploadAndSend(ImageSource source) async {
+    try {
       setState(() => _isUploading = true);
-      final bytes = await image.readAsBytes();
-      final id = await _mediaRepo.uploadMedia(
-        fileBytes: bytes,
-        fileName: image.name,
+      final id = await MediaService().pickAndUploadImage(
+        source: source,
         entityType: 'ChatMessage',
-        purpose: 'chat_media',
+      );
+
+      if (id != null) {
+        _sendMessage(mediaIds: [id]);
+      }
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _isUploading = false);
+    }
+  }
+
+  Future<void> _uploadAndSendDocument() async {
+    try {
+      setState(() => _isUploading = true);
+      final id = await MediaService().pickAndUploadDocument(
+        entityType: 'ChatMessage',
       );
 
       if (id != null) {
@@ -256,7 +365,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   children: [
                     IconButton(
                       icon: const Icon(
-                        Icons.camera_alt_outlined,
+                        Icons.attach_file_rounded,
                         color: AppColors.primary,
                       ),
                       onPressed: _isUploading ? null : _pickAndSendPhoto,
