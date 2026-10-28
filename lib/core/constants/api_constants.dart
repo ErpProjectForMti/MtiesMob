@@ -8,6 +8,7 @@ class ApiConstants {
   static const String refreshToken = '/api/Auth/refresh-token';
   static const String logout = '/api/Auth/logout';
   static const String me = '/api/Auth/me';
+  static const String users = '/api/Users';
 
   // Dashboard Endpoints
   static const String engineerDashboard = '/api/dashboard/engineer';

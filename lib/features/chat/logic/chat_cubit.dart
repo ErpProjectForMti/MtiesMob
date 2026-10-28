@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/signalr_service.dart';
+import '../data/chat_contact_model.dart';
 import '../data/chat_model.dart';
 import '../data/chat_repository.dart';
 
@@ -54,6 +55,9 @@ class ChatCubit extends Cubit<ChatState> {
   String? _activeConversationId;
   String? _currentUserId;
   List<MessageModel> _currentMessages = [];
+  List<ChatContactModel> _contacts = [];
+
+  List<ChatContactModel> get contacts => _contacts;
 
   ChatCubit() : super(ChatInitial()) {
     _initSignalRListeners();
@@ -148,6 +152,30 @@ class ChatCubit extends Cubit<ChatState> {
     } catch (e) {
       emit(ChatError(e.toString().replaceAll('Exception: ', '')));
     }
+  }
+
+  /// Fetches all users from database & contacts directory
+  Future<List<ChatContactModel>> loadContacts() async {
+    try {
+      final list = await _repository.getContacts();
+      _contacts = list;
+      return list;
+    } catch (_) {
+      return _contacts;
+    }
+  }
+
+  /// Starts or opens a direct conversation with a database user and reloads active chats
+  Future<ConversationModel> startDirectChat(
+    String otherUserId, {
+    String? defaultTitle,
+  }) async {
+    final conv = await _repository.getOrCreateDirectConversation(
+      otherUserId,
+      defaultTitle: defaultTitle,
+    );
+    await loadConversations();
+    return conv;
   }
 
   Future<void> openConversation(
