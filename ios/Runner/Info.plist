@@ -55,6 +55,10 @@
 	<string>يحتاج تطبيق MTIES للإذن بحفظ الصور والتقارير والمخططات الهندسية في مكتبة الصور.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>يحتاج تطبيق MTIES للوصول إلى الميكروفون لتسجيل الملاحظات الصوتية الميدانية في المحادثات الهندسية.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>يحتاج تطبيق MTIES للوصول إلى الموقع الجغرافي لتحديد مواقع المشاريع والتقارير الميدانية والمواقع الإنشائية بدقة.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>يحتاج تطبيق MTIES للوصول إلى الموقع الجغرافي لتحديد مواقع المشاريع ومتابعة سير العمل في المواقع الإنشائية.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
