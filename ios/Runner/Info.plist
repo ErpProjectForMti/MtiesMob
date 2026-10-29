@@ -45,5 +45,20 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>يحتاج تطبيق MTIES للوصول إلى الكاميرا لالتقاط وتوثيق صور المشاريع والمهام والتقارير الميدانية والمحادثات الهندسية.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>يحتاج تطبيق MTIES للوصول إلى مكتبة الصور لإرفاق المخططات الهندسية والمستندات وصور المواقع الإنشائية.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>يحتاج تطبيق MTIES للإذن بحفظ الصور والتقارير والمخططات الهندسية في مكتبة الصور.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>يحتاج تطبيق MTIES للوصول إلى الميكروفون لتسجيل الملاحظات الصوتية الميدانية في المحادثات الهندسية.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+	</array>
 </dict>
 </plist>
