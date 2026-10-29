@@ -29,6 +29,16 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
     _fetchContacts();
   }
 
+
+  String _normalizeArabic(String text) {
+    var s = text.toLowerCase();
+    s = s.replaceAll(RegExp(r'[ً-ٰٟ]'), '');
+    s = s.replaceAll(RegExp(r'[أإآٱ]'), 'ا');
+    s = s.replaceAll('ى', 'ي');
+    s = s.replaceAll('ة', 'ه');
+    return s;
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -82,6 +92,10 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   }
 
   void _showNewChatModal(BuildContext context) {
+    final modalSearchController = TextEditingController();
+    List<ChatContactModel> filtered = List.from(_contacts);
+    String modalQuery = '';
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -92,9 +106,6 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            final modalSearchController = TextEditingController();
-            List<ChatContactModel> filtered = List.from(_contacts);
-
             return DraggableScrollableSheet(
               initialChildSize: 0.85,
               minChildSize: 0.5,
@@ -141,34 +152,46 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                         controller: modalSearchController,
                         onChanged: (val) {
                           setModalState(() {
-                            final q = val.trim().toLowerCase();
-                            final qDigits = q.replaceAll(RegExp(r'[\s\-]'), '');
-                            filtered = _contacts.where((u) {
-                              final nameMatch =
-                                  u.fullName.toLowerCase().contains(q);
-                              final phoneMatch = u.phoneNumber != null &&
-                                  u.phoneNumber!
-                                      .replaceAll(RegExp(r'[\s\-]'), '')
-                                      .contains(qDigits);
-                              final emailMatch =
-                                  u.email?.toLowerCase().contains(q) ?? false;
-                              final roleMatch =
-                                  u.displayRole.toLowerCase().contains(q);
-                              return nameMatch ||
-                                  phoneMatch ||
-                                  emailMatch ||
-                                  roleMatch;
-                            }).toList();
+                            modalQuery = val;
+                            final q = _normalizeArabic(val.trim());
+                            final qDigits = val.replaceAll(RegExp(r'[^\d]'), '');
+                            if (q.isEmpty) {
+                              filtered = List.from(_contacts);
+                            } else {
+                              filtered = _contacts.where((u) {
+                                final name = _normalizeArabic(u.fullName);
+                                final phone = (u.phoneNumber ?? '').replaceAll(RegExp(r'[^\d]'), '');
+                                final email = _normalizeArabic(u.email ?? '');
+                                final role = _normalizeArabic(u.displayRole);
+                                final nameMatch = name.contains(q);
+                                final roleMatch = role.contains(q);
+                                final emailMatch = email.contains(q);
+                                final phoneMatch = qDigits.isNotEmpty && phone.contains(qDigits);
+                                return nameMatch || roleMatch || emailMatch || phoneMatch;
+                              }).toList();
+                            }
                           });
                         },
                         decoration: InputDecoration(
-                          hintText: 'ابحث بالاسم أو رقم الموبايل...',
+                          hintText: 'ابحث بالاسم، الوظيفة، أو رقم الموبايل...',
                           hintStyle: GoogleFonts.cairo(
                             fontSize: 13,
                             color: AppColors.textMuted,
                           ),
                           prefixIcon: const Icon(Icons.search,
                               color: AppColors.primary),
+                          suffixIcon: modalQuery.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                  onPressed: () {
+                                    modalSearchController.clear();
+                                    setModalState(() {
+                                      modalQuery = '';
+                                      filtered = List.from(_contacts);
+                                    });
+                                  },
+                                )
+                              : null,
                           filled: true,
                           fillColor: AppColors.card,
                           border: OutlineInputBorder(
@@ -217,7 +240,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
           },
         );
       },
-    );
+    ).whenComplete(() {
+      modalSearchController.dispose();
+    });
   }
 
   @override
@@ -261,7 +286,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                   controller: _searchController,
                   onChanged: (val) {
                     setState(() {
-                      _searchQuery = val.trim();
+                      _searchQuery = val;
                     });
                   },
                   decoration: InputDecoration(
@@ -484,24 +509,25 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   }
 
   Widget _buildSearchResults(List<ConversationModel> conversations) {
-    final q = _searchQuery.toLowerCase();
-    final qDigits = q.replaceAll(RegExp(r'[\s\-]'), '');
+    final q = _normalizeArabic(_searchQuery.trim());
+    final qDigits = _searchQuery.replaceAll(RegExp(r'[^\d]'), '');
 
     final matchedConvs = conversations.where((c) {
-      final titleMatch = c.title.toLowerCase().contains(q);
-      final msgMatch = c.lastMessageText?.toLowerCase().contains(q) ?? false;
-      final projMatch = c.projectName?.toLowerCase().contains(q) ?? false;
+      final titleMatch = _normalizeArabic(c.title).contains(q);
+      final msgMatch = _normalizeArabic(c.lastMessageText ?? '').contains(q);
+      final projMatch = _normalizeArabic(c.projectName ?? '').contains(q);
       return titleMatch || msgMatch || projMatch;
     }).toList();
 
     final matchedUsers = _contacts.where((u) {
-      final nameMatch = u.fullName.toLowerCase().contains(q);
-      final phoneMatch = u.phoneNumber != null &&
-          u.phoneNumber!
-              .replaceAll(RegExp(r'[\s\-]'), '')
-              .contains(qDigits);
-      final emailMatch = u.email?.toLowerCase().contains(q) ?? false;
-      final roleMatch = u.displayRole.toLowerCase().contains(q);
+      final name = _normalizeArabic(u.fullName);
+      final phone = (u.phoneNumber ?? '').replaceAll(RegExp(r'[^\d]'), '');
+      final email = _normalizeArabic(u.email ?? '');
+      final role = _normalizeArabic(u.displayRole);
+      final nameMatch = name.contains(q);
+      final phoneMatch = qDigits.isNotEmpty && phone.contains(qDigits);
+      final emailMatch = email.contains(q);
+      final roleMatch = role.contains(q);
       return nameMatch || phoneMatch || emailMatch || roleMatch;
     }).toList();
 
