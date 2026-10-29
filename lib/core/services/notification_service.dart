@@ -12,6 +12,7 @@ import '../../features/chat/presentation/chat_room_screen.dart';
 import '../../firebase_options.dart';
 import '../constants/api_constants.dart';
 import '../network/dio_client.dart';
+import '../storage/storage_service.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -337,6 +338,13 @@ class NotificationService {
         return;
       }
 
+      // Defer registration if user is not authenticated yet
+      final accessToken = await StorageService().getAccessToken();
+      if (accessToken == null || accessToken.isEmpty) {
+        debugPrint('Device token obtained, but user not logged in yet. Registration deferred until login.');
+        return;
+      }
+
       String platformName = 'Android';
       if (kIsWeb) {
         platformName = 'Web';
@@ -367,6 +375,9 @@ class NotificationService {
     try {
       final token = _fcmToken;
       if (token == null || token.isEmpty) return;
+
+      final accessToken = await StorageService().getAccessToken();
+      if (accessToken == null || accessToken.isEmpty) return;
 
       final dio = DioClient().dio;
       await dio.delete('${ApiConstants.notificationDevices}/$token');
