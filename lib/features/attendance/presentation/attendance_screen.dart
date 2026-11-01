@@ -169,15 +169,15 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           tabs: const [
             Tab(
               icon: Icon(Icons.fingerprint_rounded, size: 20),
-              text: 'التحضير السريع (No GPS)',
+              text: 'تسجيل الحضور اللحظي',
             ),
             Tab(
               icon: Icon(Icons.send_and_archive_rounded, size: 20),
-              text: 'كشف الحضور اليومي وإرساله',
+              text: 'كشف الحضور اليومي للموقع',
             ),
             Tab(
               icon: Icon(Icons.calendar_month_rounded, size: 20),
-              text: 'دورة الشيت الشهري (إغلاق 24/25)',
+              text: 'دورة الحضور الشهرية (24/25)',
             ),
           ],
         ),
@@ -266,12 +266,15 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     size: 20,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    isCheckedIn ? 'أنت مسجل حضورك الآن (دوام نشط)' : 'لم يتم تسجيل الحضور اليوم بعد',
-                    style: GoogleFonts.cairo(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: isCheckedIn ? AppColors.emerald : AppColors.primary,
+                  Flexible(
+                    child: Text(
+                      isCheckedIn ? 'أنت مسجل حضورك الآن (دوام نشط)' : 'لم يتم تسجيل الحضور اليوم بعد',
+                      style: GoogleFonts.cairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: isCheckedIn ? AppColors.emerald : AppColors.primary,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -294,7 +297,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ),
               const SizedBox(height: 16),
 
-              // Punch Button (One-Click - No GPS)
+              // Punch Button
               SizedBox(
                 width: double.infinity,
                 height: 52,
@@ -310,7 +313,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     size: 22,
                   ),
                   label: Text(
-                    isCheckedIn ? 'تسجيل انصراف فوري (Check-Out)' : 'تسجيل حضور سريع بنقرة واحدة (Check-In)',
+                    isCheckedIn ? 'تسجيل الانصراف وإنهاء الدوام' : 'تسجيل الحضور وبدء الدوام',
                     style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                   onPressed: () => _handleQuickPunch(isCheckedIn, projects),
@@ -320,11 +323,14 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.location_off_rounded, size: 13, color: AppColors.teal),
+                  const Icon(Icons.verified_user_rounded, size: 14, color: AppColors.teal),
                   const SizedBox(width: 4),
-                  Text(
-                    'التحضير مباشر بدون أي اشتراط للموقع الجغرافي (No GPS)',
-                    style: GoogleFonts.cairo(fontSize: 11, color: AppColors.teal),
+                  Flexible(
+                    child: Text(
+                      'تسجيل مباشر وفوري لمهندسي المواقع الميدانية',
+                      style: GoogleFonts.cairo(fontSize: 11, color: AppColors.teal),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -337,10 +343,15 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'سجل الحضور والانصراف الأخير (${records.length}):',
-              style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                'سجل الحضور والانصراف الأخير (${records.length}):',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
             ),
+            const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
@@ -392,7 +403,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             children: [
               const Icon(Icons.logout_rounded, color: AppColors.rose),
               const SizedBox(width: 8),
-              Text('تسجيل انصراف الموقع', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
+              Expanded(
+                child: Text(
+                  'تسجيل انصراف الموقع الميداني',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
           content: Column(
@@ -453,7 +470,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 children: [
                   const Icon(Icons.login_rounded, color: AppColors.emerald),
                   const SizedBox(width: 8),
-                  Text('تسجيل حضور سريع', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
+                  Expanded(
+                    child: Text(
+                      'تسجيل حضور الموقع الميداني',
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
               ),
               content: Column(
@@ -619,9 +642,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 children: [
                   const Icon(Icons.send_and_archive_rounded, color: AppColors.primary, size: 20),
                   const SizedBox(width: 8),
-                  Text(
-                    'تسجيل الحضور اليومي بيومه وإرساله للمسؤول',
-                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
+                  Expanded(
+                    child: Text(
+                      'تسجيل كشف الحضور اليومي وإرساله فوراً للمسؤول',
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -722,9 +749,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'أعضاء الفريق والمهندسين المسجلين (${_dailyEntries.length}):',
-              style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                'فريق العمل والمهندسين المسجلين (${_dailyEntries.length}):',
+                style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             TextButton.icon(
               icon: const Icon(Icons.person_add_rounded, size: 16),
@@ -854,7 +885,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('ساعات العمل:', style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted)),
+                        Flexible(
+                          child: Text(
+                            'ساعات العمل:',
+                            style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                         Row(
                           children: [
                             InkWell(
@@ -892,7 +929,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('إضافي (Overtime):', style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted)),
+                        Flexible(
+                          child: Text(
+                            'ساعات إضافي:',
+                            style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                         Row(
                           children: [
                             InkWell(
@@ -923,8 +966,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             const SizedBox(height: 8),
 
             // Notes field for worker
-            TextField(
-              controller: TextEditingController(text: item.notes),
+            TextFormField(
+              initialValue: item.notes,
               onChanged: (val) => item.notes = val,
               decoration: InputDecoration(
                 hintText: 'ملاحظات المهمة أو سبب الإجازة/التأخير...',
@@ -1153,7 +1196,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       statusLabel = 'معتمد للمرتبات';
     } else if (sheet.isClosed) {
       statusColor = AppColors.secondary;
-      statusLabel = 'مغلق ومُرسل للـ HR';
+      statusLabel = 'مغلق ومُرسل للاعتماد';
     } else {
       statusColor = AppColors.primary;
       statusLabel = 'دورة مفتوحة جارية';
@@ -1207,7 +1250,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    'يوم الإغلاق (Cutoff): يوم ${sheet.cutoffDay}',
+                    'يوم الإغلاق المالي: ${sheet.cutoffDay} من الشهر',
                     style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
                   ),
                 ),
@@ -1251,7 +1294,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       ),
                       icon: const Icon(Icons.lock_clock_rounded, size: 16),
                       label: Text(
-                        'إغلاق الدورة والإرسال للـ HR',
+                        'إغلاق واعتماد الدورة',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 11),
                       ),
                       onPressed: () => _showCloseAndSubmitDialog(sheet),
@@ -1324,7 +1369,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               children: [
                 const Icon(Icons.add_chart_rounded, color: AppColors.primary),
                 const SizedBox(width: 8),
-                Text('فتح كشف دورة شهري جديد', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15)),
+                Expanded(
+                  child: Text(
+                    'فتح دورة كشف شهري جديد',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
             content: Column(
@@ -1463,7 +1514,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               children: [
                 const Icon(Icons.lock_clock_rounded, color: AppColors.primary),
                 const SizedBox(width: 8),
-                Text('إغلاق الدورة والإرسال للـ HR', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15)),
+                Expanded(
+                  child: Text(
+                    'إغلاق الدورة والاعتماد المالي',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
             content: Column(

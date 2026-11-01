@@ -43,3 +43,4 @@ class AttendanceError extends AttendanceState {
   final String message;
   AttendanceError(this.message);
 }
+

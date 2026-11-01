@@ -312,10 +312,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       children: [
                                         const Icon(Icons.fingerprint_rounded, size: 18, color: AppColors.emerald),
                                         const SizedBox(width: 8),
-                                        Text(
-                                          'منظومة الحضور والدوام (التحضير السريع، الشيت اليومي، ودورة 24/25)',
-                                          style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                                        Expanded(
+                                          child: Text(
+                                            'سجل الحضور والدوام الميداني (دورة 24/25 والكشف اليومي)',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.bold,
+                                              color: AppColors.emerald,
+                                            ),
+                                          ),
                                         ),
+                                        const SizedBox(width: 4),
+                                        const Icon(Icons.arrow_forward_ios_rounded, size: 11, color: AppColors.emerald),
                                       ],
                                     ),
                                   ),
@@ -419,12 +430,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'توجيهات ورسائل الشات الفوري',
-                          style: GoogleFonts.cairo(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                        Expanded(
+                          child: Text(
+                            'توجيهات ورسائل الشات الفوري',
+                            style: GoogleFonts.cairo(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         TextButton.icon(

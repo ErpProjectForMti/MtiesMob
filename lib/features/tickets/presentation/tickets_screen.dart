@@ -242,7 +242,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                     Row(
                       children: [
                         _buildPriorityChip(
-                          label: 'عاجل (Urgent)',
+                          label: 'عاجل وطارئ',
                           value: 'Urgent',
                           selected: priority == 'Urgent',
                           color: AppColors.rose,
@@ -250,7 +250,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                         ),
                         const SizedBox(width: 8),
                         _buildPriorityChip(
-                          label: 'مرتفع (High)',
+                          label: 'أولوية عالية',
                           value: 'High',
                           selected: priority == 'High',
                           color: AppColors.primary,
@@ -258,7 +258,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                         ),
                         const SizedBox(width: 8),
                         _buildPriorityChip(
-                          label: 'متوسط (Medium)',
+                          label: 'أولوية عادية',
                           value: 'Medium',
                           selected: priority == 'Medium',
                           color: AppColors.secondary,
@@ -440,6 +440,8 @@ class _TicketsScreenState extends State<TicketsScreen>
           child: Center(
             child: Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.cairo(
                 fontSize: 11,
                 fontWeight: selected ? FontWeight.bold : FontWeight.normal,
