@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../home/presentation/main_navigation_screen.dart';
 
 class SitesOperationsScreen extends StatefulWidget {
   const SitesOperationsScreen({super.key});
@@ -61,15 +62,22 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            const Icon(Icons.location_city_rounded, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Text(
-              'إدارة المواقع الميدانية والعمليات',
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-            ),
-          ],
+        leading: IconButton(
+          tooltip: 'العودة للرئيسية',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              MainNavigationScreen.onSwitchTab?.call(0);
+            }
+          },
+        ),
+        title: Text(
+          'المواقع والعمليات الميدانية',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         actions: [
           IconButton(
@@ -80,13 +88,15 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
         ],
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textMuted,
           indicatorColor: AppColors.primary,
-          labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
           tabs: const [
-            Tab(icon: Icon(Icons.pin_drop_outlined), text: 'دليل المواقع الميدانية'),
-            Tab(icon: Icon(Icons.engineering_outlined), text: 'العمليات وسجل الصب'),
+            Tab(icon: Icon(Icons.pin_drop_outlined, size: 20), text: 'دليل المواقع الميدانية'),
+            Tab(icon: Icon(Icons.engineering_outlined, size: 20), text: 'العمليات وسجل الصب'),
           ],
         ),
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../home/presentation/main_navigation_screen.dart';
 import '../../../core/utils/date_helper.dart';
 import '../../daily_reports/data/daily_report_model.dart';
 import '../../daily_reports/logic/daily_reports_cubit.dart';
@@ -276,9 +277,22 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'العودة للرئيسية',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              MainNavigationScreen.onSwitchTab?.call(0);
+            }
+          },
+        ),
         title: Text(
           'مركز الاعتمادات والموافقات',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         actions: [
           IconButton(

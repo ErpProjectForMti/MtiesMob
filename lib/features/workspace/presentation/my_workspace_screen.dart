@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../home/presentation/main_navigation_screen.dart';
 import '../../../core/utils/date_helper.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../daily_reports/data/daily_report_model.dart';
@@ -44,15 +45,22 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            const Icon(Icons.person_pin_circle_rounded, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Text(
-              'مساحة عملي الميدانية',
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-            ),
-          ],
+        leading: IconButton(
+          tooltip: 'العودة للرئيسية',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              MainNavigationScreen.onSwitchTab?.call(0);
+            }
+          },
+        ),
+        title: Text(
+          'مساحة عملي الميدانية',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         bottom: TabBar(
           controller: _tabController,

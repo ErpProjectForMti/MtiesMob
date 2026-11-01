@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../home/presentation/main_navigation_screen.dart';
 
 class AccountingScreen extends StatefulWidget {
   const AccountingScreen({super.key});
@@ -29,26 +30,35 @@ class _AccountingScreenState extends State<AccountingScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            const Icon(Icons.account_balance_rounded, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Text(
-              'الإدارة المالية والحسابات ومستخلصات المشاريع',
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-            ),
-          ],
+        leading: IconButton(
+          tooltip: 'العودة للرئيسية',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              MainNavigationScreen.onSwitchTab?.call(0);
+            }
+          },
+        ),
+        title: Text(
+          'الإدارة المالية والمستخلصات',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textMuted,
           indicatorColor: AppColors.primary,
-          labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
           tabs: const [
-            Tab(icon: Icon(Icons.receipt_long_outlined), text: 'المستخلصات والفواتير'),
-            Tab(icon: Icon(Icons.request_quote_outlined), text: 'العروض الفنية والمالية'),
-            Tab(icon: Icon(Icons.trending_up_rounded), text: 'التدفقات النقدية والمصروفات'),
+            Tab(icon: Icon(Icons.receipt_long_outlined, size: 20), text: 'المستخلصات والفواتير'),
+            Tab(icon: Icon(Icons.request_quote_outlined, size: 20), text: 'العروض الفنية والمالية'),
+            Tab(icon: Icon(Icons.trending_up_rounded, size: 20), text: 'التدفقات النقدية والمصروفات'),
           ],
         ),
       ),

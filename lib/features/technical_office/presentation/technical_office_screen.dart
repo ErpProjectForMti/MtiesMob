@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../home/presentation/main_navigation_screen.dart';
 
 class TechnicalOfficeScreen extends StatefulWidget {
   const TechnicalOfficeScreen({super.key});
@@ -52,26 +53,42 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            const Icon(Icons.architecture_rounded, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Text(
-              'المكتب الفني والمخططات الهندسية (CAD)',
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-            ),
-          ],
+        leading: IconButton(
+          tooltip: 'العودة للرئيسية',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              MainNavigationScreen.onSwitchTab?.call(0);
+            }
+          },
         ),
+        title: Text(
+          'المكتب الفني والـ CAD',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'تحديث المخططات',
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: _loadDrawings,
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textMuted,
           indicatorColor: AppColors.primary,
-          labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
           tabs: const [
-            Tab(icon: Icon(Icons.layers_outlined), text: 'المخططات الهندسية'),
-            Tab(icon: Icon(Icons.description_outlined), text: 'المواصفات الفنية DataSheets'),
-            Tab(icon: Icon(Icons.calculate_outlined), text: 'جداول الكميات BOQ'),
+            Tab(icon: Icon(Icons.layers_outlined, size: 20), text: 'المخططات الهندسية'),
+            Tab(icon: Icon(Icons.description_outlined, size: 20), text: 'المواصفات الفنية'),
+            Tab(icon: Icon(Icons.calculate_outlined, size: 20), text: 'جداول الكميات BOQ'),
           ],
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../home/presentation/main_navigation_screen.dart';
 
 class OrganizationScreen extends StatefulWidget {
   const OrganizationScreen({super.key});
@@ -29,26 +30,35 @@ class _OrganizationScreenState extends State<OrganizationScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            const Icon(Icons.corporate_fare_rounded, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Text(
-              'الهيكل التنظيمي وفرق العمل ومصفوفة RACI',
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-            ),
-          ],
+        leading: IconButton(
+          tooltip: 'العودة للرئيسية',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              MainNavigationScreen.onSwitchTab?.call(0);
+            }
+          },
+        ),
+        title: Text(
+          'الهيكل التنظيمي و RACI',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textMuted,
           indicatorColor: AppColors.primary,
-          labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
           tabs: const [
-            Tab(icon: Icon(Icons.account_tree_outlined), text: 'الهيكل الإداري والأقسام'),
-            Tab(icon: Icon(Icons.grid_view_rounded), text: 'مصفوفة RACI الهندسية'),
-            Tab(icon: Icon(Icons.groups_outlined), text: 'توزيع فرق العمل والضغط'),
+            Tab(icon: Icon(Icons.account_tree_outlined, size: 20), text: 'الهيكل الإداري والأقسام'),
+            Tab(icon: Icon(Icons.grid_view_rounded, size: 20), text: 'مصفوفة RACI الهندسية'),
+            Tab(icon: Icon(Icons.groups_outlined, size: 20), text: 'توزيع فرق العمل والضغط'),
           ],
         ),
       ),
