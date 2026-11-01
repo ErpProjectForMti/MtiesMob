@@ -8,7 +8,11 @@ class StorageService {
   factory StorageService() => _instance;
   StorageService._internal();
 
-  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage(
+    aOptions: AndroidOptions(
+      resetOnError: true,
+    ),
+  );
   SharedPreferences? _prefs;
 
   Future<void> init() async {
