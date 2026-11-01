@@ -353,14 +353,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         const SizedBox(width: 8),
                         _buildQuickActionTile(
                           icon: Icons.assignment_rounded,
-                          label: 'مهام كانبان',
+                          label: 'متابعة المهام',
                           color: AppColors.secondary,
                           onTap: () => _switchTab(6), // Tasks
                         ),
                         const SizedBox(width: 8),
                         _buildQuickActionTile(
                           icon: Icons.layers_rounded,
-                          label: 'مخططات CAD',
+                          label: 'اللوحات الهندسية',
                           color: AppColors.purple,
                           onTap: () => _switchTab(7), // Technical Office
                         ),

@@ -154,7 +154,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             onPressed: () => context.read<AttendanceCubit>().loadAllData(),
           ),
           IconButton(
-            tooltip: 'تصدير كشف Excel (UTF-8 BOM)',
+            tooltip: 'تصدير كشف الحضور لبرنامج Excel',
             icon: const Icon(Icons.file_download_outlined, color: AppColors.emerald),
             onPressed: _showExportDialog,
           ),
@@ -1127,7 +1127,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'نظام دورة الشيت الشهري (Cutoff 24 / 25)',
+                            'دورة كشف الحضور الشهرية (إغلاق يوم 24 أو 25)',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
@@ -1438,7 +1438,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   children: [
                     Expanded(
                       child: Text(
-                        'يوم الإغلاق المالي للدورة (Cutoff Day):',
+                        'يوم إغلاق كشف الشهر (24 أو 25):',
                         style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1660,7 +1660,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'تصدير كشف Excel (UTF-8 with BOM): $title',
+                    'تصدير كشف الحضور لبرنامج Excel: $title',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14),
@@ -1672,7 +1672,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ),
             const SizedBox(height: 6),
             Text(
-              'الملف مزود بترميز UTF-8 BOM لضمان فتح النصوص والأسماء العربية بدقة داخل برامج Microsoft Excel بدون أي تشويه.',
+              'الملف مصمم لضمان فتح الأسماء والنصوص العربية بوضوح تام داخل برنامج Microsoft Excel بدون أي تشويه في الحروف.',
               style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 12),
@@ -1700,7 +1700,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               icon: const Icon(Icons.file_download_rounded),
-              label: Text('تصدير وحفظ ملف الكشف CSV للمرتبات', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              label: Text('تصدير وحفظ كشف الحضور لبرنامج Excel', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
               onPressed: () {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(

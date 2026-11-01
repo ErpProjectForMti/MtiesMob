@@ -103,7 +103,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     // 1. لوحات القيادة ومساحة العمل
     _NavItem(
       0,
-      'الرئيسية (Dashboard)',
+      'الرئيسية',
       Icons.dashboard_rounded,
       'لوحات القيادة ومساحة العمل',
     ),
@@ -181,7 +181,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     // 3. الشؤون الهندسية واللوجستية
     _NavItem(
       7,
-      'المكتب الفني والـ CAD',
+      'المكتب الفني والمخططات',
       Icons.architecture_rounded,
       'الشؤون الهندسية واللوجستية',
       allowedRoles: [
@@ -195,7 +195,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     ),
     _NavItem(
       8,
-      'المستندات السحابية B2',
+      'المستندات والملفات السحابية',
       Icons.folder_special_rounded,
       'الشؤون الهندسية واللوجستية',
     ),
@@ -233,7 +233,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     ),
     _NavItem(
       15,
-      'التقارير والتحليلات (BI)',
+      'تقارير وتحليلات المشروعات',
       Icons.analytics_rounded,
       'الإدارة المالية والتحليلات',
       allowedRoles: [
@@ -263,7 +263,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     ),
     _NavItem(
       13,
-      'الهيكل التنظيمي و RACI',
+      'الهيكل التنظيمي ومصفوفة المسؤوليات',
       Icons.corporate_fare_rounded,
       'الاتصال والتنظيم الإداري',
       allowedRoles: [
@@ -859,7 +859,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.chat_bubble_outline),
             activeIcon: Icon(Icons.chat_bubble),
-            label: 'الشات',
+            label: 'المحادثات',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.grid_view_outlined),
@@ -936,7 +936,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  _isSignalRConnected ? 'متصل لحظياً (Live SignalR)' : 'جاري الاتصال...',
+                  _isSignalRConnected ? 'متصل بالشبكة المباشرة' : 'جاري الاتصال...',
                   style: GoogleFonts.cairo(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,

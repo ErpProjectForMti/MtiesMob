@@ -106,7 +106,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           },
         ),
         title: Text(
-          'المكتب الفني ومخططات الـ CAD',
+          'المكتب الفني واللوحات الهندسية',
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -128,8 +128,8 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
           tabs: const [
             Tab(icon: Icon(Icons.layers_outlined, size: 20), text: 'المخططات التنفيذية'),
-            Tab(icon: Icon(Icons.verified_outlined, size: 20), text: 'المواصفات DataSheets'),
-            Tab(icon: Icon(Icons.calculate_outlined, size: 20), text: 'جداول الكميات BOQ'),
+            Tab(icon: Icon(Icons.verified_outlined, size: 20), text: 'المواصفات الفنية للمعدات'),
+            Tab(icon: Icon(Icons.calculate_outlined, size: 20), text: 'جداول حصر الكميات والمقايسات'),
           ],
         ),
       ),
@@ -342,7 +342,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         ),
                         icon: const Icon(Icons.remove_red_eye_outlined, size: 15),
                         label: Text(
-                          'معاينة CAD',
+                          'عرض اللوحة الهندسية',
                           style: GoogleFonts.cairo(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
