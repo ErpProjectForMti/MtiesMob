@@ -49,6 +49,22 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  Future<void> loginWithBiometrics() async {
+    emit(AuthLoading());
+    try {
+      final user = await _authRepository.loginWithBiometrics();
+      if (user != null) {
+        emit(Authenticated(user));
+        _onAuthenticated();
+      } else {
+        // User cancelled or dismissed prompt - stay unauthenticated without error banner
+        emit(Unauthenticated());
+      }
+    } catch (e) {
+      emit(AuthError(e.toString().replaceAll('Exception: ', '')));
+    }
+  }
+
   void _onAuthenticated() {
     _signalRService.connect();
     _syncService.syncDelta();

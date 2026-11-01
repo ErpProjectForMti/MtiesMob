@@ -29,6 +29,7 @@ import '../../technical_office/presentation/technical_office_screen.dart';
 import '../../workspace/presentation/my_workspace_screen.dart';
 import '../../attendance/presentation/attendance_screen.dart';
 import '../../tickets/presentation/tickets_screen.dart';
+import '../../auth/presentation/security_settings_dialog.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -68,6 +69,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       NotificationService().checkPendingNotification();
       context.read<NotificationsCubit>().loadNotifications();
       context.read<ChatCubit>().loadConversations();
+      final currentUser = context.read<AuthCubit>().currentUser;
+      if (currentUser != null) {
+        showBiometricEnrollmentPromptIfNeeded(context, currentUser);
+      }
     });
   }
 
@@ -1039,6 +1044,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             const SizedBox(width: 8),
           ],
 
+          // Security & Biometric Devices Button
+          IconButton(
+            tooltip: 'الأمان وتسجيل الدخول الحيوي',
+            icon: const Icon(Icons.shield_outlined, color: AppColors.primary, size: 20),
+            onPressed: () {
+              final u = context.read<AuthCubit>().currentUser;
+              if (u != null) {
+                SecuritySettingsDialog.show(context, u);
+              }
+            },
+          ),
           // Logout Button
           IconButton(
             tooltip: 'تسجيل الخروج',

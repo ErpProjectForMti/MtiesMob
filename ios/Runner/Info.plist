@@ -59,6 +59,8 @@
 	<string>يحتاج تطبيق MTIES للوصول إلى الموقع الجغرافي لتحديد مواقع المشاريع والتقارير الميدانية والمواقع الإنشائية بدقة.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>يحتاج تطبيق MTIES للوصول إلى الموقع الجغرافي لتحديد مواقع المشاريع ومتابعة سير العمل في المواقع الإنشائية.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>يحتاج تطبيق MTIES لتسجيل الدخول السريع والآمن باستخدام بصمة الوجه Face ID أو بصمة الإصبع.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

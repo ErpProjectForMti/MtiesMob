@@ -10,10 +10,19 @@ class ApiConstants {
   static const String me = '/api/Auth/me';
   static const String users = '/api/Users';
 
-  // WhatsApp OTP Password Reset (Authevo)
+  // WhatsApp OTP Password Reset (Authevo / Akedly Shield)
   static const String forgotPasswordSendOtp = '/api/auth/forgot-password-otp';
   static const String verifyOtp = '/api/auth/verify-otp';
   static const String resetPasswordOtp = '/api/auth/reset-password-otp';
+
+  // Biometric Authentication Endpoints
+  static const String biometricChallenge = '/api/auth/biometric/challenge';
+  static const String biometricRegister = '/api/auth/biometric/register';
+  static const String biometricLogin = '/api/auth/biometric/login';
+  static const String biometricDisable = '/api/auth/biometric/disable';
+  static const String biometricEnable = '/api/auth/biometric/enable';
+  static const String biometricDevices = '/api/auth/devices';
+  static String biometricDeviceRevoke(String deviceId) => '/api/auth/devices/$deviceId';
 
   // Dashboard Endpoints
   static const String engineerDashboard = '/api/dashboard/engineer';

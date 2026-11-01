@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_assets.dart';
+import '../../../core/storage/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../logic/auth_cubit.dart';
 import '../logic/auth_state.dart';
+import '../services/biometric_auth_service.dart';
 import 'forgot_password_otp_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -18,6 +20,34 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+
+  bool _canUseBiometrics = false;
+  String _biometricLabel = 'بصمة الإصبع / Face ID';
+  IconData _biometricIcon = Icons.fingerprint_rounded;
+  String? _biometricUserName;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkBiometricAvailability();
+  }
+
+  Future<void> _checkBiometricAvailability() async {
+    final canUse = await BiometricAuthService().canShowBiometricLogin();
+    if (canUse && mounted) {
+      final label = await BiometricAuthService().getBiometricLabel();
+      final icon = await BiometricAuthService().getBiometricIcon();
+      final user = await StorageService().getBiometricUserName();
+      if (mounted) {
+        setState(() {
+          _canUseBiometrics = true;
+          _biometricLabel = label;
+          _biometricIcon = icon;
+          _biometricUserName = user;
+        });
+      }
+    }
+  }
 
   void _fillCredentials(String email, String password) {
     setState(() {
@@ -333,6 +363,75 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                               ),
                             ),
+
+                            // Biometric Login Button (Appears only when hardware supported, enrolled, and credentials exist)
+                            if (_canUseBiometrics) ...[
+                              const SizedBox(height: 16),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Divider(
+                                      color: AppColors.cardBorder.withValues(alpha: 0.8),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                                    child: Text(
+                                      'أو الدخول السريع',
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 11,
+                                        color: AppColors.textMuted,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Divider(
+                                      color: AppColors.cardBorder.withValues(alpha: 0.8),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              SizedBox(
+                                height: 52,
+                                child: OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppColors.primary,
+                                    backgroundColor: AppColors.primary.withValues(alpha: 0.08),
+                                    side: const BorderSide(color: AppColors.primary, width: 1.5),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  icon: Icon(_biometricIcon, size: 24, color: AppColors.primary),
+                                  label: Text(
+                                    '🔐 تسجيل الدخول بـ $_biometricLabel',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  onPressed: isLoading
+                                      ? null
+                                      : () => context
+                                          .read<AuthCubit>()
+                                          .loginWithBiometrics(),
+                                ),
+                              ),
+                              if (_biometricUserName != null &&
+                                  _biometricUserName!.isNotEmpty) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  'الجهاز مسجل لحساب: $_biometricUserName',
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 11,
+                                    color: AppColors.emerald,
+                                  ),
+                                ),
+                              ],
+                            ],
                             const SizedBox(height: 18),
 
                             // Secure Footnote

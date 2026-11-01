@@ -2,11 +2,13 @@ import 'package:dio/dio.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/storage/storage_service.dart';
+import '../services/biometric_auth_service.dart';
 import 'user_model.dart';
 
 class AuthRepository {
   final DioClient _dioClient = DioClient();
   final StorageService _storage = StorageService();
+  final BiometricAuthService _biometricAuthService = BiometricAuthService();
 
   Future<UserModel> login({
     required String email,
@@ -59,6 +61,10 @@ class AuthRepository {
     }
   }
 
+  Future<UserModel?> loginWithBiometrics() async {
+    return await _biometricAuthService.loginWithBiometrics();
+  }
+
   Future<UserModel?> checkAuth() async {
     final token = await _storage.getAccessToken();
     if (token == null || token.isEmpty) return null;
@@ -80,6 +86,7 @@ class AuthRepository {
         );
       }
     } catch (_) {}
-    await _storage.clearAll();
+    // Preserves biometric enrollment so the user can easily log in next time with fingerprint/Face ID
+    await _storage.clearSessionKeepBiometrics();
   }
 }
