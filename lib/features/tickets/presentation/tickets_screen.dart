@@ -5,6 +5,7 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/services/media_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 
 class TicketsScreen extends StatefulWidget {
@@ -234,9 +235,15 @@ class _TicketsScreenState extends State<TicketsScreen>
                     const SizedBox(height: 16),
 
                     // Priority selector chips
-                    Text(
-                      'درجة الأهمية والأولوية:',
-                      style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                    Row(
+                      children: [
+                        Text(
+                          'درجة الأهمية والأولوية:',
+                          style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                        ),
+                        const SizedBox(width: 4),
+                        const HelpIconButton(topicId: 'tickets_priority', size: 15),
+                      ],
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -481,6 +488,7 @@ class _TicketsScreenState extends State<TicketsScreen>
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
+          const HelpAppBarAction(topicId: 'tickets_overview'),
           IconButton(
             tooltip: 'تحديث التذاكر',
             icon: const Icon(Icons.refresh_rounded),

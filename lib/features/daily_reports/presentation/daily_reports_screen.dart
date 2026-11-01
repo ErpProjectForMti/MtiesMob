@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../data/daily_report_model.dart';
 import '../logic/daily_reports_cubit.dart';
 import 'create_report_screen.dart';
@@ -30,6 +31,9 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
           'التقارير اليومية للمواقع',
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
         ),
+        actions: const [
+          HelpAppBarAction(topicId: 'reports_overview'),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'daily_reports_create_fab',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 
 class MaterialsAssetsScreen extends StatefulWidget {
@@ -47,6 +48,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
+        actions: const [
+          HelpAppBarAction(topicId: 'materials_overview'),
+        ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,

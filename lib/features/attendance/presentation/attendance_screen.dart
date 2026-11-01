@@ -6,6 +6,7 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_helper.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 import '../../projects/data/project_model.dart';
 import '../../projects/logic/projects_cubit.dart';
@@ -146,6 +147,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
+          const HelpAppBarAction(topicId: 'attendance_overview'),
           IconButton(
             tooltip: 'تحديث السجلات',
             icon: const Icon(Icons.refresh_rounded),
@@ -277,6 +279,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 6),
+                  const HelpIconButton(topicId: 'attendance_punch', size: 16),
                 ],
               ),
               const SizedBox(height: 12),
@@ -650,6 +654,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 4),
+                  const HelpIconButton(topicId: 'attendance_daily_dispatch', size: 16),
                 ],
               ),
               const SizedBox(height: 4),
@@ -1169,9 +1175,19 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         ),
         const SizedBox(height: 16),
 
-        Text(
-          'كشوفات ودورات الشيت المسجلة (${sheets.length}):',
-          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                'كشوفات ودورات الشيت المسجلة (${sheets.length}):',
+                style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const HelpIconButton(topicId: 'attendance_monthly_cycle', size: 16),
+          ],
         ),
         const SizedBox(height: 10),
 
@@ -1418,7 +1434,18 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ),
                 const SizedBox(height: 14),
 
-                Text('يوم الإغلاق المالي للدورة (Cutoff Day):', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'يوم الإغلاق المالي للدورة (Cutoff Day):',
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const HelpIconButton(topicId: 'attendance_cutoff', size: 16),
+                  ],
+                ),
                 const SizedBox(height: 6),
                 Row(
                   children: [
@@ -1624,6 +1651,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                 ),
+                const SizedBox(width: 4),
+                const HelpIconButton(topicId: 'attendance_export', size: 16),
               ],
             ),
             const SizedBox(height: 6),

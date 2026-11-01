@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 import '../logic/dashboard_cubit.dart';
@@ -114,6 +115,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
         actions: [
+          const HelpAppBarAction(topicId: 'dashboard_overview'),
           IconButton(
             tooltip: 'مركز الإشعارات',
             icon: const Icon(Icons.notifications_outlined),

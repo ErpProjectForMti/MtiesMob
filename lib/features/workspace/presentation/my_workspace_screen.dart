@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../home/presentation/main_navigation_screen.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import 'dart:async';
@@ -310,6 +311,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
+        actions: const [
+          HelpAppBarAction(topicId: 'workspace_overview'),
+        ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,

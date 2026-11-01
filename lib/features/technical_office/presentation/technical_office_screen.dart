@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 
 class TechnicalOfficeScreen extends StatefulWidget {
@@ -71,6 +72,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
+          const HelpAppBarAction(topicId: 'cad_overview'),
           IconButton(
             tooltip: 'تحديث المخططات',
             icon: const Icon(Icons.refresh_rounded),

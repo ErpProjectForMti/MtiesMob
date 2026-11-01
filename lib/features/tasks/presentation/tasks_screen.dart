@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../data/task_model.dart';
 import '../logic/tasks_cubit.dart';
 import 'widgets/update_task_dialog.dart';
@@ -45,6 +46,9 @@ class _TasksScreenState extends State<TasksScreen> {
           'المهام والتكليفات الميدانية',
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
         ),
+        actions: const [
+          HelpAppBarAction(topicId: 'tasks_overview'),
+        ],
       ),
       body: Column(
         children: [

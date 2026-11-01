@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../data/project_model.dart';
 import '../logic/projects_cubit.dart';
 
@@ -44,6 +45,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
         ),
         actions: [
+          const HelpAppBarAction(topicId: 'projects_overview'),
           IconButton(
             tooltip: 'تحديث البيانات',
             icon: const Icon(Icons.refresh_rounded),
