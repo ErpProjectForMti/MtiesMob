@@ -63,6 +63,11 @@ class ApiConstants {
   // Security & CCTV Ticketing System
   static const String customerTickets = '/api/customer-portal/tickets';
   static const String adminTickets = '/api/tickets';
+  static const String tickets = '/api/tickets';
+  static String ticketDetails(String id) => '/api/tickets/$id';
+  static String ticketStatus(String id) => '/api/tickets/$id/status';
+  static String ticketAssign(String id) => '/api/tickets/$id/assign';
+  static String ticketMessages(String id) => '/api/tickets/$id/messages';
 
   // Chat
   static const String chatConversations = '/api/Chat/conversations';
