@@ -15,7 +15,40 @@ class MediaService {
   final ImagePicker _picker = ImagePicker();
   final DioClient _dioClient = DioClient();
 
-  /// Direct upload of file bytes to Backblaze B2 via Backend
+  /// Guess MIME content type from filename extension
+  String _guessContentType(String fileName) {
+    final ext = fileName.split('.').last.toLowerCase();
+    switch (ext) {
+      case 'jpg':
+      case 'jpeg':
+        return 'image/jpeg';
+      case 'png':
+        return 'image/png';
+      case 'webp':
+        return 'image/webp';
+      case 'heic':
+        return 'image/heic';
+      case 'gif':
+        return 'image/gif';
+      case 'pdf':
+        return 'application/pdf';
+      case 'dwg':
+        return 'application/acad';
+      case 'dxf':
+        return 'application/dxf';
+      case 'xlsx':
+        return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      case 'docx':
+        return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      case 'mp4':
+        return 'video/mp4';
+      default:
+        return 'application/octet-stream';
+    }
+  }
+
+  /// High-reliability file upload:
+  /// Uses Direct Backblaze B2 S3 Presigned Upload Pipeline with automatic fallback.
   Future<String?> uploadFile({
     required List<int> fileBytes,
     required String fileName,
@@ -23,6 +56,62 @@ class MediaService {
     String? projectId,
     String? siteId,
   }) async {
+    final String contentType = _guessContentType(fileName);
+
+    // 1. Primary Strategy: Backblaze B2 Pre-Signed URL Direct Upload Pipeline
+    try {
+      final authResponse = await _dioClient.dio.post(
+        ApiConstants.mediaAuthorize,
+        data: {
+          'FileName': fileName,
+          'ContentType': contentType,
+          'FileSize': fileBytes.length,
+          'TargetType': entityType,
+          if (projectId != null) 'ProjectId': projectId,
+          if (siteId != null) 'SiteId': siteId,
+        },
+      );
+
+      if (authResponse.statusCode == 200 && authResponse.data != null) {
+        final authData = authResponse.data;
+        final mediaFileId = authData['mediaFileId']?.toString();
+        final uploadUrl = authData['uploadUrl']?.toString();
+
+        if (mediaFileId != null && uploadUrl != null && uploadUrl.isNotEmpty) {
+          // Direct PUT to S3 Backblaze B2 (clean Dio without application auth headers)
+          final s3Dio = Dio();
+          final s3Response = await s3Dio.put(
+            uploadUrl,
+            data: Stream.fromIterable([fileBytes]),
+            options: Options(
+              headers: {
+                'Content-Type': contentType,
+                'Content-Length': fileBytes.length,
+              },
+            ),
+          );
+
+          if (s3Response.statusCode == 200 || s3Response.statusCode == 204) {
+            // Finalize registration with backend
+            final finalizeResponse = await _dioClient.dio.post(
+              ApiConstants.mediaFinalize,
+              data: {
+                'mediaFileId': mediaFileId,
+              },
+            );
+
+            if (finalizeResponse.statusCode == 200) {
+              debugPrint('[MediaService] File successfully uploaded to B2: $mediaFileId');
+              return mediaFileId;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('[MediaService] Direct B2 upload error: $e, trying multipart fallback...');
+    }
+
+    // 2. Secondary Fallback: Multi-part direct upload to /api/Media/upload
     try {
       final formData = FormData.fromMap({
         'file': MultipartFile.fromBytes(
@@ -46,7 +135,10 @@ class MediaService {
           return (data['id'] ?? data['data']?['id'])?.toString();
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[MediaService] Multipart upload fallback error: $e');
+    }
+
     return null;
   }
 
@@ -65,30 +157,17 @@ class MediaService {
       if (pickedFile == null) return null;
 
       final bytes = await pickedFile.readAsBytes();
-      final formData = FormData.fromMap({
-        'file': MultipartFile.fromBytes(
-          bytes,
-          filename: pickedFile.name,
-        ),
-        'entityType': entityType,
-        if (projectId != null) 'projectId': projectId,
-        if (siteId != null) 'siteId': siteId,
-      });
-
-      final response = await _dioClient.dio.post(
-        ApiConstants.mediaUpload,
-        data: formData,
-        options: Options(contentType: 'multipart/form-data'),
+      return await uploadFile(
+        fileBytes: bytes,
+        fileName: pickedFile.name,
+        entityType: entityType,
+        projectId: projectId,
+        siteId: siteId,
       );
-
-      if (response.statusCode == 200 && response.data != null) {
-        final data = response.data;
-        if (data is Map<String, dynamic>) {
-          return (data['id'] ?? data['data']?['id'])?.toString();
-        }
-      }
-    } catch (_) {}
-    return null;
+    } catch (e) {
+      debugPrint('[MediaService] pickAndUploadImage error: $e');
+      return null;
+    }
   }
 
   /// Pick a document (PDF, CAD, BIM, DWG, DXF) and upload to Backblaze B2
@@ -109,30 +188,17 @@ class MediaService {
       final bytes = file.bytes;
       if (bytes == null) return null;
 
-      final formData = FormData.fromMap({
-        'file': MultipartFile.fromBytes(
-          bytes,
-          filename: file.name,
-        ),
-        'entityType': entityType,
-        if (projectId != null) 'projectId': projectId,
-        if (siteId != null) 'siteId': siteId,
-      });
-
-      final response = await _dioClient.dio.post(
-        ApiConstants.mediaUpload,
-        data: formData,
-        options: Options(contentType: 'multipart/form-data'),
+      return await uploadFile(
+        fileBytes: bytes,
+        fileName: file.name,
+        entityType: entityType,
+        projectId: projectId,
+        siteId: siteId,
       );
-
-      if (response.statusCode == 200 && response.data != null) {
-        final data = response.data;
-        if (data is Map<String, dynamic>) {
-          return (data['id'] ?? data['data']?['id'])?.toString();
-        }
-      }
-    } catch (_) {}
-    return null;
+    } catch (e) {
+      debugPrint('[MediaService] pickAndUploadDocument error: $e');
+      return null;
+    }
   }
 
   /// Displays bottom sheet to choose between Camera, Gallery, or Document
@@ -174,16 +240,14 @@ class MediaService {
                       label: 'الكاميرا الميدانية',
                       color: AppColors.primary,
                       onTap: () async {
-                        Navigator.pop(ctx);
+                        final nav = Navigator.of(ctx);
                         final id = await pickAndUploadImage(
                           source: ImageSource.camera,
                           entityType: entityType,
                           projectId: projectId,
                           siteId: siteId,
                         );
-                        if (context.mounted && id != null) {
-                          // return id
-                        }
+                        if (nav.mounted) nav.pop(id);
                       },
                     ),
                     _buildOption(
@@ -192,13 +256,14 @@ class MediaService {
                       label: 'معرض الصور',
                       color: AppColors.secondary,
                       onTap: () async {
-                        Navigator.pop(ctx);
-                        await pickAndUploadImage(
+                        final nav = Navigator.of(ctx);
+                        final id = await pickAndUploadImage(
                           source: ImageSource.gallery,
                           entityType: entityType,
                           projectId: projectId,
                           siteId: siteId,
                         );
+                        if (nav.mounted) nav.pop(id);
                       },
                     ),
                     if (allowDocuments)
@@ -208,12 +273,13 @@ class MediaService {
                         label: 'مستند / مخطط',
                         color: AppColors.emerald,
                         onTap: () async {
-                          Navigator.pop(ctx);
-                          await pickAndUploadDocument(
+                          final nav = Navigator.of(ctx);
+                          final id = await pickAndUploadDocument(
                             entityType: entityType,
                             projectId: projectId,
                             siteId: siteId,
                           );
+                          if (nav.mounted) nav.pop(id);
                         },
                       ),
                   ],

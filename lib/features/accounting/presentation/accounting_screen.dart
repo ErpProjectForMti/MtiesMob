@@ -644,6 +644,7 @@ class _AccountingScreenState extends State<AccountingScreen>
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'accounting_expense_fab',
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),

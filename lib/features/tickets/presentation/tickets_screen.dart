@@ -598,6 +598,7 @@ class _TicketsScreenState extends State<TicketsScreen>
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'tickets_create_fab',
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_task_rounded, size: 20),

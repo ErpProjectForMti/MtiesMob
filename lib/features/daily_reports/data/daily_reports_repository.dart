@@ -1,7 +1,7 @@
 import 'dart:typed_data';
-import 'package:dio/dio.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
+import '../../../core/services/media_service.dart';
 import 'daily_report_model.dart';
 
 class DailyReportsRepository {
@@ -41,27 +41,11 @@ class DailyReportsRepository {
     String? entityId,
     String purpose = 'report_photo',
   }) async {
-    try {
-      final formData = FormData.fromMap({
-        'file': MultipartFile.fromBytes(fileBytes, filename: fileName),
-        'entityType': entityType,
-        if (entityId != null) 'entityId': entityId,
-        'purpose': purpose,
-      });
-
-      final response = await _dioClient.dio.post(
-        ApiConstants.mediaUpload,
-        data: formData,
-        options: Options(contentType: 'multipart/form-data'),
-      );
-
-      if (response.statusCode == 200 && response.data != null) {
-        final id = response.data['id']?.toString() ??
-            response.data['data']?['id']?.toString();
-        return id;
-      }
-    } catch (_) {}
-    return null;
+    return await MediaService().uploadFile(
+      fileBytes: fileBytes,
+      fileName: fileName,
+      entityType: entityType,
+    );
   }
 
   Future<DailyReportModel> createReport(Map<String, dynamic> reportData) async {

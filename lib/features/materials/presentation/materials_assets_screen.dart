@@ -505,6 +505,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'materials_supply_fab',
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),

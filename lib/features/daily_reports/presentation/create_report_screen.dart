@@ -151,6 +151,19 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
           _uploadedMediaIds.add(mediaId);
           _mediaFileNames.add(fileName);
         });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'تم رفع وتوثيق الصورة في السحابة بنجاح 📸',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.emerald,
+            duration: const Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else if (mounted) {
+        _showError('تعذر رفع الملف إلى السحابة. يرجى إعادة المحاولة.');
       }
     } catch (_) {
       _showError('فشل رفع الملف إلى السحابة. يرجى إعادة المحاولة.');
