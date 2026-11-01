@@ -708,13 +708,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       mobileBarIndex = 4; // Any other sub-module highlights "الأقسام"
     }
 
-    return Scaffold(
-      // Clean mobile layout without redundant nested AppBar!
-      body: IndexedStack(
-        index: _currentIndex,
-        children: screens,
-      ),
-      bottomNavigationBar: BottomNavigationBar(
+    return PopScope(
+      canPop: _currentIndex == 0,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _currentIndex != 0) {
+          _onSelectTab(0, user);
+        }
+      },
+      child: Scaffold(
+        // Clean mobile layout without redundant nested AppBar!
+        body: IndexedStack(
+          index: _currentIndex,
+          children: screens,
+        ),
+        bottomNavigationBar: BottomNavigationBar(
         currentIndex: mobileBarIndex,
         onTap: (navIdx) {
           if (navIdx == 0) {
@@ -763,7 +770,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           ),
         ],
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildEnterpriseTopbar(dynamic user) {
