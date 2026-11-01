@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants/api_constants.dart';
+import '../../../core/network/signalr_service.dart';
 import '../../../core/network/dio_client.dart';
 import '../data/attendance_models.dart';
 import 'attendance_state.dart';
@@ -12,7 +14,24 @@ class AttendanceCubit extends Cubit<AttendanceState> {
   AttendanceRecordModel? _todayRecord;
   bool _isCheckedIn = false;
 
-  AttendanceCubit() : super(AttendanceInitial());
+  StreamSubscription? _punchSub;
+  StreamSubscription? _sheetSub;
+
+  AttendanceCubit() : super(AttendanceInitial()) {
+    _punchSub = SignalRService().onAttendancePunched.listen((_) {
+      _fetchRecords().then((_) => _emitLoaded());
+    });
+    _sheetSub = SignalRService().onAttendanceSheet.listen((_) {
+      _fetchMonthlySheets().then((_) => _emitLoaded());
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _punchSub?.cancel();
+    _sheetSub?.cancel();
+    return super.close();
+  }
 
   bool get isCheckedIn => _isCheckedIn;
   AttendanceRecordModel? get todayRecord => _todayRecord;
@@ -341,8 +360,10 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       await _dio.dio.post(
         ApiConstants.attendanceCloseSheet(sheetId),
         data: {
-          if (recipientUserId != null && recipientUserId.isNotEmpty)
+          if (recipientUserId != null && recipientUserId.isNotEmpty) ...{
             'recipientUserId': recipientUserId,
+            'approverUserId': recipientUserId,
+          },
           if (notes != null && notes.isNotEmpty) 'notes': notes,
         },
       );
@@ -427,7 +448,37 @@ class AttendanceCubit extends Cubit<AttendanceState> {
 
   // ==========================================
   // Export CSV (UTF-8 with BOM for Arabic Excel)
+  // Dual-Engine: First attempts backend /api/attendance/sheets/export, falls back to local UTF-8 BOM
   // ==========================================
+  Future<String> fetchOrGenerateExportCsv({
+    int? month,
+    int? year,
+    int? cutoffDay,
+    String? title,
+  }) async {
+    try {
+      final queryParams = <String, dynamic>{};
+      if (month != null) queryParams['month'] = month;
+      if (year != null) queryParams['year'] = year;
+      if (cutoffDay != null) queryParams['cutoffDay'] = cutoffDay;
+
+      final res = await _dio.dio.get(
+        ApiConstants.attendanceSheetsExport,
+        queryParameters: queryParams.isNotEmpty ? queryParams : null,
+      );
+
+      if (res.statusCode == 200 && res.data != null) {
+        final content = res.data.toString();
+        if (content.trim().isNotEmpty) {
+          return content.startsWith('\uFEFF') ? content : '\uFEFF$content';
+        }
+      }
+    } catch (_) {
+      // Backend route unreachable or network down, fallback to local generation
+    }
+    return generateBOMUtf8Csv(_records, title: title);
+  }
+
   String generateBOMUtf8Csv(List<AttendanceRecordModel> records, {String? title}) {
     // UTF-8 BOM bytes \uFEFF ensures Excel displays Arabic text properly without gibberish
     final sb = StringBuffer('\uFEFF');

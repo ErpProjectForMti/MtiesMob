@@ -35,6 +35,12 @@ class SignalRService {
       StreamController<Map<String, dynamic>>.broadcast();
   final _reportUpdatedController =
       StreamController<Map<String, dynamic>>.broadcast();
+  final _attendancePunchedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _attendanceSheetController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _ticketUpdatedController =
+      StreamController<Map<String, dynamic>>.broadcast();
   final _realtimeSyncController =
       StreamController<Map<String, dynamic>>.broadcast();
   final _connectionStateController = StreamController<bool>.broadcast();
@@ -57,6 +63,12 @@ class SignalRService {
       _projectUpdatedController.stream;
   Stream<Map<String, dynamic>> get onReportUpdated =>
       _reportUpdatedController.stream;
+  Stream<Map<String, dynamic>> get onAttendancePunched =>
+      _attendancePunchedController.stream;
+  Stream<Map<String, dynamic>> get onAttendanceSheet =>
+      _attendanceSheetController.stream;
+  Stream<Map<String, dynamic>> get onTicketUpdated =>
+      _ticketUpdatedController.stream;
   Stream<Map<String, dynamic>> get onRealtimeSync =>
       _realtimeSyncController.stream;
   Stream<bool> get onConnectionStateChanged =>
@@ -289,6 +301,50 @@ class SignalRService {
     _hubConnection?.on('dailyReportCreated', handleReport);
     _hubConnection?.on('DailyReportApproved', handleReport);
     _hubConnection?.on('dailyReportApproved', handleReport);
+
+    // 9. Real-time Attendance Events
+    void handleAttendancePunch(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _attendancePunchedController.add(data);
+          _realtimeSyncController.add({'type': 'attendance_punch', ...data});
+        }
+      }
+    }
+    _hubConnection?.on('AttendancePunched', handleAttendancePunch);
+    _hubConnection?.on('attendancePunched', handleAttendancePunch);
+
+    void handleAttendanceSheet(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _attendanceSheetController.add(data);
+          _realtimeSyncController.add({'type': 'attendance_sheet', ...data});
+        }
+      }
+    }
+    _hubConnection?.on('DailySheetSubmitted', handleAttendanceSheet);
+    _hubConnection?.on('dailySheetSubmitted', handleAttendanceSheet);
+    _hubConnection?.on('MonthlySheetClosed', handleAttendanceSheet);
+    _hubConnection?.on('monthlySheetClosed', handleAttendanceSheet);
+
+    // 10. Real-time Tickets & Customer Portal Events
+    void handleTicket(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _ticketUpdatedController.add(data);
+          _realtimeSyncController.add({'type': 'ticket', ...data});
+        }
+      }
+    }
+    _hubConnection?.on('TicketStatusChanged', handleTicket);
+    _hubConnection?.on('ticketStatusChanged', handleTicket);
+    _hubConnection?.on('TicketAssigned', handleTicket);
+    _hubConnection?.on('ticketAssigned', handleTicket);
+    _hubConnection?.on('TicketCreated', handleTicket);
+    _hubConnection?.on('ticketCreated', handleTicket);
   }
 
   /// Dispatches real-time events triggered from external notifications (e.g. FCM foreground)
@@ -307,6 +363,10 @@ class SignalRService {
       _messageReceivedController.add(enrichedData);
     } else if (lower.contains('notification')) {
       _notificationCreatedController.add(enrichedData);
+    } else if (lower.contains('attendance')) {
+      _attendancePunchedController.add(enrichedData);
+    } else if (lower.contains('ticket')) {
+      _ticketUpdatedController.add(enrichedData);
     }
   }
 

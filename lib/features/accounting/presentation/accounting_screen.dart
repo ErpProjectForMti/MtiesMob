@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 
 class AccountingScreen extends StatefulWidget {
@@ -17,7 +18,7 @@ class _AccountingScreenState extends State<AccountingScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  final List<Map<String, dynamic>> _siteExpenses = [
+  List<Map<String, dynamic>> _siteExpenses = [
     {
       'id': 'EXP-2026-101',
       'title': 'شراء كابلات طارئة ووصلات RJ45',
@@ -53,10 +54,90 @@ class _AccountingScreenState extends State<AccountingScreen>
     },
   ];
 
+  List<Map<String, dynamic>> _invoices = [
+    {'code': 'INV-MTI-2026-041', 'project': 'مشروع أبراج النرجس الجديدة', 'client': 'هيئة المجتمعات العمرانية', 'amount': '2,450,000 ج.م', 'status': 'معتمد ومحول للصرف', 'date': '2026-10-25'},
+    {'code': 'INV-MTI-2026-038', 'project': 'مشروع مول العاصمة الطبي', 'client': 'شركة كابيتال للتطوير', 'amount': '1,890,000 ج.م', 'status': 'مستخلص جاري الفحص', 'date': '2026-10-20'},
+    {'code': 'INV-MTI-2026-035', 'project': 'مشروع مجمع الواحة الإنشائي', 'client': 'مجموعة الواحة العقارية', 'amount': '3,120,000 ج.م', 'status': 'تم التحصيل', 'date': '2026-10-10'},
+  ];
+
+  bool _isLoadingData = false;
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    _loadExpenses();
+    _loadInvoices();
+  }
+
+  Future<void> _loadExpenses() async {
+    setState(() => _isLoadingData = true);
+    try {
+      final res = await DioClient().dio.get(ApiConstants.expensesMy);
+      if (res.statusCode == 200 && res.data != null) {
+        final d = res.data;
+        List raw = [];
+        if (d is List) {
+          raw = d;
+        } else if (d is Map && d['data'] is List) {
+          raw = d['data'];
+        }
+        if (raw.isNotEmpty && mounted) {
+          setState(() {
+            _siteExpenses = raw.map((item) {
+              final status = item['status']?.toString() ?? 'قيد المراجعة الفنية';
+              Color col = AppColors.secondary;
+              if (status.contains('معتمد') || status.toLowerCase().contains('approved')) {
+                col = AppColors.emerald;
+              } else if (status.contains('مرفوض') || status.toLowerCase().contains('rejected')) {
+                col = AppColors.rose;
+              }
+              return {
+                'id': item['id']?.toString() ?? 'EXP-${DateTime.now().millisecondsSinceEpoch}',
+                'title': item['title']?.toString() ?? item['description']?.toString() ?? 'مصروف موقع',
+                'category': item['category']?.toString() ?? 'مصروفات متنوعة',
+                'project': item['projectName']?.toString() ?? item['project']?.toString() ?? 'مشروع الموقع',
+                'site': item['siteName']?.toString() ?? item['site']?.toString() ?? 'الموقع الميداني',
+                'amount': '${item['amount'] ?? 0} ج.م',
+                'status': status,
+                'statusColor': col,
+                'date': item['date']?.toString().split('T').first ?? DateTime.now().toString().split(' ').first,
+              };
+            }).toList();
+          });
+        }
+      }
+    } catch (_) {}
+    if (mounted) setState(() => _isLoadingData = false);
+  }
+
+  Future<void> _loadInvoices() async {
+    try {
+      final res = await DioClient().dio.get('/api/accounting/invoices');
+      if (res.statusCode == 200 && res.data != null) {
+        final d = res.data;
+        List raw = [];
+        if (d is List) {
+          raw = d;
+        } else if (d is Map && d['data'] is List) {
+          raw = d['data'];
+        }
+        if (raw.isNotEmpty && mounted) {
+          setState(() {
+            _invoices = raw.map((item) {
+              return {
+                'code': item['code']?.toString() ?? item['invoiceNumber']?.toString() ?? 'INV-${item['id'] ?? ''}',
+                'project': item['projectName']?.toString() ?? item['project']?.toString() ?? 'مشروع الموقع',
+                'client': item['clientName']?.toString() ?? item['client']?.toString() ?? 'جهة الإسناد',
+                'amount': '${item['amount'] ?? 0} ج.م',
+                'status': item['status']?.toString() ?? 'معتمد ومحول للصرف',
+                'date': item['date']?.toString().split('T').first ?? '',
+              };
+            }).toList();
+          });
+        }
+      }
+    } catch (_) {}
   }
 
   @override
@@ -354,6 +435,17 @@ class _AccountingScreenState extends State<AccountingScreen>
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
+        actions: [
+          const HelpAppBarAction(topicId: 'accounting_overview'),
+          IconButton(
+            tooltip: 'تحديث البيانات المالية',
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: () {
+              _loadExpenses();
+              _loadInvoices();
+            },
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
@@ -376,23 +468,26 @@ class _AccountingScreenState extends State<AccountingScreen>
         label: Text('تسجيل مصروف موقع', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold)),
         onPressed: _showAddExpenseDialog,
       ),
-      body: TabBarView(
-        controller: _tabController,
+      body: Column(
         children: [
-          _buildInvoicesTab(),
-          _buildOffersTab(),
-          _buildCashFlowTab(),
+          if (_isLoadingData) const LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _buildInvoicesTab(),
+                _buildOffersTab(),
+                _buildCashFlowTab(),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildInvoicesTab() {
-    final invoices = [
-      {'code': 'INV-MTI-2026-041', 'project': 'مشروع أبراج النرجس الجديدة', 'client': 'هيئة المجتمعات العمرانية', 'amount': '2,450,000 ج.م', 'status': 'معتمد ومحول للصرف', 'date': '2026-10-25'},
-      {'code': 'INV-MTI-2026-038', 'project': 'مشروع مول العاصمة الطبي', 'client': 'شركة كابيتال للتطوير', 'amount': '1,890,000 ج.م', 'status': 'مستخلص جاري الفحص', 'date': '2026-10-20'},
-      {'code': 'INV-MTI-2026-035', 'project': 'مشروع مجمع الواحة الإنشائي', 'client': 'مجموعة الواحة العقارية', 'amount': '3,120,000 ج.م', 'status': 'تم التحصيل', 'date': '2026-10-10'},
-    ];
+    final invoices = _invoices;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -539,7 +634,12 @@ class _AccountingScreenState extends State<AccountingScreen>
   }
 
   Widget _buildCashFlowTab() {
-    return ListView(
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () async {
+        await Future.wait([_loadExpenses(), _loadInvoices()]);
+      },
+      child: ListView(
       padding: const EdgeInsets.all(16),
       children: [
         // Budget & progress
@@ -668,7 +768,7 @@ class _AccountingScreenState extends State<AccountingScreen>
           );
         }),
       ],
-    );
+    ));
   }
 
   Widget _buildProgressRow(String title, double val, String text) {

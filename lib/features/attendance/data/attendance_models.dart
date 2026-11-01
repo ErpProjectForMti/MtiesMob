@@ -45,7 +45,7 @@ class AttendanceRecordModel {
       checkOutTime: parseDate(json['checkOutTime'] ?? json['checkOut']),
       date: parseDate(json['date'] ?? json['attendanceDate']),
       status: json['status']?.toString() ?? 'Present',
-      workingHours: (json['workingHours'] as num?)?.toDouble() ?? 8.0,
+      workingHours: ((json['workingHours'] ?? json['regularHours']) as num?)?.toDouble() ?? 8.0,
       overtimeHours: (json['overtimeHours'] as num?)?.toDouble() ?? 0.0,
       notes: json['notes']?.toString(),
       projectId: json['projectId']?.toString(),
@@ -183,8 +183,11 @@ class DailyLogEntry {
   Map<String, dynamic> toJson() {
     return {
       'userId': userId,
+      'userName': userName,
+      'employeeName': userName,
       'status': status,
       'workingHours': workingHours,
+      'regularHours': workingHours,
       'overtimeHours': overtimeHours,
       'notes': notes,
     };

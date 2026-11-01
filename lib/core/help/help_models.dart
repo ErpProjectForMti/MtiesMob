@@ -22,3 +22,4 @@ class HelpTopic {
     this.accentColor,
   });
 }
+

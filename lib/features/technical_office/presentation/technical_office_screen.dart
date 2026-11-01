@@ -18,6 +18,8 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
   late TabController _tabController;
   final DioClient _dio = DioClient();
   List<dynamic> _drawings = [];
+  List<dynamic> _datasheets = [];
+  List<dynamic> _boq = [];
   bool _isLoading = false;
   String _selectedDiscipline = 'All';
 
@@ -25,7 +27,45 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    _loadDrawings();
+    _loadAll();
+  }
+
+  Future<void> _loadAll() async {
+    setState(() => _isLoading = true);
+    await Future.wait([
+      _loadDrawings(),
+      _loadDatasheets(),
+      _loadBoq(),
+    ]);
+    if (mounted) setState(() => _isLoading = false);
+  }
+
+  Future<void> _loadDatasheets() async {
+    try {
+      final res = await _dio.dio.get(ApiConstants.drawingsDatasheets);
+      if (res.statusCode == 200 && res.data != null) {
+        final d = res.data;
+        if (d is List) {
+          _datasheets = d;
+        } else if (d is Map && d['data'] is List) {
+          _datasheets = d['data'];
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _loadBoq() async {
+    try {
+      final res = await _dio.dio.get(ApiConstants.drawingsBoq);
+      if (res.statusCode == 200 && res.data != null) {
+        final d = res.data;
+        if (d is List) {
+          _boq = d;
+        } else if (d is Map && d['data'] is List) {
+          _boq = d['data'];
+        }
+      }
+    } catch (_) {}
   }
 
   @override
@@ -76,7 +116,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           IconButton(
             tooltip: 'تحديث المخططات',
             icon: const Icon(Icons.refresh_rounded),
-            onPressed: _loadDrawings,
+            onPressed: _loadAll,
           ),
         ],
         bottom: TabBar(
@@ -378,7 +418,15 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        ...datasheets.map((ds) => Card(
+        ...((_datasheets.isNotEmpty ? _datasheets : datasheets).map((item) {
+          final ds = {
+            'title': item['title']?.toString() ?? item['name']?.toString() ?? 'مواصفة معتمدة',
+            'brand': item['brand']?.toString() ?? item['manufacturer']?.toString() ?? 'معتمد للمشروع',
+            'code': item['code']?.toString() ?? item['model']?.toString() ?? 'DS-DOC',
+            'date': item['date']?.toString() ?? 'معتمد للمشروع',
+            'type': item['type']?.toString() ?? item['category']?.toString() ?? 'مستند فني',
+          };
+          return Card(
               margin: const EdgeInsets.only(bottom: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
@@ -441,7 +489,8 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                   ],
                 ),
               ),
-            )),
+            );
+        })),
       ],
     );
   }
@@ -485,6 +534,8 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
       },
     ];
 
+    final displayBoq = _boq.isNotEmpty ? _boq : boqItems;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -493,7 +544,14 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        ...boqItems.map((b) {
+        ...displayBoq.map((raw) {
+          final b = {
+            'item': raw['item']?.toString() ?? raw['name']?.toString() ?? 'بند أعمال',
+            'unit': raw['unit']?.toString() ?? 'عدد',
+            'planned': raw['planned']?.toString() ?? raw['quantity']?.toString() ?? '1',
+            'executed': raw['executed']?.toString() ?? raw['executedQuantity']?.toString() ?? '0',
+            'progress': (raw['progress'] as num?)?.toDouble() ?? 0.85,
+          };
           final progress = b['progress'] as double;
           final pct = (progress * 100).toInt();
           return Card(

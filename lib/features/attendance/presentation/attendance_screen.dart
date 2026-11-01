@@ -1615,16 +1615,31 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     );
   }
 
-  void _exportSheetCsv(MonthlySheetModel sheet, List<AttendanceRecordModel> records) {
-    final csv = context.read<AttendanceCubit>().generateBOMUtf8Csv(records, title: sheet.title);
-    _showCsvPreviewModal(csv, sheet.title);
+  Future<void> _exportSheetCsv(MonthlySheetModel sheet, List<AttendanceRecordModel> records) async {
+    final cubit = context.read<AttendanceCubit>();
+    final csv = await cubit.fetchOrGenerateExportCsv(
+      month: sheet.month,
+      year: sheet.year,
+      cutoffDay: sheet.cutoffDay,
+      title: sheet.title,
+    );
+    if (mounted) {
+      _showCsvPreviewModal(csv, sheet.title);
+    }
   }
 
-  void _showExportDialog() {
-    final state = context.read<AttendanceCubit>().state;
-    final records = state is AttendanceLoaded ? state.records : <AttendanceRecordModel>[];
-    final csv = context.read<AttendanceCubit>().generateBOMUtf8Csv(records);
-    _showCsvPreviewModal(csv, 'كشف الحضور الشامل');
+  Future<void> _showExportDialog() async {
+    final cubit = context.read<AttendanceCubit>();
+    final now = DateTime.now();
+    final csv = await cubit.fetchOrGenerateExportCsv(
+      month: now.month,
+      year: now.year,
+      cutoffDay: 25,
+      title: 'كشف الحضور الشامل',
+    );
+    if (mounted) {
+      _showCsvPreviewModal(csv, 'كشف الحضور الشامل');
+    }
   }
 
   void _showCsvPreviewModal(String csvContent, String title) {

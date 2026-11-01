@@ -44,6 +44,12 @@ class ApiConstants {
   static String attendanceCloseSheet(String sheetId) => '/api/attendance/sheets/$sheetId/close-and-submit';
   static const String attendanceDailyLog = '/api/attendance/daily-log';
   static const String attendanceExport = '/api/attendance/export';
+  static const String attendanceSheetsExport = '/api/attendance/sheets/export';
+
+  // Materials, Warehouse & Field Assets
+  static const String materials = '/api/materials';
+  static const String materialsRequests = '/api/materials/requests';
+  static const String assets = '/api/assets';
 
   // Overtime Management
   static const String overtime = '/api/overtime';
@@ -51,6 +57,7 @@ class ApiConstants {
 
   // Expenses & Accounting
   static const String expenses = '/api/expenses';
+  static const String expensesMy = '/api/expenses/my';
   static const String accountingInvoices = '/api/accounting/invoices';
 
   // Security & CCTV Ticketing System
@@ -82,4 +89,6 @@ class ApiConstants {
   // Documents & Drawings
   static const String documents = '/api/documents';
   static const String drawings = '/api/Drawings';
+  static const String drawingsDatasheets = '/api/Drawings/datasheets';
+  static const String drawingsBoq = '/api/Drawings/boq';
 }
