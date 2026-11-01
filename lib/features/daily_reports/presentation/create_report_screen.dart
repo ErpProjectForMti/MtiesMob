@@ -40,18 +40,16 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
   bool _isUploadingMedia = false;
   bool _isSubmitting = false;
 
-  final List<Map<String, String>> _cctvWorkTypes = [
-    {'key': 'Camera Installation', 'label': 'تركيب كاميرات مراقبة (CCTV)', 'icon': 'videocam'},
-    {'key': 'Camera Programming', 'label': 'برمجة وتوجيه الكاميرات', 'icon': 'settings_remote'},
-    {'key': 'NVR Configuration', 'label': 'تهيئة أجهزة التسجيل NVR', 'icon': 'storage'},
-    {'key': 'VMS Configuration', 'label': 'منظومة إدارة الفيديو VMS', 'icon': 'desktop_windows'},
-    {'key': 'Network Configuration', 'label': 'الشبكات والراوترات والسويتشات', 'icon': 'hub'},
-    {'key': 'Access Control', 'label': 'أنظمة التحكم في الدخول (Access)', 'icon': 'door_sliding'},
-    {'key': 'Maintenance', 'label': 'صيانة دورية أو طارئة', 'icon': 'build'},
-    {'key': 'Troubleshooting', 'label': 'تشخيص وفحص الأعطال', 'icon': 'search'},
-    {'key': 'Testing', 'label': 'اختبارات التشغيل والبث', 'icon': 'fact_check'},
-    {'key': 'Commissioning', 'label': 'التشغيل والتسليم النهائي', 'icon': 'verified'},
-    {'key': 'Other', 'label': 'أعمال تمديدات وأخرى', 'icon': 'more_horiz'},
+  final List<Map<String, dynamic>> _cctvWorkTypes = [
+    {'key': 'Camera Installation', 'label': 'تركيب كاميرات', 'icon': Icons.videocam_rounded},
+    {'key': 'Camera Programming', 'label': 'برمجة وضبط', 'icon': Icons.settings_remote_rounded},
+    {'key': 'NVR Configuration', 'label': 'تسجيل NVR', 'icon': Icons.storage_rounded},
+    {'key': 'VMS Configuration', 'label': 'منظومة VMS', 'icon': Icons.desktop_windows_rounded},
+    {'key': 'Network Configuration', 'label': 'شبكات وسويتشات', 'icon': Icons.hub_rounded},
+    {'key': 'Access Control', 'label': 'تحكم بالدخول', 'icon': Icons.lock_clock_rounded},
+    {'key': 'Maintenance', 'label': 'صيانة دورية', 'icon': Icons.build_rounded},
+    {'key': 'Commissioning', 'label': 'تشغيل وتسليم', 'icon': Icons.verified_rounded},
+    {'key': 'Other', 'label': 'أعمال أخرى', 'icon': Icons.more_horiz_rounded},
   ];
 
   @override
@@ -87,11 +85,8 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
           }
 
           if (sites.isNotEmpty) {
-            final matchedSite = sites.firstWhere(
-              (s) => s.projectId == _selectedProjectId,
-              orElse: () => sites.first,
-            );
-            _selectedSiteId = matchedSite.id;
+            final matchingSites = sites.where((s) => s.projectId == _selectedProjectId).toList();
+            _selectedSiteId = matchingSites.isNotEmpty ? matchingSites.first.id : sites.first.id;
           }
 
           _isLoadingProjects = false;
@@ -179,7 +174,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
 
     setState(() => _isSubmitting = true);
 
-    final clientReportId = const Uuid().v4(); // Idempotency key per spec
+    final clientReportId = const Uuid().v4();
 
     final reportPayload = {
       'projectId': _selectedProjectId,
@@ -237,26 +232,102 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
         ),
       ),
+      bottomNavigationBar: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: const Border(top: BorderSide(color: AppColors.cardBorder)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.3),
+              blurRadius: 10,
+              offset: const Offset(0, -4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.textPrimary,
+                  side: const BorderSide(color: AppColors.cardBorder),
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: const Icon(Icons.save_outlined, size: 18),
+                label: Text('حفظ كمسودة', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold)),
+                onPressed: _isSubmitting ? null : () => _submitReport(andSubmitForReview: false),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.black87,
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: _isSubmitting
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black87))
+                    : const Icon(Icons.send_rounded, size: 18),
+                label: Text(
+                  _isSubmitting ? 'جاري الإرسال...' : 'إرسال للاعتماد المباشر 🚀',
+                  style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+                onPressed: _isSubmitting ? null : () => _submitReport(andSubmitForReview: true),
+              ),
+            ),
+          ],
+        ),
+      ),
       body: _isLoadingProjects
           ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
           : SafeArea(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Top Info Banner
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: AppColors.card,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.info_outline_rounded, color: AppColors.secondary, size: 18),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'توثيق الأعمال الأمنية والميدانية بالوسائط الرقمية المعتمدة',
+                              style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
                     // Section 1: Project & Site
                     _buildSectionCard(
                       title: 'المشروع والموقع الميداني',
-                      icon: Icons.location_on_rounded,
+                      icon: Icons.apartment_rounded,
                       child: Column(
                         children: [
                           DropdownButtonFormField<String>(
                             value: _selectedProjectId,
+                            isExpanded: true,
                             decoration: InputDecoration(
-                              labelText: 'المشروع',
+                              labelText: 'المشروع الهندسي',
                               labelStyle: GoogleFonts.cairo(fontSize: 12),
-                              prefixIcon: const Icon(Icons.apartment_rounded, color: AppColors.primary, size: 20),
+                              prefixIcon: const Icon(Icons.business_rounded, color: AppColors.primary, size: 20),
                             ),
                             items: _availableProjects
                                 .map((p) => DropdownMenuItem(
@@ -275,10 +346,11 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                           const SizedBox(height: 12),
                           DropdownButtonFormField<String>(
                             value: _selectedSiteId,
+                            isExpanded: true,
                             decoration: InputDecoration(
-                              labelText: 'الموقع الميداني',
+                              labelText: 'الموقع الميداني التفصيلي',
                               labelStyle: GoogleFonts.cairo(fontSize: 12),
-                              prefixIcon: const Icon(Icons.pin_drop_rounded, color: AppColors.secondary, size: 20),
+                              prefixIcon: const Icon(Icons.place_rounded, color: AppColors.secondary, size: 20),
                             ),
                             items: filteredSites
                                 .map((s) => DropdownMenuItem(
@@ -295,44 +367,88 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
 
                     // Section 2: CCTV / Security Work Type
                     _buildSectionCard(
-                      title: 'نوع العمل الميداني (أنظمة أمنية)',
+                      title: 'نوع العمل الميداني وساعات الإنجاز',
                       icon: Icons.videocam_rounded,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          DropdownButtonFormField<String>(
-                            value: _selectedWorkType,
-                            decoration: InputDecoration(
-                              labelText: 'التخصص وطبيعة العمل',
-                              labelStyle: GoogleFonts.cairo(fontSize: 12),
-                              prefixIcon: const Icon(Icons.engineering_rounded, color: AppColors.primary, size: 20),
-                            ),
-                            items: _cctvWorkTypes
-                                .map((wt) => DropdownMenuItem(
-                                      value: wt['key'],
-                                      child: Text(wt['label']!, style: GoogleFonts.cairo(fontSize: 13)),
-                                    ))
-                                .toList(),
-                            onChanged: (val) {
-                              if (val != null) setState(() => _selectedWorkType = val);
-                            },
+                          // Quick selection wrap
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: _cctvWorkTypes.map((wt) {
+                              final isSelected = _selectedWorkType == wt['key'];
+                              final IconData iconData = wt['icon'] as IconData;
+                              return InkWell(
+                                onTap: () => setState(() => _selectedWorkType = wt['key'] as String),
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                  decoration: BoxDecoration(
+                                    color: isSelected ? AppColors.primary.withValues(alpha: 0.18) : AppColors.background,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: isSelected ? AppColors.primary : AppColors.cardBorder,
+                                      width: isSelected ? 1.5 : 1.0,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(iconData, size: 14, color: isSelected ? AppColors.primary : AppColors.textMuted),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        wt['label'] as String,
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 11,
+                                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                          color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }).toList(),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 16),
+                          const Divider(height: 1, color: AppColors.cardBorder),
+                          const SizedBox(height: 14),
 
                           // Hours Counter Stepper
                           Row(
                             children: [
                               Expanded(
-                                child: Text('ساعات العمل الميدانية:', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'ساعات العمل الميدانية',
+                                      style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text(
+                                      'حدد الوقت الفعلي المنقضي في الموقع',
+                                      style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+                                    ),
+                                  ],
+                                ),
                               ),
                               IconButton(
-                                style: IconButton.styleFrom(backgroundColor: AppColors.card),
+                                style: IconButton.styleFrom(
+                                  backgroundColor: AppColors.surface,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                    side: const BorderSide(color: AppColors.cardBorder),
+                                  ),
+                                ),
                                 icon: const Icon(Icons.remove, size: 18),
                                 onPressed: _workingHours > 1
                                     ? () => setState(() => _workingHours -= 0.5)
                                     : null,
                               ),
                               Container(
+                                margin: const EdgeInsets.symmetric(horizontal: 6),
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                                 decoration: BoxDecoration(
                                   color: AppColors.primary.withValues(alpha: 0.15),
@@ -345,7 +461,13 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                                 ),
                               ),
                               IconButton(
-                                style: IconButton.styleFrom(backgroundColor: AppColors.card),
+                                style: IconButton.styleFrom(
+                                  backgroundColor: AppColors.surface,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                    side: const BorderSide(color: AppColors.cardBorder),
+                                  ),
+                                ),
                                 icon: const Icon(Icons.add, size: 18),
                                 onPressed: _workingHours < 16
                                     ? () => setState(() => _workingHours += 0.5)
@@ -366,57 +488,43 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            'التقط صور الكاميرات، الـ Racks، كبائن التغذية، واختبارات البث:',
+                            'التقط صور الكاميرات، كبائن Racks، لوحات التغذية، وشهادات الفحص:',
                             style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
                           Row(
                             children: [
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppColors.primary,
-                                    side: const BorderSide(color: AppColors.primary),
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
-                                  ),
-                                  icon: const Icon(Icons.photo_camera_rounded, size: 18),
-                                  label: Text('الكاميرا', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold)),
-                                  onPressed: _isUploadingMedia ? null : () => _pickPhotos(ImageSource.camera),
-                                ),
+                              _buildMediaActionTile(
+                                icon: Icons.photo_camera_rounded,
+                                label: 'الكاميرا',
+                                color: AppColors.primary,
+                                onTap: _isUploadingMedia ? null : () => _pickPhotos(ImageSource.camera),
                               ),
                               const SizedBox(width: 8),
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppColors.secondary,
-                                    side: const BorderSide(color: AppColors.secondary),
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
-                                  ),
-                                  icon: const Icon(Icons.photo_library_rounded, size: 18),
-                                  label: Text('الاستوديو', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold)),
-                                  onPressed: _isUploadingMedia ? null : () => _pickPhotos(ImageSource.gallery),
-                                ),
+                              _buildMediaActionTile(
+                                icon: Icons.photo_library_rounded,
+                                label: 'الاستوديو',
+                                color: AppColors.secondary,
+                                onTap: _isUploadingMedia ? null : () => _pickPhotos(ImageSource.gallery),
                               ),
                               const SizedBox(width: 8),
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: Colors.white,
-                                    side: const BorderSide(color: AppColors.cardBorder),
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
-                                  ),
-                                  icon: const Icon(Icons.attach_file_rounded, size: 18),
-                                  label: Text('مستند/CAD', style: GoogleFonts.cairo(fontSize: 12)),
-                                  onPressed: _isUploadingMedia ? null : _pickFile,
-                                ),
+                              _buildMediaActionTile(
+                                icon: Icons.attach_file_rounded,
+                                label: 'مستند/CAD',
+                                color: AppColors.emerald,
+                                onTap: _isUploadingMedia ? null : _pickFile,
                               ),
                             ],
                           ),
                           if (_isUploadingMedia) ...[
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 14),
                             const LinearProgressIndicator(color: AppColors.primary),
                             const SizedBox(height: 6),
-                            Text('جاري رفع وتأمين الملفات في سحابة Backblaze B2...', textAlign: TextAlign.center, style: GoogleFonts.cairo(fontSize: 10, color: AppColors.primary)),
+                            Text(
+                              'جاري رفع وتأمين الملفات في سحابة Backblaze B2...',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.cairo(fontSize: 10, color: AppColors.primary),
+                            ),
                           ],
                           if (_mediaFileNames.isNotEmpty) ...[
                             const SizedBox(height: 12),
@@ -425,9 +533,14 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                               runSpacing: 6,
                               children: List.generate(_mediaFileNames.length, (i) {
                                 return Chip(
+                                  backgroundColor: AppColors.surface,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                    side: const BorderSide(color: AppColors.cardBorder),
+                                  ),
                                   avatar: const Icon(Icons.check_circle_rounded, size: 14, color: AppColors.emerald),
                                   label: Text(_mediaFileNames[i], style: GoogleFonts.cairo(fontSize: 10)),
-                                  deleteIcon: const Icon(Icons.close, size: 14),
+                                  deleteIcon: const Icon(Icons.close, size: 14, color: AppColors.rose),
                                   onDeleted: () {
                                     setState(() {
                                       _uploadedMediaIds.removeAt(i);
@@ -452,8 +565,9 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                           TextField(
                             controller: _shortNoteController,
                             maxLines: 2,
+                            style: GoogleFonts.cairo(fontSize: 13),
                             decoration: InputDecoration(
-                              hintText: 'ملاحظة سريعة حول ما تم إنجازه (اختياري)',
+                              hintText: 'ملاحظة سريعة حول ما تم إنجازه في الموقع...',
                               hintStyle: GoogleFonts.cairo(fontSize: 12),
                             ),
                           ),
@@ -461,55 +575,57 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                           TextField(
                             controller: _problemsController,
                             maxLines: 2,
+                            style: GoogleFonts.cairo(fontSize: 13),
                             decoration: InputDecoration(
-                              hintText: 'أي عطل، مشكلة توريد أو معوق فني (اختياري)',
+                              hintText: 'أي عطل، مشكلة توريد أو معوق فني واجه الفريق...',
                               hintStyle: GoogleFonts.cairo(fontSize: 12),
-                              prefixIcon: const Icon(Icons.warning_amber_rounded, color: AppColors.primary),
+                              prefixIcon: const Icon(Icons.warning_amber_rounded, color: AppColors.primary, size: 20),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-
-                    // Action Buttons (Draft & Instant Submit)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.textPrimary,
-                              side: const BorderSide(color: AppColors.cardBorder),
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                            icon: const Icon(Icons.save_outlined, size: 18),
-                            label: Text('حفظ كمسودة', style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)),
-                            onPressed: _isSubmitting ? null : () => _submitReport(andSubmitForReview: false),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          flex: 2,
-                          child: ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.black87,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                            icon: const Icon(Icons.send_rounded, size: 18),
-                            label: Text('إرسال للاعتماد المباشر 🚀', style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)),
-                            onPressed: _isSubmitting ? null : () => _submitReport(andSubmitForReview: true),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
                   ],
                 ),
               ),
             ),
+    );
+  }
+
+  Widget _buildMediaActionTile({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback? onTap,
+  }) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: color.withValues(alpha: 0.3)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: color, size: 20),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: GoogleFonts.cairo(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -530,7 +646,14 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: AppColors.primary, size: 18),
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, color: AppColors.primary, size: 16),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

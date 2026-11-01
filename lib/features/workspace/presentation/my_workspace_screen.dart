@@ -362,52 +362,76 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              // Live Work Session Cockpit
+              // Live Work Session Cockpit (ERP V3.0)
               Container(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 margin: const EdgeInsets.only(bottom: 14),
                 decoration: BoxDecoration(
                   color: AppColors.card,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: _activeWorkSession != null ? AppColors.emerald : AppColors.cardBorder,
+                    color: _activeWorkSession != null
+                        ? AppColors.emerald.withValues(alpha: 0.7)
+                        : AppColors.cardBorder,
                     width: _activeWorkSession != null ? 1.5 : 1.0,
                   ),
                 ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
                       children: [
                         Container(
-                          width: 10,
-                          height: 10,
+                          padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: _activeWorkSession != null ? AppColors.emerald : AppColors.textMuted,
-                            shape: BoxShape.circle,
+                            color: _activeWorkSession != null
+                                ? AppColors.emerald.withValues(alpha: 0.15)
+                                : AppColors.primary.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(
+                            _activeWorkSession != null ? Icons.timer_rounded : Icons.av_timer_rounded,
+                            size: 16,
+                            color: _activeWorkSession != null ? AppColors.emerald : AppColors.primary,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          _activeWorkSession != null ? 'جلسة عمل ميدانية نشطة' : 'لا توجد جلسة عمل نشطة حالياً',
-                          style: GoogleFonts.cairo(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: _activeWorkSession != null ? AppColors.emerald : AppColors.textPrimary,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _activeWorkSession != null ? 'جلسة عمل ميدانية جارية' : 'جلسات العمل الميدانية',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: _activeWorkSession != null ? AppColors.emerald : AppColors.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                _activeWorkSession != null
+                                    ? (_activeWorkSession!['projectName'] ?? 'موقع العمل الميداني')
+                                    : 'بدء احتساب ساعات التواجد بالموقع واحتساب الاستراحات',
+                                style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                           ),
                         ),
-                        const Spacer(),
                         if (_isLoadingSession)
-                          const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
+                          const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
                         else if (_activeWorkSession != null)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
                               color: AppColors.emerald.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppColors.emerald.withValues(alpha: 0.4)),
                             ),
                             child: Text(
                               _formatSessionTime(),
-                              style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                              style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.emerald),
                             ),
                           ),
                       ],
@@ -421,11 +445,11 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.emerald,
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                padding: const EdgeInsets.symmetric(vertical: 11),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                               icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                              label: Text('بدء جلسة عمل ▶', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold)),
+                              label: Text('بدء جلسة عمل جديدة ▶', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold)),
                               onPressed: _startSessionDialog,
                             ),
                           )
@@ -435,25 +459,24 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.rose,
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                padding: const EdgeInsets.symmetric(vertical: 11),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                               icon: const Icon(Icons.stop_rounded, size: 18),
-                              label: Text('إنهاء جلسة العمل ⏹', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold)),
+                              label: Text('إنهاء الجلسة واحتساب الساعات ⏹', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold)),
                               onPressed: _endSessionDialog,
                             ),
                           ),
-
                         const SizedBox(width: 8),
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.secondary,
                             side: const BorderSide(color: AppColors.secondary),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           ),
                           icon: const Icon(Icons.more_time_rounded, size: 16),
-                          label: Text('وقت إضافي', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold)),
+                          label: Text('طلب إضافي', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold)),
                           onPressed: _showOvertimeModal,
                         ),
                       ],
