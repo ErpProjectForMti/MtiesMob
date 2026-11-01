@@ -71,4 +71,16 @@ class DailyReportsCubit extends Cubit<DailyReportsState> {
       return false;
     }
   }
+
+  Future<bool> reviewReport(String reportId, String status, {String? notes}) async {
+    try {
+      final success = await _repository.reviewReport(reportId, status, notes: notes);
+      if (success) {
+        await loadReports();
+      }
+      return success;
+    } catch (_) {
+      return false;
+    }
+  }
 }

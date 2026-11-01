@@ -125,7 +125,9 @@ class NotificationService {
         );
       }
       _isFirebaseInitialized = true;
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      if (!kIsWeb) {
+        FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      }
 
       final messaging = FirebaseMessaging.instance;
       final settings = await messaging.requestPermission(
@@ -323,7 +325,9 @@ class NotificationService {
     );
 
     try {
-      await _localNotifications.show(id, title, body, details, payload: payload);
+      if (!kIsWeb) {
+        await _localNotifications.show(id, title, body, details, payload: payload);
+      }
     } catch (e) {
       debugPrint('Error showing local notification: $e');
     }

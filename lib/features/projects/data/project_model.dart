@@ -5,6 +5,7 @@ class ProjectModel {
   final String? description;
   final String? status;
   final double progressPercentage;
+  double get completionPercentage => progressPercentage;
   final int sitesCount;
   final String? coverImageUrl;
   final String? startDate;

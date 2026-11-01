@@ -69,6 +69,12 @@ class DateHelper {
   }
 
   /// Formats a day separator header in chat room (اليوم, أمس, or 28 أكتوبر 2026).
+  static String formatArabic(dynamic raw) {
+    final dt = parseSafeDateTime(raw);
+    if (dt == null) return '';
+    return formatDateHeader(dt);
+  }
+
   static String formatDateHeader(DateTime dt) {
     final now = DateTime.now();
     if (isSameDay(dt, now)) {

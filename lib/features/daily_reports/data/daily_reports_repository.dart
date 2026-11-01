@@ -87,4 +87,19 @@ class DailyReportsRepository {
       return false;
     }
   }
+
+  Future<bool> reviewReport(String reportId, String status, {String? notes}) async {
+    try {
+      final response = await _dioClient.dio.post(
+        '${ApiConstants.dailySiteReports}/$reportId/review',
+        data: {
+          'status': status,
+          if (notes != null) 'reviewNotes': notes,
+        },
+      );
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
 }

@@ -20,6 +20,8 @@ class DailyReportModel {
   final String status;
   final List<String> mediaFileIds;
   final String? createdAt;
+  final String? createdBy;
+  final String? createdByName;
 
   DailyReportModel({
     required this.id,
@@ -43,7 +45,21 @@ class DailyReportModel {
     this.status = 'Draft',
     this.mediaFileIds = const [],
     this.createdAt,
+    this.createdBy,
+    this.createdByName,
   });
+
+  bool get isSubmitted => status.toLowerCase() == 'submitted';
+  bool get isApproved => status.toLowerCase() == 'approved';
+  bool get isRejected => status.toLowerCase() == 'rejected';
+  bool get isDraft => status.toLowerCase() == 'draft';
+
+  String get statusText {
+    if (isApproved) return 'معتمد';
+    if (isRejected) return 'مرفوض';
+    if (isSubmitted) return 'بانتظار الاعتماد';
+    return 'مسودة';
+  }
 
   factory DailyReportModel.fromJson(Map<String, dynamic> json) {
     return DailyReportModel(
@@ -72,6 +88,8 @@ class DailyReportModel {
               .toList() ??
           [],
       createdAt: json['createdAt']?.toString(),
+      createdBy: json['createdBy']?.toString() ?? json['createdByUserId']?.toString(),
+      createdByName: json['createdByName']?.toString() ?? json['authorName']?.toString(),
     );
   }
 }
