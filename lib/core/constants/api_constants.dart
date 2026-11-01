@@ -36,7 +36,8 @@ class ApiConstants {
   static const String tasks = '/api/Tasks';
 
   // Daily Site Reports
-  static const String dailySiteReports = '/api/DailySiteReports';
+  static const String dailySiteReports = '/api/daily-site-reports';
+  static String dailySiteReportPdf(String id) => '$baseUrl/api/daily-site-reports/$id/pdf';
 
   // Work Sessions
   static const String workSessions = '/api/work-sessions';
@@ -93,6 +94,7 @@ class ApiConstants {
   static const String notificationTestPush = '/api/notifications/test-push';
   static const String notificationFcmStatus = '/api/notifications/fcm-status';
   static const String sync = '/api/Sync';
+  static const String syncOfflineBatch = '/api/sync/offline-batch';
 
   // Media & Storage
   static const String mediaUpload = '/api/Media/upload';
