@@ -92,7 +92,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
       );
 
       final resData = res.data;
-      String successMsg = 'تم إرسال كود التحقق (OTP) إلى رقم واتساب الخاص بك بنجاح 💬';
+      String successMsg = 'تم إرسال رمز التحقق بنجاح إلى هاتفك المسجل (واتساب أو رسالة نصية SMS) 📲';
       if (resData is Map && resData['data'] is Map && resData['data']['message'] != null) {
         successMsg = resData['data']['message'].toString();
       }
@@ -115,7 +115,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
       }
     } on DioException catch (e) {
       final resData = e.response?.data;
-      String errMsg = 'تعذر إرسال كود الواتساب. تأكد من أن الرقم مسجل وصحيح.';
+      String errMsg = 'تعذر إرسال رمز التحقق. تأكد من أن الرقم مسجل وصحيح.';
       if (resData is Map) {
         if (resData['message'] != null && resData['message'].toString().trim().isNotEmpty) {
           errMsg = resData['message'].toString();
@@ -318,13 +318,13 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'استعادة الحساب عبر WhatsApp',
+                'استعادة كلمة المرور عبر رمز التحقق',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
               Text(
-                'خدمة التحقق الفوري الآمن بالتعاون مع بوابة Authevo',
+                'خدمة التحقق الفوري الآمن المدعومة بمنظومة Akedly Shield المتقدمة',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textMuted),
               ),
@@ -335,7 +335,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                 children: [
                   _buildStepCircle(1, 'الهاتف'),
                   Expanded(child: Container(height: 2, color: _currentStep >= 2 ? AppColors.primary : AppColors.cardBorder)),
-                  _buildStepCircle(2, 'الرمز OTP'),
+                  _buildStepCircle(2, 'رمز التحقق'),
                   Expanded(child: Container(height: 2, color: _currentStep >= 3 ? AppColors.primary : AppColors.cardBorder)),
                   _buildStepCircle(3, 'كلمة المرور'),
                 ],
@@ -385,7 +385,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'سيتم إرسال كود تحقق مكون من 6 أرقام إلى تطبيق واتساب على هذا الرقم.',
+                  'سيصلك رمز التحقق عبر هاتفك المسجل (واتساب أو رسالة نصية SMS)',
                   style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 24),
@@ -398,7 +398,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                   onPressed: _isLoading ? null : _sendOtp,
                   child: _isLoading
                       ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black87))
-                      : Text('إرسال كود الواتساب 💬', style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold)),
+                      : Text('إرسال رمز التحقق 📲', style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold)),
                 ),
               ],
 

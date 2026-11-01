@@ -278,13 +278,13 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: 8),
 
-                            // WhatsApp OTP Forgot Password (Section 10.2)
+                            // Akedly Shield Multi-Channel OTP Forgot Password
                             Align(
                               alignment: Alignment.centerLeft,
                               child: TextButton.icon(
                                 icon: const Icon(Icons.chat_bubble_outline_rounded, size: 14, color: AppColors.emerald),
                                 label: Text(
-                                  'نسيت كلمة المرور؟ (كود واتساب)',
+                                  'نسيت كلمة المرور؟ (رمز التحقق للهاتف)',
                                   style: GoogleFonts.cairo(fontSize: 12, color: AppColors.emerald, fontWeight: FontWeight.bold),
                                 ),
                                 onPressed: () {
