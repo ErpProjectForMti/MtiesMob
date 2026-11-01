@@ -10,6 +10,11 @@ class ApiConstants {
   static const String me = '/api/Auth/me';
   static const String users = '/api/Users';
 
+  // WhatsApp OTP Password Reset (Authevo)
+  static const String forgotPasswordSendOtp = '/api/auth/forgot-password-otp';
+  static const String verifyOtp = '/api/auth/verify-otp';
+  static const String resetPasswordOtp = '/api/auth/reset-password-otp';
+
   // Dashboard Endpoints
   static const String engineerDashboard = '/api/dashboard/engineer';
   static const String technicalOfficeDashboard = '/api/dashboard/technical-office';
@@ -23,6 +28,30 @@ class ApiConstants {
 
   // Daily Site Reports
   static const String dailySiteReports = '/api/DailySiteReports';
+
+  // Work Sessions
+  static const String workSessions = '/api/work-sessions';
+  static const String workSessionsStart = '/api/work-sessions/start';
+  static const String workSessionsActive = '/api/work-sessions/active';
+  static const String workSessionsMySessions = '/api/work-sessions/my-sessions';
+
+  // Attendance & GPS
+  static const String attendanceCheckIn = '/api/attendance/check-in';
+  static const String attendanceCheckOut = '/api/attendance/check-out';
+  static const String attendanceSheets = '/api/attendance/sheets';
+  static const String attendanceExport = '/api/attendance/sheets/export';
+
+  // Overtime Management
+  static const String overtime = '/api/overtime';
+  static const String overtimeSubmit = '/api/overtime/submit';
+
+  // Expenses & Accounting
+  static const String expenses = '/api/expenses';
+  static const String accountingInvoices = '/api/accounting/invoices';
+
+  // Security & CCTV Ticketing System
+  static const String customerTickets = '/api/customer-portal/tickets';
+  static const String adminTickets = '/api/tickets';
 
   // Chat
   static const String chatConversations = '/api/Chat/conversations';

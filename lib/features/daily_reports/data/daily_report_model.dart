@@ -5,6 +5,13 @@ class DailyReportModel {
   final String? siteId;
   final String? siteName;
   final String reportDate;
+  final String? workType;
+  final String? workStatus;
+  final double workingHours;
+  final String? shortNote;
+  final String? clientReportId;
+  final bool isImmutable;
+  final int revisionNumber;
   final String? weather;
   final int workersCount;
   final String? manpower;
@@ -30,6 +37,13 @@ class DailyReportModel {
     this.siteId,
     this.siteName,
     required this.reportDate,
+    this.workType,
+    this.workStatus,
+    this.workingHours = 0.0,
+    this.shortNote,
+    this.clientReportId,
+    this.isImmutable = false,
+    this.revisionNumber = 1,
     this.weather,
     this.workersCount = 0,
     this.manpower,
@@ -70,6 +84,13 @@ class DailyReportModel {
       siteName: json['siteName']?.toString(),
       reportDate: json['reportDate']?.toString() ??
           DateTime.now().toIso8601String(),
+      workType: json['workType']?.toString(),
+      workStatus: json['workStatus']?.toString(),
+      workingHours: (json['workingHours'] as num?)?.toDouble() ?? 0.0,
+      shortNote: json['shortNote']?.toString(),
+      clientReportId: json['clientReportId']?.toString(),
+      isImmutable: json['isImmutable'] == true || json['status']?.toString().toLowerCase() == 'approved',
+      revisionNumber: (json['revisionNumber'] as num?)?.toInt() ?? 1,
       weather: json['weather']?.toString(),
       workersCount: (json['workersCount'] as num?)?.toInt() ?? 0,
       manpower: json['manpower']?.toString(),

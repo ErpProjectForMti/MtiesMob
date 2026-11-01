@@ -26,6 +26,7 @@ import '../../sites/presentation/sites_operations_screen.dart';
 import '../../tasks/presentation/tasks_screen.dart';
 import '../../technical_office/presentation/technical_office_screen.dart';
 import '../../workspace/presentation/my_workspace_screen.dart';
+import '../../tickets/presentation/tickets_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -92,7 +93,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       case 6:
         return 12; // Notifications
       default:
-        return index.clamp(0, 15);
+        return index.clamp(0, 16);
     }
   }
 
@@ -159,6 +160,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       6,
       'مركز المهام والتكليفات',
       Icons.assignment_rounded,
+      'العمليات الميدانية والتنفيذ',
+    ),
+    _NavItem(
+      16,
+      'تذاكر الدعم وبلاغات الأعطال',
+      Icons.confirmation_number_rounded,
       'العمليات الميدانية والتنفيذ',
     ),
 
@@ -662,6 +669,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       _isModuleAllowed(15, user)
           ? const AnalyticsReportsScreen()
           : _buildAccessDeniedView('التقارير والتحليلات المتقدمة'),
+      const TicketsScreen(),
     ];
 
     if (isWide) {

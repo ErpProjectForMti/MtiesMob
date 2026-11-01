@@ -59,6 +59,28 @@ class DailyReportsCubit extends Cubit<DailyReportsState> {
     }
   }
 
+  Future<DailyReportModel?> createReport(Map<String, dynamic> data) async {
+    try {
+      final report = await _repository.createReport(data);
+      loadReports(silent: true);
+      return report;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> submitReport(String reportId) async {
+    try {
+      final success = await _repository.submitReport(reportId);
+      if (success) {
+        loadReports(silent: true);
+      }
+      return success;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> createAndSubmitReport(Map<String, dynamic> data) async {
     try {
       final report = await _repository.createReport(data);

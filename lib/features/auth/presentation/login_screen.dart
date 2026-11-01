@@ -5,6 +5,7 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../logic/auth_cubit.dart';
 import '../logic/auth_state.dart';
+import 'forgot_password_otp_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -222,9 +223,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: 20),
 
-                            // Email Field
+                            // Multi-Identifier Field (Section 10.1)
                             Text(
-                              'البريد الإلكتروني',
+                              'البريد الإلكتروني / اسم المستخدم / رقم الهاتف',
                               style: GoogleFonts.cairo(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -234,9 +235,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: 6),
                             TextField(
                               controller: _emailController,
-                              keyboardType: TextInputType.emailAddress,
+                              keyboardType: TextInputType.text,
                               decoration: const InputDecoration(
-                                hintText: 'engineer@mti.com',
+                                hintText: 'engineer@mti.com أو +2010... أو اسم المستخدم',
                                 prefixIcon: Icon(Icons.email_outlined,
                                     color: AppColors.textMuted),
                               ),
@@ -275,7 +276,26 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 8),
+
+                            // WhatsApp OTP Forgot Password (Section 10.2)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                icon: const Icon(Icons.chat_bubble_outline_rounded, size: 14, color: AppColors.emerald),
+                                label: Text(
+                                  'نسيت كلمة المرور؟ (كود واتساب)',
+                                  style: GoogleFonts.cairo(fontSize: 12, color: AppColors.emerald, fontWeight: FontWeight.bold),
+                                ),
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (_) => const ForgotPasswordOtpScreen()),
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 16),
 
                             // Login Button
                             SizedBox(

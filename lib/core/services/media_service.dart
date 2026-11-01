@@ -15,6 +15,41 @@ class MediaService {
   final ImagePicker _picker = ImagePicker();
   final DioClient _dioClient = DioClient();
 
+  /// Direct upload of file bytes to Backblaze B2 via Backend
+  Future<String?> uploadFile({
+    required List<int> fileBytes,
+    required String fileName,
+    String entityType = 'Attachment',
+    String? projectId,
+    String? siteId,
+  }) async {
+    try {
+      final formData = FormData.fromMap({
+        'file': MultipartFile.fromBytes(
+          fileBytes,
+          filename: fileName,
+        ),
+        'entityType': entityType,
+        if (projectId != null) 'projectId': projectId,
+        if (siteId != null) 'siteId': siteId,
+      });
+
+      final response = await _dioClient.dio.post(
+        ApiConstants.mediaUpload,
+        data: formData,
+        options: Options(contentType: 'multipart/form-data'),
+      );
+
+      if (response.statusCode == 200 && response.data != null) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          return (data['id'] ?? data['data']?['id'])?.toString();
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   /// Pick an image from Camera or Gallery and upload to Backblaze B2 via Backend
   Future<String?> pickAndUploadImage({
     required ImageSource source,
