@@ -322,8 +322,9 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                           // Hours Counter Stepper
                           Row(
                             children: [
-                              Text('ساعات العمل الميدانية:', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold)),
-                              const Spacer(),
+                              Expanded(
+                                child: Text('ساعات العمل الميدانية:', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis),
+                              ),
                               IconButton(
                                 style: IconButton.styleFrom(backgroundColor: AppColors.card),
                                 icon: const Icon(Icons.remove, size: 18),
@@ -531,9 +532,13 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
             children: [
               Icon(icon, color: AppColors.primary, size: 18),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              Expanded(
+                child: Text(
+                  title,
+                  style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),

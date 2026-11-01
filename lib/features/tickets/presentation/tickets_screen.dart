@@ -127,13 +127,18 @@ class _TicketsScreenState extends State<TicketsScreen> with SingleTickerProvider
                     children: [
                       const Icon(Icons.confirmation_number_rounded, color: AppColors.primary),
                       const SizedBox(width: 8),
-                      Text(
-                        'فتح تذكرة دعم فني وبلاغ عطل أمني',
-                        style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.bold),
+                      Expanded(
+                        child: Text(
+                          'فتح تذكرة دعم وبلاغ عطل أمني',
+                          style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      const Spacer(),
                       IconButton(
                         icon: const Icon(Icons.close),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
                         onPressed: () => Navigator.pop(ctx),
                       ),
                     ],
@@ -317,8 +322,10 @@ class _TicketsScreenState extends State<TicketsScreen> with SingleTickerProvider
           },
         ),
         title: Text(
-          'تذاكر الدعم الفني وبلاغات الأعطال',
+          'تذاكر الدعم وبلاغات الأعطال',
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         actions: [
           IconButton(
@@ -428,7 +435,7 @@ class _TicketsScreenState extends State<TicketsScreen> with SingleTickerProvider
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
                       color: priorityColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
@@ -440,13 +447,16 @@ class _TicketsScreenState extends State<TicketsScreen> with SingleTickerProvider
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    t['ticketNumber'] ?? 'TCK',
-                    style: GoogleFonts.outfit(fontSize: 11, color: AppColors.textMuted),
+                  Expanded(
+                    child: Text(
+                      t['ticketNumber'] ?? 'TCK',
+                      style: GoogleFonts.outfit(fontSize: 11, color: AppColors.textMuted),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
                       color: statusColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
@@ -483,9 +493,12 @@ class _TicketsScreenState extends State<TicketsScreen> with SingleTickerProvider
                   children: [
                     const Icon(Icons.engineering_rounded, size: 14, color: AppColors.primary),
                     const SizedBox(width: 4),
-                    Text(
-                      'المهندس المكلف: ${t['primaryEngineer']}',
-                      style: GoogleFonts.cairo(fontSize: 11, color: AppColors.primary),
+                    Expanded(
+                      child: Text(
+                        'المهندس المكلف: ${t['primaryEngineer']}',
+                        style: GoogleFonts.cairo(fontSize: 11, color: AppColors.primary),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
