@@ -440,7 +440,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                 crossAxisCount: 3,
                                 crossAxisSpacing: 8,
                                 mainAxisSpacing: 8,
-                                childAspectRatio: 1.15,
+                                childAspectRatio: 1.0,
                               ),
                               itemCount: items.length,
                               itemBuilder: (context, idx) {

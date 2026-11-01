@@ -65,7 +65,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           },
         ),
         title: Text(
-          'المكتب الفني والـ CAD',
+          'المكتب الفني ومخططات الـ CAD',
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -79,15 +79,14 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
         ],
         bottom: TabBar(
           controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textMuted,
           indicatorColor: AppColors.primary,
+          indicatorWeight: 3,
           labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
           tabs: const [
-            Tab(icon: Icon(Icons.layers_outlined, size: 20), text: 'المخططات الهندسية'),
-            Tab(icon: Icon(Icons.description_outlined, size: 20), text: 'المواصفات الفنية'),
+            Tab(icon: Icon(Icons.layers_outlined, size: 20), text: 'المخططات التنفيذية'),
+            Tab(icon: Icon(Icons.verified_outlined, size: 20), text: 'المواصفات DataSheets'),
             Tab(icon: Icon(Icons.calculate_outlined, size: 20), text: 'جداول الكميات BOQ'),
           ],
         ),
@@ -110,20 +109,54 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
 
     final disciplines = [
       {'key': 'All', 'label': 'الكل'},
-      {'key': 'Architectural', 'label': 'معماري'},
-      {'key': 'Structural', 'label': 'إنشائي'},
-      {'key': 'Mechanical', 'label': 'ميكانيك'},
-      {'key': 'Electrical', 'label': 'كهرباء'},
-      {'key': 'Plumbing', 'label': 'صحي'},
+      {'key': 'CCTV', 'label': 'كاميرات المراقبة CCTV'},
+      {'key': 'AccessControl', 'label': 'التحكم بالدخول ACS'},
+      {'key': 'Networking', 'label': 'الشبكات والفيبر'},
+      {'key': 'ServerRoom', 'label': 'غرف السيرفرات VMS'},
+      {'key': 'FireAlarm', 'label': 'إنذار الحريق FAS'},
     ];
 
-    // Mock data for initial presentation if backend returns empty
     final mockDrawings = [
-      {'number': 'STR-DWG-001', 'title': 'مخطط تسليح اللبشة المسلحة والأساسات', 'discipline': 'Structural', 'rev': 'Rev 2.0', 'status': 'Approved'},
-      {'number': 'ARC-DWG-102', 'title': 'المسقط الأفقي للدور الأرضي والواجهات الرئيسية', 'discipline': 'Architectural', 'rev': 'Rev 1.1', 'status': 'Approved'},
-      {'number': 'MEP-DWG-201', 'title': 'شبكة إطفاء الحريق وتغذية المياه الرئيسية', 'discipline': 'Plumbing', 'rev': 'Rev 1.0', 'status': 'PendingReview'},
-      {'number': 'ELE-DWG-305', 'title': 'لوحات التوزيع الرئيسية ومسارات الكابلات', 'discipline': 'Electrical', 'rev': 'Rev 2.1', 'status': 'Approved'},
-      {'number': 'STR-DWG-008', 'title': 'تفاصيل تسليح الأعمدة والكمرات الساقطة', 'discipline': 'Structural', 'rev': 'Rev 1.0', 'status': 'Approved'},
+      {
+        'number': 'CCTV-DWG-001',
+        'title': 'مخطط توزيع كاميرات المراقبة الخارجية 8MP وزوايا الرؤية FOV',
+        'discipline': 'CCTV',
+        'rev': 'Rev 2.1',
+        'status': 'Approved',
+        'scale': '1:100',
+      },
+      {
+        'number': 'ACS-DWG-102',
+        'title': 'مخطط بوابات الدخول الذكي والأقفال المغناطيسية وربط لوحات ZKTeco',
+        'discipline': 'AccessControl',
+        'rev': 'Rev 1.2',
+        'status': 'Approved',
+        'scale': '1:50',
+      },
+      {
+        'number': 'NET-DWG-201',
+        'title': 'مسارات وتمديدات كابلات Cat6 UTP ومسار الألياف الضوئية الرئيسي',
+        'discipline': 'Networking',
+        'rev': 'Rev 1.0',
+        'status': 'PendingReview',
+        'scale': '1:200',
+      },
+      {
+        'number': 'SRV-DWG-305',
+        'title': 'المسقط الهندسي لراكات السيرفرات 42U وتوزيع وحدات الـ PDU والـ UPS',
+        'discipline': 'ServerRoom',
+        'rev': 'Rev 2.0',
+        'status': 'Approved',
+        'scale': '1:25',
+      },
+      {
+        'number': 'FAS-DWG-401',
+        'title': 'شبكة حساسات إنذار الحريق المعنونة وربطها التلقائي بنظام كاميرات CCTV',
+        'discipline': 'FireAlarm',
+        'rev': 'Rev 1.1',
+        'status': 'Approved',
+        'scale': '1:100',
+      },
     ];
 
     final displayList = _drawings.isNotEmpty ? _drawings : mockDrawings;
@@ -151,7 +184,13 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                   labelStyle: GoogleFonts.cairo(
                     color: isSel ? Colors.black87 : AppColors.textPrimary,
                     fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
-                    fontSize: 12,
+                    fontSize: 11,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: BorderSide(
+                      color: isSel ? AppColors.primary : AppColors.cardBorder,
+                    ),
                   ),
                   onSelected: (val) =>
                       setState(() => _selectedDiscipline = disc['key']!),
@@ -160,7 +199,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
             }).toList(),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
 
         ...filtered.map((item) {
           final isApproved = item['status'] == 'Approved';
@@ -171,7 +210,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
               side: const BorderSide(color: AppColors.cardBorder),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -179,7 +218,8 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
                           color: AppColors.secondary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
@@ -194,18 +234,29 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: (isApproved ? AppColors.emerald : AppColors.primary)
+                          color: (isApproved
+                                  ? AppColors.emerald
+                                  : AppColors.primary)
                               .withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: (isApproved
+                                    ? AppColors.emerald
+                                    : AppColors.primary)
+                                .withValues(alpha: 0.4),
+                          ),
                         ),
                         child: Text(
                           item['rev'] ?? 'Rev 1.0',
                           style: GoogleFonts.outfit(
                             fontWeight: FontWeight.bold,
                             fontSize: 11,
-                            color: isApproved ? AppColors.emerald : AppColors.primary,
+                            color: isApproved
+                                ? AppColors.emerald
+                                : AppColors.primary,
                           ),
                         ),
                       ),
@@ -216,38 +267,53 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                     item['title'] ?? 'مخطط تنفيذي',
                     style: GoogleFonts.cairo(
                       fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                      fontSize: 13,
                       color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 12),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'التخصص: ${item['discipline']}',
-                        style: GoogleFonts.cairo(
-                          fontSize: 11,
-                          color: AppColors.textMuted,
+                      Expanded(
+                        child: Text(
+                          'التخصص: ${item['discipline']} ${item['scale'] != null ? "• مقياس ${item['scale']}" : ""}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.card,
                           foregroundColor: AppColors.primary,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
-                            side: const BorderSide(color: AppColors.cardBorder),
+                            side:
+                                const BorderSide(color: AppColors.cardBorder),
                           ),
                         ),
-                        icon: const Icon(Icons.visibility_outlined, size: 16),
-                        label: Text('معاينة المخطط', style: GoogleFonts.cairo(fontSize: 12)),
+                        icon: const Icon(Icons.remove_red_eye_outlined, size: 15),
+                        label: Text(
+                          'معاينة CAD',
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('فتح عارض الـ CAD والمخططات الهندسية: ${item['number']}',
-                                  style: GoogleFonts.cairo()),
+                              content: Text(
+                                'فتح عارض المخططات الهندسية CAD: ${item['number']}',
+                                style: GoogleFonts.cairo(),
+                              ),
+                              backgroundColor: AppColors.card,
                             ),
                           );
                         },
@@ -265,29 +331,113 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
 
   Widget _buildDataSheetsTab() {
     final datasheets = [
-      {'title': 'اعتماد كابلات السويدي للمشروع الرئيسي', 'consultant': 'الاستشاري الهندسي العام', 'code': 'DS-ELEC-01', 'date': '2026-10-15'},
-      {'title': 'مواصفات الخرسانة الجاهزة C35 المقاومة للكبريتات', 'consultant': 'مختبر جودة المواد', 'code': 'DS-CIV-04', 'date': '2026-10-20'},
-      {'title': 'عزل الرطوبة والحرارة للأسطح المعتمد (ديرمابيت)', 'consultant': 'مكتب التصميم المعماري', 'code': 'DS-ARC-09', 'date': '2026-10-22'},
+      {
+        'title': 'كاميرات مراقبة هيكفيجن 8MP 4K DarkFighter IP Bullet',
+        'brand': 'Hikvision Digital Technology',
+        'code': 'DS-2CD2T87G2-L',
+        'date': 'معتمد للمشروع',
+        'type': 'CCTV Camera',
+      },
+      {
+        'title': 'سويتش شبكات 24 منفذ PoE+ جيجابت مع منافذ SFP+ للألياف',
+        'brand': 'Ruijie Networks RG-NBS',
+        'code': 'DS-POE-24P-370W',
+        'date': 'معتمد للمشروع',
+        'type': 'Networking',
+      },
+      {
+        'title': 'لوحات تحكم في الدخول الذكي للتحكم في 4 أبواب مع قارئ بيومتري',
+        'brand': 'ZKTeco ProID / InBio Pro',
+        'code': 'DS-ACS-INBIO460',
+        'date': 'معتمد للمشروع',
+        'type': 'Access Control',
+      },
+      {
+        'title': 'كابلات شبكة Cat6 UTP نحاس خالص 100% غير مهدر للمسافات الطويلة',
+        'brand': 'Belden / Schneider Actassi',
+        'code': 'DS-CAB-CAT6-305M',
+        'date': 'معتمد للمشروع',
+        'type': 'Cabling',
+      },
+      {
+        'title': 'وحدة تزويد طاقة غير منقطعة UPS أونلاين 3000VA مع كارت شبكة SNMP',
+        'brand': 'APC Smart-UPS On-Line',
+        'code': 'DS-UPS-SRT3000',
+        'date': 'معتمد للمشروع',
+        'type': 'Power & Rack',
+      },
     ];
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          'لوائح المواصفات الفنية والمواد المعتمدة من الاستشاري:',
-          style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+          'لوائح المواصفات الفنية والمواد الأمنية المعتمدة من الاستشاري:',
+          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         ...datasheets.map((ds) => Card(
               margin: const EdgeInsets.only(bottom: 12),
-              child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: AppColors.cardBorder,
-                  child: Icon(Icons.verified_user_rounded, color: AppColors.emerald, size: 20),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.emerald.withValues(alpha: 0.15),
+                      child: const Icon(Icons.verified_rounded,
+                          color: AppColors.emerald, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            ds['title']!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            'المصنّع: ${ds['brand']} | الموديل: ${ds['code']}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: const Icon(Icons.file_download_outlined,
+                          color: AppColors.primary),
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'جاري تحميل كتيب المواصفات الفنية: ${ds['code']}',
+                              style: GoogleFonts.cairo(),
+                            ),
+                            backgroundColor: AppColors.card,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
-                title: Text(ds['title']!, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
-                subtitle: Text('الاستشاري: ${ds['consultant']} | الكود: ${ds['code']}', style: GoogleFonts.cairo(fontSize: 11)),
-                trailing: const Icon(Icons.file_download_outlined, color: AppColors.primary),
               ),
             )),
       ],
@@ -296,54 +446,112 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
 
   Widget _buildBoqTab() {
     final boqItems = [
-      {'item': 'أعمال الحفر في التربة العادية والصخرية', 'unit': 'م³', 'planned': '12,500', 'executed': '11,800', 'progress': 0.94},
-      {'item': 'خرسانة مسلحة للأساسات واللبشة', 'unit': 'م³', 'planned': '4,200', 'executed': '3,950', 'progress': 0.94},
-      {'item': 'حديد تسليح عالي المقاومة فيونكة وعز', 'unit': 'طن', 'planned': '680', 'executed': '610', 'progress': 0.89},
-      {'item': 'أعمال المباني الداخلية طوب أسمنتي مصمت', 'unit': 'م²', 'planned': '18,000', 'executed': '9,500', 'progress': 0.52},
+      {
+        'item': 'كاميرات مراقبة خارجية 8MP 4K Bullet مع إضاءة ذكية',
+        'unit': 'كاميرا',
+        'planned': '180',
+        'executed': '154',
+        'progress': 0.86,
+      },
+      {
+        'item': 'سحب وتمديد كابلات Cat6 UTP نحاس مع فحص Fluke',
+        'unit': 'بكرة (305م)',
+        'planned': '45',
+        'executed': '42',
+        'progress': 0.93,
+      },
+      {
+        'item': 'سويتشات شبكة 24-Port PoE+ Managed مع وحدات SFP+',
+        'unit': 'سويتش',
+        'planned': '16',
+        'executed': '14',
+        'progress': 0.88,
+      },
+      {
+        'item': 'أبواب تحكم دخول Access Control مع أقفال مغناطيسية 600lbs',
+        'unit': 'باب',
+        'planned': '32',
+        'executed': '28',
+        'progress': 0.87,
+      },
+      {
+        'item': 'راكات سيرفرات 42U مجهزة بوحدات PDU مراقبة وشاشات KVM',
+        'unit': 'راك كامل',
+        'planned': '4',
+        'executed': '4',
+        'progress': 1.0,
+      },
     ];
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          'مطابقة جداول الكميات (BOQ) بالتنفيذ الفعلي بالموقع:',
-          style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+          'مطابقة جداول كميات الأنظمة الأمنية (BOQ) بالتنفيذ الفعلي:',
+          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         ...boqItems.map((b) {
           final progress = b['progress'] as double;
+          final pct = (progress * 100).toInt();
           return Card(
             margin: const EdgeInsets.only(bottom: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: AppColors.cardBorder),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         child: Text(
                           b['item'] as String,
-                          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
-                        '${(progress * 100).toInt()}%',
-                        style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppColors.primary),
+                        '$pct%',
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          color: pct >= 100
+                              ? AppColors.emerald
+                              : AppColors.primary,
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  LinearProgressIndicator(
-                    value: progress,
-                    backgroundColor: AppColors.cardBorder,
-                    valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: progress.clamp(0.0, 1.0),
+                      backgroundColor: AppColors.cardBorder,
+                      valueColor: AlwaysStoppedAnimation(
+                        pct >= 100 ? AppColors.emerald : AppColors.primary,
+                      ),
+                      minHeight: 6,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'المنفذ: ${b['executed']} من إجمالي مخطط: ${b['planned']} ${b['unit']}',
-                    style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                    'المنفذ والمختبر: ${b['executed']} من إجمالي مخطط: ${b['planned']} ${b['unit']}',
+                    style: GoogleFonts.cairo(
+                      fontSize: 11,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ],
               ),

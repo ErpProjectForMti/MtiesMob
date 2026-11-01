@@ -16,9 +16,11 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final DioClient _dio = DioClient();
+  final TextEditingController _userSearchController = TextEditingController();
   List<dynamic> _users = [];
   List<dynamic> _auditLogs = [];
   bool _isLoading = false;
+  String _userSearchQuery = '';
 
   @override
   void initState() {
@@ -30,6 +32,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   @override
   void dispose() {
     _tabController.dispose();
+    _userSearchController.dispose();
     super.dispose();
   }
 
@@ -82,11 +85,10 @@ class _AdministrationScreenState extends State<AdministrationScreen>
         ],
         bottom: TabBar(
           controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textMuted,
           indicatorColor: AppColors.primary,
+          indicatorWeight: 3,
           labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
           tabs: const [
             Tab(icon: Icon(Icons.people_alt_outlined, size: 20), text: 'المستخدمين والصلاحيات'),
@@ -109,66 +111,297 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   }
 
   Widget _buildUsersTab() {
+    final filteredUsers = _users.where((u) {
+      if (_userSearchQuery.isEmpty) return true;
+      final q = _userSearchQuery.toLowerCase();
+      final name = (u['fullName'] ?? '').toString().toLowerCase();
+      final email = (u['email'] ?? '').toString().toLowerCase();
+      final phone = (u['phoneNumber'] ?? '').toString().toLowerCase();
+      return name.contains(q) || email.contains(q) || phone.contains(q);
+    }).toList();
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // Top Header Row with Expanded text and Add User Button
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'دليل مستخدمي النظام والأدوار (${_users.length}):',
-              style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                'دليل مستخدمي النظام (${filteredUsers.length}):',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.cairo(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
             ),
+            const SizedBox(width: 8),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.black87,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
-              icon: const Icon(Icons.person_add_rounded, size: 18),
-              label: Text('إضافة مستخدم', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              icon: const Icon(Icons.person_add_rounded, size: 16),
+              label: Text(
+                'إضافة مستخدم',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 11),
+              ),
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('نافذة إضافة مستخدم جديد للنظام', style: GoogleFonts.cairo())),
+                  SnackBar(
+                    content: Text('نافذة تسجيل مستخدم جديد في منظومة MTI',
+                        style: GoogleFonts.cairo()),
+                    backgroundColor: AppColors.card,
+                  ),
                 );
               },
             ),
           ],
         ),
         const SizedBox(height: 12),
-        ..._users.map((u) {
-          final name = u['fullName'] ?? u['email'] ?? 'مستخدم';
-          final email = u['email'] ?? '';
-          final phone = u['phoneNumber'] ?? 'بدون هاتف';
-          final role = (u['roles'] is List && (u['roles'] as List).isNotEmpty)
-              ? (u['roles'] as List).first
-              : 'عضو فريق';
 
-          return Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: AppColors.cardBorder,
-                child: Text(
-                  name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.primary),
+        // User Search Bar
+        TextField(
+          controller: _userSearchController,
+          onChanged: (val) => setState(() => _userSearchQuery = val.trim()),
+          decoration: InputDecoration(
+            hintText: 'ابحث بالاسم، البريد الإلكتروني، أو الموبايل...',
+            hintStyle: GoogleFonts.cairo(fontSize: 12, color: AppColors.textMuted),
+            prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary),
+            suffixIcon: _userSearchQuery.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.clear_rounded, size: 18),
+                    onPressed: () {
+                      _userSearchController.clear();
+                      setState(() => _userSearchQuery = '');
+                    },
+                  )
+                : null,
+            filled: true,
+            fillColor: AppColors.card,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.cardBorder),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.cardBorder),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        if (filteredUsers.isEmpty)
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Text(
+                'لا يوجد مستخدمين مطابقين للبحث',
+                style: GoogleFonts.cairo(color: AppColors.textMuted),
+              ),
+            ),
+          )
+        else
+          ...filteredUsers.map((u) {
+            final name = u['fullName'] ?? u['email'] ?? 'مستخدم';
+            final email = u['email'] ?? '';
+            final phone = u['phoneNumber'] ?? '';
+            final role = (u['roles'] is List && (u['roles'] as List).isNotEmpty)
+                ? (u['roles'] as List).first
+                : 'عضو فريق';
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+                      child: Text(
+                        name.toString().trim().isNotEmpty
+                            ? name.toString().trim().substring(0, 1).toUpperCase()
+                            : 'U',
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name.toString(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            children: [
+                              if (phone.toString().isNotEmpty) ...[
+                                Text(
+                                  phone.toString(),
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 11,
+                                    color: AppColors.emerald,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                              ],
+                              if (email.toString().isNotEmpty)
+                                Expanded(
+                                  child: Text(
+                                    email.toString(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 11,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                      ),
+                      child: Text(
+                        role.toString(),
+                        style: GoogleFonts.cairo(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              title: Text(name, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
-              subtitle: Text('$email | $phone', style: GoogleFonts.cairo(fontSize: 11)),
-              trailing: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  role.toString(),
-                  style: GoogleFonts.cairo(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+            );
+          }),
+      ],
+    );
+  }
+
+  Widget _buildMasterDataTab() {
+    final categories = [
+      {
+        'title': 'تصنيفات مشاريع المراقبة (CCTV & Security Solutions)',
+        'items': 'أنظمة كاميرات IP، منظومات التحكم بالدخول، غرف خوادم VMS، شبكات الألياف الضوئية',
+        'icon': Icons.videocam_rounded,
+        'color': AppColors.primary,
+      },
+      {
+        'title': 'أنواع المواقع الميدانية (Site Types)',
+        'items': 'مواقع بنكية وحكومية، مراكز تجارية ومولات، مستودعات لوجستية، أبراج إدارية',
+        'icon': Icons.business_rounded,
+        'color': AppColors.secondary,
+      },
+      {
+        'title': 'تصنيفات المستندات ومحاضر الفحص (Acceptance & Test Types)',
+        'items': 'محاضر اختبار فلوك (Fluke Tests)، مخططات CAD التنفيذية، لوائح فحص وتدقيق الجودة',
+        'icon': Icons.assignment_turned_in_rounded,
+        'color': AppColors.emerald,
+      },
+      {
+        'title': 'وحدات القياس والأجهزة الأمنية (Engineering Units)',
+        'items': 'كاميرا (عدد)، بكرة كابلات (305م)، سويتش PoE، راك 42U، حساس إنذار، ترخيص VMS',
+        'icon': Icons.straighten_rounded,
+        'color': AppColors.purple,
+      },
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(
+          'قواعد البيانات المرجعية وثوابت النظام (Master Data):',
+          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 12),
+        ...categories.map((c) {
+          final color = c['color'] as Color;
+          return Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: AppColors.cardBorder),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: color.withValues(alpha: 0.15),
+                    child: Icon(c['icon'] as IconData, color: color, size: 20),
                   ),
-                ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          c['title'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          c['items'] as String,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.edit_note_rounded, color: AppColors.primary, size: 22),
+                ],
               ),
             ),
           );
@@ -177,44 +410,32 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     );
   }
 
-  Widget _buildMasterDataTab() {
-    final categories = [
-      {'title': 'تصنيفات المشاريع (Project Categories)', 'items': 'أبراج سكنية، مولات تجارية، مجمعات طبية، بنية تحتية'},
-      {'title': 'أنواع المواقع الميدانية (Site Types)', 'items': 'موقع رئيسي، ورشة مركزية، مستودع مواد، محطة خلط'},
-      {'title': 'تصنيفات المستندات والمخططات (Document Types)', 'items': 'مخططات تنفيذية، تقارير اختبار جودة، لوائح مواصفات، محاضر استلام'},
-      {'title': 'وحدات القياس الهندسية (Engineering Units)', 'items': 'متر مكعب (م³)، متر مربع (م²)، طن، شيكارة، عدد، ساعة'},
-    ];
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(
-          'قواعد البيانات المرجعية وثوابت النظام (Master Data):',
-          style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 12),
-        ...categories.map((c) => Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: AppColors.cardBorder,
-                  child: Icon(Icons.settings_suggest_rounded, color: AppColors.secondary, size: 20),
-                ),
-                title: Text(c['title']!, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
-                subtitle: Text(c['items']!, style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
-                trailing: const Icon(Icons.edit_note_rounded, color: AppColors.primary),
-              ),
-            )),
-      ],
-    );
-  }
-
   Widget _buildAuditTab() {
     final defaultLogs = [
-      {'action': 'اعتماد تقرير موقع يومي', 'user': 'مدير المشروع', 'time': 'منذ 10 دقائق', 'ip': '192.168.1.45'},
-      {'action': 'تحديث نسبة إنجاز مهمة صب الأعمدة إلى 100%', 'user': 'مهندس الموقع A', 'time': 'منذ 25 دقيقة', 'ip': '10.0.0.12'},
-      {'action': 'رفع إصدار جديد لمخطط التسليح (Rev 2.0)', 'user': 'المكتب الفني', 'time': 'منذ ساعتين', 'ip': '192.168.1.18'},
-      {'action': 'تسجيل دخول ناجح إلى النظام', 'user': 'مهندس موقع', 'time': 'منذ 3 ساعات', 'ip': '10.0.0.88'},
+      {
+        'action': 'اعتماد تقرير فحص واختبار كاميرات المراقبة الخارجية',
+        'user': 'مدير المشروع',
+        'time': 'منذ 10 دقائق',
+        'ip': '192.168.1.45',
+      },
+      {
+        'action': 'إضافة كابلات Cat6 وفحص Fluke للمستودع',
+        'user': 'مهندس الموقع A',
+        'time': 'منذ 25 دقيقة',
+        'ip': '10.0.0.12',
+      },
+      {
+        'action': 'رفع إصدار جديد لمخطط توزيع أجهزة الدخول الذكي (Rev 2.0)',
+        'user': 'المكتب الفني',
+        'time': 'منذ ساعتين',
+        'ip': '192.168.1.18',
+      },
+      {
+        'action': 'تسجيل دخول ناجح إلى النظام من تطبيق الموبايل',
+        'user': 'مهندس موقع',
+        'time': 'منذ 3 ساعات',
+        'ip': '10.0.0.88',
+      },
     ];
 
     final displayLogs = _auditLogs.isNotEmpty ? _auditLogs : defaultLogs;
@@ -224,23 +445,54 @@ class _AdministrationScreenState extends State<AdministrationScreen>
       children: [
         Text(
           'سجل العمليات والرقابة الأمنية (Audit Logs - Real-Time):',
-          style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         ...displayLogs.map((l) => Card(
               margin: const EdgeInsets.only(bottom: 10),
-              child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: AppColors.cardBorder,
-                  child: Icon(Icons.security_rounded, color: AppColors.emerald, size: 20),
-                ),
-                title: Text(
-                  l['action']?.toString() ?? 'إجراء في النظام',
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
-                ),
-                subtitle: Text(
-                  'المستخدم: ${l['user'] ?? "نظام"} | الوقت: ${l['time'] ?? "الآن"} | IP: ${l['ip'] ?? "127.0.0.1"}',
-                  style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: AppColors.emerald.withValues(alpha: 0.15),
+                      child: const Icon(Icons.security_rounded,
+                          color: AppColors.emerald, size: 18),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l['action']?.toString() ?? 'إجراء في النظام',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'المستخدم: ${l['user'] ?? "نظام"} • الوقت: ${l['time'] ?? "الآن"} • IP: ${l['ip'] ?? "127.0.0.1"}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             )),
@@ -248,4 +500,3 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     );
   }
 }
-

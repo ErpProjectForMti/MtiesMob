@@ -42,23 +42,22 @@ class _OrganizationScreenState extends State<OrganizationScreen>
           },
         ),
         title: Text(
-          'الهيكل التنظيمي و RACI',
+          'الهيكل التنظيمي ومصفوفة RACI',
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         bottom: TabBar(
           controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textMuted,
           indicatorColor: AppColors.primary,
+          indicatorWeight: 3,
           labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
           tabs: const [
-            Tab(icon: Icon(Icons.account_tree_outlined, size: 20), text: 'الهيكل الإداري والأقسام'),
-            Tab(icon: Icon(Icons.grid_view_rounded, size: 20), text: 'مصفوفة RACI الهندسية'),
-            Tab(icon: Icon(Icons.groups_outlined, size: 20), text: 'توزيع فرق العمل والضغط'),
+            Tab(icon: Icon(Icons.account_tree_outlined, size: 20), text: 'الهيكل الإداري'),
+            Tab(icon: Icon(Icons.grid_view_rounded, size: 20), text: 'مصفوفة RACI'),
+            Tab(icon: Icon(Icons.groups_outlined, size: 20), text: 'ضغط فرق العمل'),
           ],
         ),
       ),
@@ -75,74 +74,188 @@ class _OrganizationScreenState extends State<OrganizationScreen>
 
   Widget _buildDepartmentsTab() {
     final depts = [
-      {'name': 'الإدارة التنفيذية والعليا (Executive)', 'lead': 'م/ أحمد محمود (الرئيس التنفيذي)', 'count': '4 مدراء', 'icon': Icons.stars_rounded},
-      {'name': 'إدارة المشاريع الميدانية (Project Management)', 'lead': 'م/ حسام الدين (مدير إدارة المشاريع)', 'count': '18 مهندساً', 'icon': Icons.apartment_rounded},
-      {'name': 'المكتب الفني والتصميمات (Technical Office)', 'lead': 'م/ دينا عبد الرحمن (رئيس المكتب الفني)', 'count': '12 مهندساً ومعمارياً', 'icon': Icons.architecture_rounded},
-      {'name': 'إدارة المشتريات والمستودعات (Procurement)', 'lead': 'أ/ محمود عثمان (مدير المشتريات)', 'count': '8 موظفين', 'icon': Icons.local_shipping_rounded},
-      {'name': 'إدارة السلامة والصحة المهنية (HSE)', 'lead': 'م/ خالد جلال (مدير السلامة)', 'count': '6 مشرفي سلامة', 'icon': Icons.health_and_safety_rounded},
-      {'name': 'الإدارة المالية والمحاسبة (Finance)', 'lead': 'أ/ ياسر الدسوقي (المدير المالي)', 'count': '5 محاسبين', 'icon': Icons.account_balance_rounded},
+      {
+        'name': 'الإدارة العليا وهندسة الحلول (Executive & Solutions)',
+        'lead': 'م/ أحمد محمود (الرئيس التنفيذي)',
+        'count': '4 مدراء',
+        'icon': Icons.stars_rounded,
+        'color': AppColors.primary,
+      },
+      {
+        'name': 'إدارة مشاريع CCTV والتيار الخفيف (Low-Current Projects)',
+        'lead': 'م/ حسام الدين (مدير المشاريع الميدانية)',
+        'count': '18 مهندساً وفنياً',
+        'icon': Icons.videocam_rounded,
+        'color': AppColors.secondary,
+      },
+      {
+        'name': 'المكتب الفني وتصميم شبكات CAD (Technical Office)',
+        'lead': 'م/ دينا عبد الرحمن (رئيس المكتب الفني)',
+        'count': '10 مهندسين',
+        'icon': Icons.architecture_rounded,
+        'color': AppColors.emerald,
+      },
+      {
+        'name': 'إدارة المشتريات ومستودعات الأجهزة الأمنية (Procurement)',
+        'lead': 'أ/ محمود عثمان (مدير المشتريات والمخازن)',
+        'count': '8 موظفين',
+        'icon': Icons.warehouse_rounded,
+        'color': AppColors.purple,
+      },
+      {
+        'name': 'الصيانة وعقود الدعم الفني الميداني (SLA & Maintenance)',
+        'lead': 'م/ خالد جلال (مدير عقود الصيانة)',
+        'count': '12 فني صيانة',
+        'icon': Icons.build_circle_rounded,
+        'color': AppColors.teal,
+      },
+      {
+        'name': 'الإدارة المالية ومستخلصات المشاريع (Finance)',
+        'lead': 'أ/ ياسر الدسوقي (المدير المالي)',
+        'count': '5 محاسبين',
+        'icon': Icons.account_balance_rounded,
+        'color': AppColors.rose,
+      },
     ];
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          'شجرة الإدارات والأقسام في مجموعة MTI:',
-          style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+          'شجرة الإدارات التخصصية في مجموعة MTI للحلول الهندسية والأمنية:',
+          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        ...depts.map((d) => Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.primary.withValues(alpha: 0.15),
-                  child: Icon(d['icon'] as IconData, color: AppColors.primary, size: 22),
-                ),
-                title: Text(d['name'] as String, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
-                subtitle: Text('المسؤول: ${d['lead']} | الحجم: ${d['count']}', style: GoogleFonts.cairo(fontSize: 11)),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+        ...depts.map((d) {
+          final color = d['color'] as Color;
+          return Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: AppColors.cardBorder),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: color.withValues(alpha: 0.15),
+                    child: Icon(d['icon'] as IconData, color: color, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          d['name'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'المسؤول: ${d['lead']} • الكادر: ${d['count']}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            )),
+            ),
+          );
+        }),
       ],
     );
   }
 
   Widget _buildRaciTab() {
     final raciItems = [
-      {'process': 'إعداد التقرير الميداني اليومي', 'r': 'مهندس الموقع', 'a': 'مدير المشروع', 'c': 'المكتب الفني', 'i': 'الإدارة العليا'},
-      {'process': 'اعتماد مخططات التنفيذ (Shop Drawings)', 'r': 'المكتب الفني', 'a': 'استشاري المشروع', 'c': 'مدير المشروع', 'i': 'مهندس الموقع'},
-      {'process': 'طلب وتوريد حديد التسليح والخرسانة', 'r': 'مسؤول المشتريات', 'a': 'مدير المشروع', 'c': 'مهندس الموقع', 'i': 'المحاسبة'},
-      {'process': 'رفع مستخلصات المشروع المالية', 'r': 'المكتب الفني & المحاسبة', 'a': 'الرئيس التنفيذي', 'c': 'مدير المشروع', 'i': 'العميل'},
+      {
+        'process': 'برمجة وربط كاميرات المراقبة بالـ VMS والـ NVR',
+        'r': 'مهندس الأنظمة',
+        'a': 'مدير المشروع',
+        'c': 'المكتب الفني',
+        'i': 'الإدارة العليا',
+      },
+      {
+        'process': 'اعتماد مخططات التوزيع وكابلات الشبكة (Shop Drawings)',
+        'r': 'المكتب الفني',
+        'a': 'استشاري المشروع',
+        'c': 'مهندس الموقع',
+        'i': 'فريق التركيب',
+      },
+      {
+        'process': 'طلب وتوريد كاميرات المراقبة وسويتشات PoE والأجهزة',
+        'r': 'مسؤول المشتريات',
+        'a': 'مدير المشروع',
+        'c': 'مهندس الموقع',
+        'i': 'المحاسبة',
+      },
+      {
+        'process': 'الفحص والاختبار النهائي والتسليم (Commissioning & Handover)',
+        'r': 'مهندس الموقع',
+        'a': 'الاستشاري العام',
+        'c': 'العميل',
+        'i': 'إدارة الصيانة',
+      },
     ];
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // Legend Card
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           decoration: BoxDecoration(
             color: AppColors.card,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.cardBorder),
           ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildRaciBadge('R', 'Responsible', 'المسؤول عن التنفيذ', AppColors.primary),
-              _buildRaciBadge('A', 'Accountable', 'صاحب القرار والاعتماد', AppColors.rose),
-              _buildRaciBadge('C', 'Consulted', 'يتم استشارته فنياً', AppColors.secondary),
-              _buildRaciBadge('I', 'Informed', 'يتم إشعاره بالنتيجة', AppColors.emerald),
+              Expanded(
+                child: _buildRaciBadge(
+                    'R', 'Responsible', 'المسؤول المباشر', AppColors.primary),
+              ),
+              Expanded(
+                child: _buildRaciBadge(
+                    'A', 'Accountable', 'المعتمد النهائي', AppColors.rose),
+              ),
+              Expanded(
+                child: _buildRaciBadge(
+                    'C', 'Consulted', 'المستشار الفني', AppColors.secondary),
+              ),
+              Expanded(
+                child: _buildRaciBadge(
+                    'I', 'Informed', 'المطلَع إدارياً', AppColors.emerald),
+              ),
             ],
           ),
         ),
         const SizedBox(height: 16),
         Text(
-          'مصفوفة توزيع الصلاحيات والمسؤوليات الهندسية:',
-          style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+          'مصفوفة الصلاحيات الهندسية لمشاريع الأنظمة الأمنية:',
+          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         ...raciItems.map((raci) => Card(
               margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(
@@ -150,16 +263,32 @@ class _OrganizationScreenState extends State<OrganizationScreen>
                   children: [
                     Text(
                       raci['process']!,
-                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
+                      style: GoogleFonts.cairo(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                    const Divider(height: 16, color: AppColors.cardBorder),
+                    const Divider(height: 18, color: AppColors.cardBorder),
+                    // Constrained Row with Expanded children to guarantee 0 overflow
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _buildRaciRolePill('R', raci['r']!, AppColors.primary),
-                        _buildRaciRolePill('A', raci['a']!, AppColors.rose),
-                        _buildRaciRolePill('C', raci['c']!, AppColors.secondary),
-                        _buildRaciRolePill('I', raci['i']!, AppColors.emerald),
+                        Expanded(
+                          child: _buildRaciRolePill(
+                              'R', raci['r']!, AppColors.primary),
+                        ),
+                        Expanded(
+                          child: _buildRaciRolePill(
+                              'A', raci['a']!, AppColors.rose),
+                        ),
+                        Expanded(
+                          child: _buildRaciRolePill(
+                              'C', raci['c']!, AppColors.secondary),
+                        ),
+                        Expanded(
+                          child: _buildRaciRolePill(
+                              'I', raci['i']!, AppColors.emerald),
+                        ),
                       ],
                     ),
                   ],
@@ -170,17 +299,39 @@ class _OrganizationScreenState extends State<OrganizationScreen>
     );
   }
 
-  Widget _buildRaciBadge(String letter, String code, String desc, Color color) {
+  Widget _buildRaciBadge(
+      String letter, String code, String desc, Color color) {
     return Column(
       children: [
         CircleAvatar(
-          radius: 14,
+          radius: 13,
           backgroundColor: color.withValues(alpha: 0.2),
-          child: Text(letter, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: color, fontSize: 13)),
+          child: Text(
+            letter,
+            style: GoogleFonts.outfit(
+              fontWeight: FontWeight.bold,
+              color: color,
+              fontSize: 12,
+            ),
+          ),
         ),
-        const SizedBox(height: 4),
-        Text(code, style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.bold, color: color)),
-        Text(desc, style: GoogleFonts.cairo(fontSize: 9, color: AppColors.textMuted)),
+        const SizedBox(height: 3),
+        Text(
+          code,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.outfit(
+            fontSize: 9,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
+        Text(
+          desc,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.cairo(fontSize: 8.5, color: AppColors.textMuted),
+        ),
       ],
     );
   }
@@ -189,26 +340,80 @@ class _OrganizationScreenState extends State<OrganizationScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(roleLetter, style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: color)),
-        Text(person, style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textSecondary)),
+        Row(
+          children: [
+            Container(
+              width: 16,
+              height: 16,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                roleLetter,
+                style: GoogleFonts.outfit(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          person,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.cairo(
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildWorkloadTab() {
     final workloads = [
-      {'engineer': 'م/ أحمد علي (مهندس موقع)', 'site': 'الموقع A - برج النرجس', 'tasks': 6, 'load': 0.85, 'status': 'ضغط عمل مرتفع'},
-      {'engineer': 'م/ كريم ممدوح (مهندس موقع)', 'site': 'الموقع B - مول العاصمة', 'tasks': 4, 'load': 0.60, 'status': 'حجم عمل متوازن'},
-      {'engineer': 'م/ سارة إبراهيم (مكتب فني)', 'site': 'المكتب الرئيسي', 'tasks': 7, 'load': 0.90, 'status': 'ضغط عمل مرتفع'},
-      {'engineer': 'م/ طارق صبحي (مهندس تنفيذ)', 'site': 'الموقع C - مجمع الواحة', 'tasks': 3, 'load': 0.45, 'status': 'حجم عمل منخفض'},
+      {
+        'engineer': 'م/ أحمد علي (مهندس أنظمة CCTV)',
+        'site': 'الموقع A - برج الأعمال',
+        'tasks': 6,
+        'load': 0.85,
+        'status': 'ضغط عمل مرتفع',
+      },
+      {
+        'engineer': 'م/ كريم ممدوح (مهندس شبكات و Fluke)',
+        'site': 'الموقع B - مول العاصمة',
+        'tasks': 4,
+        'load': 0.60,
+        'status': 'حجم عمل متوازن',
+      },
+      {
+        'engineer': 'م/ سارة إبراهيم (مكتب فني CAD)',
+        'site': 'المكتب الرئيسي',
+        'tasks': 7,
+        'load': 0.90,
+        'status': 'ضغط عمل مرتفع',
+      },
+      {
+        'engineer': 'م/ طارق صبحي (مهندس Access Control)',
+        'site': 'الموقع C - مجمع الواحة',
+        'tasks': 3,
+        'load': 0.45,
+        'status': 'حجم عمل منخفض',
+      },
     ];
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          'متابعة حجم العمل وتوزيع المهام الميدانية بعدالة:',
-          style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+          'متابعة حجم العمل وتوزيع المهام الهندسية بعدالة:',
+          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         ...workloads.map((wl) {
@@ -216,32 +421,67 @@ class _OrganizationScreenState extends State<OrganizationScreen>
           final isHigh = load > 0.8;
           return Card(
             margin: const EdgeInsets.only(bottom: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: AppColors.cardBorder),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(wl['engineer'] as String, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
-                      Text(
-                        wl['status'] as String,
-                        style: GoogleFonts.cairo(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: isHigh ? AppColors.rose : AppColors.emerald,
+                      Expanded(
+                        child: Text(
+                          wl['engineer'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: (isHigh ? AppColors.rose : AppColors.emerald)
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          wl['status'] as String,
+                          style: GoogleFonts.cairo(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: isHigh ? AppColors.rose : AppColors.emerald,
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text('${wl['site']} | المهام النشطة: ${wl['tasks']}', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+                  Text(
+                    '${wl['site']} | المهام النشطة: ${wl['tasks']}',
+                    style: GoogleFonts.cairo(
+                      fontSize: 11,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  LinearProgressIndicator(
-                    value: load,
-                    backgroundColor: AppColors.cardBorder,
-                    valueColor: AlwaysStoppedAnimation(isHigh ? AppColors.rose : AppColors.primary),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: load,
+                      backgroundColor: AppColors.cardBorder,
+                      valueColor: AlwaysStoppedAnimation(
+                          isHigh ? AppColors.rose : AppColors.primary),
+                      minHeight: 6,
+                    ),
                   ),
                 ],
               ),
@@ -252,4 +492,3 @@ class _OrganizationScreenState extends State<OrganizationScreen>
     );
   }
 }
-

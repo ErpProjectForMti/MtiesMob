@@ -16,6 +16,7 @@ class NotificationsScreen extends StatefulWidget {
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
   bool _isSendingTestPush = false;
+  String _selectedFilter = 'All'; // 'All', 'Unread', 'Tasks', 'Approvals'
 
   @override
   void initState() {
@@ -34,6 +35,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ok
                 ? 'تم إرسال إشعار تجريبي من الخادم عبر Firebase FCM بنجاح 🚀'
                 : 'فشل إرسال الإشعار الاختباري من الخادم',
+            style: GoogleFonts.cairo(),
           ),
           backgroundColor: ok ? AppColors.emerald : AppColors.rose,
         ),
@@ -57,7 +59,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primary,
+                    ),
                   )
                 : const Icon(Icons.send_to_mobile_rounded,
                     color: AppColors.secondary),
@@ -67,7 +72,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 context.read<NotificationsCubit>().markAllAsRead(),
             icon: const Icon(Icons.done_all, size: 18),
             label: Text(
-              'تحديد الكل كمقروء',
+              'تحديد الكل',
               style: GoogleFonts.cairo(
                 fontSize: 12,
                 color: AppColors.primary,
@@ -121,68 +126,112 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             }
 
             if (state is NotificationsLoaded) {
-              final notifs = state.notifications;
+              final allNotifs = state.notifications;
+              final unreadCount = allNotifs.where((n) => !n.isRead).length;
 
-              if (notifs.isEmpty) {
-                return LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: AppColors.card,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: AppColors.cardBorder),
-                                ),
-                                child: const Icon(
-                                  Icons.notifications_none_rounded,
-                                  size: 48,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                              const SizedBox(height: 18),
-                              Text(
-                                'لا توجد إشعارات جديدة حالياً',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                'كافة تنبيهات المهام والتقارير والاعتمادات الإدارية تظهر هنا لحظياً.',
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.cairo(
-                                  fontSize: 13,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+              final filtered = allNotifs.where((n) {
+                if (_selectedFilter == 'Unread') return !n.isRead;
+                if (_selectedFilter == 'Tasks') {
+                  final t = n.type.toLowerCase();
+                  return t.contains('task') || t.contains('ticket') || t.contains('مهم');
+                }
+                if (_selectedFilter == 'Approvals') {
+                  final t = n.type.toLowerCase();
+                  return t.contains('approval') || t.contains('report') || t.contains('اعتماد');
+                }
+                return true;
+              }).toList();
+
+              return Column(
+                children: [
+                  // Filter bar
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _buildFilterChip('الكل (${allNotifs.length})', 'All'),
+                          const SizedBox(width: 8),
+                          _buildFilterChip('غير مقروءة ($unreadCount)', 'Unread'),
+                          const SizedBox(width: 8),
+                          _buildFilterChip('المهام والبلاغات', 'Tasks'),
+                          const SizedBox(width: 8),
+                          _buildFilterChip('الاعتمادات', 'Approvals'),
+                        ],
                       ),
                     ),
                   ),
-                );
-              }
 
-              return ListView.builder(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(12),
-                itemCount: notifs.length,
-                itemBuilder: (context, index) {
-                  final notif = notifs[index];
-                  return _buildNotificationCard(notif);
-                },
+                  // Notifications List
+                  Expanded(
+                    child: filtered.isEmpty
+                        ? LayoutBuilder(
+                            builder: (context, constraints) => SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                    minHeight: constraints.maxHeight),
+                                child: Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(32),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(20),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.card,
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                            border: Border.all(
+                                                color: AppColors.cardBorder),
+                                          ),
+                                          child: const Icon(
+                                            Icons.notifications_none_rounded,
+                                            size: 46,
+                                            color: AppColors.primary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 18),
+                                        Text(
+                                          _selectedFilter == 'Unread'
+                                              ? 'لا توجد إشعارات غير مقروءة'
+                                              : 'لا توجد إشعارات مسجلة حالياً',
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'كافة تنبيهات المهام وبلاغات الأعطال والاعتمادات تظهر هنا لحظياً.',
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        : ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                            itemCount: filtered.length,
+                            itemBuilder: (context, index) {
+                              final notif = filtered[index];
+                              return _buildNotificationCard(notif);
+                            },
+                          ),
+                  ),
+                ],
               );
             }
 
@@ -193,82 +242,143 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
+  Widget _buildFilterChip(String label, String value) {
+    final isSelected = _selectedFilter == value;
+    return ChoiceChip(
+      label: Text(label),
+      selected: isSelected,
+      selectedColor: AppColors.primary,
+      backgroundColor: AppColors.card,
+      labelStyle: GoogleFonts.cairo(
+        fontSize: 11,
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        color: isSelected ? Colors.black87 : AppColors.textPrimary,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(
+          color: isSelected ? AppColors.primary : AppColors.cardBorder,
+        ),
+      ),
+      onSelected: (_) => setState(() => _selectedFilter = value),
+    );
+  }
+
   Widget _buildNotificationCard(AppNotificationModel notif) {
     final isTaskOverdue = notif.type.toLowerCase().contains('overdue');
+    final isTicket = notif.type.toLowerCase().contains('ticket');
+    final isApproval = notif.type.toLowerCase().contains('approval');
+
+    Color iconBgColor;
+    IconData iconData;
+    if (isTaskOverdue) {
+      iconBgColor = AppColors.rose;
+      iconData = Icons.warning_amber_rounded;
+    } else if (isTicket) {
+      iconBgColor = AppColors.primary;
+      iconData = Icons.confirmation_number_rounded;
+    } else if (isApproval) {
+      iconBgColor = AppColors.secondary;
+      iconData = Icons.rate_review_rounded;
+    } else {
+      iconBgColor = AppColors.teal;
+      iconData = Icons.notifications_active_rounded;
+    }
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: notif.isRead
+              ? AppColors.cardBorder
+              : AppColors.primary.withValues(alpha: 0.4),
+        ),
+      ),
       color: notif.isRead ? AppColors.card : AppColors.surface,
-      child: ListTile(
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: CircleAvatar(
-          backgroundColor: isTaskOverdue
-              ? AppColors.rose.withValues(alpha: 0.15)
-              : AppColors.primary.withValues(alpha: 0.15),
-          child: Icon(
-            isTaskOverdue
-                ? Icons.warning_amber_rounded
-                : Icons.notifications_active_rounded,
-            color: isTaskOverdue ? AppColors.rose : AppColors.primary,
-            size: 22,
-          ),
-        ),
-        title: Row(
-          children: [
-            Expanded(
-              child: Text(
-                notif.title,
-                style: GoogleFonts.cairo(
-                  fontWeight:
-                      notif.isRead ? FontWeight.normal : FontWeight.bold,
-                  fontSize: 14,
-                  color: notif.isRead
-                      ? AppColors.textPrimary
-                      : Colors.white,
-                ),
-              ),
-            ),
-            if (!notif.isRead)
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                ),
-              ),
-          ],
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 4),
-            Text(
-              notif.body,
-              style: GoogleFonts.cairo(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            if (notif.createdAt != null &&
-                DateHelper.formatConversationTime(notif.createdAt).isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                DateHelper.formatConversationTime(notif.createdAt),
-                style: GoogleFonts.cairo(
-                  fontSize: 11,
-                  color: AppColors.textMuted,
-                ),
-              ),
-            ],
-          ],
-        ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
         onTap: () {
           if (!notif.isRead) {
             context.read<NotificationsCubit>().markAsRead(notif.id);
           }
         },
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: iconBgColor.withValues(alpha: 0.15),
+                child: Icon(iconData, color: iconBgColor, size: 18),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            notif.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(
+                              fontWeight: notif.isRead
+                                  ? FontWeight.w600
+                                  : FontWeight.bold,
+                              fontSize: 13,
+                              color: notif.isRead
+                                  ? AppColors.textPrimary
+                                  : Colors.white,
+                            ),
+                          ),
+                        ),
+                        if (!notif.isRead) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      notif.body,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.cairo(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                        height: 1.3,
+                      ),
+                    ),
+                    if (notif.createdAt != null &&
+                        DateHelper.formatConversationTime(notif.createdAt)
+                            .isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        DateHelper.formatConversationTime(notif.createdAt),
+                        style: GoogleFonts.outfit(
+                          fontSize: 10,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

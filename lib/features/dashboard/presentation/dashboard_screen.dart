@@ -5,6 +5,7 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../auth/logic/auth_cubit.dart';
+import '../../home/presentation/main_navigation_screen.dart';
 import '../logic/dashboard_cubit.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -22,6 +23,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     context.read<DashboardCubit>().loadStats();
   }
 
+  void _switchTab(int index) {
+    if (widget.onNavigateTab != null) {
+      widget.onNavigateTab!(index);
+    } else {
+      MainNavigationScreen.onSwitchTab?.call(index);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthCubit>().currentUser;
@@ -35,9 +44,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Text(
               'مرحباً، ${user?.fullName ?? "مهندس MTI"}',
               style: GoogleFonts.cairo(
-                fontSize: 18,
+                fontSize: 16,
                 fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             Row(
               children: [
@@ -47,57 +59,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   builder: (context, snapshot) {
                     final isOnline = snapshot.data ?? false;
                     return Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: 8,
-                          height: 8,
+                          width: 7,
+                          height: 7,
                           decoration: BoxDecoration(
-                            color: isOnline
-                                ? AppColors.emerald
-                                : Colors.grey,
+                            color: isOnline ? AppColors.emerald : Colors.grey,
                             shape: BoxShape.circle,
                             boxShadow: isOnline
                                 ? [
                                     BoxShadow(
-                                      color:
-                                          AppColors.emerald.withValues(alpha: 0.5),
+                                      color: AppColors.emerald.withValues(alpha: 0.6),
                                       blurRadius: 6,
                                     )
                                   ]
                                 : null,
                           ),
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 5),
                         Text(
                           isOnline ? 'اتصال حي SignalR' : 'جاري الاتصال...',
                           style: GoogleFonts.cairo(
-                            fontSize: 11,
-                            color: isOnline
-                                ? AppColors.emerald
-                                : AppColors.textMuted,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: isOnline ? AppColors.emerald : AppColors.textMuted,
                           ),
                         ),
                       ],
                     );
                   },
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.4),
+                      color: AppColors.primary.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Text(
-                    user?.roles.firstOrNull ?? 'Engineer',
-                    style: GoogleFonts.cairo(
-                      fontSize: 11,
+                    user?.roles.firstOrNull ?? 'SiteEngineer',
+                    style: GoogleFonts.outfit(
+                      fontSize: 10,
                       color: AppColors.primary,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -107,9 +115,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: 'الإشعارات',
+            tooltip: 'مركز الإشعارات',
             icon: const Icon(Icons.notifications_outlined),
-            onPressed: () => widget.onNavigateTab?.call(4),
+            onPressed: () => _switchTab(12),
           ),
           IconButton(
             tooltip: 'تسجيل الخروج',
@@ -142,24 +150,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.cloud_off_rounded,
-                                size: 54, color: AppColors.rose),
+                            const Icon(Icons.cloud_off_rounded, size: 54, color: AppColors.rose),
                             const SizedBox(height: 16),
                             Text(
                               state.message,
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.cairo(
-                                fontSize: 15,
-                                color: AppColors.textSecondary,
-                              ),
+                              style: GoogleFonts.cairo(fontSize: 14, color: AppColors.textSecondary),
                             ),
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 16),
                             ElevatedButton.icon(
-                              onPressed: () =>
-                                  context.read<DashboardCubit>().loadStats(),
-                              icon: const Icon(Icons.refresh),
-                              label: Text('إعادة المحاولة',
-                                  style: GoogleFonts.cairo()),
+                              onPressed: () => context.read<DashboardCubit>().loadStats(),
+                              icon: const Icon(Icons.refresh_rounded, size: 18),
+                              label: Text('إعادة المحاولة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                             ),
                           ],
                         ),
@@ -179,9 +181,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Quick Action Hero Banner with Official MTI HQ Backdrop
+                    // Quick Action Hero Banner with Official MTI Backdrop
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(16),
                       child: Stack(
                         children: [
                           Positioned.fill(
@@ -195,7 +197,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [
-                                    Colors.black.withValues(alpha: 0.86),
+                                    Colors.black.withValues(alpha: 0.82),
                                     AppColors.card.withValues(alpha: 0.94),
                                   ],
                                   begin: Alignment.topRight,
@@ -205,9 +207,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.all(20),
+                            padding: const EdgeInsets.all(18),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.circular(16),
                               border: Border.all(color: AppColors.cardBorder),
                             ),
                             child: Column(
@@ -216,72 +218,80 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 Row(
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.all(10),
+                                      padding: const EdgeInsets.all(9),
                                       decoration: BoxDecoration(
-                                        color: AppColors.primary
-                                            .withValues(alpha: 0.2),
-                                        borderRadius: BorderRadius.circular(12),
+                                        color: AppColors.primary.withValues(alpha: 0.2),
+                                        borderRadius: BorderRadius.circular(10),
                                       ),
                                       child: const Icon(
-                                        Icons.post_add_rounded,
+                                        Icons.engineering_rounded,
                                         color: AppColors.primary,
-                                        size: 26,
+                                        size: 24,
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
+                                    const SizedBox(width: 10),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'توثيق الأعمال الميدانية لليوم',
+                                            'منظومة المشروعات والعمليات الميدانية',
                                             style: GoogleFonts.cairo(
-                                              fontSize: 16,
+                                              fontSize: 15,
                                               fontWeight: FontWeight.bold,
                                               color: AppColors.textPrimary,
                                             ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                           ),
                                           Text(
-                                            'سجل حالة الطقس، العمالة، والمعدات لليوم',
+                                            'سجل تقارير اليوم، التكليفات، وبلاغات الأنظمة الأمنية',
                                             style: GoogleFonts.cairo(
-                                              fontSize: 12,
+                                              fontSize: 11,
                                               color: AppColors.textSecondary,
                                             ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                           ),
                                         ],
                                       ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 18),
+                                const SizedBox(height: 16),
                                 Row(
                                   children: [
                                     Expanded(
                                       child: ElevatedButton.icon(
-                                        onPressed: () =>
-                                            widget.onNavigateTab?.call(2),
-                                        icon: const Icon(
-                                            Icons.add_photo_alternate,
-                                            size: 18),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.primary,
+                                          foregroundColor: Colors.black87,
+                                          padding: const EdgeInsets.symmetric(vertical: 11),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                        ),
+                                        onPressed: () => _switchTab(5), // Reports
+                                        icon: const Icon(Icons.add_photo_alternate_rounded, size: 17),
                                         label: Text(
-                                          'رفع تقرير موقع يومي',
-                                          style: GoogleFonts.cairo(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.bold),
+                                          'تقرير موقع يومي',
+                                          style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 10),
-                                    OutlinedButton.icon(
-                                      onPressed: () =>
-                                          widget.onNavigateTab?.call(1),
-                                      icon: const Icon(
-                                          Icons.check_circle_outline,
-                                          size: 18),
-                                      label: Text(
-                                        'تحديث المهام',
-                                        style: GoogleFonts.cairo(fontSize: 13),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        style: OutlinedButton.styleFrom(
+                                          foregroundColor: Colors.white,
+                                          side: const BorderSide(color: AppColors.cardBorder),
+                                          padding: const EdgeInsets.symmetric(vertical: 11),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                        ),
+                                        onPressed: () => _switchTab(1), // Workspace
+                                        icon: const Icon(Icons.timer_rounded, size: 17, color: AppColors.emerald),
+                                        label: Text(
+                                          'مساحة عملي',
+                                          style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -292,24 +302,58 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
+
+                    // Quick Shortcuts Row
+                    Row(
+                      children: [
+                        _buildQuickActionTile(
+                          icon: Icons.confirmation_number_rounded,
+                          label: 'بلاغات الأعطال',
+                          color: AppColors.rose,
+                          onTap: () => _switchTab(16), // Tickets
+                        ),
+                        const SizedBox(width: 8),
+                        _buildQuickActionTile(
+                          icon: Icons.assignment_rounded,
+                          label: 'مهام كانبان',
+                          color: AppColors.secondary,
+                          onTap: () => _switchTab(6), // Tasks
+                        ),
+                        const SizedBox(width: 8),
+                        _buildQuickActionTile(
+                          icon: Icons.layers_rounded,
+                          label: 'مخططات CAD',
+                          color: AppColors.purple,
+                          onTap: () => _switchTab(7), // Technical Office
+                        ),
+                        const SizedBox(width: 8),
+                        _buildQuickActionTile(
+                          icon: Icons.receipt_long_rounded,
+                          label: 'مصروفات الموقع',
+                          color: AppColors.emerald,
+                          onTap: () => _switchTab(10), // Accounting
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
 
                     // Section: KPIs Title
                     Text(
                       'المؤشرات الهندسية الميدانية',
                       style: GoogleFonts.cairo(
-                        fontSize: 17,
+                        fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
 
                     // KPI Grid
                     GridView.count(
                       crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       childAspectRatio: 1.45,
@@ -319,21 +363,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           count: stats.myProjectsCount,
                           icon: Icons.apartment_rounded,
                           color: AppColors.secondary,
-                          onTap: () => widget.onNavigateTab?.call(0),
+                          onTap: () => _switchTab(3), // Projects
                         ),
                         _buildKpiCard(
                           title: 'المواقع الميدانية',
                           count: stats.mySitesCount,
-                          icon: Icons.location_on_rounded,
+                          icon: Icons.place_rounded,
                           color: AppColors.teal,
-                          onTap: () => widget.onNavigateTab?.call(0),
+                          onTap: () => _switchTab(4), // Sites
                         ),
                         _buildKpiCard(
                           title: 'المهام قيد التنفيذ',
                           count: stats.pendingTasksCount,
                           icon: Icons.pending_actions_rounded,
                           color: AppColors.primary,
-                          onTap: () => widget.onNavigateTab?.call(1),
+                          onTap: () => _switchTab(6), // Tasks
                         ),
                         _buildKpiCard(
                           title: 'مهام متأخرة',
@@ -341,31 +385,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           icon: Icons.warning_amber_rounded,
                           color: AppColors.rose,
                           isWarning: stats.overdueTasksCount > 0,
-                          onTap: () => widget.onNavigateTab?.call(1),
+                          onTap: () => _switchTab(6), // Tasks
                         ),
                       ],
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 22),
 
                     // Recent Messages Section
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'توجيهات ورسائل الإدارة الحديثة',
+                          'توجيهات ورسائل الشات الفوري',
                           style: GoogleFonts.cairo(
-                            fontSize: 17,
+                            fontSize: 15,
                             fontWeight: FontWeight.bold,
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        TextButton(
-                          onPressed: () => widget.onNavigateTab?.call(3),
-                          child: Text(
+                        TextButton.icon(
+                          onPressed: () => _switchTab(11), // Chat
+                          icon: const Icon(Icons.arrow_back_rounded, size: 14),
+                          label: Text(
                             'فتح الشات',
                             style: GoogleFonts.cairo(
                               color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
@@ -375,7 +421,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                     if (stats.recentMessages.isEmpty)
                       Container(
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(18),
                         decoration: BoxDecoration(
                           color: AppColors.card,
                           borderRadius: BorderRadius.circular(14),
@@ -384,48 +430,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         child: Center(
                           child: Text(
                             'لا توجد رسائل جديدة حالياً',
-                            style: GoogleFonts.cairo(
-                              color: AppColors.textMuted,
-                            ),
+                            style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 12),
                           ),
                         ),
                       )
                     else
                       ...stats.recentMessages.map((msg) {
                         return Card(
-                          margin: const EdgeInsets.only(bottom: 10),
+                          margin: const EdgeInsets.only(bottom: 8),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: const BorderSide(color: AppColors.cardBorder),
+                          ),
                           child: ListTile(
                             leading: CircleAvatar(
-                              backgroundColor:
-                                  AppColors.primary.withValues(alpha: 0.15),
+                              backgroundColor: AppColors.primary.withValues(alpha: 0.15),
                               child: const Icon(
-                                Icons.admin_panel_settings,
+                                Icons.person_rounded,
                                 color: AppColors.primary,
-                                size: 20,
+                                size: 18,
                               ),
                             ),
                             title: Text(
                               msg.senderName,
                               style: GoogleFonts.cairo(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                                fontSize: 13,
                               ),
                             ),
                             subtitle: Text(
                               msg.preview,
-                              maxLines: 2,
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.cairo(
-                                fontSize: 13,
+                                fontSize: 12,
                                 color: AppColors.textSecondary,
                               ),
                             ),
                             trailing: const Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 14,
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 13,
                               color: AppColors.textMuted,
                             ),
-                            onTap: () => widget.onNavigateTab?.call(3),
+                            onTap: () => _switchTab(11),
                           ),
                         );
                       }),
@@ -436,6 +483,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
             return const SizedBox.shrink();
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickActionTile({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.cardBorder),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, color: color, size: 18),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -453,7 +542,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isWarning ? color.withValues(alpha: 0.12) : AppColors.card,
           borderRadius: BorderRadius.circular(14),
@@ -471,18 +560,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Text(
                   '$count',
                   style: GoogleFonts.outfit(
-                    fontSize: 26,
+                    fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: color,
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(icon, color: color, size: 20),
+                  child: Icon(icon, color: color, size: 18),
                 ),
               ],
             ),
@@ -491,7 +580,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.cairo(
-                fontSize: 13,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: isWarning ? color : AppColors.textSecondary,
               ),

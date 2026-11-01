@@ -42,19 +42,24 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
           return AlertDialog(
             backgroundColor: AppColors.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(18),
               side: const BorderSide(color: AppColors.cardBorder),
             ),
+            titlePadding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            actionsPadding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             title: Row(
               children: [
-                const Icon(Icons.rate_review_rounded, color: AppColors.primary),
-                const SizedBox(width: 10),
+                const Icon(Icons.rate_review_rounded, color: AppColors.primary, size: 22),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'اعتماد تقرير الموقع اليومي',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.cairo(
                       fontWeight: FontWeight.bold,
-                      fontSize: 18,
+                      fontSize: 16,
                       color: AppColors.textPrimary,
                     ),
                   ),
@@ -62,7 +67,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
               ],
             ),
             content: SizedBox(
-              width: 550,
+              width: double.maxFinite,
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,40 +85,48 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                         children: [
                           Text(
                             'المشروع: ${report.projectName ?? "مشروع غير محدد"}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.cairo(
                               fontWeight: FontWeight.bold,
+                              fontSize: 13,
                               color: AppColors.primary,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'الموقع: ${report.siteName ?? "الموقع العام"} | التاريخ: ${DateHelper.formatArabic(report.reportDate)}',
+                            'الموقع: ${report.siteName ?? "الموقع الميداني"} | التاريخ: ${DateHelper.formatArabic(report.reportDate)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.cairo(
-                              fontSize: 12,
+                              fontSize: 11,
                               color: AppColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             'المهندس: ${report.createdByName ?? "مهندس الموقع"}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.cairo(
-                              fontSize: 12,
+                              fontSize: 11,
                               color: AppColors.textMuted,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     if (report.workCompleted != null &&
                         report.workCompleted!.isNotEmpty) ...[
                       Text(
-                        'الأعمال المنفذة:',
+                        'الأعمال والتجهيزات المنفذة:',
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
-                          fontSize: 13,
+                          fontSize: 12,
                         ),
                       ),
+                      const SizedBox(height: 2),
                       Text(
                         report.workCompleted!,
                         style: GoogleFonts.cairo(
@@ -126,12 +139,13 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                     if (report.workInProgress != null &&
                         report.workInProgress!.isNotEmpty) ...[
                       Text(
-                        'الأعمال الجارية والمستمرة:',
+                        'الأعمال المستمرة والجارية:',
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
-                          fontSize: 13,
+                          fontSize: 12,
                         ),
                       ),
+                      const SizedBox(height: 2),
                       Text(
                         report.workInProgress!,
                         style: GoogleFonts.cairo(
@@ -144,46 +158,52 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                     Row(
                       children: [
                         if (report.workersCount > 0)
-                          Chip(
-                            avatar: const Icon(Icons.people_outline, size: 16),
-                            label: Text(
-                              'العمالة: ${report.workersCount}',
-                              style: GoogleFonts.cairo(fontSize: 11),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.card,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: AppColors.cardBorder),
                             ),
-                            backgroundColor: AppColors.card,
-                          ),
-                        const SizedBox(width: 8),
-                        if (report.weather != null)
-                          Chip(
-                            avatar: const Icon(Icons.wb_sunny_outlined, size: 16),
-                            label: Text(
-                              'الطقس: ${report.weather}',
-                              style: GoogleFonts.cairo(fontSize: 11),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.people_alt_outlined,
+                                    size: 14, color: AppColors.secondary),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'الفنيين والعمالة: ${report.workersCount}',
+                                  style: GoogleFonts.cairo(fontSize: 11),
+                                ),
+                              ],
                             ),
-                            backgroundColor: AppColors.card,
                           ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     Text(
                       'ملاحظات وتوجيهات الاعتماد:',
                       style: GoogleFonts.cairo(
                         fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                        fontSize: 12,
                       ),
                     ),
                     const SizedBox(height: 6),
                     TextField(
                       controller: notesController,
-                      maxLines: 3,
+                      maxLines: 2,
                       decoration: InputDecoration(
                         hintText: 'أدخل أي ملاحظات فنية أو توجيهات للمهندس...',
-                        hintStyle: GoogleFonts.cairo(fontSize: 12),
+                        hintStyle: GoogleFonts.cairo(
+                            fontSize: 11, color: AppColors.textMuted),
                         filled: true,
                         fillColor: AppColors.inputBackground,
+                        contentPadding: const EdgeInsets.all(10),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(color: AppColors.cardBorder),
+                          borderSide:
+                              const BorderSide(color: AppColors.cardBorder),
                         ),
                       ),
                     ),
@@ -192,79 +212,117 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
               ),
             ),
             actions: [
-              TextButton(
-                onPressed: isSubmitting ? null : () => Navigator.pop(ctx),
-                child: Text('إلغاء', style: GoogleFonts.cairo()),
-              ),
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.rose,
-                  foregroundColor: Colors.white,
-                ),
-                icon: const Icon(Icons.close_rounded, size: 18),
-                label: Text('رفض / طلب تعديل', style: GoogleFonts.cairo()),
-                onPressed: isSubmitting
-                    ? null
-                    : () async {
-                        setDialogState(() => isSubmitting = true);
-                        final nav = Navigator.of(ctx);
-                        final messenger = ScaffoldMessenger.of(context);
-                        final success = await context
-                            .read<DailyReportsCubit>()
-                            .reviewReport(
-                              report.id,
-                              'Rejected',
-                              notes: notesController.text.trim(),
-                            );
-                        nav.pop();
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              success
-                                  ? 'تم تسجيل رفض التقرير وإعادته للتعديل'
-                                  : 'حدث خطأ أثناء المراجعة',
-                              style: GoogleFonts.cairo(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.emerald,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
                             ),
-                            backgroundColor:
-                                success ? AppColors.rose : AppColors.cardBorder,
                           ),
-                        );
-                      },
-              ),
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.emerald,
-                  foregroundColor: Colors.white,
-                ),
-                icon: const Icon(Icons.check_circle_rounded, size: 18),
-                label: Text('اعتماد التقرير', style: GoogleFonts.cairo()),
-                onPressed: isSubmitting
-                    ? null
-                    : () async {
-                        setDialogState(() => isSubmitting = true);
-                        final nav = Navigator.of(ctx);
-                        final messenger = ScaffoldMessenger.of(context);
-                        final success = await context
-                            .read<DailyReportsCubit>()
-                            .reviewReport(
-                              report.id,
-                              'Approved',
-                              notes: notesController.text.trim(),
-                            );
-                        nav.pop();
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              success
-                                  ? 'تم اعتماد التقرير الميداني بنجاح'
-                                  : 'حدث خطأ أثناء الاعتماد',
-                              style: GoogleFonts.cairo(),
+                          icon: const Icon(Icons.check_circle_rounded, size: 16),
+                          label: Text(
+                            'اعتماد التقرير',
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
                             ),
-                            backgroundColor:
-                                success ? AppColors.emerald : AppColors.cardBorder,
                           ),
-                        );
-                      },
+                          onPressed: isSubmitting
+                              ? null
+                              : () async {
+                                  setDialogState(() => isSubmitting = true);
+                                  final nav = Navigator.of(ctx);
+                                  final messenger = ScaffoldMessenger.of(context);
+                                  final success = await context
+                                      .read<DailyReportsCubit>()
+                                      .reviewReport(
+                                        report.id,
+                                        'Approved',
+                                        notes: notesController.text.trim(),
+                                      );
+                                  nav.pop();
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        success
+                                            ? 'تم اعتماد التقرير الميداني بنجاح'
+                                            : 'حدث خطأ أثناء الاعتماد',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: success
+                                          ? AppColors.emerald
+                                          : AppColors.cardBorder,
+                                    ),
+                                  );
+                                },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.rose,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          icon: const Icon(Icons.close_rounded, size: 16),
+                          label: Text(
+                            'رفض / تعديل',
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                          onPressed: isSubmitting
+                              ? null
+                              : () async {
+                                  setDialogState(() => isSubmitting = true);
+                                  final nav = Navigator.of(ctx);
+                                  final messenger = ScaffoldMessenger.of(context);
+                                  final success = await context
+                                      .read<DailyReportsCubit>()
+                                      .reviewReport(
+                                        report.id,
+                                        'Rejected',
+                                        notes: notesController.text.trim(),
+                                      );
+                                  nav.pop();
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        success
+                                            ? 'تم رفض التقرير وإعادته للمهندس للتعديل'
+                                            : 'حدث خطأ أثناء المراجعة',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: success
+                                          ? AppColors.rose
+                                          : AppColors.cardBorder,
+                                    ),
+                                  );
+                                },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  TextButton(
+                    onPressed: isSubmitting ? null : () => Navigator.pop(ctx),
+                    child: Text('إغلاق', style: GoogleFonts.cairo(fontSize: 12)),
+                  ),
+                ],
               ),
             ],
           );
@@ -310,7 +368,9 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
             );
           }
 
-          final allReports = state is DailyReportsLoaded ? state.reports : <DailyReportModel>[];
+          final allReports = state is DailyReportsLoaded
+              ? state.reports
+              : <DailyReportModel>[];
 
           final pendingCount = allReports.where((r) => r.isSubmitted).length;
           final approvedCount = allReports.where((r) => r.isApproved).length;
@@ -354,10 +414,10 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                         () => setState(() => _selectedFilter = 'Submitted'),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: _buildKpiCard(
-                        'المعتمدة رسمياً',
+                        'معتمدة رسمياً',
                         '$approvedCount',
                         Icons.verified_rounded,
                         AppColors.emerald,
@@ -365,7 +425,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                         () => setState(() => _selectedFilter = 'Approved'),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: _buildKpiCard(
                         'مرفوضة / تعديل',
@@ -378,59 +438,68 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
 
-                // Search & Filter Bar
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _searchController,
-                        onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                        decoration: InputDecoration(
-                          hintText: 'ابحث في تقارير الاعتماد (المشروع، الموقع، المهندس)...',
-                          hintStyle: GoogleFonts.cairo(fontSize: 12),
-                          prefixIcon: const Icon(Icons.search, color: AppColors.primary),
-                          filled: true,
-                          fillColor: AppColors.card,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: AppColors.cardBorder),
-                          ),
-                        ),
-                      ),
+                // Search Bar
+                TextField(
+                  controller: _searchController,
+                  onChanged: (val) =>
+                      setState(() => _searchQuery = val.trim()),
+                  decoration: InputDecoration(
+                    hintText:
+                        'ابحث في تقارير الاعتماد (المشروع، الموقع، المهندس)...',
+                    hintStyle: GoogleFonts.cairo(
+                        fontSize: 12, color: AppColors.textMuted),
+                    prefixIcon: const Icon(Icons.search_rounded,
+                        color: AppColors.primary),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear_rounded, size: 18),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: AppColors.card,
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide:
+                          const BorderSide(color: AppColors.cardBorder),
                     ),
-                    const SizedBox(width: 12),
-                    DropdownButton<String>(
-                      value: _selectedFilter,
-                      dropdownColor: AppColors.card,
-                      style: GoogleFonts.cairo(color: AppColors.textPrimary),
-                      underline: const SizedBox.shrink(),
-                      items: const [
-                        DropdownMenuItem(
-                          value: 'Submitted',
-                          child: Text('المعلقة فقط'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'Approved',
-                          child: Text('المعتمدة'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'Rejected',
-                          child: Text('المرفوضة'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'All',
-                          child: Text('جميع التقارير'),
-                        ),
-                      ],
-                      onChanged: (val) {
-                        if (val != null) setState(() => _selectedFilter = val);
-                      },
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide:
+                          const BorderSide(color: AppColors.cardBorder),
                     ),
-                  ],
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(
+                          color: AppColors.primary, width: 1.5),
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 10),
+
+                // Filter Chips
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _buildFilterChip('الكل', 'All'),
+                      const SizedBox(width: 8),
+                      _buildFilterChip('بانتظار الاعتماد', 'Submitted'),
+                      const SizedBox(width: 8),
+                      _buildFilterChip('المعتمدة', 'Approved'),
+                      const SizedBox(width: 8),
+                      _buildFilterChip('المرفوضة', 'Rejected'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
 
                 // Items List
                 if (filtered.isEmpty)
@@ -441,7 +510,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                         children: [
                           Icon(
                             Icons.check_circle_outline_rounded,
-                            size: 64,
+                            size: 48,
                             color: AppColors.textMuted.withValues(alpha: 0.5),
                           ),
                           const SizedBox(height: 12),
@@ -466,6 +535,28 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
     );
   }
 
+  Widget _buildFilterChip(String label, String value) {
+    final isSelected = _selectedFilter == value;
+    return ChoiceChip(
+      label: Text(label),
+      selected: isSelected,
+      selectedColor: AppColors.primary,
+      backgroundColor: AppColors.card,
+      labelStyle: GoogleFonts.cairo(
+        fontSize: 11,
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        color: isSelected ? Colors.black87 : AppColors.textPrimary,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(
+          color: isSelected ? AppColors.primary : AppColors.cardBorder,
+        ),
+      ),
+      onSelected: (_) => setState(() => _selectedFilter = value),
+    );
+  }
+
   Widget _buildKpiCard(
     String title,
     String count,
@@ -476,15 +567,15 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
   ) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: isSelected ? color.withValues(alpha: 0.12) : AppColors.card,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? color : AppColors.cardBorder,
-            width: isSelected ? 2 : 1,
+            width: isSelected ? 1.5 : 1,
           ),
         ),
         child: Column(
@@ -493,24 +584,27 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Icon(icon, color: color, size: 24),
+                Icon(icon, color: color, size: 18),
                 Text(
                   count,
                   style: GoogleFonts.outfit(
-                    fontSize: 22,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: color,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Text(
               title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.cairo(
-                fontSize: 12,
+                fontSize: 10,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
+                color:
+                    isSelected ? AppColors.textPrimary : AppColors.textSecondary,
               ),
             ),
           ],
@@ -539,7 +633,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         side: BorderSide(
           color: report.isSubmitted
               ? AppColors.primary.withValues(alpha: 0.4)
@@ -547,47 +641,54 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        report.projectName ?? 'مشروع إنشائي',
+                        report.projectName ?? 'مشروع هندسي',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
-                          fontSize: 15,
+                          fontSize: 14,
                           color: AppColors.textPrimary,
                         ),
                       ),
+                      const SizedBox(height: 2),
                       Text(
                         'الموقع: ${report.siteName ?? "الموقع الميداني"} | المهندس: ${report.createdByName ?? "غير محدد"}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(
-                          fontSize: 12,
+                          fontSize: 11,
                           color: AppColors.textMuted,
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.5)),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                        color: statusColor.withValues(alpha: 0.5)),
                   ),
                   child: Text(
                     statusText,
                     style: GoogleFonts.cairo(
-                      fontSize: 11,
+                      fontSize: 10,
                       fontWeight: FontWeight.bold,
                       color: statusColor,
                     ),
@@ -595,7 +696,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                 ),
               ],
             ),
-            const Divider(height: 20, color: AppColors.cardBorder),
+            const Divider(height: 18, color: AppColors.cardBorder),
             if (report.workCompleted != null &&
                 report.workCompleted!.isNotEmpty) ...[
               Text(
@@ -603,47 +704,55 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.cairo(
-                  fontSize: 13,
+                  fontSize: 12,
                   color: AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
             ],
+            // Bottom Action Row - Guarded to prevent any RenderFlex overflow
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    const Icon(Icons.calendar_today_outlined,
-                        size: 14, color: AppColors.textMuted),
-                    const SizedBox(width: 4),
-                    Text(
-                      DateHelper.formatArabic(report.reportDate),
-                      style: GoogleFonts.cairo(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
+                Expanded(
+                  child: Row(
+                    children: [
+                      const Icon(Icons.calendar_today_outlined,
+                          size: 13, color: AppColors.textMuted),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          DateHelper.formatArabic(report.reportDate),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: report.isSubmitted
                         ? AppColors.primary
                         : AppColors.card,
-                    foregroundColor:
-                        report.isSubmitted ? Colors.black87 : AppColors.textPrimary,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    foregroundColor: report.isSubmitted
+                        ? Colors.black87
+                        : AppColors.textPrimary,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 6),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  icon: const Icon(Icons.rate_review_outlined, size: 16),
+                  icon: const Icon(Icons.rate_review_outlined, size: 15),
                   label: Text(
                     report.isSubmitted ? 'تدقيق واعتماد' : 'استعراض التقرير',
                     style: GoogleFonts.cairo(
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

@@ -14,6 +14,8 @@ class DailyReportsScreen extends StatefulWidget {
 }
 
 class _DailyReportsScreenState extends State<DailyReportsScreen> {
+  String _selectedFilter = 'All'; // 'All', 'Draft', 'Submitted', 'Approved'
+
   @override
   void initState() {
     super.initState();
@@ -25,12 +27,14 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'التقارير الميدانية للمواقع',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          'التقارير اليومية للمواقع',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'daily_reports_create_fab',
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.black87,
         onPressed: () async {
           final cubit = context.read<DailyReportsCubit>();
           await Navigator.push(
@@ -43,185 +47,272 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
             cubit.loadReports();
           }
         },
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_photo_alternate_rounded, size: 20),
         label: Text(
-          'إنشاء تقرير يومي',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          'إنشاء تقرير ميداني',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
         ),
       ),
-      body: RefreshIndicator(
-        onRefresh: () => context.read<DailyReportsCubit>().loadReports(),
-        color: AppColors.primary,
-        backgroundColor: AppColors.surface,
-        child: BlocBuilder<DailyReportsCubit, DailyReportsState>(
-          builder: (context, state) {
-            if (state is DailyReportsLoading) {
-              return const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              );
-            }
+      body: Column(
+        children: [
+          // Filter Chips Bar
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            color: AppColors.surface,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _buildFilterChip('الكل', 'All'),
+                  const SizedBox(width: 8),
+                  _buildFilterChip('قيد المراجعة', 'Submitted'),
+                  const SizedBox(width: 8),
+                  _buildFilterChip('معتمد ومقفل', 'Approved'),
+                  const SizedBox(width: 8),
+                  _buildFilterChip('مسودات', 'Draft'),
+                ],
+              ),
+            ),
+          ),
 
-            if (state is DailyReportsError) {
-              return LayoutBuilder(
-                builder: (context, constraints) => SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.error_outline,
-                              size: 48, color: AppColors.rose),
-                          const SizedBox(height: 12),
-                          Text(state.message, style: GoogleFonts.cairo()),
-                          const SizedBox(height: 16),
-                          ElevatedButton(
-                            onPressed: () =>
-                                context.read<DailyReportsCubit>().loadReports(),
-                            child: Text('إعادة المحاولة',
-                                style: GoogleFonts.cairo()),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }
+          // Reports List
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => context.read<DailyReportsCubit>().loadReports(),
+              color: AppColors.primary,
+              backgroundColor: AppColors.surface,
+              child: BlocBuilder<DailyReportsCubit, DailyReportsState>(
+                builder: (context, state) {
+                  if (state is DailyReportsLoading) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: AppColors.primary),
+                    );
+                  }
 
-            if (state is DailyReportsLoaded) {
-              final reports = state.reports;
-
-              if (reports.isEmpty) {
-                return LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  color: AppColors.card,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: AppColors.cardBorder),
-                                ),
-                                child: const Icon(
-                                  Icons.description_outlined,
-                                  size: 48,
-                                  color: AppColors.primary,
-                                ),
+                  if (state is DailyReportsError) {
+                    return LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.error_outline_rounded, size: 48, color: AppColors.rose),
+                                  const SizedBox(height: 12),
+                                  Text(state.message, style: GoogleFonts.cairo()),
+                                  const SizedBox(height: 16),
+                                  ElevatedButton(
+                                    onPressed: () => context.read<DailyReportsCubit>().loadReports(),
+                                    child: Text('إعادة المحاولة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 18),
-                              Text(
-                                'لا توجد تقارير موقع مسجلة حتى الآن',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'اضغط على الزر أدناه لرفع وتوثيق أول تقرير موقع يومي.',
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.cairo(
-                                  fontSize: 13,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              ElevatedButton.icon(
-                                onPressed: () async {
-                                  final cubit = context.read<DailyReportsCubit>();
-                                  await Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const CreateReportScreen(),
-                                    ),
-                                  );
-                                  if (mounted) {
-                                    cubit.loadReports();
-                                  }
-                                },
-                                icon: const Icon(Icons.add),
-                                label: Text(
-                                  'إنشاء تقرير جديد الآن',
-                                  style: GoogleFonts.cairo(),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                );
-              }
+                    );
+                  }
 
-              return ListView.builder(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
-                itemCount: reports.length,
-                itemBuilder: (context, index) {
-                  final report = reports[index];
-                  return _buildReportCard(report);
+                  if (state is DailyReportsLoaded) {
+                    final allReports = state.reports;
+                    final filteredReports = allReports.where((r) {
+                      if (_selectedFilter == 'All') return true;
+                      return r.status.toLowerCase() == _selectedFilter.toLowerCase();
+                    }).toList();
+
+                    if (filteredReports.isEmpty) {
+                      return LayoutBuilder(
+                        builder: (context, constraints) => SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                            child: Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(32),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(16),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.card,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: AppColors.cardBorder),
+                                      ),
+                                      child: const Icon(
+                                        Icons.description_outlined,
+                                        size: 44,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      'لا توجد تقارير في هذا التصنيف',
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'يمكنك رفع تقرير ميداني جديد موثق بالصور بالكاميرا.',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 12,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 18),
+                                    ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: Colors.black87,
+                                      ),
+                                      onPressed: () async {
+                                        final cubit = context.read<DailyReportsCubit>();
+                                        await Navigator.push(
+                                          context,
+                                          MaterialPageRoute(builder: (_) => const CreateReportScreen()),
+                                        );
+                                        if (mounted) cubit.loadReports();
+                                      },
+                                      icon: const Icon(Icons.add, size: 18),
+                                      label: Text(
+                                        'إنشاء تقرير جديد الآن',
+                                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
+                      itemCount: filteredReports.length,
+                      itemBuilder: (context, index) {
+                        final report = filteredReports[index];
+                        return _buildReportCard(report);
+                      },
+                    );
+                  }
+
+                  return const SizedBox.shrink();
                 },
-              );
-            }
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-            return const SizedBox.shrink();
-          },
+  Widget _buildFilterChip(String label, String value) {
+    final isSelected = _selectedFilter == value;
+    return InkWell(
+      onTap: () => setState(() => _selectedFilter = value),
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.primary : AppColors.card,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isSelected ? AppColors.primary : AppColors.cardBorder,
+          ),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.cairo(
+            fontSize: 11,
+            color: isSelected ? Colors.black87 : AppColors.textSecondary,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          ),
         ),
       ),
     );
   }
 
   Widget _buildReportCard(DailyReportModel report) {
-    Color statusColor = AppColors.statusPending;
+    Color statusColor = AppColors.primary;
     String statusText = 'مسودة (Draft)';
     if (report.status.toLowerCase() == 'submitted') {
-      statusColor = AppColors.statusSubmitted;
+      statusColor = AppColors.secondary;
       statusText = 'قيد المراجعة الإدارية';
     } else if (report.status.toLowerCase() == 'approved') {
       statusColor = AppColors.emerald;
       statusText = 'معتمد';
+    } else if (report.status.toLowerCase() == 'rejected') {
+      statusColor = AppColors.rose;
+      statusText = 'مرفوض للتصحيح';
     }
+
+    final workTypeLabel = report.workType ?? 'أعمال أمنية ميدانية';
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.cardBorder),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Top row: Date & status
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today,
-                        size: 14, color: AppColors.primary),
+                    const Icon(Icons.calendar_today_rounded, size: 13, color: AppColors.primary),
                     const SizedBox(width: 6),
                     Text(
                       report.reportDate.split('T').first,
                       style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                        fontSize: 13,
                         color: AppColors.textPrimary,
                       ),
                     ),
+                    if (report.isImmutable) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                        decoration: BoxDecoration(
+                          color: AppColors.emerald.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: AppColors.emerald.withValues(alpha: 0.3)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.lock_rounded, size: 10, color: AppColors.emerald),
+                            const SizedBox(width: 3),
+                            Text(
+                              'مقفل ومعتمد',
+                              style: GoogleFonts.cairo(fontSize: 9, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
@@ -229,64 +320,107 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                   child: Text(
                     statusText,
                     style: GoogleFonts.cairo(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
                       color: statusColor,
                     ),
                   ),
                 ),
               ],
             ),
-            if (report.workCompleted != null &&
-                report.workCompleted!.isNotEmpty) ...[
-              const SizedBox(height: 10),
+            const SizedBox(height: 10),
+
+            // Work Type Badge & Project/Site
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.videocam_rounded, size: 13, color: AppColors.primary),
+                      const SizedBox(width: 4),
+                      Text(
+                        workTypeLabel,
+                        style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                      ),
+                    ],
+                  ),
+                ),
+                if (report.workingHours > 0) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.cardBorder,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      '⏱ ${report.workingHours} س',
+                      style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+
+            if (report.shortNote != null && report.shortNote!.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                report.shortNote!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
+              ),
+            ] else if (report.workCompleted != null && report.workCompleted!.isNotEmpty) ...[
+              const SizedBox(height: 8),
               Text(
                 report.workCompleted!,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.cairo(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
+                style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
-            const SizedBox(height: 12),
+
+            const SizedBox(height: 10),
+            const Divider(height: 1, color: AppColors.cardBorder),
+            const SizedBox(height: 8),
+
+            // Bottom meta
             Row(
               children: [
-                if (report.workersCount > 0) ...[
-                  const Icon(Icons.groups, size: 14, color: AppColors.textMuted),
+                if (report.projectName != null) ...[
+                  const Icon(Icons.business_rounded, size: 12, color: AppColors.textMuted),
                   const SizedBox(width: 4),
-                  Text(
-                    '${report.workersCount} عامل',
-                    style: GoogleFonts.cairo(
-                      fontSize: 11,
-                      color: AppColors.textMuted,
+                  Expanded(
+                    child: Text(
+                      report.projectName!,
+                      style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: 14),
-                ],
-                if (report.weather != null) ...[
-                  const Icon(Icons.wb_sunny_outlined,
-                      size: 14, color: AppColors.textMuted),
-                  const SizedBox(width: 4),
-                  Text(
-                    report.weather!,
-                    style: GoogleFonts.cairo(
-                      fontSize: 11,
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
                 ],
                 if (report.mediaFileIds.isNotEmpty) ...[
-                  const Icon(Icons.photo_library_outlined,
-                      size: 14, color: AppColors.emerald),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${report.mediaFileIds.length} صور',
-                    style: GoogleFonts.cairo(
-                      fontSize: 11,
-                      color: AppColors.emerald,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.emerald.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.photo_library_rounded, size: 12, color: AppColors.emerald),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${report.mediaFileIds.length} أدلة ومرفقات',
+                          style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                        ),
+                      ],
                     ),
                   ),
                 ],
