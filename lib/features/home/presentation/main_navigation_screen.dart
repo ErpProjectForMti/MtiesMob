@@ -10,6 +10,7 @@ import '../../accounting/presentation/accounting_screen.dart';
 import '../../administration/presentation/administration_screen.dart';
 import '../../analytics/presentation/analytics_reports_screen.dart';
 import '../../approvals/presentation/approvals_center_screen.dart';
+import '../../auth/data/user_model.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../chat/logic/chat_cubit.dart';
 import '../../chat/presentation/conversations_screen.dart';
@@ -51,7 +52,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     MainNavigationScreen.onSwitchTab = (idx) {
       if (mounted) {
-        _onSelectTab(_resolveTabIndex(idx));
+        final user = context.read<AuthCubit>().currentUser;
+        _onSelectTab(_resolveTabIndex(idx), user);
       }
     };
 
@@ -90,13 +92,183 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     }
   }
 
-  void _onSelectTab(int index) {
+  static const List<_NavItem> _allNavigationItems = [
+    _NavItem(0, 'الرئيسية (Dashboard)', Icons.dashboard_rounded, 'لوحات القيادة'),
+    _NavItem(1, 'مساحة عملي الشخصية', Icons.person_pin_circle_rounded, 'لوحات القيادة'),
+    _NavItem(
+      2,
+      'مركز الاعتمادات',
+      Icons.rate_review_rounded,
+      'لوحات القيادة',
+      allowedRoles: ['SuperAdmin', 'SystemAdmin', 'Admin', 'ProjectManager'],
+      requiredPermission: 'Approvals.View',
+    ),
+    _NavItem(3, 'المشاريع والمعالم', Icons.apartment_rounded, 'المشاريع والميدان'),
+    _NavItem(
+      4,
+      'المواقع والعمليات',
+      Icons.location_city_rounded,
+      'المشاريع والميدان',
+      allowedRoles: [
+        'SuperAdmin',
+        'SystemAdmin',
+        'Admin',
+        'ProjectManager',
+        'Engineer',
+        'Procurement',
+        'Maintenance'
+      ],
+    ),
+    _NavItem(
+      5,
+      'التقارير اليومية',
+      Icons.post_add_rounded,
+      'المشاريع والميدان',
+      allowedRoles: [
+        'SuperAdmin',
+        'SystemAdmin',
+        'Admin',
+        'ProjectManager',
+        'Engineer',
+        'TechnicalOffice'
+      ],
+    ),
+    _NavItem(6, 'مركز المهام', Icons.assignment_rounded, 'المشاريع والميدان'),
+    _NavItem(
+      7,
+      'المكتب الفني والـ CAD',
+      Icons.architecture_rounded,
+      'المكتب الفني والوثائق',
+      allowedRoles: [
+        'SuperAdmin',
+        'SystemAdmin',
+        'Admin',
+        'ProjectManager',
+        'TechnicalOffice',
+        'Engineer'
+      ],
+    ),
+    _NavItem(8, 'المستندات السحابية', Icons.folder_special_rounded, 'المكتب الفني والوثائق'),
+    _NavItem(
+      9,
+      'المواد والمستودعات',
+      Icons.warehouse_rounded,
+      'المكتب الفني والوثائق',
+      allowedRoles: [
+        'SuperAdmin',
+        'SystemAdmin',
+        'Admin',
+        'ProjectManager',
+        'Engineer',
+        'Procurement',
+        'Maintenance'
+      ],
+    ),
+    _NavItem(
+      10,
+      'الإدارة المالية والمستخلصات',
+      Icons.account_balance_rounded,
+      'المكتب الفني والوثائق',
+      allowedRoles: [
+        'SuperAdmin',
+        'SystemAdmin',
+        'Admin',
+        'ProjectManager',
+        'Accounting',
+        'Accountant'
+      ],
+      requiredPermission: 'Accounting.View',
+    ),
+    _NavItem(11, 'المحادثات والشات', Icons.chat_bubble_rounded, 'التواصل والإدارة'),
+    _NavItem(12, 'مركز الإشعارات', Icons.notifications_active_rounded, 'التواصل والإدارة'),
+    _NavItem(
+      13,
+      'الهيكل التنظيمي و RACI',
+      Icons.corporate_fare_rounded,
+      'التواصل والإدارة',
+      allowedRoles: [
+        'SuperAdmin',
+        'SystemAdmin',
+        'Admin',
+        'ProjectManager',
+        'HR',
+        'GeneralManager'
+      ],
+      requiredPermission: 'Organization.View',
+    ),
+    _NavItem(
+      14,
+      'إدارة النظام والرقابة',
+      Icons.admin_panel_settings_rounded,
+      'التواصل والإدارة',
+      allowedRoles: ['SuperAdmin', 'SystemAdmin', 'Admin'],
+      requiredPermission: 'Administration.View',
+    ),
+    _NavItem(
+      15,
+      'التقارير والتحليلات',
+      Icons.analytics_rounded,
+      'التواصل والإدارة',
+      allowedRoles: [
+        'SuperAdmin',
+        'SystemAdmin',
+        'Admin',
+        'ProjectManager',
+        'TechnicalOffice',
+        'Accounting',
+        'GeneralManager'
+      ],
+      requiredPermission: 'Analytics.View',
+    ),
+  ];
+
+  List<_NavItem> _getFilteredNavItems(UserModel? user) {
+    if (user == null) return _allNavigationItems;
+    if (user.isAdmin) return _allNavigationItems;
+    return _allNavigationItems.where((item) {
+      if (item.allowedRoles.isEmpty) return true;
+      final hasRole = user.hasAnyRole(item.allowedRoles);
+      final hasPerm = item.requiredPermission != null &&
+          user.hasPermission(item.requiredPermission!);
+      return hasRole || hasPerm;
+    }).toList();
+  }
+
+  bool _isModuleAllowed(int moduleIndex, UserModel? user) {
+    if (user == null) return true;
+    if (user.isAdmin) return true;
+    final item = _allNavigationItems.firstWhere(
+      (it) => it.index == moduleIndex,
+      orElse: () => _allNavigationItems[0],
+    );
+    if (item.allowedRoles.isEmpty) return true;
+    return user.hasAnyRole(item.allowedRoles) ||
+        (item.requiredPermission != null &&
+            user.hasPermission(item.requiredPermission!));
+  }
+
+  void _onSelectTab(int index, [UserModel? user]) {
+    if (user != null && !_isModuleAllowed(index, user)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'عفواً، حسابك لا يمتلك صلاحية الوصول إلى هذا القسم.',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.rose,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
     setState(() {
       _currentIndex = index;
     });
   }
 
-  void _showAllModulesModal(BuildContext context) {
+  void _showAllModulesModal(BuildContext context, UserModel? user) {
+    final filteredItems = _getFilteredNavItems(user);
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -127,19 +299,24 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      const Icon(Icons.grid_view_rounded, color: AppColors.primary),
+                      const Icon(Icons.grid_view_rounded, color: AppColors.primary, size: 20),
                       const SizedBox(width: 8),
-                      Text(
-                        'جميع أقسام ووحدات المنظومة (16 وحدة)',
-                        style: GoogleFonts.cairo(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                      Expanded(
+                        child: Text(
+                          'أقسام ووحدات المنظومة (${filteredItems.length} وحدة متاحة)',
+                          style: GoogleFonts.cairo(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const Spacer(),
                       IconButton(
-                        icon: const Icon(Icons.close),
+                        icon: const Icon(Icons.close, size: 20),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
                         onPressed: () => Navigator.pop(ctx),
                       ),
                     ],
@@ -150,18 +327,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                       controller: scrollController,
                       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 3,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
-                        childAspectRatio: 0.95,
+                        crossAxisSpacing: 8,
+                        mainAxisSpacing: 8,
+                        childAspectRatio: 1.05,
                       ),
-                      itemCount: _navigationItems.length,
+                      itemCount: filteredItems.length,
                       itemBuilder: (context, idx) {
-                        final item = _navigationItems[idx];
-                        final isSelected = _currentIndex == idx;
+                        final item = filteredItems[idx];
+                        final isSelected = _currentIndex == item.index;
                         return InkWell(
                           onTap: () {
                             Navigator.pop(ctx);
-                            _onSelectTab(idx);
+                            _onSelectTab(item.index, user);
                           },
                           borderRadius: BorderRadius.circular(12),
                           child: Container(
@@ -176,7 +353,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                     : AppColors.cardBorder,
                               ),
                             ),
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -185,7 +362,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                   color: isSelected
                                       ? AppColors.primary
                                       : AppColors.textSecondary,
-                                  size: 26,
+                                  size: 24,
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
@@ -194,7 +371,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.cairo(
-                                    fontSize: 11,
+                                    fontSize: 10,
+                                    height: 1.2,
                                     fontWeight: isSelected
                                         ? FontWeight.bold
                                         : FontWeight.normal,
@@ -257,29 +435,72 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
-  List<_NavItem> get _navigationItems => [
-        _NavItem(0, 'الرئيسية (Dashboard)', Icons.dashboard_rounded, 'لوحات القيادة'),
-        _NavItem(1, 'مساحة عملي الشخصية', Icons.person_pin_circle_rounded, 'لوحات القيادة'),
-        _NavItem(2, 'مركز الاعتمادات', Icons.rate_review_rounded, 'لوحات القيادة'),
-        _NavItem(3, 'المشاريع والمعالم', Icons.apartment_rounded, 'المشاريع والميدان'),
-        _NavItem(4, 'المواقع والعمليات', Icons.location_city_rounded, 'المشاريع والميدان'),
-        _NavItem(5, 'التقارير اليومية', Icons.post_add_rounded, 'المشاريع والميدان'),
-        _NavItem(6, 'مركز المهام', Icons.assignment_rounded, 'المشاريع والميدان'),
-        _NavItem(7, 'المكتب الفني والـ CAD', Icons.architecture_rounded, 'المكتب الفني والوثائق'),
-        _NavItem(8, 'المستندات السحابية', Icons.folder_special_rounded, 'المكتب الفني والوثائق'),
-        _NavItem(9, 'المواد والمستودعات', Icons.warehouse_rounded, 'المكتب الفني والوثائق'),
-        _NavItem(10, 'الإدارة المالية والمستخلصات', Icons.account_balance_rounded, 'المكتب الفني والوثائق'),
-        _NavItem(11, 'المحادثات والشات', Icons.chat_bubble_rounded, 'التواصل والإدارة'),
-        _NavItem(12, 'مركز الإشعارات', Icons.notifications_active_rounded, 'التواصل والإدارة'),
-        _NavItem(13, 'الهيكل التنظيمي و RACI', Icons.corporate_fare_rounded, 'التواصل والإدارة'),
-        _NavItem(14, 'إدارة النظام والرقابة', Icons.admin_panel_settings_rounded, 'التواصل والإدارة'),
-        _NavItem(15, 'التقارير والتحليلات', Icons.analytics_rounded, 'التواصل والإدارة'),
-      ];
+  Widget _buildAccessDeniedView(String moduleName) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.rose.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.lock_person_rounded, size: 60, color: AppColors.rose),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'غير مصرح بالوصول لهذا القسم',
+              style: GoogleFonts.cairo(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'حسابك الحالي لا يمتلك الصلاحيات المطلوبة للوصول إلى قسم "$moduleName".\nيرجى مراجعة مدير النظام (Administrator) إذا كان يتطلب عملك الوصول لهذه البيانات.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.cairo(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.black87,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              icon: const Icon(Icons.dashboard_rounded, size: 18),
+              label: Text(
+                'العودة إلى لوحة القيادة (Dashboard)',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+              ),
+              onPressed: () => _onSelectTab(0),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthCubit>().currentUser;
     final isWide = MediaQuery.of(context).size.width >= 850;
+
+    // Safety check: if current index is restricted for this user, fallback to Dashboard (0)
+    if (user != null && !_isModuleAllowed(_currentIndex, user)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _currentIndex = 0);
+      });
+    }
 
     final screens = [
       DashboardScreen(onNavigateTab: (tabIndex) {
@@ -294,23 +515,41 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     : tabIndex == 3
                         ? 11
                         : 12;
-        _onSelectTab(targetIndex);
+        _onSelectTab(targetIndex, user);
       }),
       const MyWorkspaceScreen(),
-      const ApprovalsCenterScreen(),
+      _isModuleAllowed(2, user)
+          ? const ApprovalsCenterScreen()
+          : _buildAccessDeniedView('مركز الاعتمادات والموافقات'),
       const ProjectsScreen(),
-      const SitesOperationsScreen(),
-      const DailyReportsScreen(),
+      _isModuleAllowed(4, user)
+          ? const SitesOperationsScreen()
+          : _buildAccessDeniedView('إدارة المواقع والعمليات'),
+      _isModuleAllowed(5, user)
+          ? const DailyReportsScreen()
+          : _buildAccessDeniedView('التقارير اليومية للمواقع'),
       const TasksScreen(),
-      const TechnicalOfficeScreen(),
+      _isModuleAllowed(7, user)
+          ? const TechnicalOfficeScreen()
+          : _buildAccessDeniedView('المكتب الفني والـ CAD'),
       const DocumentsScreen(),
-      const MaterialsAssetsScreen(),
-      const AccountingScreen(),
+      _isModuleAllowed(9, user)
+          ? const MaterialsAssetsScreen()
+          : _buildAccessDeniedView('إدارة المواد والمستودعات'),
+      _isModuleAllowed(10, user)
+          ? const AccountingScreen()
+          : _buildAccessDeniedView('الإدارة المالية والمستخلصات'),
       const ConversationsScreen(),
       const NotificationsScreen(),
-      const OrganizationScreen(),
-      const AdministrationScreen(),
-      const AnalyticsReportsScreen(),
+      _isModuleAllowed(13, user)
+          ? const OrganizationScreen()
+          : _buildAccessDeniedView('الهيكل التنظيمي ومصفوفة RACI'),
+      _isModuleAllowed(14, user)
+          ? const AdministrationScreen()
+          : _buildAccessDeniedView('إدارة النظام والرقابة'),
+      _isModuleAllowed(15, user)
+          ? const AnalyticsReportsScreen()
+          : _buildAccessDeniedView('التقارير والتحليلات المتقدمة'),
     ];
 
     if (isWide) {
@@ -325,7 +564,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             Expanded(
               child: Row(
                 children: [
-                  _buildEnterpriseSidebar(),
+                  _buildEnterpriseSidebar(user),
                   const VerticalDivider(thickness: 1, width: 1, color: AppColors.cardBorder),
                   Expanded(
                     child: IndexedStack(
@@ -359,27 +598,35 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               'MTI Enterprise Solutions',
-              style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.bold),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold),
             ),
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 7,
-                  height: 7,
+                  width: 6,
+                  height: 6,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: _isSignalRConnected ? AppColors.emerald : AppColors.rose,
                   ),
                 ),
                 const SizedBox(width: 4),
-                Text(
-                  _isSignalRConnected ? 'متصل لحظياً (SignalR)' : 'إعادة الاتصال...',
-                  style: GoogleFonts.cairo(
-                    fontSize: 9,
-                    color: _isSignalRConnected ? AppColors.emerald : AppColors.rose,
+                Flexible(
+                  child: Text(
+                    _isSignalRConnected ? 'متصل لحظياً (SignalR)' : 'إعادة الاتصال...',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.cairo(
+                      fontSize: 9,
+                      color: _isSignalRConnected ? AppColors.emerald : AppColors.rose,
+                    ),
                   ),
                 ),
               ],
@@ -390,12 +637,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           IconButton(
             tooltip: 'جميع أقسام ووحدات المنظومة',
             icon: const Icon(Icons.grid_view_rounded, color: AppColors.primary),
-            onPressed: () => _showAllModulesModal(context),
+            onPressed: () => _showAllModulesModal(context, user),
           ),
           IconButton(
             tooltip: 'الإشعارات',
             icon: const Icon(Icons.notifications_outlined),
-            onPressed: () => _onSelectTab(12),
+            onPressed: () => _onSelectTab(12, user),
           ),
         ],
       ),
@@ -405,7 +652,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentBottomBarIndex == -1 ? 0 : currentBottomBarIndex,
-        onTap: (navIdx) => _onSelectTab(mobileBottomIndices[navIdx]),
+        onTap: (navIdx) => _onSelectTab(mobileBottomIndices[navIdx], user),
         selectedItemColor: AppColors.primary,
         unselectedItemColor: AppColors.textMuted,
         backgroundColor: AppColors.surface,
@@ -551,14 +798,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           IconButton(
             tooltip: 'المحادثات والشات الفوري',
             icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
-            onPressed: () => _onSelectTab(11),
+            onPressed: () => _onSelectTab(11, user is UserModel ? user : null),
           ),
 
           // Notifications Icon
           IconButton(
             tooltip: 'مركز الإشعارات',
             icon: const Icon(Icons.notifications_outlined, size: 22),
-            onPressed: () => _onSelectTab(12),
+            onPressed: () => _onSelectTab(12, user is UserModel ? user : null),
           ),
           const SizedBox(width: 14),
 
@@ -621,7 +868,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
-  Widget _buildEnterpriseSidebar() {
+  Widget _buildEnterpriseSidebar(UserModel? user) {
+    final filteredItems = _getFilteredNavItems(user);
     final width = _isSidebarCollapsed ? 76.0 : 260.0;
 
     return AnimatedContainer(
@@ -639,7 +887,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               children: [
                 if (!_isSidebarCollapsed)
                   Text(
-                    'وحدات المنظومة',
+                    'وحدات المنظومة (${filteredItems.length})',
                     style: GoogleFonts.cairo(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -664,16 +912,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-              itemCount: _navigationItems.length,
+              itemCount: filteredItems.length,
               itemBuilder: (context, index) {
-                final item = _navigationItems[index];
-                final isSelected = _currentIndex == index;
+                final item = filteredItems[index];
+                final isSelected = _currentIndex == item.index;
 
                 // Category header on expanded
                 bool showCategoryHeader = false;
                 if (!_isSidebarCollapsed) {
                   if (index == 0 ||
-                      _navigationItems[index - 1].category != item.category) {
+                      filteredItems[index - 1].category != item.category) {
                     showCategoryHeader = true;
                   }
                 }
@@ -694,7 +942,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                         ),
                       ),
                     InkWell(
-                      onTap: () => _onSelectTab(index),
+                      onTap: () => _onSelectTab(item.index, user),
                       borderRadius: BorderRadius.circular(10),
                       child: Container(
                         margin: const EdgeInsets.symmetric(vertical: 2),
@@ -756,5 +1004,15 @@ class _NavItem {
   final String title;
   final IconData icon;
   final String category;
-  _NavItem(this.index, this.title, this.icon, this.category);
+  final List<String> allowedRoles;
+  final String? requiredPermission;
+
+  const _NavItem(
+    this.index,
+    this.title,
+    this.icon,
+    this.category, {
+    this.allowedRoles = const [],
+    this.requiredPermission,
+  });
 }

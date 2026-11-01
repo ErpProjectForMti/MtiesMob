@@ -27,9 +27,32 @@ class UserModel {
     this.assignedSiteIds = const [],
   });
 
-  bool get isEngineer => roles.contains('Engineer');
-  bool get isProjectManager => roles.contains('ProjectManager');
-  bool get isAdmin => roles.contains('Admin');
+  bool get isEngineer => roles.any((r) =>
+      ['engineer', 'siteengineer', 'fieldengineer'].contains(r.toLowerCase()));
+  bool get isProjectManager => roles.any((r) =>
+      ['projectmanager', 'pm', 'manager'].contains(r.toLowerCase()));
+  bool get isAdmin => roles.any((r) =>
+      ['admin', 'superadmin', 'systemadmin'].contains(r.toLowerCase()));
+  bool get isTechnicalOffice => roles.any((r) =>
+      ['technicaloffice', 'to', 'caddesigner'].contains(r.toLowerCase()));
+  bool get isAccounting => roles.any((r) =>
+      ['accounting', 'accountant', 'finance'].contains(r.toLowerCase()));
+  bool get isHR => roles.any((r) =>
+      ['hr', 'generalmanager', 'gm'].contains(r.toLowerCase()));
+  bool get isProcurement => roles.any((r) =>
+      ['procurement', 'warehouse', 'materials'].contains(r.toLowerCase()));
+
+  bool hasAnyRole(List<String> targetRoles) {
+    if (isAdmin) return true;
+    if (targetRoles.isEmpty) return true;
+    final lowerUserRoles = roles.map((r) => r.toLowerCase()).toSet();
+    return targetRoles.any((r) => lowerUserRoles.contains(r.toLowerCase()));
+  }
+
+  bool hasPermission(String permission) {
+    if (isAdmin) return true;
+    return permissions.map((p) => p.toLowerCase()).contains(permission.toLowerCase());
+  }
 
   factory UserModel.fromJson(Map<String, dynamic> json,
       {List<dynamic>? assignedProjects, List<dynamic>? assignedSites}) {
