@@ -296,6 +296,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     ),
                                   ],
                                 ),
+                                const SizedBox(height: 8),
+                                InkWell(
+                                  onTap: () => _switchTab(17), // Attendance & Timesheets
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.emerald.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(color: AppColors.emerald.withValues(alpha: 0.35)),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(Icons.fingerprint_rounded, size: 18, color: AppColors.emerald),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'منظومة الحضور والدوام (التحضير السريع، الشيت اليومي، ودورة 24/25)',
+                                          style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),

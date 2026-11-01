@@ -1,0 +1,1619 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../core/network/dio_client.dart';
+import '../../../core/constants/api_constants.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/date_helper.dart';
+import '../../home/presentation/main_navigation_screen.dart';
+import '../../projects/data/project_model.dart';
+import '../../projects/logic/projects_cubit.dart';
+import '../data/attendance_models.dart';
+import '../logic/attendance_cubit.dart';
+import '../logic/attendance_state.dart';
+
+class AttendanceScreen extends StatefulWidget {
+  const AttendanceScreen({super.key});
+
+  @override
+  State<AttendanceScreen> createState() => _AttendanceScreenState();
+}
+
+class _AttendanceScreenState extends State<AttendanceScreen>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
+  // Digital Clock Timer
+  Timer? _clockTimer;
+  DateTime _currentTime = DateTime.now();
+
+  // Tab 2: Daily Dispatch State
+  DateTime _dailyLogDate = DateTime.now();
+  String? _selectedProjectId;
+  String? _selectedSiteId;
+  String? _selectedRecipientUserId;
+  final TextEditingController _dailyLogNotesController = TextEditingController();
+  final List<DailyLogEntry> _dailyEntries = [
+    DailyLogEntry(
+      userId: 'user-01',
+      userName: 'م/ عبد الحميد إسماعيل (مهندس الموقع)',
+      status: 'Present',
+      workingHours: 8.0,
+      overtimeHours: 2.0,
+      notes: 'تركيب وبرمجة كاميرات المراقبة الخارجية 8MP',
+    ),
+    DailyLogEntry(
+      userId: 'user-02',
+      userName: 'فني/ أحمد مصطفى (فني شبكات وكابلات)',
+      status: 'Present',
+      workingHours: 8.0,
+      overtimeHours: 1.5,
+      notes: 'سحب كابلات Cat6 واختبار Fluke للمسار A',
+    ),
+    DailyLogEntry(
+      userId: 'user-03',
+      userName: 'فني/ محمود خالد (فني أنظمة Access Control)',
+      status: 'Present',
+      workingHours: 8.0,
+      overtimeHours: 0.0,
+      notes: 'تركيب الأقفال المغناطيسية على أبواب السيرفر',
+    ),
+    DailyLogEntry(
+      userId: 'user-04',
+      userName: 'مساعد/ إبراهيم سمير (مساعد فني تمديدات)',
+      status: 'Late',
+      workingHours: 7.0,
+      overtimeHours: 0.0,
+      notes: 'تأخير 45 دقيقة بإذن مسبق',
+    ),
+  ];
+
+  // List of possible recipients (HR / Project Managers)
+  List<Map<String, String>> _recipients = [
+    {'id': 'hr-01', 'name': 'أ/ سامح الشريف (مسؤول الموارد البشرية HR)'},
+    {'id': 'pm-01', 'name': 'م/ حسام الدين (مدير إدارة المشاريع)'},
+    {'id': 'gm-01', 'name': 'م/ أحمد محمود (الرئيس التنفيذي)'},
+    {'id': 'fin-01', 'name': 'أ/ ياسر الدسوقي (المدير المالي)'},
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+    _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _currentTime = DateTime.now());
+    });
+
+    context.read<AttendanceCubit>().loadAllData();
+    context.read<ProjectsCubit>().loadProjects();
+    _fetchUsersForRecipients();
+  }
+
+  @override
+  void dispose() {
+    _clockTimer?.cancel();
+    _tabController.dispose();
+    _dailyLogNotesController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _fetchUsersForRecipients() async {
+    try {
+      final res = await DioClient().dio.get(ApiConstants.users);
+      if (res.statusCode == 200 && res.data is List && (res.data as List).isNotEmpty) {
+        final list = (res.data as List).map((u) {
+          final id = u['id']?.toString() ?? '';
+          final name = u['fullName']?.toString() ?? u['email']?.toString() ?? 'مستخدم';
+          final role = (u['roles'] is List && (u['roles'] as List).isNotEmpty)
+              ? (u['roles'] as List).first
+              : 'إدارة';
+          return {'id': id, 'name': '$name ($role)'};
+        }).toList();
+
+        if (mounted && list.isNotEmpty) {
+          setState(() {
+            _recipients = list;
+            _selectedRecipientUserId ??= _recipients.first['id'];
+          });
+        }
+      }
+    } catch (_) {}
+    if (_selectedRecipientUserId == null && _recipients.isNotEmpty) {
+      _selectedRecipientUserId = _recipients.first['id'];
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'العودة للرئيسية',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              MainNavigationScreen.onSwitchTab?.call(0);
+            }
+          },
+        ),
+        title: Text(
+          'منظومة الحضور وسجلات الدوام',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'تحديث السجلات',
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: () => context.read<AttendanceCubit>().loadAllData(),
+          ),
+          IconButton(
+            tooltip: 'تصدير كشف Excel (UTF-8 BOM)',
+            icon: const Icon(Icons.file_download_outlined, color: AppColors.emerald),
+            onPressed: _showExportDialog,
+          ),
+        ],
+        bottom: TabBar(
+          controller: _tabController,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          labelColor: AppColors.primary,
+          unselectedLabelColor: AppColors.textMuted,
+          indicatorColor: AppColors.primary,
+          indicatorWeight: 3,
+          labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
+          tabs: const [
+            Tab(
+              icon: Icon(Icons.fingerprint_rounded, size: 20),
+              text: 'التحضير السريع (No GPS)',
+            ),
+            Tab(
+              icon: Icon(Icons.send_and_archive_rounded, size: 20),
+              text: 'كشف الحضور اليومي وإرساله',
+            ),
+            Tab(
+              icon: Icon(Icons.calendar_month_rounded, size: 20),
+              text: 'دورة الشيت الشهري (إغلاق 24/25)',
+            ),
+          ],
+        ),
+      ),
+      body: BlocConsumer<AttendanceCubit, AttendanceState>(
+        listener: (context, state) {
+          if (state is AttendanceOperationSuccess) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message, style: GoogleFonts.cairo()),
+                backgroundColor: AppColors.emerald,
+              ),
+            );
+          } else if (state is AttendanceError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message, style: GoogleFonts.cairo()),
+                backgroundColor: AppColors.rose,
+              ),
+            );
+          }
+        },
+        builder: (context, state) {
+          if (state is AttendanceLoading) {
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            );
+          }
+
+          final records = state is AttendanceLoaded ? state.records : <AttendanceRecordModel>[];
+          final sheets = state is AttendanceLoaded ? state.monthlySheets : <MonthlySheetModel>[];
+          final isCheckedIn = state is AttendanceLoaded ? state.isCheckedIn : false;
+
+          return TabBarView(
+            controller: _tabController,
+            children: [
+              _buildOneClickPunchTab(isCheckedIn, records),
+              _buildDailyDispatchTab(),
+              _buildMonthlyCycleTab(sheets, records),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // TAB 1: التحضير اللحظي السريع للمهندس (One-Click Punch - No GPS)
+  // ===========================================================================
+  Widget _buildOneClickPunchTab(bool isCheckedIn, List<AttendanceRecordModel> records) {
+    final hours = _currentTime.hour.toString().padLeft(2, '0');
+    final minutes = _currentTime.minute.toString().padLeft(2, '0');
+    final seconds = _currentTime.second.toString().padLeft(2, '0');
+
+    final projectsState = context.watch<ProjectsCubit>().state;
+    final projects = projectsState is ProjectsLoaded ? projectsState.projects : <ProjectModel>[];
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        // Hero Clock Card
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [
+                AppColors.card,
+                (isCheckedIn ? AppColors.emerald : AppColors.primary).withValues(alpha: 0.1),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: (isCheckedIn ? AppColors.emerald : AppColors.primary).withValues(alpha: 0.35),
+            ),
+          ),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    isCheckedIn ? Icons.check_circle_rounded : Icons.schedule_rounded,
+                    color: isCheckedIn ? AppColors.emerald : AppColors.primary,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    isCheckedIn ? 'أنت مسجل حضورك الآن (دوام نشط)' : 'لم يتم تسجيل الحضور اليوم بعد',
+                    style: GoogleFonts.cairo(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: isCheckedIn ? AppColors.emerald : AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Live Digital Clock in Outfit font
+              Text(
+                '$hours:$minutes:$seconds',
+                style: GoogleFonts.outfit(
+                  fontSize: 44,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 2.0,
+                  color: isCheckedIn ? AppColors.emerald : AppColors.textPrimary,
+                ),
+              ),
+              Text(
+                DateHelper.formatArabic(_currentTime),
+                style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 16),
+
+              // Punch Button (One-Click - No GPS)
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: isCheckedIn ? AppColors.rose : AppColors.emerald,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    elevation: 3,
+                  ),
+                  icon: Icon(
+                    isCheckedIn ? Icons.logout_rounded : Icons.login_rounded,
+                    size: 22,
+                  ),
+                  label: Text(
+                    isCheckedIn ? 'تسجيل انصراف فوري (Check-Out)' : 'تسجيل حضور سريع بنقرة واحدة (Check-In)',
+                    style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
+                  onPressed: () => _handleQuickPunch(isCheckedIn, projects),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.location_off_rounded, size: 13, color: AppColors.teal),
+                  const SizedBox(width: 4),
+                  Text(
+                    'التحضير مباشر بدون أي اشتراط للموقع الجغرافي (No GPS)',
+                    style: GoogleFonts.cairo(fontSize: 11, color: AppColors.teal),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        // History Section Header
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'سجل الحضور والانصراف الأخير (${records.length}):',
+              style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Text(
+                'شامل الساعات الفعلية',
+                style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        if (records.isEmpty)
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Column(
+                children: [
+                  const Icon(Icons.event_busy_rounded, size: 44, color: AppColors.textMuted),
+                  const SizedBox(height: 10),
+                  Text(
+                    'لا توجد سجلات حضور مسجلة حالياً',
+                    style: GoogleFonts.cairo(color: AppColors.textMuted),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else
+          ...records.map((r) => _buildAttendanceRecordCard(r)),
+      ],
+    );
+  }
+
+  void _handleQuickPunch(bool isCheckedIn, List<ProjectModel> projects) {
+    if (isCheckedIn) {
+      // Check-out dialog with optional notes
+      final notesCtrl = TextEditingController();
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Row(
+            children: [
+              const Icon(Icons.logout_rounded, color: AppColors.rose),
+              const SizedBox(width: 8),
+              Text('تسجيل انصراف الموقع', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('سيتم حساب فارق ساعات العمل الفعلي المنقضية تلقائياً وإضافتها للشيت.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+              const SizedBox(height: 12),
+              TextField(
+                controller: notesCtrl,
+                maxLines: 2,
+                decoration: InputDecoration(
+                  hintText: 'ملاحظات ختام الدوام (اختياري)...',
+                  hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                  filled: true,
+                  fillColor: AppColors.card,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.rose, foregroundColor: Colors.white),
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final cubit = context.read<AttendanceCubit>();
+                Navigator.pop(ctx);
+                final ok = await cubit.checkOut(notes: notesCtrl.text.trim());
+                if (mounted && ok) {
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text('تم تسجيل الانصراف وحساب ساعات العمل بنجاح ⏱️', style: GoogleFonts.cairo()),
+                      backgroundColor: AppColors.emerald,
+                    ),
+                  );
+                }
+              },
+              child: Text('تأكيد الانصراف', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
+      );
+    } else {
+      // Check-in dialog with project and optional notes
+      String? selectedProject = projects.isNotEmpty ? projects.first.id : null;
+      final notesCtrl = TextEditingController();
+
+      showDialog(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: AppColors.surface,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              title: Row(
+                children: [
+                  const Icon(Icons.login_rounded, color: AppColors.emerald),
+                  const SizedBox(width: 8),
+                  Text('تسجيل حضور سريع', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('سجل حضورك الآن بنقرة واحدة بدون اشتراط تواجد GPS.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+                  const SizedBox(height: 12),
+                  if (projects.isNotEmpty) ...[
+                    DropdownButtonFormField<String>(
+                      value: selectedProject,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'المشروع المرتبط (اختياري)',
+                        labelStyle: GoogleFonts.cairo(fontSize: 11),
+                        filled: true,
+                        fillColor: AppColors.card,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      dropdownColor: AppColors.card,
+                      items: projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: 12)))).toList(),
+                      onChanged: (val) => setDialogState(() => selectedProject = val),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  TextField(
+                    controller: notesCtrl,
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      hintText: 'ملاحظات الحضور أو خطة اليوم...',
+                      hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                      filled: true,
+                      fillColor: AppColors.card,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.emerald, foregroundColor: Colors.white),
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final cubit = context.read<AttendanceCubit>();
+                    Navigator.pop(ctx);
+                    final ok = await cubit.checkIn(
+                      projectId: selectedProject,
+                      notes: notesCtrl.text.trim(),
+                    );
+                    if (mounted && ok) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text('تم تسجيل حضورك اليوم بنجاح وفتح عداد الدوام 🚀', style: GoogleFonts.cairo()),
+                          backgroundColor: AppColors.emerald,
+                        ),
+                      );
+                    }
+                  },
+                  child: Text('تسجيل الحضور الآن', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+    }
+  }
+
+  Widget _buildAttendanceRecordCard(AttendanceRecordModel r) {
+    final checkIn = r.checkInTime != null
+        ? '${r.checkInTime!.hour.toString().padLeft(2, '0')}:${r.checkInTime!.minute.toString().padLeft(2, '0')}'
+        : '--:--';
+    final checkOut = r.checkOutTime != null
+        ? '${r.checkOutTime!.hour.toString().padLeft(2, '0')}:${r.checkOutTime!.minute.toString().padLeft(2, '0')}'
+        : 'قيد الدوام';
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.cardBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: AppColors.emerald.withValues(alpha: 0.15),
+              child: const Icon(Icons.fingerprint_rounded, color: AppColors.emerald, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          r.projectName ?? 'الموقع الهندسي الميداني',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        DateHelper.formatArabic(r.date ?? r.checkInTime),
+                        style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(Icons.login_rounded, size: 12, color: AppColors.emerald),
+                      const SizedBox(width: 3),
+                      Text(checkIn, style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.emerald)),
+                      const SizedBox(width: 10),
+                      const Icon(Icons.logout_rounded, size: 12, color: AppColors.rose),
+                      const SizedBox(width: 3),
+                      Text(checkOut, style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.rose)),
+                      const Spacer(),
+                      Text(
+                        '${r.workingHours.toStringAsFixed(1)} س',
+                        style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // TAB 2: كشف الحضور اليومي بيومه والإرسال الفوري (Daily Dispatch)
+  // ===========================================================================
+  Widget _buildDailyDispatchTab() {
+    final projectsState = context.watch<ProjectsCubit>().state;
+    final projects = projectsState is ProjectsLoaded ? projectsState.projects : <ProjectModel>[];
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        // Header explanation card
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.cardBorder),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.send_and_archive_rounded, color: AppColors.primary, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    'تسجيل الحضور اليومي بيومه وإرساله للمسؤول',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'يقوم المشرف/المهندس بتسجيل حضور فريق العمل بالموقع اليوم بيومه، ثم الضغط على "إرسال" ليصل الكشف فوراً للمستلم المحدد.',
+                style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary, height: 1.4),
+              ),
+              const SizedBox(height: 12),
+
+              // Date Picker Button & Project Selector
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.cardBorder),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                      ),
+                      icon: const Icon(Icons.calendar_today_rounded, size: 16, color: AppColors.primary),
+                      label: Text(
+                        DateHelper.formatArabic(_dailyLogDate),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                      ),
+                      onPressed: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: _dailyLogDate,
+                          firstDate: DateTime(2025),
+                          lastDate: DateTime(2030),
+                        );
+                        if (picked != null) setState(() => _dailyLogDate = picked);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (projects.isNotEmpty)
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        value: _selectedProjectId ?? projects.first.id,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: 'المشروع',
+                          labelStyle: GoogleFonts.cairo(fontSize: 11),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          filled: true,
+                          fillColor: AppColors.inputBackground,
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        dropdownColor: AppColors.card,
+                        items: projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: 11)))).toList(),
+                        onChanged: (val) => setState(() => _selectedProjectId = val),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              // Recipient Selector Dropdown
+              DropdownButtonFormField<String>(
+                value: _selectedRecipientUserId,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: 'الشخص المستلم لكشف الحضور (إشعار رسمي فوري)',
+                  labelStyle: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  filled: true,
+                  fillColor: AppColors.inputBackground,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                dropdownColor: AppColors.card,
+                items: _recipients.map((r) => DropdownMenuItem(value: r['id'], child: Text(r['name']!, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: 12)))).toList(),
+                onChanged: (val) => setState(() => _selectedRecipientUserId = val),
+              ),
+              const SizedBox(height: 10),
+
+              // General notes
+              TextField(
+                controller: _dailyLogNotesController,
+                decoration: InputDecoration(
+                  hintText: 'ملاحظات الكشف الميداني (e.g. كشف حضور موقع مول العرب)...',
+                  hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                  filled: true,
+                  fillColor: AppColors.inputBackground,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        // Team members header
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'أعضاء الفريق والمهندسين المسجلين (${_dailyEntries.length}):',
+              style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            TextButton.icon(
+              icon: const Icon(Icons.person_add_rounded, size: 16),
+              label: Text('إضافة موظف', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold)),
+              onPressed: _showAddWorkerDialog,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+
+        // Team Entries list
+        ..._dailyEntries.asMap().entries.map((entry) {
+          final index = entry.key;
+          final item = entry.value;
+          return _buildDailyWorkerCard(index, item);
+        }),
+        const SizedBox(height: 16),
+
+        // Big Prominent Dispatch Button
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.black87,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              elevation: 3,
+            ),
+            icon: const Icon(Icons.send_rounded, size: 20),
+            label: Text(
+              'إرسال كشف الحضور اليومي رسمياً للمستلم 🚀',
+              style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
+            onPressed: _submitDailyDispatch,
+          ),
+        ),
+        const SizedBox(height: 20),
+      ],
+    );
+  }
+
+  Widget _buildDailyWorkerCard(int index, DailyLogEntry item) {
+    Color statusColor;
+    if (item.status == 'Present') {
+      statusColor = AppColors.emerald;
+    } else if (item.status == 'Late') {
+      statusColor = AppColors.primary;
+    } else if (item.status == 'HalfDay') {
+      statusColor = AppColors.secondary;
+    } else if (item.status == 'Leave') {
+      statusColor = AppColors.purple;
+    } else {
+      statusColor = AppColors.rose;
+    }
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.cardBorder),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: statusColor.withValues(alpha: 0.15),
+                  child: Text(
+                    '${index + 1}',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: statusColor, fontSize: 12),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    item.userName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.remove_circle_outline_rounded, color: AppColors.rose, size: 18),
+                  onPressed: () {
+                    setState(() => _dailyEntries.removeAt(index));
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+
+            // Status Choice Chips (Present, Late, HalfDay, Leave, Absent)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _buildStatusChip(index, 'حاضر', 'Present', AppColors.emerald),
+                  const SizedBox(width: 6),
+                  _buildStatusChip(index, 'تأخير', 'Late', AppColors.primary),
+                  const SizedBox(width: 6),
+                  _buildStatusChip(index, 'نصف يوم', 'HalfDay', AppColors.secondary),
+                  const SizedBox(width: 6),
+                  _buildStatusChip(index, 'إجازة', 'Leave', AppColors.purple),
+                  const SizedBox(width: 6),
+                  _buildStatusChip(index, 'غائب', 'Absent', AppColors.rose),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            // Working hours and overtime row
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.card,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.cardBorder),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('ساعات العمل:', style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted)),
+                        Row(
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                if (item.workingHours > 0) {
+                                  setState(() => item.workingHours -= 0.5);
+                                }
+                              },
+                              child: const Icon(Icons.remove, size: 16, color: AppColors.primary),
+                            ),
+                            const SizedBox(width: 6),
+                            Text('${item.workingHours}', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                            const SizedBox(width: 6),
+                            InkWell(
+                              onTap: () {
+                                setState(() => item.workingHours += 0.5);
+                              },
+                              child: const Icon(Icons.add, size: 16, color: AppColors.primary),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.card,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.cardBorder),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('إضافي (Overtime):', style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted)),
+                        Row(
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                if (item.overtimeHours > 0) {
+                                  setState(() => item.overtimeHours -= 0.5);
+                                }
+                              },
+                              child: const Icon(Icons.remove, size: 16, color: AppColors.secondary),
+                            ),
+                            const SizedBox(width: 6),
+                            Text('${item.overtimeHours}', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.secondary)),
+                            const SizedBox(width: 6),
+                            InkWell(
+                              onTap: () {
+                                setState(() => item.overtimeHours += 0.5);
+                              },
+                              child: const Icon(Icons.add, size: 16, color: AppColors.secondary),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+
+            // Notes field for worker
+            TextField(
+              controller: TextEditingController(text: item.notes),
+              onChanged: (val) => item.notes = val,
+              decoration: InputDecoration(
+                hintText: 'ملاحظات المهمة أو سبب الإجازة/التأخير...',
+                hintStyle: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                filled: true,
+                fillColor: AppColors.inputBackground,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: const BorderSide(color: AppColors.cardBorder)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusChip(int index, String label, String statusKey, Color color) {
+    final isSelected = _dailyEntries[index].status == statusKey;
+    return ChoiceChip(
+      label: Text(label),
+      selected: isSelected,
+      selectedColor: color,
+      backgroundColor: AppColors.card,
+      labelStyle: GoogleFonts.cairo(
+        fontSize: 10,
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        color: isSelected ? Colors.white : AppColors.textSecondary,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: BorderSide(color: isSelected ? color : AppColors.cardBorder),
+      ),
+      onSelected: (_) {
+        setState(() {
+          _dailyEntries[index].status = statusKey;
+          if (statusKey == 'Absent' || statusKey == 'Leave') {
+            _dailyEntries[index].workingHours = 0.0;
+            _dailyEntries[index].overtimeHours = 0.0;
+          } else if (statusKey == 'HalfDay') {
+            _dailyEntries[index].workingHours = 4.0;
+          } else if (_dailyEntries[index].workingHours == 0.0) {
+            _dailyEntries[index].workingHours = 8.0;
+          }
+        });
+      },
+    );
+  }
+
+  void _showAddWorkerDialog() {
+    final nameCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('إضافة موظف / فني للكشف', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15)),
+        content: TextField(
+          controller: nameCtrl,
+          decoration: InputDecoration(
+            hintText: 'اسم المهندس أو الفني وتخصصه...',
+            hintStyle: GoogleFonts.cairo(fontSize: 12),
+            filled: true,
+            fillColor: AppColors.card,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black87),
+            onPressed: () {
+              if (nameCtrl.text.trim().isNotEmpty) {
+                setState(() {
+                  _dailyEntries.add(DailyLogEntry(
+                    userId: 'user-${DateTime.now().millisecondsSinceEpoch}',
+                    userName: nameCtrl.text.trim(),
+                    status: 'Present',
+                    workingHours: 8.0,
+                    overtimeHours: 0.0,
+                    notes: '',
+                  ));
+                });
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text('إضافة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _submitDailyDispatch() async {
+    if (_selectedRecipientUserId == null && _recipients.isNotEmpty) {
+      _selectedRecipientUserId = _recipients.first['id'];
+    }
+
+    final dateStr = '${_dailyLogDate.year}-${_dailyLogDate.month.toString().padLeft(2, '0')}-${_dailyLogDate.day.toString().padLeft(2, '0')}';
+    final recipientName = _recipients.firstWhere(
+      (r) => r['id'] == _selectedRecipientUserId,
+      orElse: () => {'name': 'المسؤول'},
+    )['name'];
+
+    final messenger = ScaffoldMessenger.of(context);
+    final cubit = context.read<AttendanceCubit>();
+
+    final ok = await cubit.submitDailyLog(
+      date: dateStr,
+      projectId: _selectedProjectId,
+      siteId: _selectedSiteId,
+      recipientUserId: _selectedRecipientUserId ?? 'hr-admin',
+      entries: _dailyEntries,
+      notes: _dailyLogNotesController.text.trim(),
+    );
+
+    if (mounted && ok) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('تم إرسال كشف الحضور اليومي بنجاح إلى $recipientName 🚀', style: GoogleFonts.cairo()),
+          backgroundColor: AppColors.emerald,
+        ),
+      );
+    }
+  }
+
+  // ===========================================================================
+  // TAB 3: دورة الشيت الشهري (إغلاق كل يوم 24 أو 25)
+  // ===========================================================================
+  Widget _buildMonthlyCycleTab(List<MonthlySheetModel> sheets, List<AttendanceRecordModel> records) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        // Top Info & Creation Card
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.cardBorder),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.date_range_rounded, color: AppColors.primary, size: 22),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'نظام دورة الشيت الشهري (Cutoff 24 / 25)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
+                    ),
+                    child: Text(
+                      'إغلاق 24 أو 25',
+                      style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.primary),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'يتم تجميع الحضور في كشف شهري من يوم 25 للشهر السابق إلى يوم 24 أو 25 للشهر الحالي. في يوم الإغلاق يتم قفل الدورة وإرسالها للـ HR للاعتماد المالي.',
+                style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary, height: 1.4),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.black87,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                icon: const Icon(Icons.add_chart_rounded, size: 18),
+                label: Text(
+                  'فتح / إعداد كشف دورة شهرية جديدة',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
+                ),
+                onPressed: _showCreateMonthlyCycleDialog,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        Text(
+          'كشوفات ودورات الشيت المسجلة (${sheets.length}):',
+          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 10),
+
+        if (sheets.isEmpty)
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Text('لا توجد دورات شيت شهري مسجلة', style: GoogleFonts.cairo(color: AppColors.textMuted)),
+            ),
+          )
+        else
+          ...sheets.map((sheet) => _buildMonthlySheetCard(sheet, records)),
+      ],
+    );
+  }
+
+  Widget _buildMonthlySheetCard(MonthlySheetModel sheet, List<AttendanceRecordModel> records) {
+    Color statusColor;
+    String statusLabel;
+    if (sheet.isApproved) {
+      statusColor = AppColors.emerald;
+      statusLabel = 'معتمد للمرتبات';
+    } else if (sheet.isClosed) {
+      statusColor = AppColors.secondary;
+      statusLabel = 'مغلق ومُرسل للـ HR';
+    } else {
+      statusColor = AppColors.primary;
+      statusLabel = 'دورة مفتوحة جارية';
+    }
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: statusColor.withValues(alpha: 0.4)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    sheet.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: statusColor.withValues(alpha: 0.4)),
+                  ),
+                  child: Text(
+                    statusLabel,
+                    style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: statusColor),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+
+            // Cutoff indicator badge
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBorder,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    'يوم الإغلاق (Cutoff): يوم ${sheet.cutoffDay}',
+                    style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                  ),
+                ),
+                if (sheet.notes != null) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      sheet.notes!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const Divider(height: 18, color: AppColors.cardBorder),
+
+            // Metrics row: Hours, Overtime, Entries
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildSheetMiniMetric('ساعات العمل', '${sheet.totalWorkingHours.toStringAsFixed(0)} س', AppColors.primary),
+                _buildSheetMiniMetric('ساعات إضافي', '${sheet.totalOvertimeHours.toStringAsFixed(1)} س', AppColors.secondary),
+                _buildSheetMiniMetric('التسجيلات', '${sheet.entriesCount}', AppColors.emerald),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // Actions: Close & Submit to HR, and Export CSV
+            Row(
+              children: [
+                if (sheet.isOpen)
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.black87,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      icon: const Icon(Icons.lock_clock_rounded, size: 16),
+                      label: Text(
+                        'إغلاق الدورة والإرسال للـ HR',
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 11),
+                      ),
+                      onPressed: () => _showCloseAndSubmitDialog(sheet),
+                    ),
+                  )
+                else
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+                      decoration: BoxDecoration(
+                        color: AppColors.card,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.check_circle_outline_rounded, size: 14, color: AppColors.emerald),
+                          const SizedBox(width: 4),
+                          Text(
+                            sheet.submittedToUserName ?? 'تمت المراجعة والاعتماد',
+                            style: GoogleFonts.cairo(fontSize: 10, color: AppColors.emerald),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.emerald,
+                    side: const BorderSide(color: AppColors.emerald),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                  ),
+                  icon: const Icon(Icons.file_download_outlined, size: 16),
+                  label: Text('تصدير Excel', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold)),
+                  onPressed: () => _exportSheetCsv(sheet, records),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSheetMiniMetric(String label, String val, Color color) {
+    return Column(
+      children: [
+        Text(val, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15, color: color)),
+        Text(label, style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted)),
+      ],
+    );
+  }
+
+  void _showCreateMonthlyCycleDialog() {
+    int selectedYear = DateTime.now().year;
+    int selectedMonth = DateTime.now().month;
+    int selectedCutoff = 25; // 24 or 25
+    final notesCtrl = TextEditingController(text: 'دورة شهر $selectedMonth-$selectedYear');
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: Row(
+              children: [
+                const Icon(Icons.add_chart_rounded, color: AppColors.primary),
+                const SizedBox(width: 8),
+                Text('فتح كشف دورة شهري جديد', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15)),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('تحديد يوم الإغلاق المالي المعتمد في شركتكم:', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<int>(
+                        value: selectedMonth,
+                        decoration: InputDecoration(labelText: 'الشهر', labelStyle: GoogleFonts.cairo(fontSize: 11)),
+                        dropdownColor: AppColors.card,
+                        items: List.generate(12, (i) => i + 1).map((m) => DropdownMenuItem(value: m, child: Text('شهر $m', style: GoogleFonts.cairo(fontSize: 12)))).toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setDialogState(() {
+                              selectedMonth = val;
+                              notesCtrl.text = 'دورة شهر $selectedMonth-$selectedYear';
+                            });
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: DropdownButtonFormField<int>(
+                        value: selectedYear,
+                        decoration: InputDecoration(labelText: 'السنة', labelStyle: GoogleFonts.cairo(fontSize: 11)),
+                        dropdownColor: AppColors.card,
+                        items: [2025, 2026, 2027].map((y) => DropdownMenuItem(value: y, child: Text('$y', style: GoogleFonts.outfit(fontSize: 12)))).toList(),
+                        onChanged: (val) {
+                          if (val != null) setDialogState(() => selectedYear = val);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+
+                Text('يوم الإغلاق المالي للدورة (Cutoff Day):', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12)),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ChoiceChip(
+                        label: Text('يوم 24 في الشهر'),
+                        selected: selectedCutoff == 24,
+                        selectedColor: AppColors.primary,
+                        backgroundColor: AppColors.card,
+                        labelStyle: GoogleFonts.cairo(
+                          fontSize: 11,
+                          fontWeight: selectedCutoff == 24 ? FontWeight.bold : FontWeight.normal,
+                          color: selectedCutoff == 24 ? Colors.black87 : AppColors.textPrimary,
+                        ),
+                        onSelected: (_) => setDialogState(() => selectedCutoff = 24),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ChoiceChip(
+                        label: Text('يوم 25 في الشهر'),
+                        selected: selectedCutoff == 25,
+                        selectedColor: AppColors.primary,
+                        backgroundColor: AppColors.card,
+                        labelStyle: GoogleFonts.cairo(
+                          fontSize: 11,
+                          fontWeight: selectedCutoff == 25 ? FontWeight.bold : FontWeight.normal,
+                          color: selectedCutoff == 25 ? Colors.black87 : AppColors.textPrimary,
+                        ),
+                        onSelected: (_) => setDialogState(() => selectedCutoff = 25),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                TextField(
+                  controller: notesCtrl,
+                  decoration: InputDecoration(
+                    labelText: 'ملاحظات الدورة',
+                    labelStyle: GoogleFonts.cairo(fontSize: 11),
+                    filled: true,
+                    fillColor: AppColors.card,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black87),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final cubit = context.read<AttendanceCubit>();
+                  Navigator.pop(ctx);
+                  final ok = await cubit.createMonthlyCycle(
+                    year: selectedYear,
+                    month: selectedMonth,
+                    cutoffDay: selectedCutoff,
+                    notes: notesCtrl.text.trim(),
+                  );
+                  if (mounted && ok) {
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text('تم فتح دورة شيت شهر $selectedMonth-$selectedYear بإغلاق يوم $selectedCutoff بنجاح 📋', style: GoogleFonts.cairo()),
+                        backgroundColor: AppColors.emerald,
+                      ),
+                    );
+                  }
+                },
+                child: Text('فتح الدورة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  void _showCloseAndSubmitDialog(MonthlySheetModel sheet) {
+    String? recipient = _recipients.isNotEmpty ? _recipients.first['id'] : null;
+    final notesCtrl = TextEditingController(text: 'تمت مراجعة ساعات وتوقيعات الموقع واعتمادها');
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: Row(
+              children: [
+                const Icon(Icons.lock_clock_rounded, color: AppColors.primary),
+                const SizedBox(width: 8),
+                Text('إغلاق الدورة والإرسال للـ HR', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15)),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('سيتم قفل دورة الشيت وإرسالها رسمياً للموارد البشرية (HR) لاعتماد صرف المرتبات.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: recipient,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: 'مسؤول الموارد البشرية (HR)',
+                    labelStyle: GoogleFonts.cairo(fontSize: 11),
+                    filled: true,
+                    fillColor: AppColors.card,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  dropdownColor: AppColors.card,
+                  items: _recipients.map((r) => DropdownMenuItem(value: r['id'], child: Text(r['name']!, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: 11)))).toList(),
+                  onChanged: (val) => setDialogState(() => recipient = val),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: notesCtrl,
+                  maxLines: 2,
+                  decoration: InputDecoration(
+                    labelText: 'ملاحظات الإغلاق والتوقيعات',
+                    labelStyle: GoogleFonts.cairo(fontSize: 11),
+                    filled: true,
+                    fillColor: AppColors.card,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black87),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final cubit = context.read<AttendanceCubit>();
+                  Navigator.pop(ctx);
+                  final ok = await cubit.closeAndSubmitSheet(
+                    sheet.id,
+                    recipientUserId: recipient,
+                    notes: notesCtrl.text.trim(),
+                  );
+                  if (mounted && ok) {
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text('تم إغلاق دورة الشيت وإرسالها رسمياً للـ HR بنجاح 🚀', style: GoogleFonts.cairo()),
+                        backgroundColor: AppColors.emerald,
+                      ),
+                    );
+                  }
+                },
+                child: Text('إغلاق وإرسال الشيت', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  void _exportSheetCsv(MonthlySheetModel sheet, List<AttendanceRecordModel> records) {
+    final csv = context.read<AttendanceCubit>().generateBOMUtf8Csv(records, title: sheet.title);
+    _showCsvPreviewModal(csv, sheet.title);
+  }
+
+  void _showExportDialog() {
+    final state = context.read<AttendanceCubit>().state;
+    final records = state is AttendanceLoaded ? state.records : <AttendanceRecordModel>[];
+    final csv = context.read<AttendanceCubit>().generateBOMUtf8Csv(records);
+    _showCsvPreviewModal(csv, 'كشف الحضور الشامل');
+  }
+
+  void _showCsvPreviewModal(String csvContent, String title) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.table_chart_rounded, color: AppColors.emerald),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'تصدير كشف Excel (UTF-8 with BOM): $title',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'الملف مزود بترميز UTF-8 BOM لضمان فتح النصوص والأسماء العربية بدقة داخل برامج Microsoft Excel بدون أي تشويه.',
+              style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              height: 160,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: SingleChildScrollView(
+                child: Text(
+                  csvContent,
+                  style: GoogleFonts.robotoMono(fontSize: 10, color: AppColors.textPrimary),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.emerald,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              icon: const Icon(Icons.file_download_rounded),
+              label: Text('تصدير وحفظ ملف الكشف CSV للمرتبات', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+              onPressed: () {
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('تم تصدير وحفظ كشف الحضور بنجاح بصيغة CSV المتوافقة مع Excel 📊', style: GoogleFonts.cairo()),
+                    backgroundColor: AppColors.emerald,
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/services/notification_service.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'features/attendance/logic/attendance_cubit.dart';
 import 'features/auth/logic/auth_cubit.dart';
 import 'features/auth/logic/auth_state.dart';
 import 'features/auth/presentation/login_screen.dart';
@@ -55,6 +56,9 @@ class MtiEngineeringApp extends StatelessWidget {
         ),
         BlocProvider<NotificationsCubit>(
           create: (_) => NotificationsCubit(),
+        ),
+        BlocProvider<AttendanceCubit>(
+          create: (_) => AttendanceCubit(),
         ),
       ],
       child: MaterialApp(

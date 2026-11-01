@@ -35,11 +35,15 @@ class ApiConstants {
   static const String workSessionsActive = '/api/work-sessions/active';
   static const String workSessionsMySessions = '/api/work-sessions/my-sessions';
 
-  // Attendance & GPS
+  // Attendance & Timesheets (No GPS, Monthly Cycles & Daily Dispatch)
   static const String attendanceCheckIn = '/api/attendance/check-in';
   static const String attendanceCheckOut = '/api/attendance/check-out';
+  static const String attendanceRecords = '/api/attendance/records';
   static const String attendanceSheets = '/api/attendance/sheets';
-  static const String attendanceExport = '/api/attendance/sheets/export';
+  static const String attendanceMonthlyCycle = '/api/attendance/sheets/monthly-cycle';
+  static String attendanceCloseSheet(String sheetId) => '/api/attendance/sheets/$sheetId/close-and-submit';
+  static const String attendanceDailyLog = '/api/attendance/daily-log';
+  static const String attendanceExport = '/api/attendance/export';
 
   // Overtime Management
   static const String overtime = '/api/overtime';
