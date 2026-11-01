@@ -222,29 +222,6 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     );
   }
 
-  Future<void> _quickGpsAttendance(bool isCheckIn) async {
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      final endpoint = isCheckIn ? ApiConstants.attendanceCheckIn : ApiConstants.attendanceCheckOut;
-      await _dio.dio.post(endpoint, data: {
-        'timestamp': DateTime.now().toIso8601String(),
-        'latitude': 30.0444,
-        'longitude': 31.2357,
-      });
-    } catch (_) {}
-    if (mounted) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            isCheckIn ? 'تم تسجيل حضورك بالموقع الجغرافي بنجاح 📍' : 'تم تسجيل انصرافك بنجاح ⏱',
-            style: GoogleFonts.cairo(),
-          ),
-          backgroundColor: AppColors.emerald,
-        ),
-      );
-    }
-  }
-
   void _showOvertimeModal() {
     final hoursController = TextEditingController(text: '2.5');
     final reasonController = TextEditingController();
@@ -385,7 +362,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              // Live Work Session & ERP Attendance Cockpit
+              // Live Work Session Cockpit
               Container(
                 padding: const EdgeInsets.all(14),
                 margin: const EdgeInsets.only(bottom: 14),
@@ -466,18 +443,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                               onPressed: _endSessionDialog,
                             ),
                           ),
-                        const SizedBox(width: 8),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            side: const BorderSide(color: AppColors.primary),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                          icon: const Icon(Icons.location_on_rounded, size: 16),
-                          label: Text('بصمة الموقع', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold)),
-                          onPressed: () => _quickGpsAttendance(true),
-                        ),
+
                         const SizedBox(width: 8),
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
