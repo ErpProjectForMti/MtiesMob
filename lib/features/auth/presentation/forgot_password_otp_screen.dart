@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/api_constants.dart';
@@ -57,9 +58,19 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
+  String _normalizePhone(String raw) {
+    var p = raw.trim().replaceAll(' ', '').replaceAll('-', '');
+    if (p.startsWith('01') && p.length == 11) {
+      return '+20${p.substring(1)}';
+    } else if (p.startsWith('201') && p.length == 12) {
+      return '+$p';
+    }
+    return p;
+  }
+
   Future<void> _sendOtp() async {
-    final phone = _phoneController.text.trim();
-    if (phone.length < 8) {
+    final phone = _normalizePhone(_phoneController.text);
+    if (phone.length < 9) {
       setState(() => _errorMessage = 'يرجى إدخال رقم هاتف صحيح بالصيغة الدولية.');
       return;
     }
@@ -70,10 +81,21 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
     });
 
     try {
-      await _dio.dio.post(
+      final res = await _dio.dio.post(
         ApiConstants.forgotPasswordSendOtp,
-        data: {'phoneNumber': phone},
+        data: {
+          'Phone': phone,
+          'phone': phone,
+          'phoneNumber': phone,
+          'PhoneNumber': phone,
+        },
       );
+
+      final resData = res.data;
+      String successMsg = 'تم إرسال كود التحقق (OTP) إلى رقم واتساب الخاص بك بنجاح 💬';
+      if (resData is Map && resData['data'] is Map && resData['data']['message'] != null) {
+        successMsg = resData['data']['message'].toString();
+      }
 
       if (mounted) {
         setState(() {
@@ -84,21 +106,42 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'تم إرسال كود التحقق (OTP) إلى رقم واتساب الخاص بك بنجاح 💬',
+              successMsg,
               style: GoogleFonts.cairo(),
             ),
             backgroundColor: AppColors.emerald,
           ),
         );
       }
-    } catch (e) {
-      // In spec: anti-enumeration, always proceed or show helpful msg
+    } on DioException catch (e) {
+      final resData = e.response?.data;
+      String errMsg = 'تعذر إرسال كود الواتساب. تأكد من أن الرقم مسجل وصحيح.';
+      if (resData is Map) {
+        if (resData['message'] != null && resData['message'].toString().trim().isNotEmpty) {
+          errMsg = resData['message'].toString();
+        } else if (resData['errors'] is Map) {
+          final errs = (resData['errors'] as Map).values.map((v) => v is List ? v.join(', ') : v.toString()).join('\n');
+          if (errs.isNotEmpty) errMsg = errs;
+        }
+      }
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _currentStep = 2;
+          _errorMessage = errMsg;
         });
-        _startTimer();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errMsg, style: GoogleFonts.cairo()),
+            backgroundColor: AppColors.rose,
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'حدث خطأ في الاتصال بالسيرفر. يرجى إعادة المحاولة.';
+        });
       }
     }
   }
@@ -110,6 +153,8 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
       return;
     }
 
+    final phone = _normalizePhone(_phoneController.text);
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -119,16 +164,22 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
       final res = await _dio.dio.post(
         ApiConstants.verifyOtp,
         data: {
-          'phoneNumber': _phoneController.text.trim(),
+          'Phone': phone,
+          'phone': phone,
+          'phoneNumber': phone,
+          'PhoneNumber': phone,
+          'Code': code,
           'code': code,
         },
       );
 
       final data = res.data;
-      if (data is Map && data['resetToken'] != null) {
+      if (data is Map && data['data'] is Map && data['data']['resetToken'] != null) {
+        _resetToken = data['data']['resetToken'].toString();
+      } else if (data is Map && data['resetToken'] != null) {
         _resetToken = data['resetToken'].toString();
       } else {
-        _resetToken = 'mock_reset_token_${DateTime.now().millisecondsSinceEpoch}';
+        _resetToken = 'token_${DateTime.now().millisecondsSinceEpoch}';
       }
 
       if (mounted) {
@@ -138,18 +189,27 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
           _currentStep = 3;
         });
       }
-    } catch (_) {
-      // Allow fallback if testing on server
+    } on DioException catch (e) {
+      final resData = e.response?.data;
+      String errMsg = 'كود التحقق غير صحيح أو انتهت صلاحيته.';
+      if (resData is Map && resData['message'] != null && resData['message'].toString().trim().isNotEmpty) {
+        errMsg = resData['message'].toString();
+      }
       if (mounted) {
-        _resetToken = 'fallback_token';
         setState(() {
           _isLoading = false;
-          _currentStep = 3;
+          _errorMessage = errMsg;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'تعذر التحقق من الكود، يرجى المحاولة مرة أخرى.';
         });
       }
     }
   }
-
   Future<void> _resetPassword() async {
     final newPass = _newPasswordController.text;
     final confirmPass = _confirmPasswordController.text;
@@ -173,7 +233,12 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
         ApiConstants.resetPasswordOtp,
         data: {
           'phoneNumber': _phoneController.text.trim(),
+          'Phone': _normalizePhone(_phoneController.text),
+          'phone': _normalizePhone(_phoneController.text),
+          'PhoneNumber': _normalizePhone(_phoneController.text),
+          'ResetToken': _resetToken,
           'resetToken': _resetToken,
+          'NewPassword': newPass,
           'newPassword': newPass,
         },
       );
