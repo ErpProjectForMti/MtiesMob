@@ -1,10 +1,8 @@
 import 'dart:io';
 import 'package:biometric_signature/biometric_signature.dart' hide BiometricType;
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/storage/storage_service.dart';
@@ -111,34 +109,14 @@ class BiometricAuthService {
     }
   }
 
-  /// Gather device metadata for registration
-  Future<Map<String, String>> _getDeviceMetadata() async {
-    String deviceName = 'هاتف ذكي';
+  /// Gather device metadata for registration without external native plugin conflicts
+  Map<String, String> _getDeviceMetadata() {
+    String deviceName = Platform.isAndroid
+        ? 'هاتف أندرويد'
+        : (Platform.isIOS ? 'جهاز آبل iOS' : 'جهاز ذكي');
     String platformName = Platform.isIOS ? 'iOS' : 'Android';
     String platformVersion = Platform.operatingSystemVersion;
     String appVersion = '1.0.0';
-
-    try {
-      final deviceInfo = DeviceInfoPlugin();
-      if (Platform.isAndroid) {
-        final androidInfo = await deviceInfo.androidInfo;
-        final brand = androidInfo.brand;
-        final model = androidInfo.model;
-        deviceName = '${brand.toUpperCase()} $model';
-        platformVersion = 'Android ${androidInfo.version.release} (SDK ${androidInfo.version.sdkInt})';
-      } else if (Platform.isIOS) {
-        final iosInfo = await deviceInfo.iosInfo;
-        deviceName = iosInfo.name;
-        platformVersion = 'iOS ${iosInfo.systemVersion}';
-      }
-    } catch (e) {
-      debugPrint('[BiometricAuthService] Error fetching device info: $e');
-    }
-
-    try {
-      final pkg = await PackageInfo.fromPlatform();
-      appVersion = '${pkg.version}+${pkg.buildNumber}';
-    } catch (_) {}
 
     return {
       'deviceName': deviceName,
@@ -181,7 +159,7 @@ class BiometricAuthService {
       }
 
       // 3. Collect device metadata
-      final metadata = await _getDeviceMetadata();
+      final metadata = _getDeviceMetadata();
 
       // 4. Send to Backend
       final response = await _dioClient.dio.post(

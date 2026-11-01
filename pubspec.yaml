@@ -53,8 +53,6 @@ dependencies:
   firebase_messaging: ^17.0.1
   biometric_signature: ^13.3.0
   local_auth: ^2.3.0
-  device_info_plus: ^12.4.0
-  package_info_plus: ^9.0.1
 
 dev_dependencies:
   flutter_test:
