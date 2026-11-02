@@ -36,20 +36,48 @@ class StorageService {
 
   // Access Token
   Future<void> saveAccessToken(String token) async {
-    await _secureStorage.write(key: _keyAccessToken, value: token);
+    try {
+      await _secureStorage.write(key: _keyAccessToken, value: token);
+    } catch (_) {
+      try {
+        await _secureStorage.delete(key: _keyAccessToken);
+        await _secureStorage.write(key: _keyAccessToken, value: token);
+      } catch (_) {}
+    }
   }
 
   Future<String?> getAccessToken() async {
-    return await _secureStorage.read(key: _keyAccessToken);
+    try {
+      return await _secureStorage.read(key: _keyAccessToken);
+    } catch (_) {
+      try {
+        await _secureStorage.delete(key: _keyAccessToken);
+      } catch (_) {}
+      return null;
+    }
   }
 
   // Refresh Token
   Future<void> saveRefreshToken(String token) async {
-    await _secureStorage.write(key: _keyRefreshToken, value: token);
+    try {
+      await _secureStorage.write(key: _keyRefreshToken, value: token);
+    } catch (_) {
+      try {
+        await _secureStorage.delete(key: _keyRefreshToken);
+        await _secureStorage.write(key: _keyRefreshToken, value: token);
+      } catch (_) {}
+    }
   }
 
   Future<String?> getRefreshToken() async {
-    return await _secureStorage.read(key: _keyRefreshToken);
+    try {
+      return await _secureStorage.read(key: _keyRefreshToken);
+    } catch (_) {
+      try {
+        await _secureStorage.delete(key: _keyRefreshToken);
+      } catch (_) {}
+      return null;
+    }
   }
 
   // User Profile Data
@@ -83,13 +111,18 @@ class StorageService {
   // Device ID Management
   Future<String> getOrCreateDeviceId() async {
     await init();
-    String? deviceId = await _secureStorage.read(key: _keyDeviceId);
+    String? deviceId;
+    try {
+      deviceId = await _secureStorage.read(key: _keyDeviceId);
+    } catch (_) {}
     if (deviceId == null || deviceId.isEmpty) {
       deviceId = _prefs?.getString(_keyDeviceId);
     }
     if (deviceId == null || deviceId.isEmpty) {
       deviceId = const Uuid().v4();
-      await _secureStorage.write(key: _keyDeviceId, value: deviceId);
+      try {
+        await _secureStorage.write(key: _keyDeviceId, value: deviceId);
+      } catch (_) {}
       await _prefs?.setString(_keyDeviceId, deviceId);
     }
     return deviceId;
@@ -100,81 +133,121 @@ class StorageService {
     await init();
     final prefVal = _prefs?.getBool(_keyBiometricEnabled);
     if (prefVal != null) return prefVal;
-    final secVal = await _secureStorage.read(key: _keyBiometricEnabled);
-    return secVal == 'true';
+    try {
+      final secVal = await _secureStorage.read(key: _keyBiometricEnabled);
+      return secVal == 'true';
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> setBiometricEnabled(bool enabled) async {
     await init();
     await _prefs?.setBool(_keyBiometricEnabled, enabled);
-    await _secureStorage.write(
-      key: _keyBiometricEnabled,
-      value: enabled ? 'true' : 'false',
-    );
+    try {
+      await _secureStorage.write(
+        key: _keyBiometricEnabled,
+        value: enabled ? 'true' : 'false',
+      );
+    } catch (_) {}
   }
 
   Future<String?> getBiometricUserId() async {
     await init();
-    return _prefs?.getString(_keyBiometricUserId) ??
-        await _secureStorage.read(key: _keyBiometricUserId);
+    final pref = _prefs?.getString(_keyBiometricUserId);
+    if (pref != null) return pref;
+    try {
+      return await _secureStorage.read(key: _keyBiometricUserId);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> setBiometricUserId(String? userId) async {
     await init();
     if (userId != null) {
       await _prefs?.setString(_keyBiometricUserId, userId);
-      await _secureStorage.write(key: _keyBiometricUserId, value: userId);
+      try {
+        await _secureStorage.write(key: _keyBiometricUserId, value: userId);
+      } catch (_) {}
     } else {
       await _prefs?.remove(_keyBiometricUserId);
-      await _secureStorage.delete(key: _keyBiometricUserId);
+      try {
+        await _secureStorage.delete(key: _keyBiometricUserId);
+      } catch (_) {}
     }
   }
 
   Future<String?> getBiometricUserName() async {
     await init();
-    return _prefs?.getString(_keyBiometricUserName) ??
-        await _secureStorage.read(key: _keyBiometricUserName);
+    final pref = _prefs?.getString(_keyBiometricUserName);
+    if (pref != null) return pref;
+    try {
+      return await _secureStorage.read(key: _keyBiometricUserName);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> setBiometricUserName(String? name) async {
     await init();
     if (name != null) {
       await _prefs?.setString(_keyBiometricUserName, name);
-      await _secureStorage.write(key: _keyBiometricUserName, value: name);
+      try {
+        await _secureStorage.write(key: _keyBiometricUserName, value: name);
+      } catch (_) {}
     } else {
       await _prefs?.remove(_keyBiometricUserName);
-      await _secureStorage.delete(key: _keyBiometricUserName);
+      try {
+        await _secureStorage.delete(key: _keyBiometricUserName);
+      } catch (_) {}
     }
   }
 
   Future<String?> getBiometricType() async {
     await init();
-    return _prefs?.getString(_keyBiometricType) ??
-        await _secureStorage.read(key: _keyBiometricType);
+    final pref = _prefs?.getString(_keyBiometricType);
+    if (pref != null) return pref;
+    try {
+      return await _secureStorage.read(key: _keyBiometricType);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> setBiometricType(String? type) async {
     await init();
     if (type != null) {
       await _prefs?.setString(_keyBiometricType, type);
-      await _secureStorage.write(key: _keyBiometricType, value: type);
+      try {
+        await _secureStorage.write(key: _keyBiometricType, value: type);
+      } catch (_) {}
     } else {
       await _prefs?.remove(_keyBiometricType);
-      await _secureStorage.delete(key: _keyBiometricType);
+      try {
+        await _secureStorage.delete(key: _keyBiometricType);
+      } catch (_) {}
     }
   }
 
   Future<String> getBiometricKeyId() async {
     await init();
-    final keyId = _prefs?.getString(_keyBiometricKeyId) ??
-        await _secureStorage.read(key: _keyBiometricKeyId);
-    return keyId ?? 'device-key-v1';
+    final pref = _prefs?.getString(_keyBiometricKeyId);
+    if (pref != null) return pref;
+    try {
+      final sec = await _secureStorage.read(key: _keyBiometricKeyId);
+      return sec ?? 'device-key-v1';
+    } catch (_) {
+      return 'device-key-v1';
+    }
   }
 
   Future<void> setBiometricKeyId(String keyId) async {
     await init();
     await _prefs?.setString(_keyBiometricKeyId, keyId);
-    await _secureStorage.write(key: _keyBiometricKeyId, value: keyId);
+    try {
+      await _secureStorage.write(key: _keyBiometricKeyId, value: keyId);
+    } catch (_) {}
   }
 
   Future<bool> hasDismissedBiometricPrompt() async {
@@ -190,8 +263,10 @@ class StorageService {
   // Clear Session on Logout (Preserves Device ID & Biometrics Registration)
   Future<void> clearSessionKeepBiometrics() async {
     await init();
-    await _secureStorage.delete(key: _keyAccessToken);
-    await _secureStorage.delete(key: _keyRefreshToken);
+    try {
+      await _secureStorage.delete(key: _keyAccessToken);
+      await _secureStorage.delete(key: _keyRefreshToken);
+    } catch (_) {}
     await _prefs?.remove(_keyUser);
     await _prefs?.remove(_keyLastSync);
   }
@@ -204,13 +279,17 @@ class StorageService {
     await setBiometricUserName(null);
     await setBiometricType(null);
     await _prefs?.remove(_keyBiometricKeyId);
-    await _secureStorage.delete(key: _keyBiometricKeyId);
+    try {
+      await _secureStorage.delete(key: _keyBiometricKeyId);
+    } catch (_) {}
   }
 
   // Full Reset
   Future<void> clearAll() async {
     await init();
-    await _secureStorage.deleteAll();
+    try {
+      await _secureStorage.deleteAll();
+    } catch (_) {}
     await _prefs?.remove(_keyUser);
     await _prefs?.remove(_keyLastSync);
   }

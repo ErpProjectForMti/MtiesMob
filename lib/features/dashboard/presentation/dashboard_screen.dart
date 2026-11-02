@@ -6,6 +6,8 @@ import '../../../core/network/signalr_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
+import '../../auth/data/user_model.dart';
+import '../data/engineer_stats_model.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 import '../logic/dashboard_cubit.dart';
 import '../../search/presentation/global_search_screen.dart';
@@ -55,65 +57,68 @@ class _DashboardScreenState extends State<DashboardScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            Row(
-              children: [
-                StreamBuilder<bool>(
-                  stream: signalR.onConnectionStateChanged,
-                  initialData: signalR.isConnected,
-                  builder: (context, snapshot) {
-                    final isOnline = snapshot.data ?? false;
-                    return Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: isOnline ? AppColors.emerald : Colors.grey,
-                            shape: BoxShape.circle,
-                            boxShadow: isOnline
-                                ? [
-                                    BoxShadow(
-                                      color: AppColors.emerald.withValues(alpha: 0.6),
-                                      blurRadius: 6,
-                                    )
-                                  ]
-                                : null,
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  StreamBuilder<bool>(
+                    stream: signalR.onConnectionStateChanged,
+                    initialData: signalR.isConnected,
+                    builder: (context, snapshot) {
+                      final isOnline = snapshot.data ?? false;
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: isOnline ? AppColors.emerald : Colors.grey,
+                              shape: BoxShape.circle,
+                              boxShadow: isOnline
+                                  ? [
+                                      BoxShadow(
+                                        color: AppColors.emerald.withValues(alpha: 0.6),
+                                        blurRadius: 6,
+                                      )
+                                    ]
+                                  : null,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          isOnline ? 'اتصال حي SignalR' : 'جاري الاتصال...',
-                          style: GoogleFonts.cairo(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: isOnline ? AppColors.emerald : AppColors.textMuted,
+                          const SizedBox(width: 5),
+                          Text(
+                            isOnline ? 'اتصال حي SignalR' : 'جاري الاتصال...',
+                            style: GoogleFonts.cairo(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: isOnline ? AppColors.emerald : AppColors.textMuted,
+                            ),
                           ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(width: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.35),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Text(
+                      user?.roles.firstOrNull ?? 'SiteEngineer',
+                      style: GoogleFonts.outfit(
+                        fontSize: 10,
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                  child: Text(
-                    user?.roles.firstOrNull ?? 'SiteEngineer',
-                    style: GoogleFonts.outfit(
-                      fontSize: 10,
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -668,7 +673,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildEngineerMyDayCard(dynamic user, dynamic stats) {
+  Widget _buildEngineerMyDayCard(UserModel? user, EngineerStatsModel stats) {
     final firstName = user?.fullName.split(' ').first ?? 'يا بشمهندس';
     return Container(
       margin: const EdgeInsets.only(bottom: 14),

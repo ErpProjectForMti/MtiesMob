@@ -37,6 +37,9 @@ class EngineerStatsModel {
   final int unreadMessages;
   final int todayTasksCount;
   final int dailyReportsCount;
+  final int activeTasksCount;
+  final String? siteName;
+  final String? projectName;
   final List<RecentMessageModel> recentMessages;
 
   EngineerStatsModel({
@@ -52,6 +55,9 @@ class EngineerStatsModel {
     required this.unreadMessages,
     required this.todayTasksCount,
     required this.dailyReportsCount,
+    required this.activeTasksCount,
+    this.siteName,
+    this.projectName,
     required this.recentMessages,
   });
 
@@ -65,11 +71,16 @@ class EngineerStatsModel {
             .toList() ??
         [];
 
+    final pendingTasks = (map['pendingTasksCount'] as num?)?.toInt() ?? 0;
+    final todayTasks = (map['todayTasksCount'] as num?)?.toInt() ?? 0;
+    final activeTasks = (map['activeTasksCount'] as num?)?.toInt() ??
+        (pendingTasks > 0 ? pendingTasks : todayTasks);
+
     return EngineerStatsModel(
       myProjectsCount: (map['myProjectsCount'] as num?)?.toInt() ?? 0,
       mySitesCount: (map['mySitesCount'] as num?)?.toInt() ?? 0,
       myTasksCount: (map['myTasksCount'] as num?)?.toInt() ?? 0,
-      pendingTasksCount: (map['pendingTasksCount'] as num?)?.toInt() ?? 0,
+      pendingTasksCount: pendingTasks,
       overdueTasksCount: (map['overdueTasksCount'] as num?)?.toInt() ?? 0,
       completedTasksCount: (map['completedTasksCount'] as num?)?.toInt() ?? 0,
       pendingDataCount: (map['pendingDataCount'] as num?)?.toInt() ?? 0,
@@ -77,8 +88,14 @@ class EngineerStatsModel {
       unreadNotifications:
           (map['unreadNotifications'] as num?)?.toInt() ?? 0,
       unreadMessages: (map['unreadMessages'] as num?)?.toInt() ?? 0,
-      todayTasksCount: (map['todayTasksCount'] as num?)?.toInt() ?? 0,
+      todayTasksCount: todayTasks,
       dailyReportsCount: (map['dailyReportsCount'] as num?)?.toInt() ?? 0,
+      activeTasksCount: activeTasks,
+      siteName: map['siteName']?.toString() ??
+          map['SiteName']?.toString() ??
+          map['activeSiteName']?.toString(),
+      projectName: map['projectName']?.toString() ??
+          map['ProjectName']?.toString(),
       recentMessages: recentList,
     );
   }
