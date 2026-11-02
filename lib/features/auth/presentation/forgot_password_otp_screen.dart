@@ -255,7 +255,9 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
               children: [
                 const Icon(Icons.check_circle_rounded, color: AppColors.emerald),
                 const SizedBox(width: 8),
-                Text('تم التعيين بنجاح', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                Expanded(
+                  child: Text('تم التعيين بنجاح', style: GoogleFonts.cairo(fontWeight: FontWeight.bold), overflow: TextOverflow.ellipsis),
+                ),
               ],
             ),
             content: Text(
@@ -425,9 +427,12 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'صلاحية الكود: ${_formatTimer()}',
-                      style: GoogleFonts.cairo(fontSize: 11, color: AppColors.secondary, fontWeight: FontWeight.bold),
+                    Expanded(
+                      child: Text(
+                        'صلاحية الكود: ${_formatTimer()}',
+                        style: GoogleFonts.cairo(fontSize: 11, color: AppColors.secondary, fontWeight: FontWeight.bold),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     TextButton(
                       onPressed: _secondsRemaining <= 0 ? _sendOtp : null,

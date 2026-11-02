@@ -106,28 +106,36 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
               children: [
                 const Icon(Icons.play_circle_fill_rounded, color: AppColors.emerald),
                 const SizedBox(width: 8),
-                Text('بدء جلسة عمل ميدانية (ERP)', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
-              ],
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('اختر المشروع للبدء في احتساب ساعات العمل الفعلي:', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
-                const SizedBox(height: 12),
-                if (projects.isNotEmpty)
-                  DropdownButtonFormField<String>(
-                    value: selectedProject,
-                    decoration: InputDecoration(labelText: 'المشروع', labelStyle: GoogleFonts.cairo(fontSize: 12)),
-                    items: projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis))).toList(),
-                    onChanged: (val) => setDialogState(() => selectedProject = val),
+                Expanded(
+                  child: Text(
+                    'بدء جلسة عمل ميدانية (ERP)',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: notesController,
-                  decoration: InputDecoration(labelText: 'ملاحظة البدء (اختياري)', hintText: 'e.g. تركيب كبائن السيرفرات', labelStyle: GoogleFonts.cairo(fontSize: 12)),
                 ),
               ],
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('اختر المشروع للبدء في احتساب ساعات العمل الفعلي:', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+                  const SizedBox(height: 12),
+                  if (projects.isNotEmpty)
+                    DropdownButtonFormField<String>(
+                      value: selectedProject,
+                      decoration: InputDecoration(labelText: 'المشروع', labelStyle: GoogleFonts.cairo(fontSize: 12)),
+                      items: projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis))).toList(),
+                      onChanged: (val) => setDialogState(() => selectedProject = val),
+                    ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: notesController,
+                    decoration: InputDecoration(labelText: 'ملاحظة البدء (اختياري)', hintText: 'e.g. تركيب كبائن السيرفرات', labelStyle: GoogleFonts.cairo(fontSize: 12)),
+                  ),
+                ],
+              ),
             ),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
@@ -176,25 +184,33 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           children: [
             const Icon(Icons.stop_circle_rounded, color: AppColors.rose),
             const SizedBox(width: 8),
-            Text('إنهاء جلسة العمل الميدانية', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
+            Expanded(
+              child: Text(
+                'إنهاء جلسة العمل الميدانية',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('الوقت المنقضي: ${_formatSessionTime()}', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: breakController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: 'وقت الراحة بالدقائق (Break Minutes)', labelStyle: GoogleFonts.cairo(fontSize: 12)),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: notesController,
-              decoration: InputDecoration(labelText: 'ملاحظات الإنجاز الميداني', labelStyle: GoogleFonts.cairo(fontSize: 12)),
-            ),
-          ],
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('الوقت المنقضي: ${_formatSessionTime()}', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary)),
+              const SizedBox(height: 12),
+              TextField(
+                controller: breakController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: 'وقت الراحة بالدقائق (Break Minutes)', labelStyle: GoogleFonts.cairo(fontSize: 12)),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: notesController,
+                decoration: InputDecoration(labelText: 'ملاحظات الإنجاز الميداني', labelStyle: GoogleFonts.cairo(fontSize: 12)),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
@@ -239,31 +255,39 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           children: [
             const Icon(Icons.more_time_rounded, color: AppColors.primary),
             const SizedBox(width: 8),
-            Text('طلب عمل إضافي (Overtime)', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('ساعات العمل الإضافي المنجزة بعد الدوام الرسمي:', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: hoursController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: 'عدد الساعات', labelStyle: GoogleFonts.cairo(fontSize: 12)),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: reasonController,
-              maxLines: 2,
-              decoration: InputDecoration(
-                labelText: 'سبب وسياق العمل الإضافي',
-                hintText: 'e.g. استكمال برمجة الـ Core Switch لغرفة المراقبة',
-                labelStyle: GoogleFonts.cairo(fontSize: 12),
+            Expanded(
+              child: Text(
+                'طلب عمل إضافي (Overtime)',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('ساعات العمل الإضافي المنجزة بعد الدوام الرسمي:', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+              const SizedBox(height: 12),
+              TextField(
+                controller: hoursController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: 'عدد الساعات', labelStyle: GoogleFonts.cairo(fontSize: 12)),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: reasonController,
+                maxLines: 2,
+                decoration: InputDecoration(
+                  labelText: 'سبب وسياق العمل الإضافي',
+                  hintText: 'e.g. استكمال برمجة الـ Core Switch لغرفة المراقبة',
+                  labelStyle: GoogleFonts.cairo(fontSize: 12),
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),

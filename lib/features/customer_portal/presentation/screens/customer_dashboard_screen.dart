@@ -133,9 +133,12 @@ class CustomerDashboardScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'مشاريعك الإنشائية (${projects.length}):',
-                style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  'مشاريعك الإنشائية (${projects.length}):',
+                  style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               TextButton(
                 onPressed: () => onNavigateTab(1),
@@ -191,9 +194,12 @@ class CustomerDashboardScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'أحدث المستندات والمخططات المنشورة لك:',
-                style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+              Expanded(
+                child: Text(
+                  'أحدث المستندات والمخططات المنشورة لك:',
+                  style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               TextButton(
                 onPressed: () => onNavigateTab(2),

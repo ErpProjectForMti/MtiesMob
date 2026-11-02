@@ -108,26 +108,28 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
           'إتمام المعالجة وحل العطل الميداني',
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'سجل تقرير المعالجة الفنية والملاحظات المنفذة:',
-              style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: notesController,
-              maxLines: 3,
-              style: GoogleFonts.cairo(fontSize: 13),
-              decoration: InputDecoration(
-                hintText: 'مثال: تم تغيير كونيكتور الكابل وإعادة ضبط إعدادات IP الكاميرا واختبارها بنجاح.',
-                hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'سجل تقرير المعالجة الفنية والملاحظات المنفذة:',
+                style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
               ),
-            ),
-          ],
+              const SizedBox(height: 10),
+              TextField(
+                controller: notesController,
+                maxLines: 3,
+                style: GoogleFonts.cairo(fontSize: 13),
+                decoration: InputDecoration(
+                  hintText: 'مثال: تم تغيير كونيكتور الكابل وإعادة ضبط إعدادات IP الكاميرا واختبارها بنجاح.',
+                  hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(

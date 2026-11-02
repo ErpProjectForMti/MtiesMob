@@ -100,7 +100,13 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
         children: [
           const Icon(Icons.support_agent_rounded, color: AppColors.primary),
           const SizedBox(width: 8),
-          Text('فتح تذكرة دعم فني جديدة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
+          Expanded(
+            child: Text(
+              'فتح تذكرة دعم فني جديدة',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
       content: SingleChildScrollView(

@@ -105,7 +105,13 @@ class _TicketsScreenState extends State<TicketsScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('الفلاتر المتقدمة للتذاكر (Admin / PM)', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15)),
+                    Expanded(
+                      child: Text(
+                        'الفلاتر المتقدمة للتذاكر (Admin / PM)',
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                     TextButton(
                       onPressed: () {
                         setState(() {
@@ -652,28 +658,31 @@ class _TicketsScreenState extends State<TicketsScreen>
                 if (_filterStatus != null || _filterPriority != null) ...[
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    child: Row(
-                      children: [
-                        Text('فلاتر مفعلة:', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
-                        const SizedBox(width: 8),
-                        if (_filterStatus != null)
-                          Chip(
-                            label: Text('الحالة: $_filterStatus', style: GoogleFonts.cairo(fontSize: 10)),
-                            onDeleted: () {
-                              setState(() => _filterStatus = null);
-                              _loadTickets();
-                            },
-                          ),
-                        const SizedBox(width: 6),
-                        if (_filterPriority != null)
-                          Chip(
-                            label: Text('الأولوية: $_filterPriority', style: GoogleFonts.cairo(fontSize: 10)),
-                            onDeleted: () {
-                              setState(() => _filterPriority = null);
-                              _loadTickets();
-                            },
-                          ),
-                      ],
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          Text('فلاتر مفعلة:', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+                          const SizedBox(width: 8),
+                          if (_filterStatus != null)
+                            Chip(
+                              label: Text('الحالة: $_filterStatus', style: GoogleFonts.cairo(fontSize: 10)),
+                              onDeleted: () {
+                                setState(() => _filterStatus = null);
+                                _loadTickets();
+                              },
+                            ),
+                          const SizedBox(width: 6),
+                          if (_filterPriority != null)
+                            Chip(
+                              label: Text('الأولوية: $_filterPriority', style: GoogleFonts.cairo(fontSize: 10)),
+                              onDeleted: () {
+                                setState(() => _filterPriority = null);
+                                _loadTickets();
+                              },
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

@@ -416,24 +416,26 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ),
             ],
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('سيتم حساب فارق ساعات العمل الفعلي المنقضية تلقائياً وإضافتها للشيت.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
-              const SizedBox(height: 12),
-              TextField(
-                controller: notesCtrl,
-                maxLines: 2,
-                decoration: InputDecoration(
-                  hintText: 'ملاحظات ختام الدوام (اختياري)...',
-                  hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
-                  filled: true,
-                  fillColor: AppColors.card,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('سيتم حساب فارق ساعات العمل الفعلي المنقضية تلقائياً وإضافتها للشيت.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: notesCtrl,
+                  maxLines: 2,
+                  decoration: InputDecoration(
+                    hintText: 'ملاحظات ختام الدوام (اختياري)...',
+                    hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                    filled: true,
+                    fillColor: AppColors.card,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
@@ -483,41 +485,43 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   ),
                 ],
               ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('سجل حضورك الآن بنقرة واحدة بدون اشتراط تواجد GPS.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
-                  const SizedBox(height: 12),
-                  if (projects.isNotEmpty) ...[
-                    DropdownButtonFormField<String>(
-                      value: selectedProject,
-                      isExpanded: true,
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('سجل حضورك الآن بنقرة واحدة بدون اشتراط تواجد GPS.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+                    const SizedBox(height: 12),
+                    if (projects.isNotEmpty) ...[
+                      DropdownButtonFormField<String>(
+                        value: selectedProject,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: 'المشروع المرتبط (اختياري)',
+                          labelStyle: GoogleFonts.cairo(fontSize: 11),
+                          filled: true,
+                          fillColor: AppColors.card,
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        dropdownColor: AppColors.card,
+                        items: projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: 12)))).toList(),
+                        onChanged: (val) => setDialogState(() => selectedProject = val),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    TextField(
+                      controller: notesCtrl,
+                      maxLines: 2,
                       decoration: InputDecoration(
-                        labelText: 'المشروع المرتبط (اختياري)',
-                        labelStyle: GoogleFonts.cairo(fontSize: 11),
+                        hintText: 'ملاحظات الحضور أو خطة اليوم...',
+                        hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
                         filled: true,
                         fillColor: AppColors.card,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      dropdownColor: AppColors.card,
-                      items: projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: 12)))).toList(),
-                      onChanged: (val) => setDialogState(() => selectedProject = val),
                     ),
-                    const SizedBox(height: 10),
                   ],
-                  TextField(
-                    controller: notesCtrl,
-                    maxLines: 2,
-                    decoration: InputDecoration(
-                      hintText: 'ملاحظات الحضور أو خطة اليوم...',
-                      hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
-                      filled: true,
-                      fillColor: AppColors.card,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                  ),
-                ],
+                ),
               ),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
@@ -1030,14 +1034,16 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('إضافة موظف / فني للكشف', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15)),
-        content: TextField(
-          controller: nameCtrl,
-          decoration: InputDecoration(
-            hintText: 'اسم المهندس أو الفني وتخصصه...',
-            hintStyle: GoogleFonts.cairo(fontSize: 12),
-            filled: true,
-            fillColor: AppColors.card,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        content: SingleChildScrollView(
+          child: TextField(
+            controller: nameCtrl,
+            decoration: InputDecoration(
+              hintText: 'اسم المهندس أو الفني وتخصصه...',
+              hintStyle: GoogleFonts.cairo(fontSize: 12),
+              filled: true,
+              fillColor: AppColors.card,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            ),
           ),
         ),
         actions: [
@@ -1394,105 +1400,107 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ),
               ],
             ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('تحديد يوم الإغلاق المالي المعتمد في شركتكم:', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<int>(
-                        value: selectedMonth,
-                        decoration: InputDecoration(labelText: 'الشهر', labelStyle: GoogleFonts.cairo(fontSize: 11)),
-                        dropdownColor: AppColors.card,
-                        items: List.generate(12, (i) => i + 1).map((m) => DropdownMenuItem(value: m, child: Text('شهر $m', style: GoogleFonts.cairo(fontSize: 12)))).toList(),
-                        onChanged: (val) {
-                          if (val != null) {
-                            setDialogState(() {
-                              selectedMonth = val;
-                              notesCtrl.text = 'دورة شهر $selectedMonth-$selectedYear';
-                            });
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: DropdownButtonFormField<int>(
-                        value: selectedYear,
-                        decoration: InputDecoration(labelText: 'السنة', labelStyle: GoogleFonts.cairo(fontSize: 11)),
-                        dropdownColor: AppColors.card,
-                        items: [2025, 2026, 2027].map((y) => DropdownMenuItem(value: y, child: Text('$y', style: GoogleFonts.outfit(fontSize: 12)))).toList(),
-                        onChanged: (val) {
-                          if (val != null) setDialogState(() => selectedYear = val);
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'يوم إغلاق كشف الشهر (24 أو 25):',
-                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const HelpIconButton(topicId: 'attendance_cutoff', size: 16),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ChoiceChip(
-                        label: Text('يوم 24 في الشهر'),
-                        selected: selectedCutoff == 24,
-                        selectedColor: AppColors.primary,
-                        backgroundColor: AppColors.card,
-                        labelStyle: GoogleFonts.cairo(
-                          fontSize: 11,
-                          fontWeight: selectedCutoff == 24 ? FontWeight.bold : FontWeight.normal,
-                          color: selectedCutoff == 24 ? Colors.black87 : AppColors.textPrimary,
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('تحديد يوم الإغلاق المالي المعتمد في شركتكم:', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<int>(
+                          value: selectedMonth,
+                          decoration: InputDecoration(labelText: 'الشهر', labelStyle: GoogleFonts.cairo(fontSize: 11)),
+                          dropdownColor: AppColors.card,
+                          items: List.generate(12, (i) => i + 1).map((m) => DropdownMenuItem(value: m, child: Text('شهر $m', style: GoogleFonts.cairo(fontSize: 12)))).toList(),
+                          onChanged: (val) {
+                            if (val != null) {
+                              setDialogState(() {
+                                selectedMonth = val;
+                                notesCtrl.text = 'دورة شهر $selectedMonth-$selectedYear';
+                              });
+                            }
+                          },
                         ),
-                        onSelected: (_) => setDialogState(() => selectedCutoff = 24),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: ChoiceChip(
-                        label: Text('يوم 25 في الشهر'),
-                        selected: selectedCutoff == 25,
-                        selectedColor: AppColors.primary,
-                        backgroundColor: AppColors.card,
-                        labelStyle: GoogleFonts.cairo(
-                          fontSize: 11,
-                          fontWeight: selectedCutoff == 25 ? FontWeight.bold : FontWeight.normal,
-                          color: selectedCutoff == 25 ? Colors.black87 : AppColors.textPrimary,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: DropdownButtonFormField<int>(
+                          value: selectedYear,
+                          decoration: InputDecoration(labelText: 'السنة', labelStyle: GoogleFonts.cairo(fontSize: 11)),
+                          dropdownColor: AppColors.card,
+                          items: [2025, 2026, 2027].map((y) => DropdownMenuItem(value: y, child: Text('$y', style: GoogleFonts.outfit(fontSize: 12)))).toList(),
+                          onChanged: (val) {
+                            if (val != null) setDialogState(() => selectedYear = val);
+                          },
                         ),
-                        onSelected: (_) => setDialogState(() => selectedCutoff = 25),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                TextField(
-                  controller: notesCtrl,
-                  decoration: InputDecoration(
-                    labelText: 'ملاحظات الدورة',
-                    labelStyle: GoogleFonts.cairo(fontSize: 11),
-                    filled: true,
-                    fillColor: AppColors.card,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 14),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'يوم إغلاق كشف الشهر (24 أو 25):',
+                          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const HelpIconButton(topicId: 'attendance_cutoff', size: 16),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ChoiceChip(
+                          label: Text('يوم 24 في الشهر'),
+                          selected: selectedCutoff == 24,
+                          selectedColor: AppColors.primary,
+                          backgroundColor: AppColors.card,
+                          labelStyle: GoogleFonts.cairo(
+                            fontSize: 11,
+                            fontWeight: selectedCutoff == 24 ? FontWeight.bold : FontWeight.normal,
+                            color: selectedCutoff == 24 ? Colors.black87 : AppColors.textPrimary,
+                          ),
+                          onSelected: (_) => setDialogState(() => selectedCutoff = 24),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ChoiceChip(
+                          label: Text('يوم 25 في الشهر'),
+                          selected: selectedCutoff == 25,
+                          selectedColor: AppColors.primary,
+                          backgroundColor: AppColors.card,
+                          labelStyle: GoogleFonts.cairo(
+                            fontSize: 11,
+                            fontWeight: selectedCutoff == 25 ? FontWeight.bold : FontWeight.normal,
+                            color: selectedCutoff == 25 ? Colors.black87 : AppColors.textPrimary,
+                          ),
+                          onSelected: (_) => setDialogState(() => selectedCutoff = 25),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  TextField(
+                    controller: notesCtrl,
+                    decoration: InputDecoration(
+                      labelText: 'ملاحظات الدورة',
+                      labelStyle: GoogleFonts.cairo(fontSize: 11),
+                      filled: true,
+                      fillColor: AppColors.card,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                ],
+              ),
             ),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
@@ -1550,39 +1558,41 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ),
               ],
             ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('سيتم قفل دورة الشيت وإرسالها رسمياً للموارد البشرية (HR) لاعتماد صرف المرتبات.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  value: recipient,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: 'مسؤول الموارد البشرية (HR)',
-                    labelStyle: GoogleFonts.cairo(fontSize: 11),
-                    filled: true,
-                    fillColor: AppColors.card,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('سيتم قفل دورة الشيت وإرسالها رسمياً للموارد البشرية (HR) لاعتماد صرف المرتبات.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: recipient,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: 'مسؤول الموارد البشرية (HR)',
+                      labelStyle: GoogleFonts.cairo(fontSize: 11),
+                      filled: true,
+                      fillColor: AppColors.card,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    dropdownColor: AppColors.card,
+                    items: _recipients.map((r) => DropdownMenuItem(value: r['id'], child: Text(r['name']!, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: 11)))).toList(),
+                    onChanged: (val) => setDialogState(() => recipient = val),
                   ),
-                  dropdownColor: AppColors.card,
-                  items: _recipients.map((r) => DropdownMenuItem(value: r['id'], child: Text(r['name']!, overflow: TextOverflow.ellipsis, style: GoogleFonts.cairo(fontSize: 11)))).toList(),
-                  onChanged: (val) => setDialogState(() => recipient = val),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: notesCtrl,
-                  maxLines: 2,
-                  decoration: InputDecoration(
-                    labelText: 'ملاحظات الإغلاق والتوقيعات',
-                    labelStyle: GoogleFonts.cairo(fontSize: 11),
-                    filled: true,
-                    fillColor: AppColors.card,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: notesCtrl,
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      labelText: 'ملاحظات الإغلاق والتوقيعات',
+                      labelStyle: GoogleFonts.cairo(fontSize: 11),
+                      filled: true,
+                      fillColor: AppColors.card,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
@@ -1648,7 +1658,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => Padding(
+      builder: (ctx) => SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -230,36 +230,81 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
             const SizedBox(height: 16),
 
             // Sync Matrix Cards (Pending, Uploading, Failed, Synced)
-            Row(
-              children: [
-                _buildMetricCard(
-                  'قيد الانتظار (Pending)',
-                  '$totalPending',
-                  Icons.pending_actions_rounded,
-                  AppColors.secondary,
-                ),
-                const SizedBox(width: 8),
-                _buildMetricCard(
-                  'جاري المزامنة',
-                  _isSyncing ? 'نشط' : '0',
-                  Icons.sync_rounded,
-                  AppColors.primary,
-                ),
-                const SizedBox(width: 8),
-                _buildMetricCard(
-                  'فشلت (Failed)',
-                  '${_syncErrors.length}',
-                  Icons.error_outline_rounded,
-                  _syncErrors.isNotEmpty ? AppColors.rose : Colors.grey,
-                ),
-                const SizedBox(width: 8),
-                _buildMetricCard(
-                  'تمت بنجاح (Synced)',
-                  '$_lastSyncedCount',
-                  Icons.check_circle_outline_rounded,
-                  AppColors.emerald,
-                ),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth < 420) {
+                  return Column(
+                    children: [
+                      Row(
+                        children: [
+                          _buildMetricCard(
+                            'قيد الانتظار (Pending)',
+                            '$totalPending',
+                            Icons.pending_actions_rounded,
+                            AppColors.secondary,
+                          ),
+                          const SizedBox(width: 8),
+                          _buildMetricCard(
+                            'جاري المزامنة',
+                            _isSyncing ? 'نشط' : '0',
+                            Icons.sync_rounded,
+                            AppColors.primary,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          _buildMetricCard(
+                            'فشلت (Failed)',
+                            '${_syncErrors.length}',
+                            Icons.error_outline_rounded,
+                            _syncErrors.isNotEmpty ? AppColors.rose : Colors.grey,
+                          ),
+                          const SizedBox(width: 8),
+                          _buildMetricCard(
+                            'تمت بنجاح (Synced)',
+                            '$_lastSyncedCount',
+                            Icons.check_circle_outline_rounded,
+                            AppColors.emerald,
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    _buildMetricCard(
+                      'قيد الانتظار (Pending)',
+                      '$totalPending',
+                      Icons.pending_actions_rounded,
+                      AppColors.secondary,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildMetricCard(
+                      'جاري المزامنة',
+                      _isSyncing ? 'نشط' : '0',
+                      Icons.sync_rounded,
+                      AppColors.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildMetricCard(
+                      'فشلت (Failed)',
+                      '${_syncErrors.length}',
+                      Icons.error_outline_rounded,
+                      _syncErrors.isNotEmpty ? AppColors.rose : Colors.grey,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildMetricCard(
+                      'تمت بنجاح (Synced)',
+                      '$_lastSyncedCount',
+                      Icons.check_circle_outline_rounded,
+                      AppColors.emerald,
+                    ),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: 24),
 

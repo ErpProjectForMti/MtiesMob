@@ -99,6 +99,8 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                     const SizedBox(height: 10),
                     Text(
                       ticket.subject,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 4),
@@ -277,6 +279,8 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                                   const SizedBox(height: 6),
                                   Text(
                                     t.subject,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
                                   ),
                                   const SizedBox(height: 4),

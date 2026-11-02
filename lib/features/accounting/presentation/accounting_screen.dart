@@ -946,7 +946,14 @@ class _AccountingScreenState extends State<AccountingScreen>
                     children: [
                       const Icon(Icons.business_rounded, size: 14, color: AppColors.textMuted),
                       const SizedBox(width: 4),
-                      Text(exp['project'] as String, style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+                      Expanded(
+                        child: Text(
+                          exp['project'] as String,
+                          style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                       const SizedBox(width: 12),
                       const Icon(Icons.calendar_today_rounded, size: 12, color: AppColors.textMuted),
                       const SizedBox(width: 4),

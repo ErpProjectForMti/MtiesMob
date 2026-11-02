@@ -415,9 +415,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             children: [
               const Icon(Icons.share_outlined, color: AppColors.primary, size: 22),
               const SizedBox(width: 8),
-              Text(
-                'نشر المستند لبوابة العميل',
-                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+              Expanded(
+                child: Text(
+                  'نشر المستند لبوابة العميل',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
@@ -565,9 +568,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             children: [
               const Icon(Icons.unpublished_outlined, color: AppColors.rose, size: 22),
               const SizedBox(width: 8),
-              Text(
-                'إلغاء نشر المستند',
-                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+              Expanded(
+                child: Text(
+                  'إلغاء نشر المستند',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),

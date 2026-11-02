@@ -531,7 +531,13 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 children: [
                   const Icon(Icons.person_add_rounded, color: AppColors.primary),
                   const SizedBox(width: 8),
-                  Text('إضافة مستخدم جديد للنظام', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
+                  Expanded(
+                    child: Text(
+                      'إضافة مستخدم جديد للنظام',
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
               ),
               content: SingleChildScrollView(

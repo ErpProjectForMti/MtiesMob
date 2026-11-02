@@ -562,8 +562,9 @@ Future<void> showBiometricEnrollmentPromptIfNeeded(
           side: const BorderSide(color: AppColors.cardBorder, width: 1.5),
         ),
         contentPadding: const EdgeInsets.all(24),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               padding: const EdgeInsets.all(16),
@@ -680,6 +681,7 @@ Future<void> showBiometricEnrollmentPromptIfNeeded(
             ),
           ],
         ),
+      ),
       );
     },
   );

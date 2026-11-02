@@ -745,31 +745,33 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                 'تغيير حالة المشروع',
                 style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
               ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  RadioListTile<String>(
-                    title: Text('نشط ميدانياً (Active)', style: GoogleFonts.cairo(fontSize: 12)),
-                    value: 'Active',
-                    groupValue: selectedStatus,
-                    activeColor: AppColors.emerald,
-                    onChanged: (v) => setDialogState(() => selectedStatus = v!),
-                  ),
-                  RadioListTile<String>(
-                    title: Text('قيد التحضير (In Progress)', style: GoogleFonts.cairo(fontSize: 12)),
-                    value: 'InProgress',
-                    groupValue: selectedStatus,
-                    activeColor: AppColors.primary,
-                    onChanged: (v) => setDialogState(() => selectedStatus = v!),
-                  ),
-                  RadioListTile<String>(
-                    title: Text('مكتمل ومسلّم (Completed)', style: GoogleFonts.cairo(fontSize: 12)),
-                    value: 'Completed',
-                    groupValue: selectedStatus,
-                    activeColor: AppColors.secondary,
-                    onChanged: (v) => setDialogState(() => selectedStatus = v!),
-                  ),
-                ],
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RadioListTile<String>(
+                      title: Text('نشط ميدانياً (Active)', style: GoogleFonts.cairo(fontSize: 12)),
+                      value: 'Active',
+                      groupValue: selectedStatus,
+                      activeColor: AppColors.emerald,
+                      onChanged: (v) => setDialogState(() => selectedStatus = v!),
+                    ),
+                    RadioListTile<String>(
+                      title: Text('قيد التحضير (In Progress)', style: GoogleFonts.cairo(fontSize: 12)),
+                      value: 'InProgress',
+                      groupValue: selectedStatus,
+                      activeColor: AppColors.primary,
+                      onChanged: (v) => setDialogState(() => selectedStatus = v!),
+                    ),
+                    RadioListTile<String>(
+                      title: Text('مكتمل ومسلّم (Completed)', style: GoogleFonts.cairo(fontSize: 12)),
+                      value: 'Completed',
+                      groupValue: selectedStatus,
+                      activeColor: AppColors.secondary,
+                      onChanged: (v) => setDialogState(() => selectedStatus = v!),
+                    ),
+                  ],
+                ),
               ),
               actions: [
                 TextButton(
