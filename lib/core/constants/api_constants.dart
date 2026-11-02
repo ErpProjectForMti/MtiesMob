@@ -53,6 +53,9 @@ class ApiConstants {
   static const String attendanceSheets = '/api/attendance/sheets';
   static const String attendanceMonthlyCycle = '/api/attendance/sheets/monthly-cycle';
   static String attendanceCloseSheet(String sheetId) => '/api/attendance/sheets/$sheetId/close-and-submit';
+  static String attendanceApproveSheet(String sheetId) => '/api/attendance/sheets/$sheetId/approve';
+  static String attendanceRejectSheet(String sheetId) => '/api/attendance/sheets/$sheetId/reject';
+  static String attendanceSheetPdf(String sheetId) => '$baseUrl/api/attendance/sheets/$sheetId/pdf';
   static const String attendanceDailyLog = '/api/attendance/daily-log';
   static const String attendanceExport = '/api/attendance/export';
   static const String attendanceSheetsExport = '/api/attendance/sheets/export';
@@ -95,6 +98,7 @@ class ApiConstants {
   static const String notificationTestPush = '/api/notifications/test-push';
   static const String notificationFcmStatus = '/api/notifications/fcm-status';
   static const String sync = '/api/Sync';
+  static const String syncChanges = '/api/Sync/changes';
   static const String syncOfflineBatch = '/api/sync/offline-batch';
   static const String syncPush = '/api/sync/push';
   static const String syncPull = '/api/sync/pull';

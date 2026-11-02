@@ -462,6 +462,76 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     }
   }
 
+  Future<bool> approveSheet(String sheetId, {String? notes}) async {
+    try {
+      final res = await _dio.dio.post(
+        ApiConstants.attendanceApproveSheet(sheetId),
+        data: {'notes': notes ?? 'تم الاعتماد من تطبيق الهاتف'},
+      );
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        final idx = _monthlySheets.indexWhere((s) => s.id == sheetId);
+        if (idx != -1) {
+          final cur = _monthlySheets[idx];
+          _monthlySheets[idx] = MonthlySheetModel(
+            id: cur.id,
+            title: cur.title,
+            year: cur.year,
+            month: cur.month,
+            cutoffDay: cur.cutoffDay,
+            status: 'Approved',
+            totalWorkingHours: cur.totalWorkingHours,
+            totalOvertimeHours: cur.totalOvertimeHours,
+            entriesCount: cur.entriesCount,
+            closedAt: cur.closedAt,
+            submittedToUserId: cur.submittedToUserId,
+            submittedToUserName: cur.submittedToUserName,
+            notes: notes ?? cur.notes,
+          );
+          _emitLoaded();
+        }
+        return true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> rejectSheet(String sheetId, {required String rejectReason}) async {
+    try {
+      final res = await _dio.dio.post(
+        ApiConstants.attendanceRejectSheet(sheetId),
+        data: {'notes': rejectReason},
+      );
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        final idx = _monthlySheets.indexWhere((s) => s.id == sheetId);
+        if (idx != -1) {
+          final cur = _monthlySheets[idx];
+          _monthlySheets[idx] = MonthlySheetModel(
+            id: cur.id,
+            title: cur.title,
+            year: cur.year,
+            month: cur.month,
+            cutoffDay: cur.cutoffDay,
+            status: 'Rejected',
+            totalWorkingHours: cur.totalWorkingHours,
+            totalOvertimeHours: cur.totalOvertimeHours,
+            entriesCount: cur.entriesCount,
+            closedAt: cur.closedAt,
+            submittedToUserId: cur.submittedToUserId,
+            submittedToUserName: cur.submittedToUserName,
+            notes: rejectReason,
+          );
+          _emitLoaded();
+        }
+        return true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // ==========================================
   // الطريقة الثانية: كشف الحضور اليومي بيومه والإرسال الفوري (Daily Dispatch)
   // ==========================================

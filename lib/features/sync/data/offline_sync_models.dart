@@ -250,6 +250,7 @@ class SyncResponseDto {
   final int newMessagesCount;
   final int newNotificationsCount;
   final int updatedTasksCount;
+  final int updatedDailyReportsCount;
   final List<ProjectSyncDto> projectChanges;
 
   SyncResponseDto({
@@ -257,6 +258,7 @@ class SyncResponseDto {
     this.newMessagesCount = 0,
     this.newNotificationsCount = 0,
     this.updatedTasksCount = 0,
+    this.updatedDailyReportsCount = 0,
     this.projectChanges = const [],
   });
 
@@ -273,6 +275,7 @@ class SyncResponseDto {
       newMessagesCount: parseCount(json['newMessages']),
       newNotificationsCount: parseCount(json['newNotifications']),
       updatedTasksCount: parseCount(json['updatedTasks']),
+      updatedDailyReportsCount: parseCount(json['updatedDailyReports']),
       projectChanges: (json['projectChanges'] as List<dynamic>?)
               ?.map((e) => ProjectSyncDto.fromJson(e as Map<String, dynamic>))
               .toList() ??

@@ -221,10 +221,18 @@ class OfflineSyncService {
       dynamic response;
       try {
         response = await _dioClient.dio.get(
-          ApiConstants.sync,
+          ApiConstants.syncChanges,
           queryParameters: queryParams,
         );
       } catch (_) {
+        try {
+          response = await _dioClient.dio.get(
+            ApiConstants.sync,
+            queryParameters: queryParams,
+          );
+        } catch (_) {}
+      }
+      if (response == null) {
         try {
           response = await _dioClient.dio.get(
             ApiConstants.syncPull,

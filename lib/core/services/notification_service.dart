@@ -276,31 +276,36 @@ class NotificationService {
         ),
       );
     } else {
-      // Deep routing for Projects, Tasks, Reports, and Notifications
+      // Deep routing using standard deepLink and entityType from backend
+      final deepLink = (data['deepLink']?.toString() ?? '').toLowerCase();
       final rawType = (data['type']?.toString() ?? '').toLowerCase();
       final entityType = (data['entityType']?.toString() ?? '').toLowerCase();
 
-      if (rawType.contains('ticket') || entityType.contains('ticket')) {
+      if (deepLink.startsWith('/tickets') || rawType.contains('ticket') || entityType.contains('ticket')) {
         Navigator.popUntil(context, (route) => route.isFirst);
         MainNavigationScreen.onSwitchTab?.call(7);
-      } else if (rawType.contains('doc') || entityType.contains('doc') || rawType.contains('drawing')) {
+      } else if (deepLink.startsWith('/daily-reports') || rawType.contains('report') || entityType.contains('dailyreport')) {
         Navigator.popUntil(context, (route) => route.isFirst);
-        MainNavigationScreen.onSwitchTab?.call(5);
-      } else if (rawType.contains('attend') || rawType.contains('overtime') || entityType.contains('attendance')) {
+        if (rawType.contains('approval') || entityType.contains('approval')) {
+          MainNavigationScreen.onSwitchTab?.call(9); // Approvals Hub
+        } else {
+          MainNavigationScreen.onSwitchTab?.call(3); // Daily Reports
+        }
+      } else if (deepLink.startsWith('/attendance') || rawType.contains('attend') || entityType.contains('attendance')) {
         Navigator.popUntil(context, (route) => route.isFirst);
         MainNavigationScreen.onSwitchTab?.call(8);
+      } else if (deepLink.startsWith('/tasks') || rawType.contains('task') || entityType.contains('task')) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        MainNavigationScreen.onSwitchTab?.call(2);
+      } else if (deepLink.startsWith('/projects') || rawType.contains('project') || entityType.contains('project')) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        MainNavigationScreen.onSwitchTab?.call(1);
+      } else if (deepLink.startsWith('/documents') || rawType.contains('doc') || entityType.contains('doc') || rawType.contains('drawing')) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        MainNavigationScreen.onSwitchTab?.call(5);
       } else if (rawType.contains('approval') || entityType.contains('approval')) {
         Navigator.popUntil(context, (route) => route.isFirst);
         MainNavigationScreen.onSwitchTab?.call(9);
-      } else if (rawType.contains('project') || entityType.contains('project')) {
-        Navigator.popUntil(context, (route) => route.isFirst);
-        MainNavigationScreen.onSwitchTab?.call(1);
-      } else if (rawType.contains('task') || entityType.contains('task')) {
-        Navigator.popUntil(context, (route) => route.isFirst);
-        MainNavigationScreen.onSwitchTab?.call(2);
-      } else if (rawType.contains('report') || entityType.contains('report')) {
-        Navigator.popUntil(context, (route) => route.isFirst);
-        MainNavigationScreen.onSwitchTab?.call(3);
       } else if (rawType.contains('notif') || entityType.contains('notif')) {
         Navigator.popUntil(context, (route) => route.isFirst);
         MainNavigationScreen.onSwitchTab?.call(6);

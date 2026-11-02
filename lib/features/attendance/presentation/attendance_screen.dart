@@ -1324,7 +1324,37 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       onPressed: () => _showCloseAndSubmitDialog(sheet),
                     ),
                   )
-                else
+                else if (sheet.isClosed) ...[
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.emerald,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      icon: const Icon(Icons.check_circle_rounded, size: 16),
+                      label: Text(
+                        'اعتماد الكشف',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 11),
+                      ),
+                      onPressed: () => _handleApproveSheet(sheet),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.rose,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    onPressed: () => _handleRejectSheet(sheet),
+                    child: const Icon(Icons.close_rounded, size: 16),
+                  ),
+                ] else
                   Expanded(
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
@@ -1335,11 +1365,15 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.check_circle_outline_rounded, size: 14, color: AppColors.emerald),
+                          const Icon(Icons.verified_rounded, size: 14, color: AppColors.emerald),
                           const SizedBox(width: 4),
-                          Text(
-                            sheet.submittedToUserName ?? 'تمت المراجعة والاعتماد',
-                            style: GoogleFonts.cairo(fontSize: 10, color: AppColors.emerald),
+                          Flexible(
+                            child: Text(
+                              'معتمد رسمي للمرتبات ✓',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                            ),
                           ),
                         ],
                       ),
@@ -1530,6 +1564,84 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ],
           );
         },
+      ),
+    );
+  }
+
+  void _handleApproveSheet(MonthlySheetModel sheet) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await context.read<AttendanceCubit>().approveSheet(sheet.id, notes: 'تم الاعتماد من تطبيق الهاتف');
+    if (mounted) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(ok ? 'تم اعتماد كشف دورة ${sheet.title} بنجاح ✅' : 'فشل اعتماد الكشف', style: GoogleFonts.cairo()),
+          backgroundColor: ok ? AppColors.emerald : AppColors.rose,
+        ),
+      );
+    }
+  }
+
+  void _handleRejectSheet(MonthlySheetModel sheet) {
+    final notesCtrl = TextEditingController(text: 'يرجى مراجعة ساعات العمل الإضافي');
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: AppColors.rose),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'رفض كشف الحضور: ${sheet.title}',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('سجل سبب الرفض لتنبيه المسؤول لإعادة التدقيق:', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+              const SizedBox(height: 10),
+              TextField(
+                controller: notesCtrl,
+                maxLines: 2,
+                decoration: InputDecoration(
+                  labelText: 'سبب الرفض والملاحظات',
+                  labelStyle: GoogleFonts.cairo(fontSize: 11),
+                  filled: true,
+                  fillColor: AppColors.card,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.rose, foregroundColor: Colors.white),
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              Navigator.pop(ctx);
+              final ok = await context.read<AttendanceCubit>().rejectSheet(sheet.id, rejectReason: notesCtrl.text.trim());
+              if (mounted) {
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(ok ? 'تم رفض كشف الحضور وإعادته للتعديل ⚠️' : 'حدث خطأ أثناء رفض الكشف', style: GoogleFonts.cairo()),
+                    backgroundColor: ok ? AppColors.rose : AppColors.cardBorder,
+                  ),
+                );
+              }
+            },
+            child: Text('تأكيد الرفض', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          ),
+        ],
       ),
     );
   }
