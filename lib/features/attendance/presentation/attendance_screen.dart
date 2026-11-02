@@ -141,7 +141,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           },
         ),
         title: Text(
-          'منظومة الحضور وسجلات الدوام',
+          'الحضور وسجلات الدوام',
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

@@ -45,7 +45,9 @@ class _ProjectsScreenState extends State<ProjectsScreen>
       appBar: AppBar(
         title: Text(
           'المشروعات والمواقع الميدانية',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         actions: [
           const HelpAppBarAction(topicId: 'projects_overview'),

@@ -4,7 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/help/app_help_bottom_sheet.dart';
+import '../../../core/help/field_guide_screen.dart';
+import '../../auth/presentation/security_settings_dialog.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../auth/data/user_model.dart';
 import '../data/engineer_stats_model.dart';
@@ -37,6 +38,81 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  String _getArabicRoleTitle(String? role) {
+    switch (role?.toLowerCase()) {
+      case 'engineer':
+      case 'siteengineer':
+        return 'مهندس موقع';
+      case 'projectmanager':
+        return 'مدير مشروع';
+      case 'systemadmin':
+      case 'admin':
+        return 'إدارة النظام';
+      case 'technicaloffice':
+        return 'المكتب الفني';
+      case 'procurement':
+        return 'المشتريات';
+      case 'accountant':
+      case 'accounting':
+        return 'الشؤون المالية';
+      case 'customer':
+        return 'بوابة العميل';
+      default:
+        return role ?? 'مهندس موقع';
+    }
+  }
+
+  void _confirmLogout(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.cardBorder),
+        ),
+        title: Row(
+          children: [
+            const Icon(Icons.logout_rounded, color: AppColors.rose, size: 22),
+            const SizedBox(width: 8),
+            Text(
+              'تسجيل الخروج',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+          ],
+        ),
+        content: Text(
+          'هل أنت متأكد من رغبتك في تسجيل الخروج من منظومة MTI؟',
+          style: GoogleFonts.cairo(fontSize: 13, color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              'إلغاء',
+              style: GoogleFonts.cairo(color: AppColors.textMuted),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.rose,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () {
+              Navigator.pop(ctx);
+              context.read<AuthCubit>().logout();
+            },
+            child: Text(
+              'تأكيد الخروج',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthCubit>().currentUser;
@@ -44,8 +120,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: 16,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               'مرحباً، ${user?.fullName ?? "مهندس MTI"}',
@@ -57,68 +135,66 @@ class _DashboardScreenState extends State<DashboardScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  StreamBuilder<bool>(
-                    stream: signalR.onConnectionStateChanged,
-                    initialData: signalR.isConnected,
-                    builder: (context, snapshot) {
-                      final isOnline = snapshot.data ?? false;
-                      return Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: isOnline ? AppColors.emerald : Colors.grey,
-                              shape: BoxShape.circle,
-                              boxShadow: isOnline
-                                  ? [
-                                      BoxShadow(
-                                        color: AppColors.emerald.withValues(alpha: 0.6),
-                                        blurRadius: 6,
-                                      )
-                                    ]
-                                  : null,
-                            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                StreamBuilder<bool>(
+                  stream: signalR.onConnectionStateChanged,
+                  initialData: signalR.isConnected,
+                  builder: (context, snapshot) {
+                    final isOnline = snapshot.data ?? false;
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: isOnline ? AppColors.emerald : Colors.grey,
+                            shape: BoxShape.circle,
+                            boxShadow: isOnline
+                                ? [
+                                    BoxShadow(
+                                      color: AppColors.emerald.withValues(alpha: 0.6),
+                                      blurRadius: 6,
+                                    )
+                                  ]
+                                : null,
                           ),
-                          const SizedBox(width: 5),
-                          Text(
-                            isOnline ? 'اتصال حي SignalR' : 'جاري الاتصال...',
-                            style: GoogleFonts.cairo(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: isOnline ? AppColors.emerald : AppColors.textMuted,
-                            ),
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          isOnline ? 'متصل حي' : 'جاري الاتصال...',
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: isOnline ? AppColors.emerald : AppColors.textMuted,
                           ),
-                        ],
-                      );
-                    },
-                  ),
-                  const SizedBox(width: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: Text(
-                      user?.roles.firstOrNull ?? 'SiteEngineer',
-                      style: GoogleFonts.outfit(
-                        fontSize: 10,
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.35),
                     ),
                   ),
-                ],
-              ),
+                  child: Text(
+                    _getArabicRoleTitle(user?.roles.firstOrNull),
+                    style: GoogleFonts.cairo(
+                      fontSize: 10,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -128,12 +204,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             builder: (context, pendingCount, _) {
               if (pendingCount == 0) return const SizedBox.shrink();
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: 10),
                 child: ActionChip(
                   visualDensity: VisualDensity.compact,
                   avatar: const Icon(Icons.cloud_upload_outlined, size: 14, color: AppColors.secondary),
                   label: Text(
-                    '',
+                    '$pendingCount',
                     style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.secondary),
                   ),
                   backgroundColor: AppColors.secondary.withValues(alpha: 0.15),
@@ -154,16 +230,78 @@ class _DashboardScreenState extends State<DashboardScreen> {
               MaterialPageRoute(builder: (_) => const GlobalSearchScreen()),
             ),
           ),
-          const HelpAppBarAction(topicId: 'dashboard_overview'),
           IconButton(
             tooltip: 'مركز الإشعارات',
             icon: const Icon(Icons.notifications_outlined),
             onPressed: () => _switchTab(12),
           ),
-          IconButton(
-            tooltip: 'تسجيل الخروج',
-            icon: const Icon(Icons.logout_rounded, color: AppColors.rose),
-            onPressed: () => context.read<AuthCubit>().logout(),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert_rounded, color: AppColors.textPrimary),
+            tooltip: 'خيارات الحساب والأمان',
+            color: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: AppColors.cardBorder),
+            ),
+            onSelected: (value) {
+              if (value == 'security') {
+                if (user != null) {
+                  SecuritySettingsDialog.show(context, user);
+                }
+              } else if (value == 'help') {
+                FieldGuideScreen.showAsModal(context);
+              } else if (value == 'sync') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SyncCenterScreen()),
+                );
+              } else if (value == 'logout') {
+                _confirmLogout(context);
+              }
+            },
+            itemBuilder: (ctx) => [
+              PopupMenuItem(
+                value: 'security',
+                child: Row(
+                  children: [
+                    const Icon(Icons.fingerprint_rounded, color: AppColors.emerald, size: 20),
+                    const SizedBox(width: 10),
+                    Text('أمان الحساب والبصمة', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.textPrimary)),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'help',
+                child: Row(
+                  children: [
+                    const Icon(Icons.menu_book_rounded, color: AppColors.primary, size: 20),
+                    const SizedBox(width: 10),
+                    Text('دليل الاستخدام والتشغيل', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.textPrimary)),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'sync',
+                child: Row(
+                  children: [
+                    const Icon(Icons.cloud_sync_outlined, color: AppColors.secondary, size: 20),
+                    const SizedBox(width: 10),
+                    Text('مركز المزامنة السحابية', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.textPrimary)),
+                  ],
+                ),
+              ),
+              const PopupMenuDivider(height: 1),
+              PopupMenuItem(
+                value: 'logout',
+                child: Row(
+                  children: [
+                    const Icon(Icons.logout_rounded, color: AppColors.rose, size: 20),
+                    const SizedBox(width: 10),
+                    Text('تسجيل الخروج', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.rose, fontWeight: FontWeight.bold)),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),

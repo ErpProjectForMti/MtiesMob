@@ -251,7 +251,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
       appBar: AppBar(
         title: Text(
           'المحادثات والشات الميداني',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         actions: [
           IconButton(
