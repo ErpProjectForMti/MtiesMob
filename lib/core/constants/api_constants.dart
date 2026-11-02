@@ -16,8 +16,8 @@ class ApiConstants {
   static const String userProfile = '/api/profile';
   static const String userPreferences = '/api/user/preferences';
   static const String userSessions = '/api/user/sessions';
-  static String userProfileById(String id) => '/api/Users//profile';
-  static String userAssignmentsById(String id) => '/api/Users//assignments';
+  static String userProfileById(String id) => '/api/Users/$id/profile';
+  static String userAssignmentsById(String id) => '/api/Users/$id/assignments';
 
   // WhatsApp OTP Password Reset (Authevo / Akedly Shield)
   static const String forgotPasswordSendOtp = '/api/auth/forgot-password-otp';
@@ -133,14 +133,14 @@ class ApiConstants {
   static const String aiMeQuota = '/api/ai/me/quota';
   static const String aiCapabilities = '/api/ai/capabilities';
   static const String aiConversations = '/api/ai/conversations';
-  static String aiConversationById(String id) => '/api/ai/conversations/';
-  static String aiConversationMessages(String id) => '/api/ai/conversations//messages';
-  static String aiMessageFeedback(String id) => '/api/ai/messages//feedback';
+  static String aiConversationById(String id) => '/api/ai/conversations/$id';
+  static String aiConversationMessages(String id) => '/api/ai/conversations/$id/messages';
+  static String aiMessageFeedback(String id) => '/api/ai/messages/$id/feedback';
   static const String aiSendMessage = '/api/ai/chat/message';
   static const String aiUsage = '/api/ai/me/quota';
   static const String aiFeedback = '/api/ai/feedback';
   static const String aiKnowledgeContribute = '/api/ai/knowledge/contribute';
   static const String aiKnowledgeMySubmissions = '/api/ai/knowledge/my-submissions';
   static const String aiKnowledgeArticles = '/api/ai/knowledge/articles';
-  static String aiKnowledgeArticleById(String id) => '/api/ai/knowledge/articles/';
+  static String aiKnowledgeArticleById(String id) => '/api/ai/knowledge/articles/$id';
 }
