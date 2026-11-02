@@ -1,0 +1,443 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import '../../../core/theme/app_colors.dart';
+import '../data/ai_models.dart';
+import '../data/ai_repository.dart';
+
+class AiUsageScreen extends StatefulWidget {
+  const AiUsageScreen({super.key});
+
+  @override
+  State<AiUsageScreen> createState() => _AiUsageScreenState();
+}
+
+class _AiUsageScreenState extends State<AiUsageScreen> {
+  final AiRepository _repository = AiRepository();
+  AiQuotaUsageModel? _usage;
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchUsage();
+  }
+
+  Future<void> _fetchUsage() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final data = await _repository.getQuotaUsage();
+      if (mounted) {
+        setState(() {
+          _usage = data;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = 'تعذر تحميل بيانات الاستهلاك: $e';
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        title: Text(
+          'استهلاك وحصص الذكاء الاصطناعي',
+          style: GoogleFonts.cairo(
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+            fontSize: 16,
+          ),
+        ),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+            tooltip: 'تحديث البيانات',
+            onPressed: _fetchUsage,
+          ),
+        ],
+      ),
+      body: _isLoading
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            )
+          : _error != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.error_outline_rounded, color: AppColors.rose, size: 48),
+                        const SizedBox(height: 12),
+                        Text(
+                          _error!,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.cairo(color: AppColors.textSecondary),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: _fetchUsage,
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: Text('إعادة المحاولة', style: GoogleFonts.cairo()),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.black,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: _fetchUsage,
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      _buildHeaderBanner(),
+                      const SizedBox(height: 16),
+                      _buildUsageCard(
+                        title: 'الحصة اليومية (Daily Quota)',
+                        icon: Icons.today_rounded,
+                        accentColor: AppColors.primary,
+                        totalUsed: _usage?.dailyTotalTokens ?? 0,
+                        limit: _usage?.dailyTokenLimit ?? 50000,
+                        remaining: _usage?.dailyTokensRemaining ?? 0,
+                        inputTokens: _usage?.dailyInputTokens ?? 0,
+                        outputTokens: _usage?.dailyOutputTokens ?? 0,
+                        resetTime: _usage?.dailyResetTime,
+                        resetLabel: 'إعادة ضبط الحصة اليومية:',
+                      ),
+                      const SizedBox(height: 16),
+                      _buildUsageCard(
+                        title: 'الحصة الشهرية (Monthly Quota)',
+                        icon: Icons.calendar_month_rounded,
+                        accentColor: AppColors.secondary,
+                        totalUsed: _usage?.monthlyTotalTokens ?? 0,
+                        limit: _usage?.monthlyTokenLimit ?? 1000000,
+                        remaining: _usage?.monthlyTokensRemaining ?? 0,
+                        inputTokens: _usage?.monthlyInputTokens ?? 0,
+                        outputTokens: _usage?.monthlyOutputTokens ?? 0,
+                        resetTime: _usage?.monthlyResetTime,
+                        resetLabel: 'بداية دورة الاستهلاك القادمة:',
+                      ),
+                      const SizedBox(height: 16),
+                      _buildGovernanceCard(),
+                    ],
+                  ),
+                ),
+    );
+  }
+
+  Widget _buildHeaderBanner() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppColors.primary.withValues(alpha: 0.15),
+            AppColors.surface,
+          ],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.analytics_rounded,
+              color: AppColors.primary,
+              size: 28,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'متابعة الحصص والاستهلاك الشخصي',
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'يتم تحديث التوكنز والحصص دورياً لضمان كفاءة الخدمة واستدامة الدعم الهندسي الميداني.',
+                  style: GoogleFonts.cairo(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUsageCard({
+    required String title,
+    required IconData icon,
+    required Color accentColor,
+    required int totalUsed,
+    required int limit,
+    required int remaining,
+    required int inputTokens,
+    required int outputTokens,
+    DateTime? resetTime,
+    required String resetLabel,
+  }) {
+    final ratio = limit > 0 ? (totalUsed / limit).clamp(0.0, 1.0) : 0.0;
+    final percent = (ratio * 100).toStringAsFixed(1);
+    final numberFmt = NumberFormat('#,###');
+
+    Color progressColor = accentColor;
+    if (ratio >= 0.9) {
+      progressColor = AppColors.rose;
+    } else if (ratio >= 0.75) {
+      progressColor = AppColors.statusPending;
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: accentColor, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: progressColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: progressColor.withValues(alpha: 0.4)),
+                ),
+                child: Text(
+                  '$percent%',
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.bold,
+                    color: progressColor,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: ratio,
+              minHeight: 10,
+              backgroundColor: AppColors.inputBackground,
+              valueColor: AlwaysStoppedAnimation<Color>(progressColor),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'المستهلك: ${numberFmt.format(totalUsed)} توكن',
+                style: GoogleFonts.cairo(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                'الحد الأقصى: ${numberFmt.format(limit)} توكن',
+                style: GoogleFonts.cairo(
+                  color: AppColors.textMuted,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 24, color: AppColors.cardBorder),
+          Row(
+            children: [
+              Expanded(
+                child: _buildTokenMiniStat(
+                  'توكنز المدخلات (Prompt)',
+                  numberFmt.format(inputTokens),
+                  Icons.arrow_downward_rounded,
+                  AppColors.teal,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildTokenMiniStat(
+                  'توكنز المخرجات (Reply)',
+                  numberFmt.format(outputTokens),
+                  Icons.arrow_upward_rounded,
+                  AppColors.secondary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.timer_outlined, color: AppColors.textMuted, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    resetLabel,
+                    style: GoogleFonts.cairo(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                Text(
+                  resetTime != null
+                      ? DateFormat('yyyy/MM/dd - hh:mm a').format(resetTime)
+                      : 'قريباً',
+                  style: GoogleFonts.cairo(
+                    color: AppColors.textPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTokenMiniStat(String label, String value, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.cairo(
+                    color: AppColors.textMuted,
+                    fontSize: 10,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  value,
+                  style: GoogleFonts.cairo(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGovernanceCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.security_rounded, color: AppColors.emerald, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'حوكمة الأمان وسرية البيانات الهندسية',
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '• استخدام المساعد الذكي مخصص حصرياً للمشاريع الهندسية ومهام شركة MTI.\n'
+            '• جميع الاستفسارات والملفات المرفقة تُعالج عبر خوادم MTI المشفرة ولا يتم تمرير أية بيانات اعتماد سرية.\n'
+            '• يتم تحديث الحصص اليومية والشهرية تلقائياً لدعم كافة الفرق الميدانية بكفاءة متوازنة.',
+            style: GoogleFonts.cairo(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

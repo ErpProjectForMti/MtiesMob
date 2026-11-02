@@ -5,6 +5,8 @@ import 'core/services/notification_service.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'features/attendance/logic/attendance_cubit.dart';
+import 'features/ai_assistant/logic/ai_chat_cubit.dart';
+import 'features/ai_assistant/logic/knowledge_contribution_cubit.dart';
 import 'features/auth/logic/auth_cubit.dart';
 import 'features/auth/logic/auth_state.dart';
 import 'features/auth/presentation/login_screen.dart';
@@ -63,6 +65,12 @@ class MtiEngineeringApp extends StatelessWidget {
         ),
         BlocProvider<ProfileCubit>(
           create: (_) => ProfileCubit(),
+        ),
+        BlocProvider<AiChatCubit>(
+          create: (_) => AiChatCubit(),
+        ),
+        BlocProvider<KnowledgeContributionCubit>(
+          create: (_) => KnowledgeContributionCubit(),
         ),
       ],
       child: MaterialApp(

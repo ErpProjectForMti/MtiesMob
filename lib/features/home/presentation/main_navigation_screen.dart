@@ -31,6 +31,7 @@ import '../../attendance/presentation/attendance_screen.dart';
 import '../../tickets/presentation/tickets_screen.dart';
 import '../../auth/presentation/security_settings_dialog.dart';
 import '../../customer_portal/presentation/customer_portal_shell.dart';
+import '../../ai_assistant/presentation/ai_assistant_screen.dart';
 import '../../profile/presentation/my_profile_screen.dart';
 import '../../profile/presentation/people_directory_screen.dart';
 import '../../search/presentation/global_search_screen.dart';
@@ -114,8 +115,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         return 2; // Approvals Center
       case 10:
         return 18; // People Directory
+      case 19:
+        return 19; // MTI Intelligence Assistant
       default:
-        return index.clamp(0, 18);
+        return index.clamp(0, 19);
     }
   }
 
@@ -233,6 +236,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         'Procurement',
         'Maintenance'
       ],
+    ),
+    _NavItem(
+      19,
+      'المساعد الذكي (MTI Intelligence)',
+      Icons.psychology_rounded,
+      'الشؤون الهندسية واللوجستية',
     ),
 
     // 4. الإدارة المالية والتحليلات
@@ -849,6 +858,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       const TicketsScreen(),
       const AttendanceScreen(),
       const PeopleDirectoryScreen(),
+      _isModuleAllowed(19, user)
+          ? const AiAssistantScreen()
+          : _buildAccessDeniedView('المساعد الذكي (MTI Intelligence)'),
     ];
 
     if (isWide) {

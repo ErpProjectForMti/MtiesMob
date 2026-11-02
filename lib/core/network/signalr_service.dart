@@ -59,6 +59,12 @@ class SignalRService {
       StreamController<Map<String, dynamic>>.broadcast();
   final _profileUpdatedController =
       StreamController<Map<String, dynamic>>.broadcast();
+  final _aiMessageStreamController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _aiQuotaController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _aiKnowledgeController =
+      StreamController<Map<String, dynamic>>.broadcast();
   final _realtimeSyncController =
       StreamController<Map<String, dynamic>>.broadcast();
   final _connectionStateController = StreamController<bool>.broadcast();
@@ -89,6 +95,12 @@ class SignalRService {
       _ticketUpdatedController.stream;
   Stream<Map<String, dynamic>> get onProfileUpdated =>
       _profileUpdatedController.stream;
+  Stream<Map<String, dynamic>> get onAiMessage =>
+      _aiMessageStreamController.stream;
+  Stream<Map<String, dynamic>> get onAiQuota =>
+      _aiQuotaController.stream;
+  Stream<Map<String, dynamic>> get onAiKnowledge =>
+      _aiKnowledgeController.stream;
   Stream<Map<String, dynamic>> get onRealtimeSync =>
       _realtimeSyncController.stream;
   Stream<bool> get onConnectionStateChanged =>
@@ -414,6 +426,55 @@ class SignalRService {
     _hubConnection?.on('projectAccessChanged', handleProfile);
     _hubConnection?.on('SiteAccessChanged', handleProfile);
     _hubConnection?.on('siteAccessChanged', handleProfile);
+
+    // 12. Real-time MTI Intelligence (AI & Knowledge Contribution) Events (Section 10)
+    void handleAiMessage(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _aiMessageStreamController.add(data);
+          _realtimeSyncController.add({'type': 'ai_message', ...data});
+        }
+      }
+    }
+    _hubConnection?.on('AIMessageStarted', handleAiMessage);
+    _hubConnection?.on('aiMessageStarted', handleAiMessage);
+    _hubConnection?.on('AIMessageChunk', handleAiMessage);
+    _hubConnection?.on('aiMessageChunk', handleAiMessage);
+    _hubConnection?.on('AIMessageCompleted', handleAiMessage);
+    _hubConnection?.on('aiMessageCompleted', handleAiMessage);
+    _hubConnection?.on('AIMessageFailed', handleAiMessage);
+    _hubConnection?.on('aiMessageFailed', handleAiMessage);
+
+    void handleAiQuota(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _aiQuotaController.add(data);
+          _realtimeSyncController.add({'type': 'ai_quota', ...data});
+        }
+      }
+    }
+    _hubConnection?.on('AIQuotaWarning', handleAiQuota);
+    _hubConnection?.on('aiQuotaWarning', handleAiQuota);
+    _hubConnection?.on('AIQuotaExhausted', handleAiQuota);
+    _hubConnection?.on('aiQuotaExhausted', handleAiQuota);
+
+    void handleAiKnowledge(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _aiKnowledgeController.add(data);
+          _realtimeSyncController.add({'type': 'ai_knowledge', ...data});
+        }
+      }
+    }
+    _hubConnection?.on('AIKnowledgeSubmitted', handleAiKnowledge);
+    _hubConnection?.on('aiKnowledgeSubmitted', handleAiKnowledge);
+    _hubConnection?.on('AIKnowledgeApproved', handleAiKnowledge);
+    _hubConnection?.on('aiKnowledgeApproved', handleAiKnowledge);
+    _hubConnection?.on('AIKnowledgeRejected', handleAiKnowledge);
+    _hubConnection?.on('aiKnowledgeRejected', handleAiKnowledge);
   }
 
   /// Dispatches real-time events triggered from external notifications (e.g. FCM foreground)
@@ -438,6 +499,8 @@ class SignalRService {
       _ticketUpdatedController.add(enrichedData);
     } else if (lower.contains('profile') || lower.contains('user')) {
       _profileUpdatedController.add(enrichedData);
+    } else if (lower.contains('ai') || lower.contains('intelligence')) {
+      _aiMessageStreamController.add(enrichedData);
     }
   }
 

@@ -509,3 +509,4 @@ class EmploymentHistoryItem {
     this.isCurrent = false,
   });
 }
+

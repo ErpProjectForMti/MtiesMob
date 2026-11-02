@@ -25,6 +25,8 @@ class StorageService {
   static const String _keyUser = 'mti_user_data';
   static const String _keyCachedProfile = 'mti_cached_user_profile';
   static const String _keyProfileLastUpdated = 'mti_profile_last_updated';
+  static const String _keyAiConversations = 'mti_ai_conversations_cache';
+  static const String _keyAiDraftPrefix = 'mti_ai_draft_';
   static const String _keyLastSync = 'mti_last_sync_timestamp';
 
   // Biometric & Device Keys
@@ -121,6 +123,51 @@ class StorageService {
     await init();
     final str = _prefs?.getString(_keyProfileLastUpdated);
     return str != null ? DateTime.tryParse(str) : null;
+  }
+
+  // AI Assistant Cache & Local Drafts
+  Future<void> saveCachedAiConversations(List<Map<String, dynamic>> convos) async {
+    await init();
+    await _prefs?.setString(_keyAiConversations, jsonEncode(convos));
+  }
+
+  Future<List<Map<String, dynamic>>?> getCachedAiConversations() async {
+    await init();
+    final data = _prefs?.getString(_keyAiConversations);
+    if (data == null) return null;
+    try {
+      final decoded = jsonDecode(data);
+      if (decoded is List) {
+        return decoded.map((e) => e as Map<String, dynamic>).toList();
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> saveAiDraft(String convoId, String text) async {
+    await init();
+    await _prefs?.setString('$_keyAiDraftPrefix$convoId', text);
+  }
+
+  Future<String?> getAiDraft(String convoId) async {
+    await init();
+    return _prefs?.getString('$_keyAiDraftPrefix$convoId');
+  }
+
+  Future<void> clearAiDraft(String convoId) async {
+    await init();
+    await _prefs?.remove('$_keyAiDraftPrefix$convoId');
+  }
+
+  Future<void> clearAiData() async {
+    await init();
+    await _prefs?.remove(_keyAiConversations);
+    final keys = _prefs?.getKeys() ?? {};
+    for (final k in keys) {
+      if (k.startsWith(_keyAiDraftPrefix)) {
+        await _prefs?.remove(k);
+      }
+    }
   }
 
   // Last Sync Timestamp
@@ -295,6 +342,7 @@ class StorageService {
     } catch (_) {}
     await _prefs?.remove(_keyUser);
     await _prefs?.remove(_keyLastSync);
+    await clearAiData();
   }
 
   // Clear Biometric Registration (When disabled or revoked)
@@ -318,5 +366,6 @@ class StorageService {
     } catch (_) {}
     await _prefs?.remove(_keyUser);
     await _prefs?.remove(_keyLastSync);
+    await clearAiData();
   }
 }

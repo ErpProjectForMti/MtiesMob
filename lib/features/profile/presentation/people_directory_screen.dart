@@ -382,3 +382,4 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
     );
   }
 }
+
