@@ -129,12 +129,15 @@ class ApiConstants {
   static const String customerDocumentsBatchPublish = '/api/customer-documents/batch-publish';
   static const String customerDocumentsPublished = '/api/customer-documents/published';
 
-  // MTI Intelligence & AI Assistant
+  // MTI Intelligence & AI Assistant 2.0
+  static const String aiMeQuota = '/api/ai/me/quota';
   static const String aiCapabilities = '/api/ai/capabilities';
   static const String aiConversations = '/api/ai/conversations';
   static String aiConversationById(String id) => '/api/ai/conversations/';
+  static String aiConversationMessages(String id) => '/api/ai/conversations//messages';
+  static String aiMessageFeedback(String id) => '/api/ai/messages//feedback';
   static const String aiSendMessage = '/api/ai/chat/message';
-  static const String aiUsage = '/api/ai/usage';
+  static const String aiUsage = '/api/ai/me/quota';
   static const String aiFeedback = '/api/ai/feedback';
   static const String aiKnowledgeContribute = '/api/ai/knowledge/contribute';
   static const String aiKnowledgeMySubmissions = '/api/ai/knowledge/my-submissions';

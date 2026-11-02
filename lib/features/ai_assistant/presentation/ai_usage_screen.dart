@@ -116,12 +116,13 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                         title: 'الحصة اليومية (Daily Quota)',
                         icon: Icons.today_rounded,
                         accentColor: AppColors.primary,
-                        totalUsed: _usage?.dailyTotalTokens ?? 0,
+                        totalUsed: _usage?.dailyTokensUsed ?? _usage?.dailyTotalTokens ?? 0,
                         limit: _usage?.dailyTokenLimit ?? 50000,
                         remaining: _usage?.dailyTokensRemaining ?? 0,
                         inputTokens: _usage?.dailyInputTokens ?? 0,
                         outputTokens: _usage?.dailyOutputTokens ?? 0,
                         resetTime: _usage?.dailyResetTime,
+                        resetHoursRemaining: _usage?.dailyResetHoursRemaining.toInt(),
                         resetLabel: 'إعادة ضبط الحصة اليومية:',
                       ),
                       const SizedBox(height: 16),
@@ -129,12 +130,13 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                         title: 'الحصة الشهرية (Monthly Quota)',
                         icon: Icons.calendar_month_rounded,
                         accentColor: AppColors.secondary,
-                        totalUsed: _usage?.monthlyTotalTokens ?? 0,
+                        totalUsed: _usage?.monthlyTokensUsed ?? _usage?.monthlyTotalTokens ?? 0,
                         limit: _usage?.monthlyTokenLimit ?? 1000000,
                         remaining: _usage?.monthlyTokensRemaining ?? 0,
                         inputTokens: _usage?.monthlyInputTokens ?? 0,
                         outputTokens: _usage?.monthlyOutputTokens ?? 0,
                         resetTime: _usage?.monthlyResetTime,
+                        resetDaysRemaining: _usage?.monthlyResetDaysRemaining,
                         resetLabel: 'بداية دورة الاستهلاك القادمة:',
                       ),
                       const SizedBox(height: 16),
@@ -180,7 +182,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'متابعة الحصص والاستهلاك الشخصي',
+                  'الحصص والاستهلاك الهندسي الميداني',
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
@@ -189,7 +191,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'يتم تحديث التوكنز والحصص دورياً لضمان كفاءة الخدمة واستدامة الدعم الهندسي الميداني.',
+                  'الخدمة مجانية تماماً للمهندسين وتعتمد على الحصص اليومية والشهرية (Token Quotas) لضمان جودة الأداء الميداني.',
                   style: GoogleFonts.cairo(
                     color: AppColors.textSecondary,
                     fontSize: 12,
@@ -214,6 +216,8 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
     required int inputTokens,
     required int outputTokens,
     DateTime? resetTime,
+    int? resetHoursRemaining,
+    int? resetDaysRemaining,
     required String resetLabel,
   }) {
     final ratio = limit > 0 ? (totalUsed / limit).clamp(0.0, 1.0) : 0.0;
@@ -224,7 +228,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
     if (ratio >= 0.9) {
       progressColor = AppColors.rose;
     } else if (ratio >= 0.75) {
-      progressColor = AppColors.statusPending;
+      progressColor = Colors.orange;
     }
 
     return Container(
@@ -259,11 +263,11 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                   border: Border.all(color: progressColor.withValues(alpha: 0.4)),
                 ),
                 child: Text(
-                  '$percent%',
+                  '$percent% مستهلك',
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
                     color: progressColor,
-                    fontSize: 12,
+                    fontSize: 11,
                   ),
                 ),
               ),
@@ -292,20 +296,32 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                 ),
               ),
               Text(
-                'الحد الأقصى: ${numberFmt.format(limit)} توكن',
+                'المتبقي: ${numberFmt.format(remaining)} توكن',
                 style: GoogleFonts.cairo(
-                  color: AppColors.textMuted,
+                  color: progressColor,
                   fontSize: 12,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'الحد الأقصى: ${numberFmt.format(limit)} توكن',
+              style: GoogleFonts.cairo(
+                color: AppColors.textMuted,
+                fontSize: 11,
+              ),
+            ),
           ),
           const Divider(height: 24, color: AppColors.cardBorder),
           Row(
             children: [
               Expanded(
                 child: _buildTokenMiniStat(
-                  'توكنز المدخلات (Prompt)',
+                  'توكنز الاستفسار (Prompt)',
                   numberFmt.format(inputTokens),
                   Icons.arrow_downward_rounded,
                   AppColors.teal,
@@ -314,7 +330,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: _buildTokenMiniStat(
-                  'توكنز المخرجات (Reply)',
+                  'توكنز الردود (Reply)',
                   numberFmt.format(outputTokens),
                   Icons.arrow_upward_rounded,
                   AppColors.secondary,
@@ -343,9 +359,13 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                   ),
                 ),
                 Text(
-                  resetTime != null
-                      ? DateFormat('yyyy/MM/dd - hh:mm a').format(resetTime)
-                      : 'قريباً',
+                  resetHoursRemaining != null
+                      ? 'خلال $resetHoursRemaining ساعة'
+                      : resetDaysRemaining != null
+                          ? 'خلال $resetDaysRemaining يوم'
+                          : resetTime != null
+                              ? DateFormat('yyyy/MM/dd - hh:mm a').format(resetTime)
+                              : 'قريباً',
                   style: GoogleFonts.cairo(
                     color: AppColors.textPrimary,
                     fontSize: 12,
@@ -416,7 +436,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
               const Icon(Icons.security_rounded, color: AppColors.emerald, size: 20),
               const SizedBox(width: 8),
               Text(
-                'حوكمة الأمان وسرية البيانات الهندسية',
+                'حوكمة الحصص وسرية البيانات الهندسية',
                 style: GoogleFonts.cairo(
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
@@ -427,9 +447,10 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            '• استخدام المساعد الذكي مخصص حصرياً للمشاريع الهندسية ومهام شركة MTI.\n'
-            '• جميع الاستفسارات والملفات المرفقة تُعالج عبر خوادم MTI المشفرة ولا يتم تمرير أية بيانات اعتماد سرية.\n'
-            '• يتم تحديث الحصص اليومية والشهرية تلقائياً لدعم كافة الفرق الميدانية بكفاءة متوازنة.',
+            '• استخدام المساعد الذكي مخصص لمهام ومشاريع شركة MTI الهندسية دون أي قيود مالية على المهندسين أو الفنيين.\n'
+            '• جميع الحصص (50,000 توكن يومياً و 1,000,000 توكن شهرياً) تتجدد تلقائياً وبشكل دوري ومجاني بالكامل.\n'
+            '• الاستفسارات والملفات المرفقة تُعالج مشفرة ولا يتم تخزين مفاتيح سرية على الهاتف المحمول.\n'
+            '• يتم تحديث الحصص تلقائياً عبر الخادم لتوزيع الموارد بعدالة وسلاسة على كافة المواقع الميدانية.',
             style: GoogleFonts.cairo(
               color: AppColors.textSecondary,
               fontSize: 11,

@@ -28,6 +28,12 @@ abstract class AiChatState extends Equatable {
       ? (this as AiChatError).message
       : ((this is AiChatLoaded) ? (this as AiChatLoaded).errorMessage : null);
   String? get quotaWarning => quota?.warningMessage;
+  bool get isDailyQuotaExceeded =>
+      quota?.isDailyQuotaExceeded ?? (quota?.dailyTokensRemaining != null && quota!.dailyTokensRemaining <= 0);
+  int get dailyTokensRemaining => quota?.dailyTokensRemaining ?? 0;
+  int get dailyTokenLimit => quota?.dailyTokenLimit ?? 50000;
+  double get dailyPercentUsed => quota?.dailyPercentUsed ?? 0.0;
+  int get dailyResetHoursRemaining => quota?.dailyResetHoursRemaining.toInt() ?? 0;
   String get selectedCategory =>
       (this is AiChatLoaded) ? (this as AiChatLoaded).selectedCategory : 'CCTV';
 
