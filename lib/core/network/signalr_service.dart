@@ -14,6 +14,8 @@ class SignalRService {
   HubConnection? _hubConnection;
   final StorageService _storage = StorageService();
   Timer? _autoReconnectTimer;
+  Future<String?> Function()? _customTokenProvider;
+  String? _customBaseUrl;
 
   String? _currentJoinedConversationId;
   String? _currentJoinedProjectId;
@@ -109,6 +111,16 @@ class SignalRService {
   Stream<bool> get onConnectionStateChanged =>
       _connectionStateController.stream;
 
+  // Aliases matching backend handover contract (MtiRealtimeService)
+  Stream<Map<String, dynamic>> get dailyReportStream =>
+      _reportUpdatedController.stream;
+  Stream<Map<String, dynamic>> get ticketStream =>
+      _ticketUpdatedController.stream;
+  Stream<Map<String, dynamic>> get aiChunkStream =>
+      _aiMessageStreamController.stream;
+  Stream<Map<String, dynamic>> get notificationStream =>
+      _notificationCreatedController.stream;
+
   bool get isConnected =>
       _hubConnection?.state == HubConnectionState.Connected;
 
@@ -164,6 +176,18 @@ class SignalRService {
     });
   }
 
+  /// تهيئة وبدء الاتصال مع السيرفر بحسب دليل التسليم الفني (MtiRealtimeService)
+  Future<void> initRealtimeConnection({
+    String baseUrl = ApiConstants.baseUrl,
+    Future<String?> Function()? tokenProvider,
+  }) async {
+    _customBaseUrl = baseUrl;
+    if (tokenProvider != null) {
+      _customTokenProvider = tokenProvider;
+    }
+    await connect();
+  }
+
   Future<void> connect({bool isRetry = false}) async {
     _autoReconnectTimer?.cancel();
 
@@ -172,7 +196,9 @@ class SignalRService {
     }
 
     try {
-      final token = await _storage.getAccessToken();
+      final token = _customTokenProvider != null
+          ? await _customTokenProvider!()
+          : await _storage.getAccessToken();
       if (token == null || token.isEmpty) return;
 
       // Dispose stale disconnected instance
@@ -187,12 +213,21 @@ class SignalRService {
       final headers = MessageHeaders()
         ..setHeaderValue('Authorization', 'Bearer $token');
 
+      final hubUrl = _customBaseUrl != null
+          ? '${_customBaseUrl!.replaceAll(RegExp(r"/+$"), "")}/hubs/project'
+          : ApiConstants.signalRHubUrl;
+
       _hubConnection = HubConnectionBuilder()
           .withUrl(
-            ApiConstants.signalRHubUrl,
+            hubUrl,
             options: HttpConnectionOptions(
-              accessTokenFactory: () async =>
-                  (await _storage.getAccessToken()) ?? token,
+              accessTokenFactory: () async {
+                if (_customTokenProvider != null) {
+                  final t = await _customTokenProvider!();
+                  return t ?? '';
+                }
+                return (await _storage.getAccessToken()) ?? token;
+              },
               headers: headers,
               skipNegotiation: false,
               requestTimeout: 15000,
@@ -421,26 +456,34 @@ class SignalRService {
     _hubConnection?.on('SiteCreated', handleProject);
 
     // 8. Real-time Daily Site Reports Updates
-    void handleReport(List<dynamic>? arguments) {
+    void handleReport(List<dynamic>? arguments, [String? eventName]) {
       if (arguments != null && arguments.isNotEmpty) {
         final data = _safeMap(arguments[0]);
         if (data.isNotEmpty) {
+          if (eventName != null) data['eventType'] ??= eventName;
           _reportUpdatedController.add(data);
           _realtimeSyncController.add({'type': 'report', ...data});
         }
       }
     }
 
-    _hubConnection?.on('ReportCreated', handleReport);
-    _hubConnection?.on('reportCreated', handleReport);
-    _hubConnection?.on('ReportUpdated', handleReport);
-    _hubConnection?.on('reportUpdated', handleReport);
-    _hubConnection?.on('DailyReportCreated', handleReport);
-    _hubConnection?.on('dailyReportCreated', handleReport);
-    _hubConnection?.on('DailyReportApproved', handleReport);
-    _hubConnection?.on('dailyReportApproved', handleReport);
-    _hubConnection?.on('DailyReportRejected', handleReport);
-    _hubConnection?.on('dailyReportRejected', handleReport);
+    for (final event in [
+      'DailyReportCreated',
+      'dailyReportCreated',
+      'DailyReportSubmitted',
+      'dailyReportSubmitted',
+      'DailyReportApproved',
+      'dailyReportApproved',
+      'DailyReportRejected',
+      'dailyReportRejected',
+      'ReportCreated',
+      'reportCreated',
+      'ReportUpdated',
+      'reportUpdated',
+    ]) {
+      _hubConnection?.on(event, (args) => handleReport(args, event));
+    }
+
     _hubConnection?.on('DocumentPublished', (arguments) {
       if (arguments != null && arguments.isNotEmpty) {
         final data = _safeMap(arguments[0]);
@@ -478,23 +521,31 @@ class SignalRService {
     _hubConnection?.on('monthlySheetClosed', handleAttendanceSheet);
 
     // 10. Real-time Tickets & Customer Portal Events
-    void handleTicket(List<dynamic>? arguments) {
+    void handleTicket(List<dynamic>? arguments, [String? eventName]) {
       if (arguments != null && arguments.isNotEmpty) {
         final data = _safeMap(arguments[0]);
         if (data.isNotEmpty) {
+          if (eventName != null) data['eventType'] ??= eventName;
           _ticketUpdatedController.add(data);
           _realtimeSyncController.add({'type': 'ticket', ...data});
         }
       }
     }
-    _hubConnection?.on('TicketStatusChanged', handleTicket);
-    _hubConnection?.on('ticketStatusChanged', handleTicket);
-    _hubConnection?.on('TicketAssigned', handleTicket);
-    _hubConnection?.on('ticketAssigned', handleTicket);
-    _hubConnection?.on('TicketCreated', handleTicket);
-    _hubConnection?.on('ticketCreated', handleTicket);
-    _hubConnection?.on('TicketMessageCreated', handleTicket);
-    _hubConnection?.on('ticketMessageCreated', handleTicket);
+
+    for (final event in [
+      'TicketCreated',
+      'ticketCreated',
+      'TicketStatusChanged',
+      'ticketStatusChanged',
+      'TicketMessageReceived',
+      'ticketMessageReceived',
+      'TicketMessageCreated',
+      'ticketMessageCreated',
+      'TicketAssigned',
+      'ticketAssigned',
+    ]) {
+      _hubConnection?.on(event, (args) => handleTicket(args, event));
+    }
 
     // 11. Real-time Profile & Authorization Events (Web <-> Flutter synchronization)
     void handleProfile(List<dynamic>? arguments) {
@@ -711,10 +762,10 @@ class SignalRService {
     _currentJoinedProjectId = projectId;
     if (!isConnected) return;
     try {
-      await _hubConnection?.invoke('JoinProjectGroup', args: [projectId]);
+      await _hubConnection?.invoke('JoinProject', args: [projectId]);
     } catch (_) {
       try {
-        await _hubConnection?.invoke('JoinProject', args: [projectId]);
+        await _hubConnection?.invoke('JoinProjectGroup', args: [projectId]);
       } catch (e) {
         debugPrint('invoke JoinProject error: $e');
       }
@@ -737,34 +788,14 @@ class SignalRService {
     _currentJoinedSiteId = siteId;
     if (!isConnected) return;
     try {
-      await _hubConnection?.invoke('JoinSiteGroup', args: [siteId]);
+      await _hubConnection?.invoke('JoinSite', args: [siteId]);
     } catch (_) {
       try {
-        await _hubConnection?.invoke('JoinSite', args: [siteId]);
+        await _hubConnection?.invoke('JoinSiteGroup', args: [siteId]);
       } catch (e) {
         debugPrint('invoke JoinSite error: $e');
       }
     }
-  }
-
-  Future<void> joinTicketGroup(String ticketId) async {
-    _currentJoinedTicketId = ticketId;
-    if (!isConnected) return;
-    try {
-      await _hubConnection?.invoke('JoinTicketGroup', args: [ticketId]);
-    } catch (e) {
-      debugPrint('invoke JoinTicketGroup error: $e');
-    }
-  }
-
-  Future<void> leaveTicketGroup(String ticketId) async {
-    if (_currentJoinedTicketId == ticketId) {
-      _currentJoinedTicketId = null;
-    }
-    if (!isConnected) return;
-    try {
-      await _hubConnection?.invoke('LeaveTicketGroup', args: [ticketId]);
-    } catch (_) {}
   }
 
   Future<void> leaveSite(String siteId) async {
@@ -778,6 +809,39 @@ class SignalRService {
       debugPrint('invoke LeaveSite error: $e');
     }
   }
+
+  Future<void> joinTicket(String ticketId) async {
+    _currentJoinedTicketId = ticketId;
+    if (!isConnected) return;
+    try {
+      await _hubConnection?.invoke('JoinTicket', args: [ticketId]);
+    } catch (_) {
+      try {
+        await _hubConnection?.invoke('JoinTicketGroup', args: [ticketId]);
+      } catch (e) {
+        debugPrint('invoke JoinTicket error: $e');
+      }
+    }
+  }
+
+  Future<void> leaveTicket(String ticketId) async {
+    if (_currentJoinedTicketId == ticketId) {
+      _currentJoinedTicketId = null;
+    }
+    if (!isConnected) return;
+    try {
+      await _hubConnection?.invoke('LeaveTicket', args: [ticketId]);
+    } catch (_) {
+      try {
+        await _hubConnection?.invoke('LeaveTicketGroup', args: [ticketId]);
+      } catch (e) {
+        debugPrint('invoke LeaveTicket error: $e');
+      }
+    }
+  }
+
+  Future<void> joinTicketGroup(String ticketId) => joinTicket(ticketId);
+  Future<void> leaveTicketGroup(String ticketId) => leaveTicket(ticketId);
 
   Future<void> disconnect() async {
     _autoReconnectTimer?.cancel();
@@ -793,4 +857,11 @@ class SignalRService {
       _connectionStateController.add(false);
     }
   }
+
+  void dispose() {
+    disconnect();
+  }
 }
+
+/// Alias for MtiRealtimeService matching the backend handover specification
+typedef MtiRealtimeService = SignalRService;
