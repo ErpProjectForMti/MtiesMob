@@ -367,6 +367,11 @@ class BiometricAuthService {
         final dynamic rawData = response.data['data'] ?? response.data;
         if (rawData is List) {
           return rawData
+              .where((item) {
+                if (item is! Map<String, dynamic>) return false;
+                // Exclude devices that are already explicitly revoked
+                return item['revokedAt'] == null;
+              })
               .map((item) => RegisteredDeviceModel.fromJson(
                     item as Map<String, dynamic>,
                     currentDeviceId: currentDeviceId,
@@ -383,6 +388,7 @@ class BiometricAuthService {
 
   /// Revoke a registered device
   Future<bool> revokeDevice(String deviceIdToRevoke) async {
+    if (deviceIdToRevoke.trim().isEmpty) return false;
     final currentDeviceId = await _storage.getOrCreateDeviceId();
     final keyId = await _storage.getBiometricKeyId();
 
@@ -401,8 +407,22 @@ class BiometricAuthService {
         return true;
       }
       return false;
-    } catch (e) {
+    } on DioException catch (e) {
+      // 404 indicates device is already non-existent/revoked on the server
+      if (e.response?.statusCode == 404) {
+        debugPrint('[BiometricAuthService] Device already removed on server (404): $deviceIdToRevoke');
+        if (deviceIdToRevoke == currentDeviceId) {
+          try {
+            await _biometricSignature.deleteKeys(keyAlias: keyId);
+          } catch (_) {}
+          await _storage.clearBiometricCredentials();
+        }
+        return true;
+      }
       debugPrint('[BiometricAuthService] revokeDevice error: $e');
+      return false;
+    } catch (e) {
+      debugPrint('[BiometricAuthService] revokeDevice unexpected error: $e');
       return false;
     }
   }

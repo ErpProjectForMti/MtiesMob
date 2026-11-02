@@ -125,6 +125,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   if (projects.isNotEmpty)
                     DropdownButtonFormField<String>(
                       value: selectedProject,
+                      isExpanded: true,
                       decoration: InputDecoration(labelText: 'المشروع', labelStyle: GoogleFonts.cairo(fontSize: 12)),
                       items: projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis))).toList(),
                       onChanged: (val) => setDialogState(() => selectedProject = val),

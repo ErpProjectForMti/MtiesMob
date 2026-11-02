@@ -477,6 +477,8 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (device.isCurrentDevice)
@@ -518,11 +520,12 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
             ),
           ),
           const SizedBox(width: 8),
-          IconButton(
-            tooltip: 'إلغاء هذا الجهاز',
-            icon: const Icon(Icons.delete_outline_rounded, color: AppColors.rose, size: 20),
-            onPressed: () => _confirmRevokeDevice(device),
-          ),
+          if (device.deviceId.isNotEmpty)
+            IconButton(
+              tooltip: 'إلغاء هذا الجهاز',
+              icon: const Icon(Icons.delete_outline_rounded, color: AppColors.rose, size: 20),
+              onPressed: () => _confirmRevokeDevice(device),
+            ),
         ],
       ),
     );

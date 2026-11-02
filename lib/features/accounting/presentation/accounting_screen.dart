@@ -222,6 +222,7 @@ class _AccountingScreenState extends State<AccountingScreen>
                       // Project dropdown
                       DropdownButtonFormField<String>(
                         value: selectedProject,
+                        isExpanded: true,
                         decoration: InputDecoration(
                           labelText: 'المشروع',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
@@ -242,6 +243,7 @@ class _AccountingScreenState extends State<AccountingScreen>
                       // Category dropdown
                       DropdownButtonFormField<String>(
                         value: selectedCategory,
+                        isExpanded: true,
                         decoration: InputDecoration(
                           labelText: 'تصنيف المصروف',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),

@@ -759,6 +759,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         value: selectedProjectId,
+                        isExpanded: true,
                         decoration: InputDecoration(
                           filled: true,
                           fillColor: AppColors.card,
@@ -767,7 +768,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                         items: projects.map((p) {
                           return DropdownMenuItem(
                             value: p.id,
-                            child: Text(p.name, style: GoogleFonts.cairo(fontSize: 12)),
+                            child: Text(p.name, style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis),
                           );
                         }).toList(),
                         onChanged: (val) => setModalState(() => selectedProjectId = val),

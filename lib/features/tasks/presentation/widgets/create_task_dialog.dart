@@ -226,23 +226,53 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         value: _selectedPriority,
+                        isExpanded: true,
                         decoration: InputDecoration(
                           labelText: 'الأولوية',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
-                          prefixIcon: const Icon(Icons.flag_outlined, size: 20, color: AppColors.emerald),
+                          prefixIcon: const Icon(Icons.flag_outlined, size: 18, color: AppColors.emerald),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         ),
-                        items: const [
-                          DropdownMenuItem(value: 'Low', child: Text('منخفض')),
-                          DropdownMenuItem(value: 'Medium', child: Text('متوسط')),
-                          DropdownMenuItem(value: 'High', child: Text('مرتفع')),
-                          DropdownMenuItem(value: 'Urgent', child: Text('عاجل طارئ')),
+                        items: [
+                          DropdownMenuItem(
+                            value: 'Low',
+                            child: Text(
+                              'منخفض',
+                              style: GoogleFonts.cairo(fontSize: 12),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 'Medium',
+                            child: Text(
+                              'متوسط',
+                              style: GoogleFonts.cairo(fontSize: 12),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 'High',
+                            child: Text(
+                              'مرتفع',
+                              style: GoogleFonts.cairo(fontSize: 12),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 'Urgent',
+                            child: Text(
+                              'عاجل',
+                              style: GoogleFonts.cairo(fontSize: 12),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                         onChanged: (val) {
                           if (val != null) setState(() => _selectedPriority = val);
                         },
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
 
                     // Due Date
                     Expanded(
@@ -253,7 +283,8 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                           decoration: InputDecoration(
                             labelText: 'موعد التسليم',
                             labelStyle: GoogleFonts.cairo(fontSize: 12),
-                            prefixIcon: const Icon(Icons.event_outlined, size: 20, color: AppColors.primary),
+                            prefixIcon: const Icon(Icons.event_outlined, size: 18, color: AppColors.primary),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                           ),
                           child: Text(
                             _dueDate != null
@@ -263,6 +294,8 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                               fontSize: 12,
                               color: _dueDate != null ? AppColors.textPrimary : AppColors.textMuted,
                             ),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
                           ),
                         ),
                       ),

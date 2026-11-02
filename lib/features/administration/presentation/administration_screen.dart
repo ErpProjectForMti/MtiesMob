@@ -580,12 +580,13 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         value: selectedRole,
+                        isExpanded: true,
                         decoration: InputDecoration(
                           labelText: 'الدور والصلاحية',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
                           prefixIcon: const Icon(Icons.security_outlined, size: 18),
                         ),
-                        items: roles.map((r) => DropdownMenuItem(value: r['key'], child: Text(r['label']!, style: GoogleFonts.cairo(fontSize: 11)))).toList(),
+                        items: roles.map((r) => DropdownMenuItem(value: r['key'], child: Text(r['label']!, style: GoogleFonts.cairo(fontSize: 11), overflow: TextOverflow.ellipsis))).toList(),
                         onChanged: (val) {
                           if (val != null) setDialogState(() => selectedRole = val);
                         },

@@ -1446,9 +1446,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       Expanded(
                         child: DropdownButtonFormField<int>(
                           value: selectedMonth,
+                          isExpanded: true,
                           decoration: InputDecoration(labelText: 'الشهر', labelStyle: GoogleFonts.cairo(fontSize: 11)),
                           dropdownColor: AppColors.card,
-                          items: List.generate(12, (i) => i + 1).map((m) => DropdownMenuItem(value: m, child: Text('شهر $m', style: GoogleFonts.cairo(fontSize: 12)))).toList(),
+                          items: List.generate(12, (i) => i + 1).map((m) => DropdownMenuItem(value: m, child: Text('شهر $m', style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis))).toList(),
                           onChanged: (val) {
                             if (val != null) {
                               setDialogState(() {
@@ -1463,9 +1464,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       Expanded(
                         child: DropdownButtonFormField<int>(
                           value: selectedYear,
+                          isExpanded: true,
                           decoration: InputDecoration(labelText: 'السنة', labelStyle: GoogleFonts.cairo(fontSize: 11)),
                           dropdownColor: AppColors.card,
-                          items: [2025, 2026, 2027].map((y) => DropdownMenuItem(value: y, child: Text('$y', style: GoogleFonts.outfit(fontSize: 12)))).toList(),
+                          items: [2025, 2026, 2027].map((y) => DropdownMenuItem(value: y, child: Text('$y', style: GoogleFonts.outfit(fontSize: 12), overflow: TextOverflow.ellipsis))).toList(),
                           onChanged: (val) {
                             if (val != null) setDialogState(() => selectedYear = val);
                           },

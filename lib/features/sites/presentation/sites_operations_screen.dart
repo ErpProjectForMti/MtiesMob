@@ -372,7 +372,8 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
                       value: statuses.contains(currentStatus) ? currentStatus : statuses.first,
-                      items: statuses.map((s) => DropdownMenuItem(value: s, child: Text(s, style: GoogleFonts.cairo(fontSize: 12)))).toList(),
+                      isExpanded: true,
+                      items: statuses.map((s) => DropdownMenuItem(value: s, child: Text(s, style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis))).toList(),
                       onChanged: (val) {
                         if (val != null) setDialogState(() => currentStatus = val);
                       },

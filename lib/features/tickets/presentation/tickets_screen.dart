@@ -320,6 +320,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                     // Category
                     DropdownButtonFormField<String>(
                       value: category,
+                      isExpanded: true,
                       style: GoogleFonts.cairo(fontSize: 13, color: AppColors.textPrimary),
                       decoration: InputDecoration(
                         labelText: 'تصنيف النظام الأمني',
@@ -328,12 +329,12 @@ class _TicketsScreenState extends State<TicketsScreen>
                         prefixIcon: const Icon(Icons.category_rounded, color: AppColors.secondary, size: 20),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'CCTV Cameras', child: Text('كاميرات مراقبة (CCTV)')),
-                        DropdownMenuItem(value: 'NVR & Storage', child: Text('أجهزة تسجيل NVR وسيرفرات التخزين')),
-                        DropdownMenuItem(value: 'Access Control', child: Text('أنظمة التحكم بالدخول والأبواب')),
-                        DropdownMenuItem(value: 'Networking', child: Text('سويتشات وبنية تحتية شبكية')),
-                        DropdownMenuItem(value: 'VMS Software', child: Text('برمجيات إدارة الفيديو VMS')),
-                        DropdownMenuItem(value: 'Maintenance', child: Text('صيانة دورية وقائية')),
+                        DropdownMenuItem(value: 'CCTV Cameras', child: Text('كاميرات مراقبة (CCTV)', overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: 'NVR & Storage', child: Text('أجهزة تسجيل NVR وسيرفرات التخزين', overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: 'Access Control', child: Text('أنظمة التحكم بالدخول والأبواب', overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: 'Networking', child: Text('سويتشات وبنية تحتية شبكية', overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: 'VMS Software', child: Text('برمجيات إدارة الفيديو VMS', overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: 'Maintenance', child: Text('صيانة دورية وقائية', overflow: TextOverflow.ellipsis)),
                       ],
                       onChanged: (val) {
                         if (val != null) setModalState(() => category = val);

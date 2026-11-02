@@ -125,12 +125,13 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
               // Project
               DropdownButtonFormField<String>(
                 value: _selectedProjectId,
+                isExpanded: true,
                 decoration: InputDecoration(
                   labelText: 'المشروع *',
                   labelStyle: GoogleFonts.cairo(fontSize: 12),
                   prefixIcon: const Icon(Icons.apartment_rounded, size: 18),
                 ),
-                items: widget.projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, style: GoogleFonts.cairo(fontSize: 12)))).toList(),
+                items: widget.projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis))).toList(),
                 onChanged: (val) {
                   setState(() {
                     _selectedProjectId = val;
@@ -144,12 +145,13 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
               if (availableSites.isNotEmpty) ...[
                 DropdownButtonFormField<String>(
                   value: _selectedSiteId ?? availableSites.first.id,
+                  isExpanded: true,
                   decoration: InputDecoration(
                     labelText: 'الموقع الميداني المحدد',
                     labelStyle: GoogleFonts.cairo(fontSize: 12),
                     prefixIcon: const Icon(Icons.pin_drop_rounded, size: 18),
                   ),
-                  items: availableSites.map((s) => DropdownMenuItem(value: s.id, child: Text(s.name, style: GoogleFonts.cairo(fontSize: 12)))).toList(),
+                  items: availableSites.map((s) => DropdownMenuItem(value: s.id, child: Text(s.name, style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis))).toList(),
                   onChanged: (val) => setState(() => _selectedSiteId = val),
                 ),
                 const SizedBox(height: 12),
@@ -158,16 +160,17 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
               // Priority
               DropdownButtonFormField<String>(
                 value: _selectedPriority,
+                isExpanded: true,
                 decoration: InputDecoration(
                   labelText: 'الأولوية والأهمية',
                   labelStyle: GoogleFonts.cairo(fontSize: 12),
                   prefixIcon: const Icon(Icons.flag_outlined, size: 18),
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'Low', child: Text('منخفض')),
-                  DropdownMenuItem(value: 'Medium', child: Text('متوسط (عادي)')),
-                  DropdownMenuItem(value: 'High', child: Text('مرتفع (هام)')),
-                  DropdownMenuItem(value: 'Urgent', child: Text('عاجل طارئ')),
+                items: [
+                  DropdownMenuItem(value: 'Low', child: Text('منخفض', style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis)),
+                  DropdownMenuItem(value: 'Medium', child: Text('متوسط (عادي)', style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis)),
+                  DropdownMenuItem(value: 'High', child: Text('مرتفع (هام)', style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis)),
+                  DropdownMenuItem(value: 'Urgent', child: Text('عاجل طارئ', style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (val) {
                   if (val != null) setState(() => _selectedPriority = val);
