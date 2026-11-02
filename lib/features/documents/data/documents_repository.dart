@@ -1,5 +1,8 @@
+import 'dart:io';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
+import '../../../models/daily_site_report_model.dart';
+import '../../../services/mti_api_service.dart';
 import 'document_model.dart';
 
 class DocumentsRepository {
@@ -37,5 +40,21 @@ class DocumentsRepository {
       }
     } catch (_) {}
     return [];
+  }
+
+  Future<ProjectDocumentDto> uploadFinalProjectDocument({
+    required String projectId,
+    required String title,
+    required String description,
+    required String documentTypeId,
+    required File documentFile,
+  }) async {
+    return await MtiApiService(_dioClient.dio).uploadFinalProjectDocument(
+      projectId: projectId,
+      title: title,
+      description: description,
+      documentTypeId: documentTypeId,
+      documentFile: documentFile,
+    );
   }
 }

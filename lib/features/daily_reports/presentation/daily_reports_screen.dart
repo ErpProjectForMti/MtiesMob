@@ -5,6 +5,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../data/daily_report_model.dart';
 import '../logic/daily_reports_cubit.dart';
+import 'package:url_launcher/url_launcher_string.dart';
+import '../../../core/constants/api_constants.dart';
+import '../../../core/widgets/media_attachment_thumbnail.dart';
 import 'create_report_screen.dart';
 
 class DailyReportsScreen extends StatefulWidget {
@@ -315,20 +318,41 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                     ],
                   ],
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    statusText,
-                    style: GoogleFonts.cairo(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: statusColor,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        statusText,
+                        style: GoogleFonts.cairo(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: statusColor,
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 6),
+                    InkWell(
+                      onTap: () {
+                        final pdfUrl = ApiConstants.dailySiteReportPdf(report.id);
+                        launchUrlString(pdfUrl, mode: LaunchMode.externalApplication);
+                      },
+                      borderRadius: BorderRadius.circular(6),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: AppColors.rose.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Icon(Icons.picture_as_pdf_rounded, size: 14, color: AppColors.rose),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -409,22 +433,27 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                   ),
                 ],
                 if (report.mediaFileIds.isNotEmpty) ...[
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.emerald.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.photo_library_rounded, size: 12, color: AppColors.emerald),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${report.mediaFileIds.length} أدلة ومرفقات',
-                          style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.emerald),
-                        ),
-                      ],
+                  InkWell(
+                    onTap: () => _showAttachmentsSheet(context, report),
+                    borderRadius: BorderRadius.circular(4),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.emerald.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(color: AppColors.emerald.withValues(alpha: 0.3)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.photo_library_rounded, size: 12, color: AppColors.emerald),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${report.mediaFileIds.length} أدلة ومرفقات 👁',
+                            style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -433,6 +462,60 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  void _showAttachmentsSheet(BuildContext context, DailyReportModel report) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'مرفقات وأدلة التقرير اليومي ()',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 90,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: report.mediaFileIds.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  itemBuilder: (c, idx) {
+                    final mediaId = report.mediaFileIds[idx];
+                    return buildMediaAttachmentThumbnail(
+                      context,
+                      mediaId,
+                      'دليل_ميداني_.jpg',
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        );
+      },
     );
   }
 }

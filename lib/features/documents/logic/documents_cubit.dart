@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/document_model.dart';
@@ -39,6 +40,28 @@ class DocumentsCubit extends Cubit<DocumentsState> {
       emit(DocumentsLoaded(docs));
     } catch (e) {
       emit(DocumentsError(e.toString().replaceAll('Exception: ', '')));
+    }
+  }
+
+  Future<bool> uploadDocument({
+    required String projectId,
+    required String title,
+    required String description,
+    required String documentTypeId,
+    required File documentFile,
+  }) async {
+    try {
+      await _repository.uploadFinalProjectDocument(
+        projectId: projectId,
+        title: title,
+        description: description,
+        documentTypeId: documentTypeId,
+        documentFile: documentFile,
+      );
+      await loadDocuments(projectId: projectId);
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 }

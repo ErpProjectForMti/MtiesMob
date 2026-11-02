@@ -1,6 +1,7 @@
 class ApiConstants {
-  static const String baseUrl = 'https://mtiapi.runasp.net';
-  static const String signalRHubUrl = 'https://mtiapi.runasp.net/hubs/project';
+  static const String baseUrl = 'https://mti-api.kayan.solutions';
+  static const String fallbackBaseUrl = 'https://mtiapi.runasp.net';
+  static const String signalRHubUrl = 'https://mti-api.kayan.solutions/hubs/project';
   static const String webPortalUrl = 'https://mticompany.runasp.net';
 
   // Auth Endpoints

@@ -1,7 +1,13 @@
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../services/mti_api_service.dart';
+import '../../projects/data/project_model.dart';
+import '../../projects/data/projects_repository.dart';
 import '../data/document_model.dart';
 import '../logic/documents_cubit.dart';
 
@@ -35,6 +41,17 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         title: Text(
           'المستندات والمخططات الهندسية',
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'documents_upload_fab',
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.black87,
+        onPressed: () => _showUploadDocumentDialog(),
+        icon: const Icon(Icons.cloud_upload_rounded, size: 20),
+        label: Text(
+          'رفع مستند نهائي',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
         ),
       ),
       body: Column(
@@ -124,7 +141,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     final filteredDocs = allDocs.where((d) {
                       if (_searchQuery.isEmpty) return true;
                       return d.title.toLowerCase().contains(_searchQuery) ||
-                          (d.documentType ?? '').toLowerCase().contains(_searchQuery);
+                          (d.documentType ?? '').toLowerCase().contains(_searchQuery) ||
+                          (d.documentNumber ?? '').toLowerCase().contains(_searchQuery);
                     }).toList();
 
                     if (filteredDocs.isEmpty) {
@@ -170,6 +188,19 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                         color: AppColors.textSecondary,
                                       ),
                                     ),
+                                    const SizedBox(height: 16),
+                                    ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: Colors.black87,
+                                      ),
+                                      onPressed: () => _showUploadDocumentDialog(),
+                                      icon: const Icon(Icons.add, size: 18),
+                                      label: Text(
+                                        'رفع مستند نهائي جديد',
+                                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -181,7 +212,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
                     return ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
                       itemCount: filteredDocs.length,
                       itemBuilder: (context, index) {
                         final doc = filteredDocs[index];
@@ -319,13 +350,25 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   ),
                 ),
                 TextButton.icon(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('جاري فتح ومعاينة المخطط الهندسي عالي الدقة...'),
-                        backgroundColor: AppColors.primary,
-                      ),
-                    );
+                  onPressed: () async {
+                    final targetUrl = (doc.fileUrl != null && doc.fileUrl!.isNotEmpty)
+                        ? doc.fileUrl!
+                        : MtiApiService().getSafePreviewUrl(doc.id);
+                    try {
+                      await launchUrlString(targetUrl, mode: LaunchMode.externalApplication);
+                    } catch (_) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'جاري فتح ومعاينة المستند الهندسي: ${doc.title}',
+                              style: GoogleFonts.cairo(),
+                            ),
+                            backgroundColor: AppColors.primary,
+                          ),
+                        );
+                      }
+                    }
                   },
                   icon: const Icon(Icons.visibility_outlined, size: 14),
                   label: Text('معاينة', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold)),
@@ -335,6 +378,231 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  void _showUploadDocumentDialog() async {
+    final titleController = TextEditingController();
+    final descController = TextEditingController();
+    File? selectedFile;
+    String? selectedProjectId;
+    String selectedDocTypeId = '3fa85f64-5717-4562-b3fc-2c963f66afa6';
+    List<ProjectModel> projects = [];
+
+    try {
+      projects = await ProjectsRepository().getProjects();
+      if (projects.isNotEmpty) {
+        selectedProjectId = projects.first.id;
+      }
+    } catch (_) {}
+
+    if (!mounted) return;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (bottomSheetContext) {
+        bool isUploading = false;
+
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 18,
+                right: 18,
+                top: 18,
+                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: AppColors.cardBorder,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'رفع مستند نهائي للمشروع (Final Document)',
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Project Selection
+                    if (projects.isNotEmpty) ...[
+                      Text('المشروع:', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+                      const SizedBox(height: 6),
+                      DropdownButtonFormField<String>(
+                        value: selectedProjectId,
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: AppColors.card,
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
+                        items: projects.map((p) {
+                          return DropdownMenuItem(
+                            value: p.id,
+                            child: Text(p.name, style: GoogleFonts.cairo(fontSize: 12)),
+                          );
+                        }).toList(),
+                        onChanged: (val) => setModalState(() => selectedProjectId = val),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+
+                    // Document Title
+                    TextField(
+                      controller: titleController,
+                      style: GoogleFonts.cairo(fontSize: 13),
+                      decoration: InputDecoration(
+                        labelText: 'عنوان المستند أو المخطط',
+                        labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        filled: true,
+                        fillColor: AppColors.card,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Description
+                    TextField(
+                      controller: descController,
+                      maxLines: 2,
+                      style: GoogleFonts.cairo(fontSize: 13),
+                      decoration: InputDecoration(
+                        labelText: 'وصف المستند وملاحظات الاعتماد',
+                        labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        filled: true,
+                        fillColor: AppColors.card,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // File Picker Button
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(44),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      onPressed: () async {
+                        final result = await FilePicker.pickFiles(
+                          type: FileType.custom,
+                          allowedExtensions: ['pdf', 'dwg', 'dxf', 'xlsx', 'docx', 'jpg', 'png'],
+                        );
+                        if (result != null && result.files.single.path != null) {
+                          setModalState(() {
+                            selectedFile = File(result.files.single.path!);
+                            if (titleController.text.isEmpty) {
+                              titleController.text = result.files.single.name;
+                            }
+                          });
+                        }
+                      },
+                      icon: Icon(
+                        selectedFile != null ? Icons.check_circle : Icons.attach_file_rounded,
+                        color: selectedFile != null ? AppColors.emerald : AppColors.primary,
+                      ),
+                      label: Text(
+                        selectedFile != null
+                            ? 'تم اختيار: ${selectedFile!.path.split(Platform.pathSeparator).last}'
+                            : 'اختيار ملف المستند (PDF, DWG, DXF, XLSX)',
+                        style: GoogleFonts.cairo(fontSize: 12),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Submit Button
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.black87,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      onPressed: isUploading
+                          ? null
+                          : () async {
+                              final title = titleController.text.trim();
+                              if (title.isEmpty) {
+                                ScaffoldMessenger.of(ctx).showSnackBar(
+                                  SnackBar(
+                                    content: Text('يرجى إدخال عنوان المستند', style: GoogleFonts.cairo()),
+                                    backgroundColor: AppColors.rose,
+                                  ),
+                                );
+                                return;
+                              }
+                              if (selectedFile == null) {
+                                ScaffoldMessenger.of(ctx).showSnackBar(
+                                  SnackBar(
+                                    content: Text('يرجى اختيار ملف المستند', style: GoogleFonts.cairo()),
+                                    backgroundColor: AppColors.rose,
+                                  ),
+                                );
+                                return;
+                              }
+
+                              setModalState(() => isUploading = true);
+
+                              final cubit = context.read<DocumentsCubit>();
+                              final messenger = ScaffoldMessenger.of(context);
+                              final success = await cubit.uploadDocument(
+                                projectId: selectedProjectId ?? '26792316-a284-4dc4-77b8-08df350547f8',
+                                title: title,
+                                description: descController.text.trim(),
+                                documentTypeId: selectedDocTypeId,
+                                documentFile: selectedFile!,
+                              );
+
+                              if (ctx.mounted) {
+                                Navigator.pop(ctx);
+                              }
+
+                              if (mounted) {
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      success
+                                          ? 'تم رفع المستند الهندسي وإصدار نسخته الأولى بنجاح 📄'
+                                          : 'فشل رفع المستند، يرجى المحاولة لاحقاً',
+                                      style: GoogleFonts.cairo(),
+                                    ),
+                                    backgroundColor: success ? AppColors.emerald : AppColors.rose,
+                                  ),
+                                );
+                              }
+                            },
+                      child: isUploading
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black87),
+                            )
+                          : Text(
+                              'رفع المستند وتثبيت الإصدار',
+                              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14),
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

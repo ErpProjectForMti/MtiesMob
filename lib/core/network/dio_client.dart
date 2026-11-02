@@ -38,6 +38,21 @@ class DioClient {
           return handler.next(options);
         },
         onError: (DioException error, handler) async {
+          // If connection to primary domain failed, fallback to secondary server
+          if ((error.type == DioExceptionType.connectionTimeout ||
+                  error.type == DioExceptionType.connectionError) &&
+              error.requestOptions.baseUrl == ApiConstants.baseUrl &&
+              ApiConstants.baseUrl != ApiConstants.fallbackBaseUrl) {
+            try {
+              final opts = error.requestOptions;
+              final fallbackOpts = opts.copyWith(
+                baseUrl: ApiConstants.fallbackBaseUrl,
+              );
+              final fallbackResponse = await dio.fetch(fallbackOpts);
+              return handler.resolve(fallbackResponse);
+            } catch (_) {}
+          }
+
           // Handle 401 Unauthorized with token refresh
           if (error.response?.statusCode == 401 &&
               error.requestOptions.path != ApiConstants.login &&
