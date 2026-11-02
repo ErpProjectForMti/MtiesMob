@@ -5,6 +5,7 @@ import '../../../core/services/sync_service.dart';
 import '../../ai_assistant/services/ai_access_manager.dart';
 import '../data/auth_repository.dart';
 import '../data/user_model.dart';
+import '../services/app_lock_manager.dart';
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
@@ -27,6 +28,7 @@ class AuthCubit extends Cubit<AuthState> {
       if (user != null) {
         emit(Authenticated(user));
         _onAuthenticated();
+        AppLockManager().checkInitialLock();
       } else {
         emit(Unauthenticated());
       }

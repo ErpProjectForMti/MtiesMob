@@ -56,6 +56,10 @@ class AuthRepository {
           assignedSites: assignedSites,
         );
         await _storage.saveUser(user.toJson());
+        await _storage.setBiometricUserId(user.id);
+        await _storage.setBiometricUserName(user.fullName);
+        await _storage.setBiometricEnabled(true);
+        await _storage.setAppLockEnabled(true);
 
         return user;
       } else {

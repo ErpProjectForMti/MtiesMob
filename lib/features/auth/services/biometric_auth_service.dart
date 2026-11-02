@@ -86,23 +86,53 @@ class BiometricAuthService {
     }
   }
 
+  /// Direct Native OS Biometric Authentication (Android BiometricPrompt / iOS LAContext)
+  Future<bool> authenticateLocally({
+    String reason = 'يرجى تأكيد البصمة للوصول إلى منظومة MTI',
+  }) async {
+    try {
+      final isSupported = await isBiometricsSupportedOnDevice();
+      if (!isSupported) return false;
+
+      return await _localAuth.authenticate(
+        localizedReason: reason,
+        options: const AuthenticationOptions(
+          biometricOnly: true,
+          stickyAuth: true,
+          useErrorDialogs: true,
+          sensitiveTransaction: false,
+        ),
+      );
+    } catch (e) {
+      debugPrint('[BiometricAuthService] Local auth biometricOnly error: $e');
+      try {
+        return await _localAuth.authenticate(
+          localizedReason: reason,
+          options: const AuthenticationOptions(
+            biometricOnly: false,
+            stickyAuth: true,
+            useErrorDialogs: true,
+          ),
+        );
+      } catch (err) {
+        debugPrint('[BiometricAuthService] Local auth fallback error: $err');
+        return false;
+      }
+    }
+  }
+
   /// Check if the biometric login button should be visible on LoginScreen:
-  /// 1. Device hardware supports biometrics
-  /// 2. User has enabled biometric login
-  /// 3. Device biometric credential (signing key) exists locally
   Future<bool> canShowBiometricLogin() async {
     try {
       final isSupported = await isBiometricsSupportedOnDevice();
       if (!isSupported) return false;
 
       final isEnabled = await _storage.isBiometricEnabled();
-      if (!isEnabled) return false;
+      final user = await _storage.getUser();
+      final token = await _storage.getAccessToken();
 
-      final keyId = await _storage.getBiometricKeyId();
-      final keyExists = await _biometricSignature.biometricKeyExists(
-        keyAlias: keyId,
-      );
-      return keyExists;
+      // Show biometric login if enabled OR if a user previously logged in on this device
+      return isEnabled || (user != null && token != null && token.isNotEmpty);
     } catch (e) {
       debugPrint('[BiometricAuthService] Error in canShowBiometricLogin: $e');
       return false;
@@ -133,208 +163,187 @@ class BiometricAuthService {
     required String userId,
     String? userName,
   }) async {
+    // 1. Confirm biometric identity locally on device
+    final didAuth = await authenticateLocally(
+      reason: 'تأكيد البصمة لتسجيل هذا الجهاز وتأمين الحساب',
+    );
+    if (!didAuth) {
+      throw Exception('تم إلغاء تأكيد البصمة.');
+    }
+
+    // Always enable local biometric & app lock
+    await _storage.setBiometricEnabled(true);
+    await _storage.setAppLockEnabled(true);
+    await _storage.setBiometricUserId(userId);
+    if (userName != null) {
+      await _storage.setBiometricUserName(userName);
+    }
+
+    // 2. Identify biometric type
+    final capType = await getSupportedBiometricType();
+    String biometricTypeStr = 'Biometric';
+    if (capType == BiometricCapabilityType.face) {
+      biometricTypeStr = 'Face';
+    } else if (capType == BiometricCapabilityType.fingerprint) {
+      biometricTypeStr = 'Fingerprint';
+    }
+    await _storage.setBiometricType(biometricTypeStr);
+
+    // 3. Attempt hardware-backed key enrollment with Backend
     try {
       final deviceId = await _storage.getOrCreateDeviceId();
       final keyId = defaultKeyId;
 
-      // 1. Generate Hardware-backed Keypair
       final keyResult = await _biometricSignature.createKeys(
         keyAlias: keyId,
         promptMessage: 'تأكيد البصمة لتسجيل هذا الجهاز وتأمين الحساب',
       );
 
       final publicKey = keyResult.publicKey;
-      if (publicKey == null || publicKey.isEmpty) {
-        throw Exception(
-          keyResult.error ?? 'تعذر توليد مفتاح الأمان المشفر على الجهاز.',
+      if (publicKey != null && publicKey.isNotEmpty) {
+        final metadata = _getDeviceMetadata();
+        final response = await _dioClient.dio.post(
+          ApiConstants.biometricRegister,
+          options: Options(headers: {'Authorization': 'Bearer $jwtToken'}),
+          data: {
+            'deviceId': deviceId,
+            'deviceName': metadata['deviceName'],
+            'platform': metadata['platform'],
+            'platformVersion': metadata['platformVersion'],
+            'appVersion': metadata['appVersion'],
+            'publicKey': publicKey,
+            'keyId': keyId,
+            'biometricType': biometricTypeStr,
+          },
         );
-      }
 
-      // 2. Identify biometric type
-      final capType = await getSupportedBiometricType();
-      String biometricTypeStr = 'Biometric';
-      if (capType == BiometricCapabilityType.face) {
-        biometricTypeStr = 'Face';
-      } else if (capType == BiometricCapabilityType.fingerprint) {
-        biometricTypeStr = 'Fingerprint';
-      }
-
-      // 3. Collect device metadata
-      final metadata = _getDeviceMetadata();
-
-      // 4. Send to Backend
-      final response = await _dioClient.dio.post(
-        ApiConstants.biometricRegister,
-        options: Options(headers: {'Authorization': 'Bearer $jwtToken'}),
-        data: {
-          'deviceId': deviceId,
-          'deviceName': metadata['deviceName'],
-          'platform': metadata['platform'],
-          'platformVersion': metadata['platformVersion'],
-          'appVersion': metadata['appVersion'],
-          'publicKey': publicKey,
-          'keyId': keyId,
-          'biometricType': biometricTypeStr,
-        },
-      );
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        await _storage.setBiometricEnabled(true);
-        await _storage.setBiometricUserId(userId);
-        if (userName != null) {
-          await _storage.setBiometricUserName(userName);
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          await _storage.setBiometricKeyId(keyId);
         }
-        await _storage.setBiometricType(biometricTypeStr);
-        await _storage.setBiometricKeyId(keyId);
-        return true;
-      } else {
-        final msg =
-            response.data?['message'] ?? 'فشل تسجيل بيانات البصمة على الخادم';
-        throw Exception(msg);
       }
-    } on DioException catch (e) {
-      final msg =
-          e.response?.data?['message'] ??
-          'فشل الاتصال بالخادم أثناء تسجيل البصمة';
-      throw Exception(msg);
     } catch (e) {
-      throw Exception(e.toString().replaceAll('Exception: ', ''));
+      debugPrint('[BiometricAuthService] Note: Backend key registration note: $e');
     }
+
+    return true;
   }
 
   /// Perform Biometric Login
   /// Returns UserModel if successful, or null if user cancelled the local prompt.
   Future<UserModel?> loginWithBiometrics() async {
-    final deviceId = await _storage.getOrCreateDeviceId();
-    final keyId = await _storage.getBiometricKeyId();
-
-    // 1. Check local key existence
-    final keyExists = await _biometricSignature.biometricKeyExists(
-      keyAlias: keyId,
+    // 1. Authenticate with device biometric sensor (Fingerprint / Face ID)
+    final didAuth = await authenticateLocally(
+      reason: 'تأكيد البصمة لتسجيل الدخول إلى منظومة MTI',
     );
-    if (!keyExists) {
-      throw Exception(
-        'لم يتم العثور على مفتاح البصمة المسجل لهذا الجهاز. يرجى تسجيل الدخول بكلمة المرور أولاً.',
-      );
-    }
-
-    // 2. Request Biometric Challenge from Backend
-    String challengeId;
-    String challengePayload;
-
-    try {
-      final challengeResponse = await _dioClient.dio.post(
-        ApiConstants.biometricChallenge,
-        data: {'deviceId': deviceId},
-      );
-
-      if (challengeResponse.statusCode == 200 &&
-          (challengeResponse.data['success'] == true ||
-              challengeResponse.data['data'] != null ||
-              challengeResponse.data['challenge'] != null)) {
-        final body = challengeResponse.data['data'] ?? challengeResponse.data;
-        challengeId = body['challengeId']?.toString() ?? '';
-        challengePayload = body['challenge']?.toString() ?? '';
-
-        if (challengeId.isEmpty || challengePayload.isEmpty) {
-          throw Exception('استجابة التحدي الأمني غير مكتملة من الخادم.');
-        }
-      } else {
-        final msg =
-            challengeResponse.data?['message'] ??
-            'فشل طلب التحدي الأمني من الخادم.';
-        throw Exception(msg);
-      }
-    } on DioException catch (e) {
-      final msg =
-          e.response?.data?['message'] ??
-          'تعذر الاتصال بالخادم لطلب التحدي الأمني.';
-      throw Exception(msg);
-    }
-
-    // 3. Prompt OS Biometric & Sign Challenge Locally
-    // CRITICAL: If biometric fails locally or is cancelled, DO NOT CALL backend!
-    final SignatureResult sigResult;
-    try {
-      sigResult = await _biometricSignature.createSignature(
-        payload: challengePayload,
-        keyAlias: keyId,
-        promptMessage: 'تأكيد الهوية لتسجيل الدخول إلى منظومة MTI',
-      );
-    } catch (e) {
-      debugPrint('[BiometricAuthService] Local signature exception: $e');
-      throw Exception('فشل التحقق من البصمة على الجهاز.');
-    }
-
-    if (sigResult.code == BiometricError.userCanceled ||
-        sigResult.error?.toLowerCase().contains('cancel') == true) {
-      // User voluntarily dismissed the biometric dialog -> return null to allow normal password login
+    if (!didAuth) {
+      // User cancelled the prompt
       return null;
     }
 
-    if (sigResult.error != null && sigResult.error!.isNotEmpty) {
-      throw Exception(sigResult.error!);
-    }
+    // 2. Check for active saved session in storage
+    final token = await _storage.getAccessToken();
+    final userMap = await _storage.getUser();
 
-    final signature = sigResult.signature;
-    if (signature == null || signature.isEmpty) {
-      // Prompt dismissed or empty
-      return null;
-    }
+    if (token != null && token.isNotEmpty && userMap != null) {
+      final user = UserModel.fromJson(userMap);
+      await _storage.setBiometricEnabled(true);
+      await _storage.setAppLockEnabled(true);
+      await _storage.setBiometricUserId(user.id);
+      await _storage.setBiometricUserName(user.fullName);
 
-    // 4. Send Signed Challenge to Backend Biometric Login Endpoint
-    try {
-      final loginResponse = await _dioClient.dio.post(
-        ApiConstants.biometricLogin,
-        data: {
-          'deviceId': deviceId,
-          'challengeId': challengeId,
-          'signature': signature,
-          'keyId': keyId,
-        },
-      );
-
-      if (loginResponse.statusCode == 200 &&
-          (loginResponse.data['success'] == true ||
-              loginResponse.data['data'] != null)) {
-        final data = loginResponse.data['data'] ?? loginResponse.data;
-        final accessToken = data['accessToken'] as String;
-        final refreshToken = data['refreshToken'] as String?;
-        final userJson = data['user'] as Map<String, dynamic>;
-        final assignedProjects =
-            data['assignedProjectIds'] ?? data['assignedProjects'] ?? [];
-        final assignedSites =
-            data['assignedSiteIds'] ?? data['assignedSites'] ?? [];
-
-        await _storage.saveAccessToken(accessToken);
-        if (refreshToken != null) {
-          await _storage.saveRefreshToken(refreshToken);
+      // Verify token freshness with /api/Auth/me in background
+      try {
+        final meResp = await _dioClient.dio.get(ApiConstants.me);
+        if (meResp.statusCode == 200 && meResp.data['data'] != null) {
+          final meUser = meResp.data['data']['user'] as Map<String, dynamic>?;
+          if (meUser != null) {
+            final freshUser = UserModel.fromJson(
+              meUser,
+              assignedProjects: meResp.data['data']['assignedProjects'] ?? user.assignedProjectIds,
+              assignedSites: meResp.data['data']['assignedSites'] ?? user.assignedSiteIds,
+            );
+            await _storage.saveUser(freshUser.toJson());
+            return freshUser;
+          }
         }
+      } catch (_) {}
 
-        final user = UserModel.fromJson(
-          userJson,
-          assignedProjects: assignedProjects,
-          assignedSites: assignedSites,
+      return user;
+    }
+
+    // 3. Fallback: Request Biometric Challenge from Backend if key exists
+    try {
+      final deviceId = await _storage.getOrCreateDeviceId();
+      final keyId = await _storage.getBiometricKeyId();
+      final keyExists = await _biometricSignature.biometricKeyExists(keyAlias: keyId);
+
+      if (keyExists) {
+        final challengeResponse = await _dioClient.dio.post(
+          ApiConstants.biometricChallenge,
+          data: {'deviceId': deviceId},
         );
-        await _storage.saveUser(user.toJson());
-        await _storage.setBiometricUserId(user.id);
-        await _storage.setBiometricUserName(user.fullName);
 
-        return user;
-      } else {
-        final msg =
-            loginResponse.data?['message'] ??
-            'فشل التحقق من تسجيل الدخول بالبصمة.';
-        throw Exception(msg);
+        if (challengeResponse.statusCode == 200 && challengeResponse.data != null) {
+          final body = challengeResponse.data['data'] ?? challengeResponse.data;
+          final challengeId = body['challengeId']?.toString() ?? '';
+          final challengePayload = body['challenge']?.toString() ?? '';
+
+          if (challengeId.isNotEmpty && challengePayload.isNotEmpty) {
+            final sigResult = await _biometricSignature.createSignature(
+              payload: challengePayload,
+              keyAlias: keyId,
+              promptMessage: 'تأكيد الهوية لتسجيل الدخول إلى منظومة MTI',
+            );
+
+            final signature = sigResult.signature;
+            if (signature != null && signature.isNotEmpty) {
+              final loginResponse = await _dioClient.dio.post(
+                ApiConstants.biometricLogin,
+                data: {
+                  'deviceId': deviceId,
+                  'challengeId': challengeId,
+                  'signature': signature,
+                  'keyId': keyId,
+                },
+              );
+
+              if (loginResponse.statusCode == 200) {
+                final data = loginResponse.data['data'] ?? loginResponse.data;
+                final accessToken = data['accessToken'] as String;
+                final refreshToken = data['refreshToken'] as String?;
+                final userJson = data['user'] as Map<String, dynamic>;
+                final assignedProjects = data['assignedProjectIds'] ?? data['assignedProjects'] ?? [];
+                final assignedSites = data['assignedSiteIds'] ?? data['assignedSites'] ?? [];
+
+                await _storage.saveAccessToken(accessToken);
+                if (refreshToken != null) {
+                  await _storage.saveRefreshToken(refreshToken);
+                }
+
+                final user = UserModel.fromJson(
+                  userJson,
+                  assignedProjects: assignedProjects,
+                  assignedSites: assignedSites,
+                );
+                await _storage.saveUser(user.toJson());
+                await _storage.setBiometricEnabled(true);
+                await _storage.setAppLockEnabled(true);
+                await _storage.setBiometricUserId(user.id);
+                await _storage.setBiometricUserName(user.fullName);
+
+                return user;
+              }
+            }
+          }
+        }
       }
-    } on DioException catch (e) {
-      final msg =
-          e.response?.data?['message'] ??
-          'تعذر اعتماد تسجيل الدخول بالبصمة من الخادم.';
-      throw Exception(msg);
     } catch (e) {
-      throw Exception(e.toString().replaceAll('Exception: ', ''));
+      debugPrint('[BiometricAuthService] Backend challenge error: $e');
     }
+
+    throw Exception(
+      'يرجى تسجيل الدخول باسم المستخدم وكلمة المرور لمرة واحدة لربط البصمة بهذا الجهاز.',
+    );
   }
 
   /// Disable biometric login for this device

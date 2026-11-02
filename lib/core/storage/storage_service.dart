@@ -30,6 +30,7 @@ class StorageService {
   // Biometric & Device Keys
   static const String _keyDeviceId = 'mti_device_id';
   static const String _keyBiometricEnabled = 'mti_biometric_enabled';
+  static const String _keyAppLockEnabled = 'mti_app_lock_enabled';
   static const String _keyBiometricUserId = 'mti_biometric_user_id';
   static const String _keyBiometricUserName = 'mti_biometric_user_name';
   static const String _keyBiometricType = 'mti_biometric_type';
@@ -223,6 +224,30 @@ class StorageService {
     try {
       await _secureStorage.write(
         key: _keyBiometricEnabled,
+        value: enabled ? 'true' : 'false',
+      );
+    } catch (_) {}
+  }
+
+  // App Lock on Open and Exit / Resume
+  Future<bool> isAppLockEnabled() async {
+    await init();
+    final prefVal = _prefs?.getBool(_keyAppLockEnabled);
+    if (prefVal != null) return prefVal;
+    try {
+      final secVal = await _secureStorage.read(key: _keyAppLockEnabled);
+      if (secVal != null) return secVal == 'true';
+    } catch (_) {}
+    // Enabled by default once user has biometrics
+    return true;
+  }
+
+  Future<void> setAppLockEnabled(bool enabled) async {
+    await init();
+    await _prefs?.setBool(_keyAppLockEnabled, enabled);
+    try {
+      await _secureStorage.write(
+        key: _keyAppLockEnabled,
         value: enabled ? 'true' : 'false',
       );
     } catch (_) {}

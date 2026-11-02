@@ -31,6 +31,7 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
 
   bool _isHardwareSupported = false;
   bool _isBiometricEnabled = false;
+  bool _isAppLockEnabled = true;
   String _biometricLabel = 'بصمة الإصبع / Face ID';
   IconData _biometricIcon = Icons.fingerprint_rounded;
 
@@ -47,6 +48,7 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
   Future<void> _loadInitialState() async {
     final supported = await _biometricService.isBiometricsSupportedOnDevice();
     final enabled = await _storage.isBiometricEnabled();
+    final appLock = await _storage.isAppLockEnabled();
     final label = await _biometricService.getBiometricLabel();
     final icon = await _biometricService.getBiometricIcon();
 
@@ -54,6 +56,7 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
       setState(() {
         _isHardwareSupported = supported;
         _isBiometricEnabled = enabled;
+        _isAppLockEnabled = appLock;
         _biometricLabel = label;
         _biometricIcon = icon;
       });
@@ -360,6 +363,49 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                           color: AppColors.textSecondary,
                           height: 1.4,
                         ),
+                      ),
+                      const Divider(color: AppColors.cardBorder, height: 24),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.lock_clock_rounded,
+                            color: AppColors.secondary,
+                            size: 24,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'قفل التطبيق بالبصمة عند الخروج والرجوع',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  'طلب البصمة تلقائياً عند فتح التطبيق أو العودة إليه لحماية البيانات الهندسية',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Switch(
+                            value: _isAppLockEnabled,
+                            onChanged: _isHardwareSupported
+                                ? (val) async {
+                                    await _storage.setAppLockEnabled(val);
+                                    if (mounted) setState(() => _isAppLockEnabled = val);
+                                  }
+                                : null,
+                            activeColor: AppColors.secondary,
+                          ),
+                        ],
                       ),
                     ],
                   ),

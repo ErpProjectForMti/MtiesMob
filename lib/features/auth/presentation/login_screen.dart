@@ -37,7 +37,10 @@ class _LoginScreenState extends State<LoginScreen> {
     if (canUse && mounted) {
       final label = await BiometricAuthService().getBiometricLabel();
       final icon = await BiometricAuthService().getBiometricIcon();
-      final user = await StorageService().getBiometricUserName();
+      final userMap = await StorageService().getUser();
+      final user = (await StorageService().getBiometricUserName()) ??
+          userMap?['fullName'] ??
+          userMap?['firstName'];
       if (mounted) {
         setState(() {
           _canUseBiometrics = true;

@@ -17,6 +17,8 @@ import 'features/documents/logic/documents_cubit.dart';
 import 'features/home/presentation/main_navigation_screen.dart';
 import 'features/notifications/logic/notifications_cubit.dart';
 import 'features/profile/logic/profile_cubit.dart';
+import 'features/auth/presentation/app_lock_gate.dart';
+import 'features/auth/services/app_lock_manager.dart';
 import 'features/projects/logic/projects_cubit.dart';
 import 'features/tasks/logic/tasks_cubit.dart';
 
@@ -25,6 +27,9 @@ void main() async {
 
   // Initialize notifications and Firebase messaging
   await NotificationService().initialize();
+
+  // Initialize App Lock Lifecycle Manager
+  AppLockManager().initialize();
 
   runApp(const MtiEngineeringApp());
 }
@@ -66,7 +71,9 @@ class MtiEngineeringApp extends StatelessWidget {
         home: BlocBuilder<AuthCubit, AuthState>(
           builder: (context, state) {
             if (state is Authenticated) {
-              return const MainNavigationScreen();
+              return const AppLockGate(
+                child: MainNavigationScreen(),
+              );
             }
             if (state is AuthInitial) {
               return const Scaffold(
