@@ -57,6 +57,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   void initState() {
     super.initState();
     _isSignalRConnected = SignalRService().isConnected;
+    if (!_isSignalRConnected) {
+      SignalRService().connect();
+    }
     _signalRSub = SignalRService().onConnectionStateChanged.listen((connected) {
       if (mounted) setState(() => _isSignalRConnected = connected);
     });

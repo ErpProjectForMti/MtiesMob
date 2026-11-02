@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../constants/api_constants.dart';
 import '../storage/storage_service.dart';
+import 'signalr_service.dart';
 
 class DioClient {
   static final DioClient _instance = DioClient._internal();
@@ -78,6 +79,11 @@ class DioClient {
                     await _storage.saveAccessToken(newAccessToken);
                     if (newRefreshToken != null) {
                       await _storage.saveRefreshToken(newRefreshToken);
+                    }
+
+                    // Reconnect SignalR with fresh token if disconnected
+                    if (!SignalRService().isConnected) {
+                      SignalRService().connect();
                     }
 
                     // Retry original request with new token

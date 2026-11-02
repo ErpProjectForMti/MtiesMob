@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:signalr_netcore/ihub_protocol.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 import '../constants/api_constants.dart';
 import '../storage/storage_service.dart';
@@ -11,6 +13,7 @@ class SignalRService {
 
   HubConnection? _hubConnection;
   final StorageService _storage = StorageService();
+  Timer? _autoReconnectTimer;
 
   String? _currentJoinedConversationId;
   String? _currentJoinedProjectId;
@@ -109,7 +112,61 @@ class SignalRService {
   bool get isConnected =>
       _hubConnection?.state == HubConnectionState.Connected;
 
-  Future<void> connect() async {
+  Future<bool> _refreshToken() async {
+    try {
+      final refreshToken = await _storage.getRefreshToken();
+      if (refreshToken == null || refreshToken.isEmpty) return false;
+
+      final dio = Dio(
+        BaseOptions(
+          baseUrl: ApiConstants.baseUrl,
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 15),
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+      final response = await dio.post(
+        ApiConstants.refreshToken,
+        data: {'refreshToken': refreshToken},
+      );
+
+      if (response.statusCode == 200 && response.data != null) {
+        final data =
+            response.data is Map ? (response.data['data'] ?? response.data) : null;
+        final newAccessToken = data?['accessToken']?.toString();
+        final newRefreshToken = data?['refreshToken']?.toString();
+        if (newAccessToken != null && newAccessToken.isNotEmpty) {
+          await _storage.saveAccessToken(newAccessToken);
+          if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
+            await _storage.saveRefreshToken(newRefreshToken);
+          }
+          return true;
+        }
+      }
+    } catch (e) {
+      debugPrint('[SignalRService] Token refresh failed: $e');
+    }
+    return false;
+  }
+
+  void _scheduleReconnect() {
+    _autoReconnectTimer?.cancel();
+    _autoReconnectTimer = Timer(const Duration(seconds: 12), () async {
+      final token = await _storage.getAccessToken();
+      if (token != null && token.isNotEmpty && !isConnected) {
+        debugPrint('[SignalRService] Auto-reconnect triggered...');
+        await connect();
+      }
+    });
+  }
+
+  Future<void> connect({bool isRetry = false}) async {
+    _autoReconnectTimer?.cancel();
+
     if (isConnected || _hubConnection?.state == HubConnectionState.Connecting) {
       return;
     }
@@ -118,16 +175,30 @@ class SignalRService {
       final token = await _storage.getAccessToken();
       if (token == null || token.isEmpty) return;
 
+      // Dispose stale disconnected instance
+      if (_hubConnection != null &&
+          _hubConnection!.state == HubConnectionState.Disconnected) {
+        try {
+          await _hubConnection?.stop();
+        } catch (_) {}
+        _hubConnection = null;
+      }
+
+      final headers = MessageHeaders()
+        ..setHeaderValue('Authorization', 'Bearer $token');
+
       _hubConnection = HubConnectionBuilder()
           .withUrl(
             ApiConstants.signalRHubUrl,
             options: HttpConnectionOptions(
-              accessTokenFactory: () async => token,
-              transport: HttpTransportType.WebSockets,
-              skipNegotiation: true,
+              accessTokenFactory: () async =>
+                  (await _storage.getAccessToken()) ?? token,
+              headers: headers,
+              skipNegotiation: false,
+              requestTimeout: 15000,
             ),
           )
-          .withAutomaticReconnect()
+          .withAutomaticReconnect(retryDelays: [2000, 5000, 10000, 20000])
           .build();
 
       _setupHandlers();
@@ -178,6 +249,7 @@ class SignalRService {
       _hubConnection?.onclose(({error}) {
         debugPrint('SignalR Closed: $error');
         _connectionStateController.add(false);
+        _scheduleReconnect();
       });
 
       await _hubConnection?.start();
@@ -186,7 +258,31 @@ class SignalRService {
     } catch (e) {
       debugPrint('SignalR Connection Error: $e');
       _connectionStateController.add(false);
+
+      final errStr = e.toString().toLowerCase();
+      if (!isRetry &&
+          (errStr.contains('401') || errStr.contains('unauthorized'))) {
+        debugPrint(
+            '[SignalRService] 401 Unauthorized detected, refreshing token and retrying...');
+        final refreshed = await _refreshToken();
+        if (refreshed) {
+          return connect(isRetry: true);
+        }
+      } else {
+        _scheduleReconnect();
+      }
     }
+  }
+
+  Future<void> reconnect() async {
+    _autoReconnectTimer?.cancel();
+    if (_hubConnection != null) {
+      try {
+        await _hubConnection?.stop();
+      } catch (_) {}
+      _hubConnection = null;
+    }
+    await connect();
   }
 
   Map<String, dynamic> _safeMap(dynamic arg) {
@@ -684,11 +780,15 @@ class SignalRService {
   }
 
   Future<void> disconnect() async {
+    _autoReconnectTimer?.cancel();
     _currentJoinedConversationId = null;
     _currentJoinedProjectId = null;
     _currentJoinedSiteId = null;
+    _currentJoinedTicketId = null;
     if (_hubConnection != null) {
-      await _hubConnection?.stop();
+      try {
+        await _hubConnection?.stop();
+      } catch (_) {}
       _hubConnection = null;
       _connectionStateController.add(false);
     }
