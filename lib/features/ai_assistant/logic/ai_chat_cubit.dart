@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../../core/storage/storage_service.dart';
@@ -264,8 +265,14 @@ class AiChatCubit extends Cubit<AiChatState> {
     );
 
     final updatedMessages = [...current.messages, userMsg];
+    final updatedConvos = current.conversations.any((c) => c.id == convo.id)
+        ? current.conversations
+        : [convo, ...current.conversations];
+
     emit(
       current.copyWith(
+        activeConversation: convo,
+        conversations: updatedConvos,
         messages: updatedMessages,
         isGenerating: true,
         pendingAttachments: [],
@@ -286,13 +293,29 @@ class AiChatCubit extends Cubit<AiChatState> {
         siteId: siteId,
       );
 
-      final withAssistant = [...updatedMessages, assistantMsg];
-      emit(current.copyWith(messages: withAssistant, isGenerating: false));
+      final latestState = state;
+      final currentList = latestState is AiChatLoaded
+          ? latestState.messages
+          : updatedMessages;
+      final withAssistant = [...currentList, assistantMsg];
+
+      if (state is AiChatLoaded) {
+        emit(
+          (state as AiChatLoaded).copyWith(
+            messages: withAssistant,
+            isGenerating: false,
+            errorMessage: null,
+          ),
+        );
+      }
 
       // Refresh quota status after message
       final freshQuota = await _repository.getQuotaUsage();
-      emit(current.copyWith(quota: freshQuota));
+      if (state is AiChatLoaded) {
+        emit((state as AiChatLoaded).copyWith(quota: freshQuota));
+      }
     } catch (e) {
+      debugPrint('[AiChatCubit] sendMessage error: $e');
       if (e is AiDisabledException) {
         AiAccessManager.isAiFeatureVisible = false;
         emit(

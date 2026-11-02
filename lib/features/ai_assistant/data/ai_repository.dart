@@ -178,23 +178,25 @@ class AiRepository {
   }) async {
     final payload = {
       'content': content,
-      'preferredModelId': preferredModelId ?? 'gpt-4o-mini',
+      if (preferredModelId != null && preferredModelId.isNotEmpty)
+        'preferredModelId': preferredModelId,
       'useKnowledgeBase': useKnowledgeBase,
       'stream': stream,
-      if (attachmentIds != null && attachmentIds.isNotEmpty) ...{
+      if (attachmentIds != null && attachmentIds.isNotEmpty)
         'mediaAttachmentIds': attachmentIds,
-        'attachmentIds': attachmentIds,
-      },
-      if (category != null) 'category': category,
-      if (projectId != null) 'projectId': projectId,
-      if (siteId != null) 'siteId': siteId,
     };
 
     try {
+      debugPrint(
+        '[AiRepository] Sending AI message to conversation: $conversationId',
+      );
       // Primary: POST /api/ai/conversations/{id}/messages
       final response = await _dioClient.dio.post(
         '${ApiConstants.aiConversations}/$conversationId/messages',
         data: payload,
+        options: Options(
+          receiveTimeout: const Duration(seconds: 90),
+        ),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = response.data['data'] ?? response.data;
@@ -233,6 +235,10 @@ class AiRepository {
       debugPrint(
         '[AiRepository] Send message dio error: $dioErr | data: ${dioErr.response?.data}',
       );
+      final errMsg = errData is Map<String, dynamic>
+          ? (errData['messageAr'] ?? errData['message'] ?? dioErr.message)
+          : dioErr.message;
+      throw Exception('تعذر الحصول على رد المساعد الذكي: $errMsg');
     } catch (e) {
       if (e is AiQuotaExceededException ||
           e is AiProviderUnconfiguredException ||
@@ -240,6 +246,7 @@ class AiRepository {
         rethrow;
       }
       debugPrint('[AiRepository] Send message error on remote server: $e');
+      rethrow;
     }
 
     // High-fidelity structured troubleshooting engine fallback for offline resilience

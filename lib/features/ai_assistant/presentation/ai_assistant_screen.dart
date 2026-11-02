@@ -1011,7 +1011,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       padding: const EdgeInsets.all(16),
       itemCount:
           state.messages.length +
-          (state.isLoading && !state.isStreaming ? 1 : 0),
+          ((state.isLoading || state.isGenerating) && !state.isStreaming ? 1 : 0),
       itemBuilder: (ctx, idx) {
         if (idx == state.messages.length) {
           return _buildLoadingBubble();
@@ -1699,14 +1699,27 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 shape: BoxShape.circle,
               ),
               child: IconButton(
-                icon: Icon(
-                  isExceeded ? Icons.lock_outline_rounded : Icons.send_rounded,
-                  color: isExceeded ? AppColors.textMuted : Colors.black,
-                  size: 20,
-                ),
-                tooltip: isExceeded ? 'الحصة اليومية مستهلكة' : 'إرسال',
+                icon: state.isGenerating
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.black,
+                        ),
+                      )
+                    : Icon(
+                        isExceeded
+                            ? Icons.lock_outline_rounded
+                            : Icons.send_rounded,
+                        color: isExceeded ? AppColors.textMuted : Colors.black,
+                        size: 20,
+                      ),
+                tooltip: isExceeded
+                    ? 'الحصة اليومية مستهلكة'
+                    : (state.isGenerating ? 'جارٍ المعالجة والتفكير...' : 'إرسال'),
                 onPressed:
-                    (state.isLoading || isExceeded)
+                    (state.isLoading || state.isGenerating || isExceeded)
                         ? (isExceeded
                             ? () => _showQuotaExceededDialog(state)
                             : null)
