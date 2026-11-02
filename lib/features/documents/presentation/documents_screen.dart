@@ -44,7 +44,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           'المستندات والمخططات الهندسية',
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
         ),
-        actions: const [HelpAppBarAction(topicId: 'documents_overview')],
+        actions: const [
+          HelpAppBarAction(topicId: 'documents_overview'),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'documents_upload_fab',

@@ -214,12 +214,21 @@ class AiRepository {
               'عفواً، لقد تجاوزت الحصة اليومية المخصصة لك من الذكاء الاصطناعي (50,000 توكن). سيتم تجديد رصيدك قريباً.',
           hoursUntilReset: 24,
         );
+      } else if (dioErr.response?.statusCode == 503) {
+        final errData = dioErr.response?.data;
+        if (errData is Map<String, dynamic>) {
+          throw AiProviderUnconfiguredException.fromJson(errData);
+        }
+        throw const AiProviderUnconfiguredException();
       }
       debugPrint(
         '[AiRepository] Send message dio error: $dioErr | data: ${dioErr.response?.data}',
       );
     } catch (e) {
-      if (e is AiQuotaExceededException) rethrow;
+      if (e is AiQuotaExceededException ||
+          e is AiProviderUnconfiguredException) {
+        rethrow;
+      }
       debugPrint('[AiRepository] Send message error on remote server: $e');
     }
 

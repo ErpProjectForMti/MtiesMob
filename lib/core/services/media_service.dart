@@ -115,8 +115,11 @@ class MediaService {
 
     // 2. Secondary Fallback: Multi-part direct upload to /api/Media/upload
     try {
+      final multipart =
+          MultipartFile.fromBytes(fileBytes, filename: fileName);
       final formData = FormData.fromMap({
-        'file': MultipartFile.fromBytes(fileBytes, filename: fileName),
+        'File': multipart,
+        'file': multipart,
         'entityType': entityType,
         if (projectId != null) 'projectId': projectId,
         if (siteId != null) 'siteId': siteId,

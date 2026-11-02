@@ -159,7 +159,9 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                     : null,
           ),
         ),
-        actions: const [HelpAppBarAction(topicId: 'global_search_overview')],
+        actions: const [
+          HelpAppBarAction(topicId: 'global_search_overview'),
+        ],
       ),
       body: Column(
         children: [

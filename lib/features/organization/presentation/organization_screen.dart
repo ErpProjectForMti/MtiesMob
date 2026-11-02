@@ -48,7 +48,9 @@ class _OrganizationScreenState extends State<OrganizationScreen>
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        actions: const [HelpAppBarAction(topicId: 'organization_overview')],
+        actions: const [
+          HelpAppBarAction(topicId: 'organization_overview'),
+        ],
         bottom: TabBar(
           controller: _tabController,
           labelColor: AppColors.primary,

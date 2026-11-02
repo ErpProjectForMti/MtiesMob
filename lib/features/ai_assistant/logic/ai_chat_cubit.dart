@@ -300,6 +300,15 @@ class AiChatCubit extends Cubit<AiChatState> {
         );
         return;
       }
+      if (e is AiProviderUnconfiguredException) {
+        emit(
+          current.copyWith(
+            isGenerating: false,
+            errorMessage: e.messageAr,
+          ),
+        );
+        return;
+      }
       emit(
         current.copyWith(
           isGenerating: false,

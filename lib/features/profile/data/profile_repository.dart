@@ -171,13 +171,23 @@ class ProfileRepository {
       payload['jobTitle'] = jobTitle.trim();
     }
     if (phoneNumber != null) payload['phoneNumber'] = phoneNumber;
-    if (bio != null) payload['bio'] = bio;
+    if (bio != null) {
+      payload['bio'] = bio;
+      payload['professionalSummary'] = bio;
+    }
     if (skills != null) payload['skills'] = skills;
     if (specializations != null) payload['specializations'] = specializations;
     if (phoneNumber2 != null) payload['phoneNumber2'] = phoneNumber2;
     if (address != null) payload['address'] = address;
     if (emergencyContact != null) {
       payload['emergencyContact'] = emergencyContact;
+    }
+    if (profilePictureUrl != null && profilePictureUrl.isNotEmpty) {
+      payload['profileImageUrl'] = profilePictureUrl;
+      payload['profilePictureUrl'] = profilePictureUrl;
+    }
+    if (coverImageUrl != null && coverImageUrl.isNotEmpty) {
+      payload['coverImageUrl'] = coverImageUrl;
     }
 
     try {
@@ -346,11 +356,12 @@ class ProfileRepository {
     // 2. Fallback to /api/Media/upload
 
     try {
+      final multipart =
+          await MultipartFile.fromFile(file.path, filename: fileName);
       final formData = FormData.fromMap({
-        'File': await MultipartFile.fromFile(file.path, filename: fileName),
-
+        'File': multipart,
+        'file': multipart,
         'EntityType': 'UserProfile',
-
         'EntityId': userId,
       });
 

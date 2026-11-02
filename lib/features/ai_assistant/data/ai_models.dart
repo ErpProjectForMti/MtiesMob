@@ -939,6 +939,40 @@ class AiQuotaExceededException implements Exception {
   String toString() => messageAr.isNotEmpty ? messageAr : message;
 }
 
+/// استثناء عدم تهيئة أو عدم تفعيل مزود خدمة الذكاء الاصطناعي (HTTP 503)
+class AiProviderUnconfiguredException implements Exception {
+  final String code;
+  final String message;
+  final String messageAr;
+
+  const AiProviderUnconfiguredException({
+    this.code = 'AI_PROVIDER_UNCONFIGURED',
+    this.message = 'AI Provider Unconfigured',
+    this.messageAr =
+        'خدمة الذكاء الاصطناعي غير مفعلة حالياً أو تحتاج إلى تهيئة مفتاح API من لوحة التحكم',
+  });
+
+  factory AiProviderUnconfiguredException.fromJson(Map<String, dynamic> json) {
+    final data =
+        json['data'] is Map<String, dynamic>
+            ? json['data'] as Map<String, dynamic>
+            : json;
+    return AiProviderUnconfiguredException(
+      code: json['code']?.toString() ?? 'AI_PROVIDER_UNCONFIGURED',
+      message: json['message']?.toString() ?? 'AI Provider Unconfigured',
+      messageAr:
+          json['messageAr']?.toString() ??
+          data['messageAr']?.toString() ??
+          json['message']?.toString() ??
+          data['message']?.toString() ??
+          'خدمة الذكاء الاصطناعي غير مفعلة حالياً أو تحتاج إلى تهيئة مفتاح API من لوحة التحكم',
+    );
+  }
+
+  @override
+  String toString() => messageAr.isNotEmpty ? messageAr : message;
+}
+
 /// Section 6: Knowledge Contribution Model (Submit Problem & Solution)
 class KnowledgeContributionModel {
   final String id;
