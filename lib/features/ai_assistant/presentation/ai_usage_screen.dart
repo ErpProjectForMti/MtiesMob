@@ -165,31 +165,43 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
   }
 
   Widget _buildHeaderBanner() {
+    final isUnlimited = _usage?.isUnlimited == true;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            AppColors.primary.withValues(alpha: 0.15),
-            AppColors.surface,
-          ],
+          colors: isUnlimited
+              ? [
+                  AppColors.emerald.withValues(alpha: 0.2),
+                  AppColors.surface,
+                ]
+              : [
+                  AppColors.primary.withValues(alpha: 0.15),
+                  AppColors.surface,
+                ],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: isUnlimited
+              ? AppColors.emerald.withValues(alpha: 0.4)
+              : AppColors.primary.withValues(alpha: 0.3),
+        ),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.2),
+              color: isUnlimited
+                  ? AppColors.emerald.withValues(alpha: 0.2)
+                  : AppColors.primary.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.analytics_rounded,
-              color: AppColors.primary,
+            child: Icon(
+              isUnlimited ? Icons.verified_user_rounded : Icons.analytics_rounded,
+              color: isUnlimited ? AppColors.emerald : AppColors.primary,
               size: 28,
             ),
           ),
@@ -198,17 +210,42 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'الحصص والاستهلاك الهندسي الميداني',
-                  style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                    fontSize: 15,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'الحصص والاستهلاك الهندسي الميداني',
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                    if (isUnlimited)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.emerald.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: AppColors.emerald.withValues(alpha: 0.5)),
+                        ),
+                        child: Text(
+                          'VIP / Admin 👑',
+                          style: GoogleFonts.cairo(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.emerald,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'الخدمة مجانية تماماً للمهندسين وتعتمد على الحصص اليومية والشهرية (Token Quotas) لضمان جودة الأداء الميداني.',
+                  isUnlimited
+                      ? 'حسابك مصنف بصلاحيات غير محدودة (VIP / Admin) بدون أي قيود استهلاك على عدد التوكنز اليومية أو الشهرية.'
+                      : 'الخدمة مجانية تماماً للمهندسين وتعتمد على الحصص اليومية والشهرية (Token Quotas) لضمان جودة الأداء الميداني.',
                   style: GoogleFonts.cairo(
                     color: AppColors.textSecondary,
                     fontSize: 12,
@@ -237,12 +274,17 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
     int? resetDaysRemaining,
     required String resetLabel,
   }) {
-    final ratio = limit > 0 ? (totalUsed / limit).clamp(0.0, 1.0) : 0.0;
+    final isUnlimited = _usage?.isUnlimited == true;
+    final ratio = isUnlimited
+        ? 0.0
+        : (limit > 0 ? (totalUsed / limit).clamp(0.0, 1.0) : 0.0);
     final percent = (ratio * 100).toStringAsFixed(1);
     final numberFmt = NumberFormat('#,###');
 
     Color progressColor = accentColor;
-    if (ratio >= 0.9) {
+    if (isUnlimited) {
+      progressColor = AppColors.emerald;
+    } else if (ratio >= 0.9) {
       progressColor = AppColors.rose;
     } else if (ratio >= 0.75) {
       progressColor = Colors.orange;
@@ -282,7 +324,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                   ),
                 ),
                 child: Text(
-                  '$percent% مستهلك',
+                  isUnlimited ? 'غير محدود 👑' : '$percent% مستهلك',
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
                     color: progressColor,
@@ -315,7 +357,9 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                 ),
               ),
               Text(
-                'المتبقي: ${numberFmt.format(remaining)} توكن',
+                isUnlimited
+                    ? 'المتبقي: غير محدود ♾️'
+                    : 'المتبقي: ${numberFmt.format(remaining)} توكن',
                 style: GoogleFonts.cairo(
                   color: progressColor,
                   fontSize: 12,
@@ -328,7 +372,9 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              'الحد الأقصى: ${numberFmt.format(limit)} توكن',
+              isUnlimited
+                  ? 'الحد الأقصى: غير محدود (حساب مميز)'
+                  : 'الحد الأقصى: ${numberFmt.format(limit)} توكن',
               style: GoogleFonts.cairo(
                 color: AppColors.textMuted,
                 fontSize: 11,

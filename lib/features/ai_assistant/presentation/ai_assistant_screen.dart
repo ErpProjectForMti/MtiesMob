@@ -366,6 +366,50 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   Widget _buildQuotaHeaderBar(AiChatState state) {
     if (state.quota == null) return const SizedBox.shrink();
 
+    if (state.quota?.isUnlimited == true) {
+      return InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AiUsageScreen()),
+          );
+        },
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.emerald.withValues(alpha: 0.1),
+            border: const Border(bottom: BorderSide(color: AppColors.cardBorder)),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.verified_rounded,
+                color: AppColors.emerald,
+                size: 16,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'حساب غير محدود (VIP / Admin) 👑 • بدون قيود على التوكنز',
+                  style: GoogleFonts.cairo(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.emerald,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 10,
+                color: AppColors.textMuted,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     final remaining = state.dailyTokensRemaining;
     final limit = state.dailyTokenLimit;
     final hours = state.dailyResetHoursRemaining;
@@ -526,61 +570,166 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           final conv = state.conversations[idx];
                           final isSelected =
                               conv.id == state.currentConversation?.id;
-                          return ListTile(
-                            selected: isSelected,
-                            selectedTileColor: AppColors.primary.withValues(
-                              alpha: 0.1,
+                          return Dismissible(
+                            key: ValueKey(conv.id),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              alignment: Alignment.centerLeft,
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              color: AppColors.rose,
+                              child: const Icon(
+                                Icons.delete_outline_rounded,
+                                color: Colors.white,
+                              ),
                             ),
-                            leading: Icon(
-                              Icons.chat_bubble_outline_rounded,
-                              color:
-                                  isSelected
-                                      ? AppColors.primary
-                                      : AppColors.textMuted,
-                              size: 18,
-                            ),
-                            title: Text(
-                              conv.title,
-                              style: GoogleFonts.cairo(
+                            confirmDismiss: (direction) async {
+                              return await _showDeleteConversationDialog(conv);
+                            },
+                            onDismissed: (direction) {
+                              context.read<AiChatCubit>().deleteConversation(conv.id);
+                            },
+                            child: ListTile(
+                              selected: isSelected,
+                              selectedTileColor: AppColors.primary.withValues(
+                                alpha: 0.1,
+                              ),
+                              leading: Icon(
+                                Icons.chat_bubble_outline_rounded,
                                 color:
                                     isSelected
                                         ? AppColors.primary
-                                        : AppColors.textPrimary,
-                                fontWeight:
-                                    isSelected
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
-                                fontSize: 13,
+                                        : AppColors.textMuted,
+                                size: 18,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            subtitle: Text(
-                              conv.category,
-                              style: GoogleFonts.cairo(
-                                color: AppColors.textMuted,
-                                fontSize: 11,
+                              title: Text(
+                                conv.title,
+                                style: GoogleFonts.cairo(
+                                  color:
+                                      isSelected
+                                          ? AppColors.primary
+                                          : AppColors.textPrimary,
+                                  fontWeight:
+                                      isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
+                                  fontSize: 13,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                            trailing: Text(
-                              DateFormat('MM/dd').format(conv.createdAt),
-                              style: GoogleFonts.cairo(
-                                color: AppColors.textMuted,
-                                fontSize: 10,
+                              subtitle: Text(
+                                conv.category,
+                                style: GoogleFonts.cairo(
+                                  color: AppColors.textMuted,
+                                  fontSize: 11,
+                                ),
                               ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    DateFormat('MM/dd').format(conv.createdAt),
+                                    style: GoogleFonts.cairo(
+                                      color: AppColors.textMuted,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.delete_outline_rounded,
+                                      size: 16,
+                                      color: AppColors.textMuted,
+                                    ),
+                                    tooltip: 'حذف المحادثة',
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                    onPressed: () async {
+                                      final confirmed =
+                                          await _showDeleteConversationDialog(conv);
+                                      if (confirmed == true && mounted) {
+                                        context
+                                            .read<AiChatCubit>()
+                                            .deleteConversation(conv.id);
+                                      }
+                                    },
+                                  ),
+                                ],
+                              ),
+                              onTap: () {
+                                Navigator.pop(context);
+                                context.read<AiChatCubit>().switchConversation(
+                                  conv,
+                                );
+                              },
                             ),
-                            onTap: () {
-                              Navigator.pop(context);
-                              context.read<AiChatCubit>().switchConversation(
-                                conv,
-                              );
-                            },
                           );
                         },
                       ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<bool?> _showDeleteConversationDialog(AiConversationModel conv) {
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        title: Row(
+          children: [
+            const Icon(
+              Icons.delete_outline_rounded,
+              color: AppColors.rose,
+              size: 22,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'حذف المحادثة',
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+                fontSize: 15,
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          'هل أنت متأكد من حذف محادثة "${conv.title}" نهائياً من السيرفر؟\nلا يمكن استرجاع الرسائل بعد الحذف.',
+          style: GoogleFonts.cairo(
+            color: AppColors.textSecondary,
+            fontSize: 13,
+            height: 1.5,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              'إلغاء',
+              style: GoogleFonts.cairo(color: AppColors.textMuted),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.rose,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              'تأكيد الحذف',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1269,12 +1418,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               const SizedBox(width: 8),
               IconButton(
                 icon: Icon(
-                  msg.feedback == 'helpful'
+                  msg.isHelpful
                       ? Icons.thumb_up_alt_rounded
                       : Icons.thumb_up_alt_outlined,
                   size: 15,
                   color:
-                      msg.feedback == 'helpful'
+                      msg.isHelpful
                           ? AppColors.emerald
                           : AppColors.textMuted,
                 ),
@@ -1288,12 +1437,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               const SizedBox(width: 8),
               IconButton(
                 icon: Icon(
-                  msg.feedback == 'not_helpful'
+                  msg.isUnhelpful
                       ? Icons.thumb_down_alt_rounded
                       : Icons.thumb_down_alt_outlined,
                   size: 15,
                   color:
-                      msg.feedback == 'not_helpful'
+                      msg.isUnhelpful
                           ? AppColors.rose
                           : AppColors.textMuted,
                 ),

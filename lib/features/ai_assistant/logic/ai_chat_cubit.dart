@@ -396,6 +396,41 @@ class AiChatCubit extends Cubit<AiChatState> {
     emit(current.copyWith(messages: updatedMessages));
   }
 
+  Future<void> deleteConversation(String conversationId) async {
+    final current = state;
+    if (current is! AiChatLoaded) return;
+
+    final success = await _repository.deleteConversation(conversationId);
+    if (success) {
+      final updatedConvos =
+          current.conversations.where((c) => c.id != conversationId).toList();
+
+      if (current.currentConversation?.id == conversationId) {
+        if (updatedConvos.isNotEmpty) {
+          final nextConvo = updatedConvos.first;
+          emit(
+            current.copyWith(
+              conversations: updatedConvos,
+              activeConversation: nextConvo,
+              messages: [],
+            ),
+          );
+          await selectConversation(nextConvo);
+        } else {
+          emit(
+            current.copyWith(
+              conversations: [],
+              activeConversation: null,
+              messages: [],
+            ),
+          );
+        }
+      } else {
+        emit(current.copyWith(conversations: updatedConvos));
+      }
+    }
+  }
+
   void setCategory(String category) {
     final current = state;
     if (current is! AiChatLoaded) return;

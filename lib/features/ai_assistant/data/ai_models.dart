@@ -319,6 +319,10 @@ class AiMessageModel {
 
   bool get isUser => role == 'user' || senderType == 'User';
   bool get isAssistant => role == 'assistant' || senderType == 'Assistant';
+  bool get isHelpful => feedback?.toLowerCase() == 'helpful';
+  bool get isUnhelpful =>
+      feedback?.toLowerCase() == 'not_helpful' ||
+      feedback?.toLowerCase() == 'unhelpful';
 
   factory AiMessageModel.fromJson(Map<String, dynamic> json) {
     final sender =
@@ -598,6 +602,8 @@ class AiQuotaUsageModel {
   final double? financialCostEstimate;
   final bool isWarningThreshold;
   final bool isQuotaExhausted;
+  final bool isUnlimited;
+  final bool isOverQuota;
   final String? warningMessage;
   final String? errorCode;
   final String? messageAr;
@@ -637,6 +643,8 @@ class AiQuotaUsageModel {
     this.financialCostEstimate,
     this.isWarningThreshold = false,
     this.isQuotaExhausted = false,
+    this.isUnlimited = false,
+    this.isOverQuota = false,
     this.warningMessage,
     this.errorCode,
     this.messageAr,
@@ -664,7 +672,8 @@ class AiQuotaUsageModel {
           : 0.0;
 
   bool get isDailyQuotaExceeded =>
-      isQuotaExhausted || dailyTokensRemaining <= 0;
+      !isUnlimited &&
+      (isQuotaExhausted || isOverQuota || dailyTokensRemaining <= 0);
 
   AiQuotaUsageModel copyWith({
     String? userId,
@@ -701,6 +710,8 @@ class AiQuotaUsageModel {
     double? financialCostEstimate,
     bool? isWarningThreshold,
     bool? isQuotaExhausted,
+    bool? isUnlimited,
+    bool? isOverQuota,
     String? warningMessage,
     String? errorCode,
     String? messageAr,
@@ -746,6 +757,8 @@ class AiQuotaUsageModel {
           financialCostEstimate ?? this.financialCostEstimate,
       isWarningThreshold: isWarningThreshold ?? this.isWarningThreshold,
       isQuotaExhausted: isQuotaExhausted ?? this.isQuotaExhausted,
+      isUnlimited: isUnlimited ?? this.isUnlimited,
+      isOverQuota: isOverQuota ?? this.isOverQuota,
       warningMessage: warningMessage ?? this.warningMessage,
       errorCode: errorCode ?? this.errorCode,
       messageAr: messageAr ?? this.messageAr,
@@ -798,11 +811,16 @@ class AiQuotaUsageModel {
                 ? DateTime.tryParse(json['monthlyResetTime'].toString())
                 : null);
 
+    final bool isUnlimited = json['isUnlimited'] == true;
+    final bool isOverQuota = json['isOverQuota'] == true;
+
     final isExhausted =
-        json['isQuotaExhausted'] == true ||
-        dRem <= 0 ||
-        json['code'] == 'AI_DAILY_QUOTA_EXCEEDED' ||
-        json['code'] == 'AI_MONTHLY_QUOTA_EXCEEDED';
+        !isUnlimited &&
+        (isOverQuota ||
+            json['isQuotaExhausted'] == true ||
+            dRem <= 0 ||
+            json['code'] == 'AI_DAILY_QUOTA_EXCEEDED' ||
+            json['code'] == 'AI_MONTHLY_QUOTA_EXCEEDED');
 
     return AiQuotaUsageModel(
       userId: json['userId']?.toString(),
@@ -850,8 +868,11 @@ class AiQuotaUsageModel {
       financialCostEstimate:
           (json['financialCostEstimate'] as num?)?.toDouble(),
       isWarningThreshold:
-          json['isWarningThreshold'] == true || dPercent >= 80.0,
+          !isUnlimited &&
+          (json['isWarningThreshold'] == true || dPercent >= 80.0),
       isQuotaExhausted: isExhausted,
+      isUnlimited: isUnlimited,
+      isOverQuota: isOverQuota,
       warningMessage:
           json['messageAr']?.toString() ?? json['warningMessage']?.toString(),
       errorCode: json['code']?.toString(),
@@ -889,6 +910,8 @@ class AiQuotaUsageModel {
       'hasActiveOverride': hasActiveOverride,
       'activeOverrideReason': activeOverrideReason,
       'isQuotaExhausted': isQuotaExhausted,
+      'isUnlimited': isUnlimited,
+      'isOverQuota': isOverQuota,
       'warningMessage': warningMessage,
       'code': errorCode,
       'messageAr': messageAr,

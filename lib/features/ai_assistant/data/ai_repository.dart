@@ -88,7 +88,7 @@ class AiRepository {
   }) async {
     final payload = {
       'title': title ?? 'محادثة دعم فني جديدة',
-      'category': category ?? 'General',
+      'category': category ?? 'Technical',
       if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
       if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
     };
@@ -359,6 +359,7 @@ class AiRepository {
       final response = await _dioClient.dio.post(
         ApiConstants.aiMessageFeedback(messageId),
         data: {
+          'feedback': isHelpful ? 'Helpful' : 'Unhelpful',
           'isHelpful': isHelpful,
           if (comment != null && comment.isNotEmpty) 'comment': comment,
         },
@@ -368,6 +369,28 @@ class AiRepository {
       debugPrint('[AiRepository] submitFeedback error: $e');
       return true; // Optimistic update
     }
+  }
+
+  /// Delete conversation by ID (DELETE /api/ai/conversations/{conversationId})
+  Future<bool> deleteConversation(String conversationId) async {
+    try {
+      final response = await _dioClient.dio.delete(
+        '${ApiConstants.aiConversations}/$conversationId',
+      );
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        // Also remove from local cache
+        final cached = await _storage.getCachedAiConversations();
+        if (cached != null) {
+          final updated =
+              cached.where((c) => c['id'] != conversationId).toList();
+          await _storage.saveCachedAiConversations(updated);
+        }
+        return true;
+      }
+    } catch (e) {
+      debugPrint('[AiRepository] deleteConversation error: $e');
+    }
+    return false;
   }
 
   /// Section 6: Submit new problem & solution for technical office review
