@@ -143,6 +143,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
   }
 
   void _showEditProfileModal(BuildContext context, UserProfileModel profile, UserModel? user) {
+    final fullNameCtrl = TextEditingController(text: profile.fullName);
+    final jobTitleCtrl = TextEditingController(text: profile.jobTitle ?? '');
+    final emailCtrl = TextEditingController(text: profile.email);
     final phoneCtrl = TextEditingController(text: profile.phoneNumber ?? '');
     final bioCtrl = TextEditingController(text: profile.bio ?? '');
     final phone2Ctrl = TextEditingController(text: profile.phoneNumber2 ?? '');
@@ -188,7 +191,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'تعديل البيانات المسموح بها',
+                          'تعديل بيانات الملف الشخصي',
                           style: GoogleFonts.cairo(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -210,11 +213,11 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.shield_outlined, size: 18, color: AppColors.secondary),
+                          const Icon(Icons.info_outline, size: 18, color: AppColors.secondary),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'وفقاً للسياسة الأمنية للمنظومة: لا يمكن للمستخدم العادي تعديل الصلاحيات أو القسم أو كود الموظف أو تاريخ التعيين إلا عبر إدارة النظام.',
+                              'يمكنك تعديل بياناتك الشخصية والمهنية بالكامل، مع بقاء كود الموظف التعريفي ثابتاً لربط الحسابات وسجلات النظام.',
                               style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
                             ),
                           ),
@@ -222,6 +225,79 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                       ),
                     ),
                     const SizedBox(height: 16),
+
+                    // Employee Code (Read-Only / Fixed)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: AppColors.card.withValues(alpha: 0.4),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.badge_outlined, size: 20, color: AppColors.textMuted),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'كود الموظف التعريفي (ثابت - لا يمكن تعديله)',
+                                  style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+                                ),
+                                Text(
+                                  profile.employeeCode,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.lock_outline, size: 16, color: AppColors.textMuted),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Full Name (Editable)
+                    TextField(
+                      controller: fullNameCtrl,
+                      style: GoogleFonts.cairo(fontSize: 12),
+                      decoration: const InputDecoration(
+                        labelText: 'الاسم الكامل للمهندس',
+                        hintText: 'مثال: م. أحمد محمود',
+                        prefixIcon: Icon(Icons.person_outline, size: 18),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Job Title (Editable)
+                    TextField(
+                      controller: jobTitleCtrl,
+                      style: GoogleFonts.cairo(fontSize: 12),
+                      decoration: const InputDecoration(
+                        labelText: 'المسمى الوظيفي / التخصص',
+                        hintText: 'مثال: Senior Light Current Engineer',
+                        prefixIcon: Icon(Icons.work_outline, size: 18),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Email (Editable)
+                    TextField(
+                      controller: emailCtrl,
+                      keyboardType: TextInputType.emailAddress,
+                      style: GoogleFonts.cairo(fontSize: 12),
+                      decoration: const InputDecoration(
+                        labelText: 'البريد الإلكتروني',
+                        prefixIcon: Icon(Icons.email_outlined, size: 18),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
 
                     // Bio
                     Text('النبذة المهنية والتعريف الشخصي:', style: GoogleFonts.cairo(fontSize: 12)),
@@ -239,6 +315,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                     // Phone Numbers
                     TextField(
                       controller: phoneCtrl,
+                      keyboardType: TextInputType.phone,
                       style: GoogleFonts.cairo(fontSize: 12),
                       decoration: const InputDecoration(
                         labelText: 'رقم الهاتف الأساسي',
@@ -347,6 +424,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                         final cubit = context.read<ProfileCubit>();
 
                         await cubit.updateSelfProfile(
+                          fullName: fullNameCtrl.text.trim(),
+                          email: emailCtrl.text.trim(),
+                          jobTitle: jobTitleCtrl.text.trim(),
                           phoneNumber: phoneCtrl.text.trim(),
                           phoneNumber2: phone2Ctrl.text.trim(),
                           bio: bioCtrl.text.trim(),

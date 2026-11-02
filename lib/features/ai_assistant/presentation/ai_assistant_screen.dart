@@ -1071,70 +1071,78 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   Widget _buildMessageActions(AiMessageModel msg) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: const BoxDecoration(
         border: Border(top: BorderSide(color: AppColors.cardBorder)),
       ),
-      child: Row(
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
         children: [
-          IconButton(
-            icon: const Icon(Icons.copy_rounded, size: 16, color: AppColors.textMuted),
-            tooltip: 'نسخ الإجابة',
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: msg.content));
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('تم نسخ الرد الهندسي إلى الحافظة', style: GoogleFonts.cairo()),
-                  duration: const Duration(seconds: 1),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.copy_rounded, size: 15, color: AppColors.textMuted),
+                tooltip: 'نسخ الإجابة',
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: msg.content));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('تم نسخ الرد الهندسي إلى الحافظة', style: GoogleFonts.cairo()),
+                      duration: const Duration(seconds: 1),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: Icon(
+                  msg.feedback == 'helpful' ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined,
+                  size: 15,
+                  color: msg.feedback == 'helpful' ? AppColors.emerald : AppColors.textMuted,
                 ),
-              );
-            },
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                tooltip: 'نعم، مفيد',
+                onPressed: () {
+                  context.read<AiChatCubit>().submitFeedback(msg.id, true);
+                },
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: Icon(
+                  msg.feedback == 'not_helpful' ? Icons.thumb_down_alt_rounded : Icons.thumb_down_alt_outlined,
+                  size: 15,
+                  color: msg.feedback == 'not_helpful' ? AppColors.rose : AppColors.textMuted,
+                ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                tooltip: 'غير مفيد',
+                onPressed: () {
+                  context.read<AiChatCubit>().submitFeedback(msg.id, false);
+                },
+              ),
+            ],
           ),
-          const SizedBox(width: 14),
-          Text(
-            'هل كان الرد مفيداً؟',
-            style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 10),
-          ),
-          const SizedBox(width: 6),
-          IconButton(
-            icon: Icon(
-              msg.feedback == 'helpful' ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined,
-              size: 16,
-              color: msg.feedback == 'helpful' ? AppColors.emerald : AppColors.textMuted,
-            ),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            tooltip: 'نعم، مفيد',
-            onPressed: () {
-              context.read<AiChatCubit>().submitFeedback(msg.id, true);
-            },
-          ),
-          const SizedBox(width: 10),
-          IconButton(
-            icon: Icon(
-              msg.feedback == 'not_helpful' ? Icons.thumb_down_alt_rounded : Icons.thumb_down_alt_outlined,
-              size: 16,
-              color: msg.feedback == 'not_helpful' ? AppColors.rose : AppColors.textMuted,
-            ),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            tooltip: 'غير مفيد',
-            onPressed: () {
-              context.read<AiChatCubit>().submitFeedback(msg.id, false);
-            },
-          ),
-          const Spacer(),
-          if (msg.totalTokens > 0) ...[
-            Text(
-              '${msg.totalTokens} توكن • ',
-              style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 10),
-            ),
-          ],
-          Text(
-            DateFormat('hh:mm a').format(msg.createdAt),
-            style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 10),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (msg.totalTokens > 0) ...[
+                Text(
+                  '${msg.totalTokens} توكن • ',
+                  style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 10),
+                ),
+              ],
+              Text(
+                DateFormat('hh:mm a').format(msg.createdAt),
+                style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 10),
+              ),
+            ],
           ),
         ],
       ),

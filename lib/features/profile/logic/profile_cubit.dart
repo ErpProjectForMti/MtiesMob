@@ -82,6 +82,9 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   /// Section 2: Update Allowed Self-Service Profile Fields (PUT /api/profile)
   Future<bool> updateSelfProfile({
+    String? fullName,
+    String? email,
+    String? jobTitle,
     String? phoneNumber,
     String? bio,
     List<String>? skills,
@@ -96,6 +99,9 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(current.copyWith(isSaving: true, actionMessage: 'جاري حفظ التعديلات...'));
     final success = await _repository.updateProfile(
       userId: current.profile.userId,
+      fullName: fullName,
+      email: email,
+      jobTitle: jobTitle,
       phoneNumber: phoneNumber,
       bio: bio,
       skills: skills,
@@ -106,6 +112,9 @@ class ProfileCubit extends Cubit<ProfileState> {
     );
 
     final updated = current.profile.copyWith(
+      fullName: fullName ?? current.profile.fullName,
+      email: email ?? current.profile.email,
+      jobTitle: jobTitle ?? current.profile.jobTitle,
       phoneNumber: phoneNumber ?? current.profile.phoneNumber,
       bio: bio ?? current.profile.bio,
       skills: skills ?? current.profile.skills,

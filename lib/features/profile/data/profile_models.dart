@@ -328,10 +328,16 @@ class UserProfileModel {
   /// Section 8: Field Editing Permission Guards
   bool canEditField(String fieldName, UserModel? currentUser) {
     if (currentUser == null) return false;
+    // Employee code is strictly immutable / read-only across all roles
+    if (fieldName == 'employeeCode') return false;
     if (currentUser.isAdmin) return true;
 
-    // Normal users can only edit self-service profile attributes
+    // Normal users can edit self-service profile attributes including Name and Contact
     const allowedSelfServiceFields = {
+      'fullName',
+      'firstName',
+      'lastName',
+      'email',
       'bio',
       'skills',
       'phoneNumber2',
@@ -341,6 +347,7 @@ class UserProfileModel {
       'profilePictureUrl',
       'coverImageUrl',
       'specializations',
+      'jobTitle',
     };
 
     return allowedSelfServiceFields.contains(fieldName);
@@ -624,6 +631,11 @@ class UserProfileModel {
   }
 
   UserProfileModel copyWith({
+    String? fullName,
+    String? firstName,
+    String? lastName,
+    String? email,
+    String? jobTitle,
     String? bio,
     String? profilePictureUrl,
     String? coverImageUrl,
@@ -640,17 +652,17 @@ class UserProfileModel {
   }) {
     return UserProfileModel(
       userId: userId,
-      firstName: firstName,
-      lastName: lastName,
-      fullName: fullName,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      fullName: fullName ?? this.fullName,
       username: username,
-      email: email,
+      email: email ?? this.email,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       phoneNumber2: phoneNumber2 ?? this.phoneNumber2,
       address: address ?? this.address,
       nationalId: nationalId,
       birthDate: birthDate,
-      jobTitle: jobTitle,
+      jobTitle: jobTitle ?? this.jobTitle,
       departmentId: departmentId,
       department: department,
       departmentName: departmentName,

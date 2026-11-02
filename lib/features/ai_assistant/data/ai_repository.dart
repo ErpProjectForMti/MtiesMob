@@ -161,7 +161,10 @@ class AiRepository {
       'preferredModelId': preferredModelId ?? 'gpt-4o-mini',
       'useKnowledgeBase': useKnowledgeBase,
       'stream': stream,
-      if (attachmentIds != null && attachmentIds.isNotEmpty) 'attachmentIds': attachmentIds,
+      if (attachmentIds != null && attachmentIds.isNotEmpty) ...{
+        'mediaAttachmentIds': attachmentIds,
+        'attachmentIds': attachmentIds,
+      },
       if (category != null) 'category': category,
       if (projectId != null) 'projectId': projectId,
       if (siteId != null) 'siteId': siteId,
@@ -192,7 +195,7 @@ class AiRepository {
           hoursUntilReset: 24,
         );
       }
-      debugPrint('[AiRepository] Send message dio error: $dioErr');
+      debugPrint('[AiRepository] Send message dio error: $dioErr | data: ${dioErr.response?.data}');
     } catch (e) {
       if (e is AiQuotaExceededException) rethrow;
       debugPrint('[AiRepository] Send message error on remote server: $e');
