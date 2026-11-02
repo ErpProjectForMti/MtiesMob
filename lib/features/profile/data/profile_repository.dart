@@ -167,14 +167,18 @@ class ProfileRepository {
     }
 
     if (email != null && email.isNotEmpty) payload['email'] = email.trim();
-    if (jobTitle != null && jobTitle.isNotEmpty) payload['jobTitle'] = jobTitle.trim();
+    if (jobTitle != null && jobTitle.isNotEmpty) {
+      payload['jobTitle'] = jobTitle.trim();
+    }
     if (phoneNumber != null) payload['phoneNumber'] = phoneNumber;
     if (bio != null) payload['bio'] = bio;
     if (skills != null) payload['skills'] = skills;
     if (specializations != null) payload['specializations'] = specializations;
     if (phoneNumber2 != null) payload['phoneNumber2'] = phoneNumber2;
     if (address != null) payload['address'] = address;
-    if (emergencyContact != null) payload['emergencyContact'] = emergencyContact;
+    if (emergencyContact != null) {
+      payload['emergencyContact'] = emergencyContact;
+    }
 
     try {
       final response = await _dioClient.dio.put(
@@ -237,7 +241,9 @@ class ProfileRepository {
       }
       return false;
     } catch (e) {
-      debugPrint('[ProfileRepository] updateProfile PUT /api/profile error: $e');
+      debugPrint(
+        '[ProfileRepository] updateProfile PUT /api/profile error: $e',
+      );
 
       // Update local cache anyway so the user sees immediate feedback offline
       final cached = await _storage.getCachedProfile();
@@ -286,11 +292,11 @@ class ProfileRepository {
 
     // 1. Try dedicated avatar endpoint: POST /api/profile/avatar
     try {
-      final multipart = await MultipartFile.fromFile(file.path, filename: fileName);
-      final formData = FormData.fromMap({
-        'File': multipart,
-        'file': multipart,
-      });
+      final multipart = await MultipartFile.fromFile(
+        file.path,
+        filename: fileName,
+      );
+      final formData = FormData.fromMap({'File': multipart, 'file': multipart});
 
       final response = await _dioClient.dio.post(
         ApiConstants.profileAvatar,
@@ -420,11 +426,11 @@ class ProfileRepository {
 
     // 1. Try dedicated cover endpoint: POST /api/profile/cover
     try {
-      final multipart = await MultipartFile.fromFile(file.path, filename: fileName);
-      final formData = FormData.fromMap({
-        'File': multipart,
-        'file': multipart,
-      });
+      final multipart = await MultipartFile.fromFile(
+        file.path,
+        filename: fileName,
+      );
+      final formData = FormData.fromMap({'File': multipart, 'file': multipart});
 
       final response = await _dioClient.dio.post(
         ApiConstants.profileCover,

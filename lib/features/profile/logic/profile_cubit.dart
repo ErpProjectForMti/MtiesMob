@@ -33,29 +33,45 @@ class ProfileCubit extends Cubit<ProfileState> {
 
     final eventType = data['eventType']?.toString();
     if (eventType == 'ProfileImageChanged') {
-      final newUrl = data['profileImageUrl']?.toString() ?? data['profilePictureUrl']?.toString();
+      final newUrl =
+          data['profileImageUrl']?.toString() ??
+          data['profilePictureUrl']?.toString();
       final updated = current.profile.copyWith(
         profilePictureUrl: newUrl,
         lastCachedAt: DateTime.now(),
       );
-      emit(current.copyWith(profile: updated, actionMessage: 'تم تحديث الصورة الشخصية حياً ⚡'));
+      emit(
+        current.copyWith(
+          profile: updated,
+          actionMessage: 'تم تحديث الصورة الشخصية حياً ⚡',
+        ),
+      );
     } else if (eventType == 'CoverImageChanged') {
       final newUrl = data['coverImageUrl']?.toString();
       final updated = current.profile.copyWith(
         coverImageUrl: newUrl,
         lastCachedAt: DateTime.now(),
       );
-      emit(current.copyWith(profile: updated, actionMessage: 'تم تحديث صورة الغلاف حياً ⚡'));
-    } else if (data.containsKey('employeeCode') || data.containsKey('fullName') || data.containsKey('employmentDuration')) {
+      emit(
+        current.copyWith(
+          profile: updated,
+          actionMessage: 'تم تحديث صورة الغلاف حياً ⚡',
+        ),
+      );
+    } else if (data.containsKey('employeeCode') ||
+        data.containsKey('fullName') ||
+        data.containsKey('employmentDuration')) {
       // Received complete DetailedUserProfileDto object
       try {
         final profile = UserProfileModel.fromJson(data);
-        emit(ProfileLoaded(
-          profile: profile,
-          isOffline: false,
-          lastCachedAt: DateTime.now(),
-          actionMessage: 'تمت مزامنة الملف الوظيفي حياً ⚡',
-        ));
+        emit(
+          ProfileLoaded(
+            profile: profile,
+            isOffline: false,
+            lastCachedAt: DateTime.now(),
+            actionMessage: 'تمت مزامنة الملف الوظيفي حياً ⚡',
+          ),
+        );
       } catch (_) {
         loadProfile();
       }
@@ -69,14 +85,22 @@ class ProfileCubit extends Cubit<ProfileState> {
       if (state is! ProfileLoaded) {
         emit(ProfileLoading());
       }
-      final profile = await _repository.getMyProfile(fallbackUser: fallbackUser);
-      emit(ProfileLoaded(
-        profile: profile,
-        isOffline: profile.isOffline,
-        lastCachedAt: profile.lastCachedAt,
-      ));
+      final profile = await _repository.getMyProfile(
+        fallbackUser: fallbackUser,
+      );
+      emit(
+        ProfileLoaded(
+          profile: profile,
+          isOffline: profile.isOffline,
+          lastCachedAt: profile.lastCachedAt,
+        ),
+      );
     } catch (e) {
-      emit(ProfileError('تعذر تحميل بيانات الملف الشخصي: ${e.toString().replaceAll("Exception: ", "")}'));
+      emit(
+        ProfileError(
+          'تعذر تحميل بيانات الملف الشخصي: ${e.toString().replaceAll("Exception: ", "")}',
+        ),
+      );
     }
   }
 
@@ -96,7 +120,9 @@ class ProfileCubit extends Cubit<ProfileState> {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    emit(current.copyWith(isSaving: true, actionMessage: 'جاري حفظ التعديلات...'));
+    emit(
+      current.copyWith(isSaving: true, actionMessage: 'جاري حفظ التعديلات...'),
+    );
     final success = await _repository.updateProfile(
       userId: current.profile.userId,
       fullName: fullName,
@@ -126,19 +152,24 @@ class ProfileCubit extends Cubit<ProfileState> {
     );
 
     if (success) {
-      emit(ProfileLoaded(
-        profile: updated,
-        isSaving: false,
-        actionMessage: 'تم تحديث الملف الشخصي بنجاح ✅',
-      ));
+      emit(
+        ProfileLoaded(
+          profile: updated,
+          isSaving: false,
+          actionMessage: 'تم تحديث الملف الشخصي بنجاح ✅',
+        ),
+      );
       return true;
     } else {
       // Saved to local offline cache
-      emit(ProfileLoaded(
-        profile: updated.copyWith(isOffline: true),
-        isSaving: false,
-        actionMessage: 'تم حفظ التعديلات محلياً وسيتم مزامنتها فور توفر الاتصال 📡',
-      ));
+      emit(
+        ProfileLoaded(
+          profile: updated.copyWith(isOffline: true),
+          isSaving: false,
+          actionMessage:
+              'تم حفظ التعديلات محلياً وسيتم مزامنتها فور توفر الاتصال 📡',
+        ),
+      );
       return true;
     }
   }
@@ -174,7 +205,12 @@ class ProfileCubit extends Cubit<ProfileState> {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    emit(current.copyWith(isSaving: true, actionMessage: 'جاري رفع الصورة الشخصية إلى Backblaze B2...'));
+    emit(
+      current.copyWith(
+        isSaving: true,
+        actionMessage: 'جاري رفع الصورة الشخصية إلى Backblaze B2...',
+      ),
+    );
     final newUrl = await _repository.uploadProfilePhoto(
       file: imageFile,
       userId: current.profile.userId,
@@ -185,17 +221,21 @@ class ProfileCubit extends Cubit<ProfileState> {
         profilePictureUrl: newUrl,
         lastCachedAt: DateTime.now(),
       );
-      emit(ProfileLoaded(
-        profile: updated,
-        isSaving: false,
-        actionMessage: 'تم تحديث الصورة الشخصية بنجاح 📸',
-      ));
+      emit(
+        ProfileLoaded(
+          profile: updated,
+          isSaving: false,
+          actionMessage: 'تم تحديث الصورة الشخصية بنجاح 📸',
+        ),
+      );
       return true;
     } else {
-      emit(current.copyWith(
-        isSaving: false,
-        actionMessage: 'فشل رفع الصورة الشخصية ❌',
-      ));
+      emit(
+        current.copyWith(
+          isSaving: false,
+          actionMessage: 'فشل رفع الصورة الشخصية ❌',
+        ),
+      );
       return false;
     }
   }
@@ -205,25 +245,33 @@ class ProfileCubit extends Cubit<ProfileState> {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    emit(current.copyWith(isSaving: true, actionMessage: 'جاري حذف الصورة الشخصية...'));
-    final success = await _repository.deleteProfilePhoto(userId: current.profile.userId);
+    emit(
+      current.copyWith(
+        isSaving: true,
+        actionMessage: 'جاري حذف الصورة الشخصية...',
+      ),
+    );
+    final success = await _repository.deleteProfilePhoto(
+      userId: current.profile.userId,
+    );
 
     if (success) {
       final updated = current.profile.copyWith(
         profilePictureUrl: '',
         lastCachedAt: DateTime.now(),
       );
-      emit(ProfileLoaded(
-        profile: updated,
-        isSaving: false,
-        actionMessage: 'تم حذف الصورة الشخصية بنجاح 🗑️',
-      ));
+      emit(
+        ProfileLoaded(
+          profile: updated,
+          isSaving: false,
+          actionMessage: 'تم حذف الصورة الشخصية بنجاح 🗑️',
+        ),
+      );
       return true;
     } else {
-      emit(current.copyWith(
-        isSaving: false,
-        actionMessage: 'فشل حذف الصورة ❌',
-      ));
+      emit(
+        current.copyWith(isSaving: false, actionMessage: 'فشل حذف الصورة ❌'),
+      );
       return false;
     }
   }
@@ -233,7 +281,12 @@ class ProfileCubit extends Cubit<ProfileState> {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    emit(current.copyWith(isSaving: true, actionMessage: 'جاري رفع صورة الغلاف إلى Backblaze B2...'));
+    emit(
+      current.copyWith(
+        isSaving: true,
+        actionMessage: 'جاري رفع صورة الغلاف إلى Backblaze B2...',
+      ),
+    );
     final newUrl = await _repository.uploadCoverImage(
       file: imageFile,
       userId: current.profile.userId,
@@ -244,17 +297,21 @@ class ProfileCubit extends Cubit<ProfileState> {
         coverImageUrl: newUrl,
         lastCachedAt: DateTime.now(),
       );
-      emit(ProfileLoaded(
-        profile: updated,
-        isSaving: false,
-        actionMessage: 'تم تحديث صورة الغلاف بنجاح 🖼️',
-      ));
+      emit(
+        ProfileLoaded(
+          profile: updated,
+          isSaving: false,
+          actionMessage: 'تم تحديث صورة الغلاف بنجاح 🖼️',
+        ),
+      );
       return true;
     } else {
-      emit(current.copyWith(
-        isSaving: false,
-        actionMessage: 'فشل رفع صورة الغلاف ❌',
-      ));
+      emit(
+        current.copyWith(
+          isSaving: false,
+          actionMessage: 'فشل رفع صورة الغلاف ❌',
+        ),
+      );
       return false;
     }
   }
@@ -264,25 +321,36 @@ class ProfileCubit extends Cubit<ProfileState> {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    emit(current.copyWith(isSaving: true, actionMessage: 'جاري حذف صورة الغلاف...'));
-    final success = await _repository.deleteCoverImage(userId: current.profile.userId);
+    emit(
+      current.copyWith(
+        isSaving: true,
+        actionMessage: 'جاري حذف صورة الغلاف...',
+      ),
+    );
+    final success = await _repository.deleteCoverImage(
+      userId: current.profile.userId,
+    );
 
     if (success) {
       final updated = current.profile.copyWith(
         coverImageUrl: '',
         lastCachedAt: DateTime.now(),
       );
-      emit(ProfileLoaded(
-        profile: updated,
-        isSaving: false,
-        actionMessage: 'تم حذف صورة الغلاف بنجاح 🗑️',
-      ));
+      emit(
+        ProfileLoaded(
+          profile: updated,
+          isSaving: false,
+          actionMessage: 'تم حذف صورة الغلاف بنجاح 🗑️',
+        ),
+      );
       return true;
     } else {
-      emit(current.copyWith(
-        isSaving: false,
-        actionMessage: 'فشل حذف صورة الغلاف ❌',
-      ));
+      emit(
+        current.copyWith(
+          isSaving: false,
+          actionMessage: 'فشل حذف صورة الغلاف ❌',
+        ),
+      );
       return false;
     }
   }

@@ -86,7 +86,10 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('تعذر حفظ التحديث على السيرفر، يرجى المحاولة لاحقاً', style: GoogleFonts.cairo()),
+            content: Text(
+              'تعذر حفظ التحديث على السيرفر، يرجى المحاولة لاحقاً',
+              style: GoogleFonts.cairo(),
+            ),
             backgroundColor: AppColors.rose,
           ),
         );
@@ -117,7 +120,10 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
         context.read<ProjectsCubit>().loadProjectsAndSites(silent: true);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('تم تغيير حالة المشروع بنجاح ✅', style: GoogleFonts.cairo()),
+            content: Text(
+              'تم تغيير حالة المشروع بنجاح ✅',
+              style: GoogleFonts.cairo(),
+            ),
             backgroundColor: AppColors.emerald,
           ),
         );
@@ -153,10 +159,19 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
         actions: [
           IconButton(
             tooltip: 'تحديث بيانات المشروع',
-            icon: (_isLoadingDetails || _isUpdating)
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
-                : const Icon(Icons.refresh_rounded),
-            onPressed: (_isLoadingDetails || _isUpdating) ? null : _fetchLatestDetails,
+            icon:
+                (_isLoadingDetails || _isUpdating)
+                    ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.primary,
+                      ),
+                    )
+                    : const Icon(Icons.refresh_rounded),
+            onPressed:
+                (_isLoadingDetails || _isUpdating) ? null : _fetchLatestDetails,
           ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded),
@@ -167,28 +182,43 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                 _showStatusDialog();
               }
             },
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: 'progress',
-                child: Row(
-                  children: [
-                    const Icon(Icons.trending_up_rounded, size: 18, color: AppColors.primary),
-                    const SizedBox(width: 8),
-                    Text('تعديل نسبة الإنجاز', style: GoogleFonts.cairo(fontSize: 12)),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
-                value: 'status',
-                child: Row(
-                  children: [
-                    const Icon(Icons.flag_rounded, size: 18, color: AppColors.secondary),
-                    const SizedBox(width: 8),
-                    Text('تغيير حالة المشروع', style: GoogleFonts.cairo(fontSize: 12)),
-                  ],
-                ),
-              ),
-            ],
+            itemBuilder:
+                (_) => [
+                  PopupMenuItem(
+                    value: 'progress',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.trending_up_rounded,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'تعديل نسبة الإنجاز',
+                          style: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'status',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.flag_rounded,
+                          size: 18,
+                          color: AppColors.secondary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'تغيير حالة المشروع',
+                          style: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
           ),
         ],
       ),
@@ -211,19 +241,28 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
               const SizedBox(height: 16),
 
               // Quick Actions Hub (لوحة التحكم السريعة للمشروع)
-              _buildSectionTitle('لوحة التحكم والإجراءات السريعة للمشروع', Icons.dashboard_customize_rounded),
+              _buildSectionTitle(
+                'لوحة التحكم والإجراءات السريعة للمشروع',
+                Icons.dashboard_customize_rounded,
+              ),
               const SizedBox(height: 10),
               _buildQuickActionsGrid(),
               const SizedBox(height: 18),
 
               // Sub-sites List
-              _buildSectionTitle('المواقع الميدانية التابعة للمشروع (${_sites.length})', Icons.location_on_rounded),
+              _buildSectionTitle(
+                'المواقع الميدانية التابعة للمشروع (${_sites.length})',
+                Icons.location_on_rounded,
+              ),
               const SizedBox(height: 10),
               _buildSitesList(),
               const SizedBox(height: 18),
 
               // Project Contract & Meta Info
-              _buildSectionTitle('بيانات وتفاصيل العقد الهندسي', Icons.info_outline_rounded),
+              _buildSectionTitle(
+                'بيانات وتفاصيل العقد الهندسي',
+                Icons.info_outline_rounded,
+              ),
               const SizedBox(height: 10),
               _buildProjectDetailsMetaCard(),
             ],
@@ -240,7 +279,11 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
         const SizedBox(width: 8),
         Text(
           title,
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary),
+          style: GoogleFonts.cairo(
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+            color: AppColors.textPrimary,
+          ),
         ),
       ],
     );
@@ -258,18 +301,20 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
         children: [
           Stack(
             children: [
-              if (_project.coverImageUrl != null && _project.coverImageUrl!.isNotEmpty)
+              if (_project.coverImageUrl != null &&
+                  _project.coverImageUrl!.isNotEmpty)
                 Image.network(
                   _project.coverImageUrl!,
                   height: 140,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Image.asset(
-                    AppAssets.buildingExterior,
-                    height: 140,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
+                  errorBuilder:
+                      (_, __, ___) => Image.asset(
+                        AppAssets.buildingExterior,
+                        height: 140,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      ),
                 )
               else
                 Image.asset(
@@ -297,20 +342,36 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                 top: 12,
                 left: 12,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surface.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.6)),
+                    border: Border.all(
+                      color: statusColor.withValues(alpha: 0.6),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(width: 7, height: 7, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: statusColor,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         statusLabel,
-                        style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: statusColor),
+                        style: GoogleFonts.cairo(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: statusColor,
+                        ),
                       ),
                     ],
                   ),
@@ -321,15 +382,24 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                   top: 12,
                   right: 12,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.surface.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Text(
                       _project.code!,
-                      style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                      style: GoogleFonts.outfit(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
                 ),
@@ -342,26 +412,42 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
               children: [
                 Text(
                   _project.name,
-                  style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                  style: GoogleFonts.cairo(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-                if (_project.clientName != null && _project.clientName!.isNotEmpty) ...[
+                if (_project.clientName != null &&
+                    _project.clientName!.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.business_center_rounded, size: 13, color: AppColors.textMuted),
+                      const Icon(
+                        Icons.business_center_rounded,
+                        size: 13,
+                        color: AppColors.textMuted,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         'العميل: ${_project.clientName}',
-                        style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
+                        style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ],
                   ),
                 ],
-                if (_project.description != null && _project.description!.isNotEmpty) ...[
+                if (_project.description != null &&
+                    _project.description!.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
                     _project.description!,
-                    style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
+                    style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ],
@@ -388,11 +474,19 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             children: [
               Text(
                 'نسبة الإنجاز الميداني الإجمالية',
-                style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
               Text(
                 '${_project.progressPercentage.toStringAsFixed(0)}%',
-                style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary),
+                style: GoogleFonts.outfit(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
               ),
             ],
           ),
@@ -402,7 +496,9 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             child: LinearProgressIndicator(
               value: (_project.progressPercentage / 100).clamp(0.0, 1.0),
               backgroundColor: AppColors.inputBackground,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                AppColors.primary,
+              ),
               minHeight: 9,
             ),
           ),
@@ -414,12 +510,23 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
                   side: const BorderSide(color: AppColors.primary),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
                 onPressed: _showProgressDialog,
                 icon: const Icon(Icons.edit_road_rounded, size: 16),
-                label: Text('تحديث نسبة الإنجاز 📈', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold)),
+                label: Text(
+                  'تحديث نسبة الإنجاز 📈',
+                  style: GoogleFonts.cairo(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -446,7 +553,8 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => CreateReportScreen(initialProjectId: _project.id),
+                builder:
+                    (_) => CreateReportScreen(initialProjectId: _project.id),
               ),
             );
           },
@@ -518,13 +626,20 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             const SizedBox(height: 8),
             Text(
               title,
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textPrimary),
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+                color: AppColors.textPrimary,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             Text(
               subtitle,
-              style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+              style: GoogleFonts.cairo(
+                fontSize: 10,
+                color: AppColors.textMuted,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -546,11 +661,18 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
         child: Center(
           child: Column(
             children: [
-              const Icon(Icons.location_off_rounded, color: AppColors.textMuted, size: 32),
+              const Icon(
+                Icons.location_off_rounded,
+                color: AppColors.textMuted,
+                size: 32,
+              ),
               const SizedBox(height: 8),
               Text(
                 'لم يتم ربط مواقع تنفيذية بهذا المشروع بعد',
-                style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
+                style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ],
           ),
@@ -559,63 +681,81 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     }
 
     return Column(
-      children: _sites.map((site) {
-        return Card(
-          margin: const EdgeInsets.only(bottom: 8),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: AppColors.cardBorder),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: AppColors.teal.withValues(alpha: 0.15),
-                  child: const Icon(Icons.location_on_rounded, color: AppColors.teal, size: 18),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        site.name,
-                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+      children:
+          _sites.map((site) {
+            return Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: AppColors.teal.withValues(alpha: 0.15),
+                      child: const Icon(
+                        Icons.location_on_rounded,
+                        color: AppColors.teal,
+                        size: 18,
                       ),
-                      if (site.location != null)
-                        Text(
-                          site.location!,
-                          style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => CreateReportScreen(
-                          initialProjectId: _project.id,
-                          initialSiteId: site.id,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            site.name,
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (site.location != null)
+                            Text(
+                              site.location!,
+                              style: GoogleFonts.cairo(
+                                fontSize: 10,
+                                color: AppColors.textMuted,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                        ],
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder:
+                                (_) => CreateReportScreen(
+                                  initialProjectId: _project.id,
+                                  initialSiteId: site.id,
+                                ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.post_add_rounded, size: 16),
+                      label: Text(
+                        'تقرير',
+                        style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.post_add_rounded, size: 16),
-                  label: Text('تقرير', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold)),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        );
-      }).toList(),
+              ),
+            );
+          }).toList(),
     );
   }
 
@@ -631,11 +771,20 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
         children: [
           _buildMetaRow('كود المشروع:', _project.code ?? 'غير مسجل'),
           const Divider(height: 14, color: AppColors.cardBorder),
-          _buildMetaRow('العميل المستفيد:', _project.clientName ?? 'شركة العاصمة للاستثمار الطبي'),
+          _buildMetaRow(
+            'العميل المستفيد:',
+            _project.clientName ?? 'شركة العاصمة للاستثمار الطبي',
+          ),
           const Divider(height: 14, color: AppColors.cardBorder),
-          _buildMetaRow('تاريخ البدء:', _project.startDate?.split('T').first ?? 'محدد في العقد'),
+          _buildMetaRow(
+            'تاريخ البدء:',
+            _project.startDate?.split('T').first ?? 'محدد في العقد',
+          ),
           const Divider(height: 14, color: AppColors.cardBorder),
-          _buildMetaRow('تاريخ التسليم المتوقع:', _project.endDate?.split('T').first ?? 'مستمر حتى الإنجاز'),
+          _buildMetaRow(
+            'تاريخ التسليم المتوقع:',
+            _project.endDate?.split('T').first ?? 'مستمر حتى الإنجاز',
+          ),
         ],
       ),
     );
@@ -645,8 +794,18 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
-        Text(value, style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        Text(
+          label,
+          style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+        ),
+        Text(
+          value,
+          style: GoogleFonts.cairo(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
       ],
     );
   }
@@ -684,17 +843,26 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
               backgroundColor: AppColors.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               title: Text(
                 'تحديث نسبة الإنجاز الهندسي',
-                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
               ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     '${tempVal.toStringAsFixed(0)}%',
-                    style: GoogleFonts.outfit(fontSize: 32, fontWeight: FontWeight.bold, color: AppColors.primary),
+                    style: GoogleFonts.outfit(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
                   ),
                   Slider(
                     value: tempVal,
@@ -721,7 +889,10 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                     Navigator.pop(dialogCtx);
                     _updateProgress(tempVal);
                   },
-                  child: Text('حفظ ونشر التحديث', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'حفظ ونشر التحديث',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             );
@@ -740,35 +911,52 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
               backgroundColor: AppColors.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               title: Text(
                 'تغيير حالة المشروع',
-                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
               ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     RadioListTile<String>(
-                      title: Text('نشط ميدانياً (Active)', style: GoogleFonts.cairo(fontSize: 12)),
+                      title: Text(
+                        'نشط ميدانياً (Active)',
+                        style: GoogleFonts.cairo(fontSize: 12),
+                      ),
                       value: 'Active',
                       groupValue: selectedStatus,
                       activeColor: AppColors.emerald,
-                      onChanged: (v) => setDialogState(() => selectedStatus = v!),
+                      onChanged:
+                          (v) => setDialogState(() => selectedStatus = v!),
                     ),
                     RadioListTile<String>(
-                      title: Text('قيد التحضير (In Progress)', style: GoogleFonts.cairo(fontSize: 12)),
+                      title: Text(
+                        'قيد التحضير (In Progress)',
+                        style: GoogleFonts.cairo(fontSize: 12),
+                      ),
                       value: 'InProgress',
                       groupValue: selectedStatus,
                       activeColor: AppColors.primary,
-                      onChanged: (v) => setDialogState(() => selectedStatus = v!),
+                      onChanged:
+                          (v) => setDialogState(() => selectedStatus = v!),
                     ),
                     RadioListTile<String>(
-                      title: Text('مكتمل ومسلّم (Completed)', style: GoogleFonts.cairo(fontSize: 12)),
+                      title: Text(
+                        'مكتمل ومسلّم (Completed)',
+                        style: GoogleFonts.cairo(fontSize: 12),
+                      ),
                       value: 'Completed',
                       groupValue: selectedStatus,
                       activeColor: AppColors.secondary,
-                      onChanged: (v) => setDialogState(() => selectedStatus = v!),
+                      onChanged:
+                          (v) => setDialogState(() => selectedStatus = v!),
                     ),
                   ],
                 ),
@@ -787,7 +975,10 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                     Navigator.pop(dialogCtx);
                     _updateStatus(selectedStatus);
                   },
-                  child: Text('حفظ الحالة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                  child: Text(
+                    'حفظ الحالة',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             );

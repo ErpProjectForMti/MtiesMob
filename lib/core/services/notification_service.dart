@@ -17,7 +17,9 @@ import '../storage/storage_service.dart';
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('Handling background message: ${message.messageId}');
-  debugPrint('Background Notification: ${message.notification?.title} - ${message.notification?.body}');
+  debugPrint(
+    'Background Notification: ${message.notification?.title} - ${message.notification?.body}',
+  );
   debugPrint('Background Data: ${message.data}');
 }
 
@@ -48,8 +50,9 @@ class NotificationService {
 
   Future<void> initialize() async {
     // 1. Initialize Local Notifications
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
@@ -68,7 +71,8 @@ class NotificationService {
           debugPrint('Local Notification tapped: ${response.payload}');
           if (response.payload != null && response.payload!.isNotEmpty) {
             try {
-              final data = jsonDecode(response.payload!) as Map<String, dynamic>;
+              final data =
+                  jsonDecode(response.payload!) as Map<String, dynamic>;
               handleNotificationNavigation(data);
             } catch (_) {}
           }
@@ -86,9 +90,11 @@ class NotificationService {
         showBadge: true,
       );
 
-      final androidPlugin = _localNotifications
-          .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+      final androidPlugin =
+          _localNotifications
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >();
 
       await androidPlugin?.createNotificationChannel(androidChannel);
       await androidPlugin?.requestNotificationsPermission();
@@ -103,13 +109,15 @@ class NotificationService {
       await androidPlugin?.createNotificationChannel(legacyChannel);
 
       // Check if local notification launched the app
-      final details = await _localNotifications.getNotificationAppLaunchDetails();
+      final details =
+          await _localNotifications.getNotificationAppLaunchDetails();
       if (details != null &&
           details.didNotificationLaunchApp &&
           details.notificationResponse?.payload != null) {
         try {
-          final data = jsonDecode(details.notificationResponse!.payload!)
-              as Map<String, dynamic>;
+          final data =
+              jsonDecode(details.notificationResponse!.payload!)
+                  as Map<String, dynamic>;
           handleNotificationNavigation(data);
         } catch (_) {}
       }
@@ -126,7 +134,9 @@ class NotificationService {
       }
       _isFirebaseInitialized = true;
       if (!kIsWeb) {
-        FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+        FirebaseMessaging.onBackgroundMessage(
+          _firebaseMessagingBackgroundHandler,
+        );
       }
 
       final messaging = FirebaseMessaging.instance;
@@ -149,11 +159,17 @@ class NotificationService {
         // Listen for foreground FCM messages
         FirebaseMessaging.onMessage.listen((RemoteMessage message) {
           debugPrint('Foreground FCM message: ${message.notification?.title}');
-          final entityType = message.data['entityType']?.toString() ?? message.data['type']?.toString() ?? '';
+          final entityType =
+              message.data['entityType']?.toString() ??
+              message.data['type']?.toString() ??
+              '';
           SignalRService().notifyLocalRealtimeEvent(entityType, message.data);
           showNotification(
             id: message.hashCode,
-            title: message.notification?.title ?? message.data['title'] ?? 'إشعار MTI',
+            title:
+                message.notification?.title ??
+                message.data['title'] ??
+                'إشعار MTI',
             body: message.notification?.body ?? message.data['body'] ?? '',
             payload: jsonEncode(message.data),
           );
@@ -176,14 +192,17 @@ class NotificationService {
         // App launched from terminated state by tapping notification
         messaging.getInitialMessage().then((RemoteMessage? message) {
           if (message != null) {
-            debugPrint('App launched from terminated state via notification: ${message.data}');
+            debugPrint(
+              'App launched from terminated state via notification: ${message.data}',
+            );
             handleNotificationNavigation(message.data);
           }
         });
       }
     } catch (e) {
       debugPrint(
-          'Firebase initialization skipped or not configured for current platform: $e');
+        'Firebase initialization skipped or not configured for current platform: $e',
+      );
     }
   }
 
@@ -242,37 +261,43 @@ class NotificationService {
 
     final context = navigatorKey.currentContext;
     if (context == null) {
-      debugPrint('Navigator context is currently null. Caching notification data.');
+      debugPrint(
+        'Navigator context is currently null. Caching notification data.',
+      );
       _pendingNotificationData = data;
       _scheduleContextRetry();
       return;
     }
 
-    final conversationId = data['conversationId']?.toString() ??
+    final conversationId =
+        data['conversationId']?.toString() ??
         data['chatId']?.toString() ??
         data['id']?.toString();
 
     final type = data['type']?.toString().toLowerCase();
-    final isChat = (type == 'chatmessage' || type == 'chat' || type == 'message') ||
+    final isChat =
+        (type == 'chatmessage' || type == 'chat' || type == 'message') ||
         (conversationId != null &&
             conversationId.isNotEmpty &&
             type != 'task' &&
             type != 'report');
 
     if (isChat && conversationId != null && conversationId.isNotEmpty) {
-      final senderName = data['senderName']?.toString() ??
+      final senderName =
+          data['senderName']?.toString() ??
           data['title']?.toString() ??
           'محادثة هندسية';
 
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => ChatRoomScreen(
-            conversation: ConversationModel(
-              id: conversationId,
-              title: senderName,
-            ),
-          ),
+          builder:
+              (_) => ChatRoomScreen(
+                conversation: ConversationModel(
+                  id: conversationId,
+                  title: senderName,
+                ),
+              ),
         ),
       );
     } else {
@@ -281,34 +306,48 @@ class NotificationService {
       final rawType = (data['type']?.toString() ?? '').toLowerCase();
       final entityType = (data['entityType']?.toString() ?? '').toLowerCase();
 
-      if (deepLink.startsWith('/tickets') || rawType.contains('ticket') || entityType.contains('ticket')) {
+      if (deepLink.startsWith('/tickets') ||
+          rawType.contains('ticket') ||
+          entityType.contains('ticket')) {
         Navigator.popUntil(context, (route) => route.isFirst);
-        MainNavigationScreen.onSwitchTab?.call(7);
-      } else if (deepLink.startsWith('/daily-reports') || rawType.contains('report') || entityType.contains('dailyreport')) {
+        MainNavigationScreen.onSwitchTab?.call(16); // Tickets
+      } else if (deepLink.startsWith('/daily-reports') ||
+          rawType.contains('report') ||
+          entityType.contains('dailyreport')) {
         Navigator.popUntil(context, (route) => route.isFirst);
         if (rawType.contains('approval') || entityType.contains('approval')) {
-          MainNavigationScreen.onSwitchTab?.call(9); // Approvals Hub
+          MainNavigationScreen.onSwitchTab?.call(2); // Approvals Hub
         } else {
-          MainNavigationScreen.onSwitchTab?.call(3); // Daily Reports
+          MainNavigationScreen.onSwitchTab?.call(5); // Daily Reports
         }
-      } else if (deepLink.startsWith('/attendance') || rawType.contains('attend') || entityType.contains('attendance')) {
+      } else if (deepLink.startsWith('/attendance') ||
+          rawType.contains('attend') ||
+          entityType.contains('attendance')) {
         Navigator.popUntil(context, (route) => route.isFirst);
-        MainNavigationScreen.onSwitchTab?.call(8);
-      } else if (deepLink.startsWith('/tasks') || rawType.contains('task') || entityType.contains('task')) {
+        MainNavigationScreen.onSwitchTab?.call(17); // Attendance & Timesheets
+      } else if (deepLink.startsWith('/tasks') ||
+          rawType.contains('task') ||
+          entityType.contains('task')) {
         Navigator.popUntil(context, (route) => route.isFirst);
-        MainNavigationScreen.onSwitchTab?.call(2);
-      } else if (deepLink.startsWith('/projects') || rawType.contains('project') || entityType.contains('project')) {
+        MainNavigationScreen.onSwitchTab?.call(6); // Tasks
+      } else if (deepLink.startsWith('/projects') ||
+          rawType.contains('project') ||
+          entityType.contains('project')) {
         Navigator.popUntil(context, (route) => route.isFirst);
-        MainNavigationScreen.onSwitchTab?.call(1);
-      } else if (deepLink.startsWith('/documents') || rawType.contains('doc') || entityType.contains('doc') || rawType.contains('drawing')) {
+        MainNavigationScreen.onSwitchTab?.call(3); // Projects
+      } else if (deepLink.startsWith('/documents') ||
+          rawType.contains('doc') ||
+          entityType.contains('doc') ||
+          rawType.contains('drawing')) {
         Navigator.popUntil(context, (route) => route.isFirst);
-        MainNavigationScreen.onSwitchTab?.call(5);
-      } else if (rawType.contains('approval') || entityType.contains('approval')) {
+        MainNavigationScreen.onSwitchTab?.call(8); // Documents
+      } else if (rawType.contains('approval') ||
+          entityType.contains('approval')) {
         Navigator.popUntil(context, (route) => route.isFirst);
-        MainNavigationScreen.onSwitchTab?.call(9);
+        MainNavigationScreen.onSwitchTab?.call(2); // Approvals Hub
       } else if (rawType.contains('notif') || entityType.contains('notif')) {
         Navigator.popUntil(context, (route) => route.isFirst);
-        MainNavigationScreen.onSwitchTab?.call(6);
+        MainNavigationScreen.onSwitchTab?.call(12); // Notifications
       }
     }
   }
@@ -343,7 +382,13 @@ class NotificationService {
 
     try {
       if (!kIsWeb) {
-        await _localNotifications.show(id, title, body, details, payload: payload);
+        await _localNotifications.show(
+          id,
+          title,
+          body,
+          details,
+          payload: payload,
+        );
       }
     } catch (e) {
       debugPrint('Error showing local notification: $e');
@@ -362,7 +407,9 @@ class NotificationService {
       // Defer registration if user is not authenticated yet
       final accessToken = await StorageService().getAccessToken();
       if (accessToken == null || accessToken.isEmpty) {
-        debugPrint('Device token obtained, but user not logged in yet. Registration deferred until login.');
+        debugPrint(
+          'Device token obtained, but user not logged in yet. Registration deferred until login.',
+        );
         return;
       }
 
@@ -385,7 +432,9 @@ class NotificationService {
         },
       );
 
-      debugPrint('Device token registered with backend successfully: ${response.statusCode}');
+      debugPrint(
+        'Device token registered with backend successfully: ${response.statusCode}',
+      );
     } catch (e) {
       debugPrint('Failed to register device token with backend: $e');
     }
@@ -411,17 +460,14 @@ class NotificationService {
   /// Send immediate Test Push Notification from Backend: POST /api/notifications/test-push
   Future<bool> sendTestPush({
     String title = 'اختبار الإشعارات - MTI',
-    String body = 'تم توصيل إشعارات Firebase Cloud Messaging (FCM) بنجاح مع تطبيق المهندس! 🚀',
+    String body =
+        'تم توصيل إشعارات Firebase Cloud Messaging (FCM) بنجاح مع تطبيق المهندس! 🚀',
   }) async {
     try {
       final dio = DioClient().dio;
       final response = await dio.post(
         ApiConstants.notificationTestPush,
-        data: {
-          'deviceToken': _fcmToken,
-          'title': title,
-          'body': body,
-        },
+        data: {'deviceToken': _fcmToken, 'title': title, 'body': body},
       );
       return response.statusCode == 200;
     } catch (e) {

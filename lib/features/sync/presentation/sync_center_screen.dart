@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/network/signalr_service.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/offline_sync_models.dart';
 import '../data/offline_sync_service.dart';
@@ -61,8 +62,8 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
             res != null && res.success
                 ? 'تمت مزامنة ${res.syncedItemIds.length} عنصر بنجاح مع السيرفر 📡'
                 : (res?.errors.isNotEmpty ?? false)
-                    ? 'اكتملت المزامنة مع وجود بعض الملاحظات: ${res?.errors.first}'
-                    : 'فشلت المزامنة. يرجى التحقق من اتصال الإنترنت.',
+                ? 'اكتملت المزامنة مع وجود بعض الملاحظات: ${res?.errors.first}'
+                : 'فشلت المزامنة. يرجى التحقق من اتصال الإنترنت.',
             style: GoogleFonts.cairo(),
           ),
           backgroundColor:
@@ -96,7 +97,8 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
   @override
   Widget build(BuildContext context) {
     final isSignalROnline = SignalRService().isConnected;
-    final totalPending = _pendingAttendance.length +
+    final totalPending =
+        _pendingAttendance.length +
         _pendingReports.length +
         _pendingExpenses.length;
 
@@ -112,6 +114,7 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
             icon: const Icon(Icons.refresh_rounded),
             onPressed: _isSyncing ? null : _loadQueueData,
           ),
+          const HelpAppBarAction(topicId: 'sync_center_overview'),
         ],
       ),
       bottomNavigationBar: Container(
@@ -129,12 +132,17 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
                   side: const BorderSide(color: AppColors.cardBorder),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 icon: const Icon(Icons.sync_problem_rounded, size: 18),
-                label: Text('المصالحة الفورية',
-                    style: GoogleFonts.cairo(
-                        fontSize: 12, fontWeight: FontWeight.bold)),
+                label: Text(
+                  'المصالحة الفورية',
+                  style: GoogleFonts.cairo(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 onPressed: _isSyncing ? null : _triggerReconciliation,
               ),
             ),
@@ -147,25 +155,33 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
                   foregroundColor: Colors.black87,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-                icon: _isSyncing
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.black87),
-                      )
-                    : const Icon(Icons.cloud_upload_rounded, size: 18),
+                icon:
+                    _isSyncing
+                        ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.black87,
+                          ),
+                        )
+                        : const Icon(Icons.cloud_upload_rounded, size: 18),
                 label: Text(
                   _isSyncing
                       ? 'جاري المزامنة...'
                       : 'مزامنة الطابور الآن ($totalPending)',
                   style: GoogleFonts.cairo(
-                      fontSize: 13, fontWeight: FontWeight.bold),
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 onPressed:
-                    (_isSyncing || totalPending == 0) ? null : _triggerBatchSync,
+                    (_isSyncing || totalPending == 0)
+                        ? null
+                        : _triggerBatchSync,
               ),
             ),
           ],
@@ -209,9 +225,10 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
                           style: GoogleFonts.cairo(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
-                            color: isSignalROnline
-                                ? AppColors.emerald
-                                : AppColors.rose,
+                            color:
+                                isSignalROnline
+                                    ? AppColors.emerald
+                                    : AppColors.rose,
                           ),
                         ),
                         Text(
@@ -219,7 +236,9 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
                               ? 'يتم إرسال واستقبال كافة الأحداث فورياً والمزامنة التراكمية جاهزة.'
                               : 'العمليات الميدانية تحفظ محلياً في الطابور وسيتم رفعها تلقائياً فور عودة الإنترنت.',
                           style: GoogleFonts.cairo(
-                              fontSize: 10, color: AppColors.textSecondary),
+                            fontSize: 10,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -259,7 +278,9 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
                             'فشلت (Failed)',
                             '${_syncErrors.length}',
                             Icons.error_outline_rounded,
-                            _syncErrors.isNotEmpty ? AppColors.rose : Colors.grey,
+                            _syncErrors.isNotEmpty
+                                ? AppColors.rose
+                                : Colors.grey,
                           ),
                           const SizedBox(width: 8),
                           _buildMetricCard(
@@ -310,58 +331,86 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
 
             // Queue Breakdown: Daily Reports
             _buildSectionHeader(
-                'التقارير الميدانية المعلقة', _pendingReports.length, Icons.assignment_rounded),
+              'التقارير الميدانية المعلقة',
+              _pendingReports.length,
+              Icons.assignment_rounded,
+            ),
             const SizedBox(height: 8),
             if (_pendingReports.isEmpty)
               _buildEmptyQueueMessage('لا توجد تقارير يومية معلقة في الطابور')
             else
-              ..._pendingReports.map((r) => _buildQueueItemCard(
-                    title: 'تقرير: ${r.workType}',
-                    subtitle:
-                        'تاريخ: ${r.reportDate.split("T").first} • ${r.workingHours} ساعات • عمال: ${r.workersCount}',
-                    icon: Icons.assignment_outlined,
-                    badge: r.workStatus,
-                    color: AppColors.primary,
-                  )),
+              ..._pendingReports.map(
+                (r) => _buildQueueItemCard(
+                  title: 'تقرير: ${r.workType}',
+                  subtitle:
+                      'تاريخ: ${r.reportDate.split("T").first} • ${r.workingHours} ساعات • عمال: ${r.workersCount}',
+                  icon: Icons.assignment_outlined,
+                  badge: r.workStatus,
+                  color: AppColors.primary,
+                ),
+              ),
             const SizedBox(height: 20),
 
             // Queue Breakdown: Attendance
             _buildSectionHeader(
-                'سجلات الحضور المعلقة', _pendingAttendance.length, Icons.fingerprint_rounded),
+              'سجلات الحضور المعلقة',
+              _pendingAttendance.length,
+              Icons.fingerprint_rounded,
+            ),
             const SizedBox(height: 8),
             if (_pendingAttendance.isEmpty)
               _buildEmptyQueueMessage('لا توجد بصمات حضور أو انصراف معلقة')
             else
-              ..._pendingAttendance.map((a) => _buildQueueItemCard(
-                    title: a.punchType == 'CheckIn' ? 'تسجيل حضور ميداني' : 'تسجيل انصراف ميداني',
-                    subtitle: 'الوقت: ${a.punchTime.split(".").first} • ملاحظة: ${a.notes ?? "لا يوجد"}',
-                    icon: Icons.fingerprint_rounded,
-                    badge: a.punchType,
-                    color: a.punchType == 'CheckIn' ? AppColors.emerald : AppColors.rose,
-                  )),
+              ..._pendingAttendance.map(
+                (a) => _buildQueueItemCard(
+                  title:
+                      a.punchType == 'CheckIn'
+                          ? 'تسجيل حضور ميداني'
+                          : 'تسجيل انصراف ميداني',
+                  subtitle:
+                      'الوقت: ${a.punchTime.split(".").first} • ملاحظة: ${a.notes ?? "لا يوجد"}',
+                  icon: Icons.fingerprint_rounded,
+                  badge: a.punchType,
+                  color:
+                      a.punchType == 'CheckIn'
+                          ? AppColors.emerald
+                          : AppColors.rose,
+                ),
+              ),
             const SizedBox(height: 20),
 
             // Queue Breakdown: Expenses
             _buildSectionHeader(
-                'سندات المصروفات المعلقة', _pendingExpenses.length, Icons.receipt_long_rounded),
+              'سندات المصروفات المعلقة',
+              _pendingExpenses.length,
+              Icons.receipt_long_rounded,
+            ),
             const SizedBox(height: 8),
             if (_pendingExpenses.isEmpty)
               _buildEmptyQueueMessage('لا توجد سندات أو فواتير معلقة')
             else
-              ..._pendingExpenses.map((e) => _buildQueueItemCard(
-                    title: e.title,
-                    subtitle: 'القيمة: ${e.amount} ${e.currency} • التصنيف: ${e.category}',
-                    icon: Icons.receipt_rounded,
-                    badge: '${e.amount} ${e.currency}',
-                    color: AppColors.emerald,
-                  )),
+              ..._pendingExpenses.map(
+                (e) => _buildQueueItemCard(
+                  title: e.title,
+                  subtitle:
+                      'القيمة: ${e.amount} ${e.currency} • التصنيف: ${e.category}',
+                  icon: Icons.receipt_rounded,
+                  badge: '${e.amount} ${e.currency}',
+                  color: AppColors.emerald,
+                ),
+              ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildMetricCard(String label, String value, IconData icon, Color color) {
+  Widget _buildMetricCard(
+    String label,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
@@ -409,9 +458,10 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
           decoration: BoxDecoration(
-            color: count > 0
-                ? AppColors.secondary.withValues(alpha: 0.15)
-                : AppColors.cardBorder,
+            color:
+                count > 0
+                    ? AppColors.secondary.withValues(alpha: 0.15)
+                    : AppColors.cardBorder,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
@@ -481,11 +531,13 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
           child: Text(
             badge,
             style: GoogleFonts.cairo(
-                fontSize: 9, fontWeight: FontWeight.bold, color: color),
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
           ),
         ),
       ),
     );
   }
 }
-

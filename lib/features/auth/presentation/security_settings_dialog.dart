@@ -144,40 +144,41 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
   Future<void> _confirmRevokeDevice(RegisteredDeviceModel device) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.cardBorder),
-        ),
-        title: Text(
-          'إلغاء اعتماد الجهاز',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          device.isCurrentDevice
-              ? 'هل أنت متأكد من إلغاء اعتماد هذا الجهاز الحالي (${device.deviceName})؟ سيتم إلغاء تفعيل البصمة عليه.'
-              : 'هل أنت متأكد من إزالة اعتماد الجهاز (${device.deviceName})؟ لن يتمكن من تسجيل الدخول بالبصمة بعد الآن.',
-          style: GoogleFonts.cairo(fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text('إلغاء', style: GoogleFonts.cairo()),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.rose,
-              foregroundColor: Colors.white,
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: AppColors.cardBorder),
             ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              'نعم، إزالة الجهاز',
+            title: Text(
+              'إلغاء اعتماد الجهاز',
               style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
             ),
+            content: Text(
+              device.isCurrentDevice
+                  ? 'هل أنت متأكد من إلغاء اعتماد هذا الجهاز الحالي (${device.deviceName})؟ سيتم إلغاء تفعيل البصمة عليه.'
+                  : 'هل أنت متأكد من إزالة اعتماد الجهاز (${device.deviceName})؟ لن يتمكن من تسجيل الدخول بالبصمة بعد الآن.',
+              style: GoogleFonts.cairo(fontSize: 13),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text('إلغاء', style: GoogleFonts.cairo()),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.rose,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  'نعم، إزالة الجهاز',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
 
     if (confirmed == true) {
@@ -287,7 +288,10 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.textMuted,
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -313,7 +317,11 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                     children: [
                       Row(
                         children: [
-                          Icon(_biometricIcon, color: AppColors.primary, size: 24),
+                          Icon(
+                            _biometricIcon,
+                            color: AppColors.primary,
+                            size: 24,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -334,9 +342,10 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                           else
                             Switch(
                               value: _isBiometricEnabled,
-                              onChanged: _isHardwareSupported
-                                  ? (val) => _handleToggleBiometric(val)
-                                  : null,
+                              onChanged:
+                                  _isHardwareSupported
+                                      ? (val) => _handleToggleBiometric(val)
+                                      : null,
                               activeColor: AppColors.primary,
                             ),
                         ],
@@ -370,7 +379,11 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.refresh_rounded, size: 20, color: AppColors.primary),
+                      icon: const Icon(
+                        Icons.refresh_rounded,
+                        size: 20,
+                        color: AppColors.primary,
+                      ),
                       onPressed: _isLoadingDevices ? null : _fetchDevices,
                     ),
                   ],
@@ -381,7 +394,9 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.all(24.0),
-                      child: CircularProgressIndicator(color: AppColors.primary),
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                      ),
                     ),
                   )
                 else if (_devices.isEmpty)
@@ -394,8 +409,11 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                     ),
                     child: Column(
                       children: [
-                        const Icon(Icons.devices_other_rounded,
-                            size: 40, color: AppColors.textMuted),
+                        const Icon(
+                          Icons.devices_other_rounded,
+                          size: 40,
+                          color: AppColors.textMuted,
+                        ),
                         const SizedBox(height: 10),
                         Text(
                           'لا توجد أجهزة معتمدة مسجلة حالياً',
@@ -427,11 +445,15 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
 
   Widget _buildDeviceCard(RegisteredDeviceModel device) {
     final isIos = device.platform.toLowerCase().contains('ios');
-    final formattedDate = device.lastActiveAt != null
-        ? DateFormat('yyyy/MM/dd - hh:mm a', 'ar').format(device.lastActiveAt!)
-        : (device.createdAt != null
-            ? DateFormat('yyyy/MM/dd', 'ar').format(device.createdAt!)
-            : 'غير متوفر');
+    final formattedDate =
+        device.lastActiveAt != null
+            ? DateFormat(
+              'yyyy/MM/dd - hh:mm a',
+              'ar',
+            ).format(device.lastActiveAt!)
+            : (device.createdAt != null
+                ? DateFormat('yyyy/MM/dd', 'ar').format(device.createdAt!)
+                : 'غير متوفر');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -440,9 +462,10 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
         color: AppColors.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: device.isCurrentDevice
-              ? AppColors.primary.withValues(alpha: 0.5)
-              : AppColors.cardBorder,
+          color:
+              device.isCurrentDevice
+                  ? AppColors.primary.withValues(alpha: 0.5)
+                  : AppColors.cardBorder,
         ),
       ),
       child: Row(
@@ -451,14 +474,18 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: device.isCurrentDevice
-                  ? AppColors.primary.withValues(alpha: 0.15)
-                  : AppColors.surface,
+              color:
+                  device.isCurrentDevice
+                      ? AppColors.primary.withValues(alpha: 0.15)
+                      : AppColors.surface,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               isIos ? Icons.phone_iphone_rounded : Icons.phone_android_rounded,
-              color: device.isCurrentDevice ? AppColors.primary : AppColors.textSecondary,
+              color:
+                  device.isCurrentDevice
+                      ? AppColors.primary
+                      : AppColors.textSecondary,
               size: 24,
             ),
           ),
@@ -483,7 +510,10 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                     ),
                     if (device.isCurrentDevice)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.primary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
@@ -523,7 +553,11 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
           if (device.deviceId.isNotEmpty)
             IconButton(
               tooltip: 'إلغاء هذا الجهاز',
-              icon: const Icon(Icons.delete_outline_rounded, color: AppColors.rose, size: 20),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: AppColors.rose,
+                size: 20,
+              ),
               onPressed: () => _confirmRevokeDevice(device),
             ),
         ],
@@ -568,123 +602,123 @@ Future<void> showBiometricEnrollmentPromptIfNeeded(
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: AppColors.primary, size: 44),
               ),
-              child: Icon(icon, color: AppColors.primary, size: 44),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              'تفعيل تسجيل الدخول بـ $label؟',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.cairo(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+              const SizedBox(height: 18),
+              Text(
+                'تفعيل تسجيل الدخول بـ $label؟',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.cairo(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'هل ترغب في استخدام $label لتسجيل الدخول السريع والآمن إلى منظومة MTI في المرات القادمة بدلاً من كتابة كلمة المرور؟',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.cairo(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-                height: 1.5,
+              const SizedBox(height: 10),
+              Text(
+                'هل ترغب في استخدام $label لتسجيل الدخول السريع والآمن إلى منظومة MTI في المرات القادمة بدلاً من كتابة كلمة المرور؟',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.cairo(
+                  fontSize: 13,
+                  color: AppColors.textSecondary,
+                  height: 1.5,
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppColors.cardBorder),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.cardBorder),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onPressed: () async {
-                      await storage.setDismissedBiometricPrompt(true);
-                      if (ctx.mounted) Navigator.pop(ctx);
-                    },
-                    child: Text(
-                      'ليس الآن',
-                      style: GoogleFonts.cairo(
-                        fontSize: 13,
-                        color: AppColors.textMuted,
+                      onPressed: () async {
+                        await storage.setDismissedBiometricPrompt(true);
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      },
+                      child: Text(
+                        'ليس الآن',
+                        style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          color: AppColors.textMuted,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.black87,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.black87,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onPressed: () async {
-                      Navigator.pop(ctx);
-                      final token = await storage.getAccessToken();
-                      if (token != null) {
-                        try {
-                          final ok = await service.registerBiometric(
-                            jwtToken: token,
-                            userId: user.id,
-                            userName: user.fullName,
-                          );
-                          if (ok && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'تم تفعيل $label بنجاح لهذا الجهاز!',
-                                  style: GoogleFonts.cairo(),
-                                ),
-                                backgroundColor: AppColors.emerald,
-                                behavior: SnackBarBehavior.floating,
-                              ),
+                      onPressed: () async {
+                        Navigator.pop(ctx);
+                        final token = await storage.getAccessToken();
+                        if (token != null) {
+                          try {
+                            final ok = await service.registerBiometric(
+                              jwtToken: token,
+                              userId: user.id,
+                              userName: user.fullName,
                             );
-                          }
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  e.toString().replaceAll('Exception: ', ''),
-                                  style: GoogleFonts.cairo(),
+                            if (ok && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'تم تفعيل $label بنجاح لهذا الجهاز!',
+                                    style: GoogleFonts.cairo(),
+                                  ),
+                                  backgroundColor: AppColors.emerald,
+                                  behavior: SnackBarBehavior.floating,
                                 ),
-                                backgroundColor: AppColors.rose,
-                                behavior: SnackBarBehavior.floating,
-                              ),
-                            );
+                              );
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    e.toString().replaceAll('Exception: ', ''),
+                                    style: GoogleFonts.cairo(),
+                                  ),
+                                  backgroundColor: AppColors.rose,
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }
                           }
                         }
-                      }
-                    },
-                    child: Text(
-                      'تفعيل',
-                      style: GoogleFonts.cairo(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
+                      },
+                      child: Text(
+                        'تفعيل',
+                        style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
-      ),
       );
     },
   );

@@ -46,7 +46,8 @@ class ProjectsCubit extends Cubit<ProjectsState> {
     return super.close();
   }
 
-  Future<void> loadProjects({bool silent = false}) => loadProjectsAndSites(silent: silent);
+  Future<void> loadProjects({bool silent = false}) =>
+      loadProjectsAndSites(silent: silent);
 
   Future<void> loadProjectsAndSites({bool silent = false}) async {
     if (!silent || state is! ProjectsLoaded) {

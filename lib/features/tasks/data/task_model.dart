@@ -50,8 +50,12 @@ class TaskModel {
       projectName: json['projectName']?.toString(),
       siteId: json['siteId']?.toString(),
       siteName: json['siteName']?.toString(),
-      assignedToUserId: json['assignedToUserId']?.toString() ?? json['assignedTo']?.toString(),
-      assignedToName: json['assignedToName']?.toString() ?? json['assigneeName']?.toString(),
+      assignedToUserId:
+          json['assignedToUserId']?.toString() ??
+          json['assignedTo']?.toString(),
+      assignedToName:
+          json['assignedToName']?.toString() ??
+          json['assigneeName']?.toString(),
     );
   }
 }

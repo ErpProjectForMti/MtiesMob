@@ -46,7 +46,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.inputBackground,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.cardBorder),
@@ -63,10 +66,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.rose),
         ),
-        hintStyle: GoogleFonts.cairo(
-          color: AppColors.textMuted,
-          fontSize: 14,
-        ),
+        hintStyle: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 14),
         labelStyle: GoogleFonts.cairo(
           color: AppColors.textSecondary,
           fontSize: 14,

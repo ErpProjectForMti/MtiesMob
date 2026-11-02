@@ -17,28 +17,53 @@ class CustomerDashboardModel {
 
   factory CustomerDashboardModel.fromJson(Map<String, dynamic> json) {
     return CustomerDashboardModel(
-      myProjects: (json['myProjects'] as List?)
-              ?.map((e) => CustomerProjectModel.fromJson(e as Map<String, dynamic>))
+      myProjects:
+          (json['myProjects'] as List?)
+              ?.map(
+                (e) => CustomerProjectModel.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           [],
-      mySites: (json['mySites'] as List?)
-              ?.map((e) => CustomerSiteModel.fromJson(e as Map<String, dynamic>))
+      mySites:
+          (json['mySites'] as List?)
+              ?.map(
+                (e) => CustomerSiteModel.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           [],
-      projectStatus: (json['projectStatus'] as List?)
-              ?.map((e) => ProjectStatusSummaryModel.fromJson(e as Map<String, dynamic>))
+      projectStatus:
+          (json['projectStatus'] as List?)
+              ?.map(
+                (e) => ProjectStatusSummaryModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
               .toList() ??
           [],
-      recentDocuments: (json['recentDocuments'] as List?)
-              ?.map((e) => CustomerDocumentModel.fromJson(e as Map<String, dynamic>))
+      recentDocuments:
+          (json['recentDocuments'] as List?)
+              ?.map(
+                (e) =>
+                    CustomerDocumentModel.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           [],
-      openTickets: (json['openTickets'] as List?)
-              ?.map((e) => CustomerTicketSummaryModel.fromJson(e as Map<String, dynamic>))
+      openTickets:
+          (json['openTickets'] as List?)
+              ?.map(
+                (e) => CustomerTicketSummaryModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
               .toList() ??
           [],
-      closedTickets: (json['closedTickets'] as List?)
-              ?.map((e) => CustomerTicketSummaryModel.fromJson(e as Map<String, dynamic>))
+      closedTickets:
+          (json['closedTickets'] as List?)
+              ?.map(
+                (e) => CustomerTicketSummaryModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
               .toList() ??
           [],
     );
@@ -75,7 +100,10 @@ class CustomerProjectModel {
       status: json['status']?.toString() ?? 'Active',
       sitesCount: (json['sitesCount'] as num?)?.toInt() ?? 0,
       openTicketsCount: (json['openTicketsCount'] as num?)?.toInt() ?? 0,
-      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
+      createdAt:
+          json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt'].toString())
+              : null,
     );
   }
 }
@@ -162,7 +190,10 @@ class CustomerDocumentModel {
       documentType: json['documentType']?.toString(),
       fileName: json['fileName']?.toString(),
       downloadUrl: json['downloadUrl']?.toString(),
-      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
+      createdAt:
+          json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt'].toString())
+              : null,
     );
   }
 }
@@ -194,8 +225,12 @@ class CustomerTicketSummaryModel {
 
   String get statusText {
     if (status == 0 || status == 'Open' || status == '0') return 'مفتوحة';
-    if (status == 1 || status == 'InProgress' || status == '1') return 'قيد المعالجة';
-    if (status == 2 || status == 'WaitingForCustomer' || status == '2') return 'بانتظار العميل';
+    if (status == 1 || status == 'InProgress' || status == '1') {
+      return 'قيد المعالجة';
+    }
+    if (status == 2 || status == 'WaitingForCustomer' || status == '2') {
+      return 'بانتظار العميل';
+    }
     if (status == 3 || status == 'Resolved' || status == '3') return 'تم الحل';
     if (status == 4 || status == 'Closed' || status == '4') return 'مغلقة';
     return status?.toString() ?? 'مفتوحة';
@@ -203,9 +238,13 @@ class CustomerTicketSummaryModel {
 
   String get priorityText {
     if (priority == 0 || priority == 'Low' || priority == '0') return 'منخفض';
-    if (priority == 1 || priority == 'Medium' || priority == '1') return 'متوسط';
+    if (priority == 1 || priority == 'Medium' || priority == '1') {
+      return 'متوسط';
+    }
     if (priority == 2 || priority == 'High' || priority == '2') return 'مرتفع';
-    if (priority == 3 || priority == 'Urgent' || priority == '3') return 'عاجل طارئ';
+    if (priority == 3 || priority == 'Urgent' || priority == '3') {
+      return 'عاجل طارئ';
+    }
     return priority?.toString() ?? 'متوسط';
   }
 
@@ -219,9 +258,14 @@ class CustomerTicketSummaryModel {
       status: json['status'],
       projectName: json['projectName']?.toString(),
       siteName: json['siteName']?.toString(),
-      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
-      updatedAt: json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'].toString()) : null,
+      createdAt:
+          json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt'].toString())
+              : null,
+      updatedAt:
+          json['updatedAt'] != null
+              ? DateTime.tryParse(json['updatedAt'].toString())
+              : null,
     );
   }
 }
-

@@ -98,10 +98,9 @@ class DateHelper {
       'سبتمبر',
       'أكتوبر',
       'نوفمبر',
-      'ديسمبر'
+      'ديسمبر',
     ];
     final monthName = months[dt.month - 1];
     return '${dt.day} $monthName ${dt.year}';
   }
 }
-

@@ -19,7 +19,8 @@ class SearchRepository {
         '/api/search',
         queryParameters: {
           'q': query.trim(),
-          if (entityType != null && entityType != 'All') 'entityType': entityType,
+          if (entityType != null && entityType != 'All')
+            'entityType': entityType,
           if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
           if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
         },
@@ -27,9 +28,12 @@ class SearchRepository {
 
       if (res.statusCode == 200 && res.data != null) {
         final d = res.data;
-        final map = d is Map<String, dynamic>
-            ? (d['data'] is Map<String, dynamic> ? d['data'] as Map<String, dynamic> : d)
-            : null;
+        final map =
+            d is Map<String, dynamic>
+                ? (d['data'] is Map<String, dynamic>
+                    ? d['data'] as Map<String, dynamic>
+                    : d)
+                : null;
         if (map != null) {
           return GlobalSearchResultModel.fromJson(map);
         }
@@ -39,4 +43,3 @@ class SearchRepository {
     return GlobalSearchResultModel(query: query);
   }
 }
-

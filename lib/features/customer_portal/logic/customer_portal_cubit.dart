@@ -85,13 +85,20 @@ class CustomerPortalCubit extends Cubit<CustomerPortalState> {
       final documents = await _repository.getPublishedDocuments();
       final tickets = await _repository.getTickets();
 
-      emit(CustomerPortalLoaded(
-        dashboard: dashboard,
-        projects: projects.isNotEmpty ? projects : (dashboard?.myProjects ?? []),
-        sites: sites.isNotEmpty ? sites : (dashboard?.mySites ?? []),
-        documents: documents.isNotEmpty ? documents : (dashboard?.recentDocuments ?? []),
-        tickets: tickets.isNotEmpty ? tickets : (dashboard?.openTickets ?? []),
-      ));
+      emit(
+        CustomerPortalLoaded(
+          dashboard: dashboard,
+          projects:
+              projects.isNotEmpty ? projects : (dashboard?.myProjects ?? []),
+          sites: sites.isNotEmpty ? sites : (dashboard?.mySites ?? []),
+          documents:
+              documents.isNotEmpty
+                  ? documents
+                  : (dashboard?.recentDocuments ?? []),
+          tickets:
+              tickets.isNotEmpty ? tickets : (dashboard?.openTickets ?? []),
+        ),
+      );
     } catch (e) {
       if (state is! CustomerPortalLoaded) {
         emit(CustomerPortalError(e.toString()));
@@ -124,4 +131,3 @@ class CustomerPortalCubit extends Cubit<CustomerPortalState> {
     return false;
   }
 }
-

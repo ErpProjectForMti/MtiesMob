@@ -44,7 +44,13 @@ class ProfileLoaded extends ProfileState {
   }
 
   @override
-  List<Object?> get props => [profile, isOffline, lastCachedAt, isSaving, actionMessage];
+  List<Object?> get props => [
+    profile,
+    isOffline,
+    lastCachedAt,
+    isSaving,
+    actionMessage,
+  ];
 }
 
 class ProfileError extends ProfileState {
@@ -54,4 +60,3 @@ class ProfileError extends ProfileState {
   @override
   List<Object?> get props => [message];
 }
-

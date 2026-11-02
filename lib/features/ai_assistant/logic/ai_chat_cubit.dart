@@ -46,46 +46,59 @@ class AiChatCubit extends Cubit<AiChatState> {
     }
 
     final isFinal = data['isFinalChunk'] == true || type == 'ai_completed';
-    final chunk = data['chunkContent']?.toString() ?? data['chunk']?.toString() ?? '';
+    final chunk =
+        data['chunkContent']?.toString() ?? data['chunk']?.toString() ?? '';
 
     if (chunk.isNotEmpty) {
       final updatedList = List<AiMessageModel>.from(current.messages);
-      if (updatedList.isNotEmpty && (updatedList.last.isStreaming || updatedList.last.role == 'assistant')) {
+      if (updatedList.isNotEmpty &&
+          (updatedList.last.isStreaming ||
+              updatedList.last.role == 'assistant')) {
         final lastMsg = updatedList.last;
         updatedList[updatedList.length - 1] = lastMsg.copyWith(
           content: '${lastMsg.content}$chunk',
           isStreaming: !isFinal,
         );
       } else {
-        updatedList.add(AiMessageModel(
-          id: data['messageId']?.toString() ?? 'msg-${DateTime.now().millisecondsSinceEpoch}',
-          conversationId: current.activeConversation?.id ?? '',
-          role: 'assistant',
-          content: chunk,
-          createdAt: DateTime.now(),
-          isStreaming: !isFinal,
-        ));
+        updatedList.add(
+          AiMessageModel(
+            id:
+                data['messageId']?.toString() ??
+                'msg-${DateTime.now().millisecondsSinceEpoch}',
+            conversationId: current.activeConversation?.id ?? '',
+            role: 'assistant',
+            content: chunk,
+            createdAt: DateTime.now(),
+            isStreaming: !isFinal,
+          ),
+        );
       }
-      emit(current.copyWith(
-        messages: updatedList,
-        isGenerating: !isFinal,
-      ));
-    } else if (isFinal || data.containsKey('message') || data.containsKey('citations')) {
+      emit(current.copyWith(messages: updatedList, isGenerating: !isFinal));
+    } else if (isFinal ||
+        data.containsKey('message') ||
+        data.containsKey('citations')) {
       final updatedList = List<AiMessageModel>.from(current.messages);
-      if (updatedList.isNotEmpty && (updatedList.last.isStreaming || updatedList.last.role == 'assistant')) {
+      if (updatedList.isNotEmpty &&
+          (updatedList.last.isStreaming ||
+              updatedList.last.role == 'assistant')) {
         final lastMsg = updatedList.last;
         List<AiCitation>? citations;
         if (data['citations'] is List) {
-          citations = (data['citations'] as List)
-              .map((c) => AiCitation.fromJson(c as Map<String, dynamic>))
-              .toList();
+          citations =
+              (data['citations'] as List)
+                  .map((c) => AiCitation.fromJson(c as Map<String, dynamic>))
+                  .toList();
         }
         updatedList[updatedList.length - 1] = lastMsg.copyWith(
           isStreaming: false,
-          isHumanVerified: data['isHumanVerified'] as bool? ?? lastMsg.isHumanVerified,
-          isKnowledgeGrounded: data['isKnowledgeGrounded'] as bool? ?? lastMsg.isKnowledgeGrounded,
+          isHumanVerified:
+              data['isHumanVerified'] as bool? ?? lastMsg.isHumanVerified,
+          isKnowledgeGrounded:
+              data['isKnowledgeGrounded'] as bool? ??
+              lastMsg.isKnowledgeGrounded,
           citations: citations ?? lastMsg.citations,
-          totalTokens: (data['totalTokens'] as num?)?.toInt() ?? lastMsg.totalTokens,
+          totalTokens:
+              (data['totalTokens'] as num?)?.toInt() ?? lastMsg.totalTokens,
         );
         emit(current.copyWith(messages: updatedList, isGenerating: false));
       }
@@ -96,18 +109,29 @@ class AiChatCubit extends Cubit<AiChatState> {
     final current = state;
     if (current is! AiChatLoaded) return;
 
-    final isExhausted = data['isExhausted'] == true || data['code'] == 'AI_DAILY_QUOTA_EXCEEDED';
-    final warning = data['warningMessage']?.toString() ?? data['messageAr']?.toString();
-    final hoursReset = (data['hoursUntilReset'] as num?)?.toDouble() ?? current.quota?.dailyResetHoursRemaining;
+    final isExhausted =
+        data['isExhausted'] == true ||
+        data['code'] == 'AI_DAILY_QUOTA_EXCEEDED';
+    final warning =
+        data['warningMessage']?.toString() ?? data['messageAr']?.toString();
+    final hoursReset =
+        (data['hoursUntilReset'] as num?)?.toDouble() ??
+        current.quota?.dailyResetHoursRemaining;
 
     if (current.quota != null) {
       final updatedQuota = current.quota!.copyWith(
         isQuotaExhausted: isExhausted,
         warningMessage: warning ?? current.quota!.warningMessage,
-        dailyTokensRemaining: isExhausted ? 0 : current.quota!.dailyTokensRemaining,
+        dailyTokensRemaining:
+            isExhausted ? 0 : current.quota!.dailyTokensRemaining,
         dailyResetHoursRemaining: hoursReset,
       );
-      emit(current.copyWith(quota: updatedQuota, errorMessage: isExhausted ? warning : null));
+      emit(
+        current.copyWith(
+          quota: updatedQuota,
+          errorMessage: isExhausted ? warning : null,
+        ),
+      );
     }
   }
 
@@ -133,36 +157,38 @@ class AiChatCubit extends Cubit<AiChatState> {
         );
       }
 
-      emit(AiChatLoaded(
-        capabilities: caps,
-        conversations: convos.isNotEmpty ? convos : [activeConvo],
-        activeConversation: activeConvo,
-        messages: messages,
-        quota: quota,
-      ));
+      emit(
+        AiChatLoaded(
+          capabilities: caps,
+          conversations: convos.isNotEmpty ? convos : [activeConvo],
+          activeConversation: activeConvo,
+          messages: messages,
+          quota: quota,
+        ),
+      );
     } catch (e) {
       emit(AiChatError('تعذر تهيئة المساعد الذكي: $e'));
     }
   }
 
-  Future<void> switchConversation(AiConversationModel convo) => selectConversation(convo);
+  Future<void> switchConversation(AiConversationModel convo) =>
+      selectConversation(convo);
 
   Future<void> selectConversation(AiConversationModel convo) async {
     final current = state;
     if (current is! AiChatLoaded) return;
 
-    emit(current.copyWith(
-      activeConversation: convo,
-      messages: [],
-      pendingAttachments: [],
-      isGenerating: false,
-    ));
+    emit(
+      current.copyWith(
+        activeConversation: convo,
+        messages: [],
+        pendingAttachments: [],
+        isGenerating: false,
+      ),
+    );
 
     final msgs = await _repository.getConversationMessages(convo.id);
-    emit(current.copyWith(
-      activeConversation: convo,
-      messages: msgs,
-    ));
+    emit(current.copyWith(activeConversation: convo, messages: msgs));
   }
 
   Future<void> startNewConversation({String? title, String? category}) async {
@@ -175,30 +201,42 @@ class AiChatCubit extends Cubit<AiChatState> {
     );
 
     final updatedConvos = [newConvo, ...current.conversations];
-    emit(current.copyWith(
-      conversations: updatedConvos,
-      activeConversation: newConvo,
-      messages: [],
-      pendingAttachments: [],
-      selectedCategory: category ?? current.selectedCategory,
-    ));
+    emit(
+      current.copyWith(
+        conversations: updatedConvos,
+        activeConversation: newConvo,
+        messages: [],
+        pendingAttachments: [],
+        selectedCategory: category ?? current.selectedCategory,
+      ),
+    );
   }
 
-  Future<void> sendMessage(String text, {String? category, String? projectId, String? siteId}) async {
+  Future<void> sendMessage(
+    String text, {
+    String? category,
+    String? projectId,
+    String? siteId,
+  }) async {
     final current = state;
     if (current is! AiChatLoaded) return;
     if (text.trim().isEmpty && current.pendingAttachments.isEmpty) return;
 
     // Check quota before sending (Section 7)
     if (current.isDailyQuotaExceeded) {
-      emit(current.copyWith(
-        errorMessage: current.quotaWarning ?? 'لقد تجاوزت الحصة اليومية المخصصة (50,000 توكن). يتجدد الرصيد بعد ${current.dailyResetHoursRemaining} ساعة.',
-      ));
+      emit(
+        current.copyWith(
+          errorMessage:
+              current.quotaWarning ??
+              'لقد تجاوزت الحصة اليومية المخصصة (50,000 توكن). يتجدد الرصيد بعد ${current.dailyResetHoursRemaining} ساعة.',
+        ),
+      );
       return;
     }
 
     final selectedCat = category ?? current.selectedCategory;
-    final convo = current.activeConversation ??
+    final convo =
+        current.activeConversation ??
         await _repository.createConversation(
           title: text.length > 30 ? '${text.substring(0, 30)}...' : text,
           category: selectedCat,
@@ -216,12 +254,14 @@ class AiChatCubit extends Cubit<AiChatState> {
     );
 
     final updatedMessages = [...current.messages, userMsg];
-    emit(current.copyWith(
-      messages: updatedMessages,
-      isGenerating: true,
-      pendingAttachments: [],
-      errorMessage: null,
-    ));
+    emit(
+      current.copyWith(
+        messages: updatedMessages,
+        isGenerating: true,
+        pendingAttachments: [],
+        errorMessage: null,
+      ),
+    );
 
     // Clear local draft for this conversation
     await _storage.clearAiDraft(convo.id);
@@ -237,10 +277,7 @@ class AiChatCubit extends Cubit<AiChatState> {
       );
 
       final withAssistant = [...updatedMessages, assistantMsg];
-      emit(current.copyWith(
-        messages: withAssistant,
-        isGenerating: false,
-      ));
+      emit(current.copyWith(messages: withAssistant, isGenerating: false));
 
       // Refresh quota status after message
       final freshQuota = await _repository.getQuotaUsage();
@@ -248,23 +285,27 @@ class AiChatCubit extends Cubit<AiChatState> {
     } catch (e) {
       if (e is AiQuotaExceededException) {
         final quotaExceededWarning = e.messageAr;
-        emit(current.copyWith(
-          isGenerating: false,
-          errorMessage: quotaExceededWarning,
-          quota: current.quota?.copyWith(
-            dailyTokensRemaining: 0,
-            dailyTokensUsed: current.quota?.dailyTokenLimit ?? 50000,
-            isQuotaExhausted: true,
-            warningMessage: quotaExceededWarning,
-            dailyResetHoursRemaining: e.hoursUntilReset,
+        emit(
+          current.copyWith(
+            isGenerating: false,
+            errorMessage: quotaExceededWarning,
+            quota: current.quota?.copyWith(
+              dailyTokensRemaining: 0,
+              dailyTokensUsed: current.quota?.dailyTokenLimit ?? 50000,
+              isQuotaExhausted: true,
+              warningMessage: quotaExceededWarning,
+              dailyResetHoursRemaining: e.hoursUntilReset,
+            ),
           ),
-        ));
+        );
         return;
       }
-      emit(current.copyWith(
-        isGenerating: false,
-        errorMessage: 'تعذر الحصول على رد المساعد الذكي: $e',
-      ));
+      emit(
+        current.copyWith(
+          isGenerating: false,
+          errorMessage: 'تعذر الحصول على رد المساعد الذكي: $e',
+        ),
+      );
     }
   }
 
@@ -273,33 +314,41 @@ class AiChatCubit extends Cubit<AiChatState> {
     if (current is! AiChatLoaded) return;
 
     final convoId = current.activeConversation?.id ?? 'temp';
-    emit(current.copyWith(
-      isUploadingAttachment: true,
-      attachmentUploadProgress: 'جاري رفع الملف إلى السحابة...',
-    ));
+    emit(
+      current.copyWith(
+        isUploadingAttachment: true,
+        attachmentUploadProgress: 'جاري رفع الملف إلى السحابة...',
+      ),
+    );
 
     try {
       final attachment = await _repository.uploadAttachment(file, convoId);
       if (attachment != null) {
         final list = [...current.pendingAttachments, attachment];
-        emit(current.copyWith(
-          isUploadingAttachment: false,
-          pendingAttachments: list,
-          attachmentUploadProgress: null,
-        ));
+        emit(
+          current.copyWith(
+            isUploadingAttachment: false,
+            pendingAttachments: list,
+            attachmentUploadProgress: null,
+          ),
+        );
       } else {
-        emit(current.copyWith(
-          isUploadingAttachment: false,
-          attachmentUploadProgress: null,
-          errorMessage: 'فشل رفع الملف المرفق.',
-        ));
+        emit(
+          current.copyWith(
+            isUploadingAttachment: false,
+            attachmentUploadProgress: null,
+            errorMessage: 'فشل رفع الملف المرفق.',
+          ),
+        );
       }
     } catch (e) {
-      emit(current.copyWith(
-        isUploadingAttachment: false,
-        attachmentUploadProgress: null,
-        errorMessage: e.toString().replaceAll('Exception: ', ''),
-      ));
+      emit(
+        current.copyWith(
+          isUploadingAttachment: false,
+          attachmentUploadProgress: null,
+          errorMessage: e.toString().replaceAll('Exception: ', ''),
+        ),
+      );
     }
   }
 
@@ -307,7 +356,8 @@ class AiChatCubit extends Cubit<AiChatState> {
     final current = state;
     if (current is! AiChatLoaded) return;
 
-    final updated = current.pendingAttachments.where((a) => a.id != attachmentId).toList();
+    final updated =
+        current.pendingAttachments.where((a) => a.id != attachmentId).toList();
     emit(current.copyWith(pendingAttachments: updated));
   }
 
@@ -315,7 +365,8 @@ class AiChatCubit extends Cubit<AiChatState> {
     final current = state;
     if (current is! AiChatLoaded) return;
 
-    final updated = current.pendingAttachments.where((a) => a.id != attachment.id).toList();
+    final updated =
+        current.pendingAttachments.where((a) => a.id != attachment.id).toList();
     emit(current.copyWith(pendingAttachments: updated));
   }
 
@@ -325,12 +376,13 @@ class AiChatCubit extends Cubit<AiChatState> {
 
     await _repository.submitFeedback(messageId, isHelpful);
 
-    final updatedMessages = current.messages.map((m) {
-      if (m.id == messageId) {
-        return m.copyWith(feedback: isHelpful ? 'helpful' : 'not_helpful');
-      }
-      return m;
-    }).toList();
+    final updatedMessages =
+        current.messages.map((m) {
+          if (m.id == messageId) {
+            return m.copyWith(feedback: isHelpful ? 'helpful' : 'not_helpful');
+          }
+          return m;
+        }).toList();
 
     emit(current.copyWith(messages: updatedMessages));
   }

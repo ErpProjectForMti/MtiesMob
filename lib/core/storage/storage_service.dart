@@ -9,9 +9,7 @@ class StorageService {
   StorageService._internal();
 
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage(
-    aOptions: AndroidOptions(
-      resetOnError: true,
-    ),
+    aOptions: AndroidOptions(resetOnError: true),
   );
   SharedPreferences? _prefs;
 
@@ -105,7 +103,10 @@ class StorageService {
   Future<void> saveCachedProfile(Map<String, dynamic> profileData) async {
     await init();
     await _prefs?.setString(_keyCachedProfile, jsonEncode(profileData));
-    await _prefs?.setString(_keyProfileLastUpdated, DateTime.now().toIso8601String());
+    await _prefs?.setString(
+      _keyProfileLastUpdated,
+      DateTime.now().toIso8601String(),
+    );
   }
 
   Future<Map<String, dynamic>?> getCachedProfile() async {
@@ -126,7 +127,9 @@ class StorageService {
   }
 
   // AI Assistant Cache & Local Drafts
-  Future<void> saveCachedAiConversations(List<Map<String, dynamic>> convos) async {
+  Future<void> saveCachedAiConversations(
+    List<Map<String, dynamic>> convos,
+  ) async {
     await init();
     await _prefs?.setString(_keyAiConversations, jsonEncode(convos));
   }

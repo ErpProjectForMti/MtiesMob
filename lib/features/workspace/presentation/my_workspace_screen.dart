@@ -61,8 +61,11 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
         final d = res.data is Map ? (res.data['data'] ?? res.data) : null;
         if (d != null && d['id'] != null) {
           _activeWorkSession = d as Map<String, dynamic>;
-          final startTime = DateTime.tryParse(d['startTime']?.toString() ?? '') ?? DateTime.now();
-          _sessionElapsedSeconds = DateTime.now().difference(startTime).inSeconds;
+          final startTime =
+              DateTime.tryParse(d['startTime']?.toString() ?? '') ??
+              DateTime.now();
+          _sessionElapsedSeconds =
+              DateTime.now().difference(startTime).inSeconds;
           _startSessionTimer();
         } else {
           _activeWorkSession = null;
@@ -91,25 +94,283 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
 
   Future<void> _startSessionDialog() async {
     final projectsState = context.read<ProjectsCubit>().state;
-    final projects = projectsState is ProjectsLoaded ? projectsState.projects : <ProjectModel>[];
+    final projects =
+        projectsState is ProjectsLoaded
+            ? projectsState.projects
+            : <ProjectModel>[];
     String? selectedProject = projects.isNotEmpty ? projects.first.id : null;
     final notesController = TextEditingController();
 
     showDialog(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          return AlertDialog(
+      builder:
+          (ctx) => StatefulBuilder(
+            builder: (context, setDialogState) {
+              return AlertDialog(
+                backgroundColor: AppColors.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                title: Row(
+                  children: [
+                    const Icon(
+                      Icons.play_circle_fill_rounded,
+                      color: AppColors.emerald,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'بدء جلسة عمل ميدانية (ERP)',
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'اختر المشروع للبدء في احتساب ساعات العمل الفعلي:',
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      if (projects.isNotEmpty)
+                        DropdownButtonFormField<String>(
+                          value: selectedProject,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: 'المشروع',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          ),
+                          items:
+                              projects
+                                  .map(
+                                    (p) => DropdownMenuItem(
+                                      value: p.id,
+                                      child: Text(
+                                        p.name,
+                                        style: GoogleFonts.cairo(fontSize: 12),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                          onChanged:
+                              (val) =>
+                                  setDialogState(() => selectedProject = val),
+                        ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: notesController,
+                        decoration: InputDecoration(
+                          labelText: 'ملاحظة البدء (اختياري)',
+                          hintText: 'e.g. تركيب كبائن السيرفرات',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text('إلغاء', style: GoogleFonts.cairo()),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.emerald,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      Navigator.pop(ctx);
+                      try {
+                        await _dio.dio.post(
+                          ApiConstants.workSessionsStart,
+                          data: {
+                            if (selectedProject != null)
+                              'projectId': selectedProject,
+                            'notes': notesController.text.trim(),
+                          },
+                        );
+                      } catch (_) {}
+                      _activeWorkSession = {
+                        'id': 'sess_${DateTime.now().millisecondsSinceEpoch}',
+                        'startTime': DateTime.now().toIso8601String(),
+                        'projectName':
+                            projects
+                                .firstWhere(
+                                  (p) => p.id == selectedProject,
+                                  orElse: () => projects.first,
+                                )
+                                .name,
+                      };
+                      _sessionElapsedSeconds = 0;
+                      _startSessionTimer();
+                      setState(() {});
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'بدأت جلسة العمل الميدانية بنجاح ⏱',
+                            style: GoogleFonts.cairo(),
+                          ),
+                          backgroundColor: AppColors.emerald,
+                        ),
+                      );
+                    },
+                    child: Text(
+                      'بدء الجلسة الآن',
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+    );
+  }
+
+  Future<void> _endSessionDialog() async {
+    final breakController = TextEditingController(text: '30');
+    final notesController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
             backgroundColor: AppColors.surface,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             title: Row(
               children: [
-                const Icon(Icons.play_circle_fill_rounded, color: AppColors.emerald),
+                const Icon(Icons.stop_circle_rounded, color: AppColors.rose),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'بدء جلسة عمل ميدانية (ERP)',
-                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+                    'إنهاء جلسة العمل الميدانية',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'الوقت المنقضي: ${_formatSessionTime()}',
+                    style: GoogleFonts.outfit(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: breakController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: 'وقت الراحة بالدقائق (Break Minutes)',
+                      labelStyle: GoogleFonts.cairo(fontSize: 12),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: notesController,
+                    decoration: InputDecoration(
+                      labelText: 'ملاحظات الإنجاز الميداني',
+                      labelStyle: GoogleFonts.cairo(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text('إلغاء', style: GoogleFonts.cairo()),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.rose,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  Navigator.pop(ctx);
+                  final id = _activeWorkSession?['id']?.toString() ?? 'curr';
+                  try {
+                    await _dio.dio.post(
+                      '${ApiConstants.workSessions}/$id/end',
+                      data: {
+                        'breakMinutes':
+                            int.tryParse(breakController.text) ?? 30,
+                        'notes': notesController.text.trim(),
+                      },
+                    );
+                  } catch (_) {}
+                  _sessionTimer?.cancel();
+                  setState(() {
+                    _activeWorkSession = null;
+                    _sessionElapsedSeconds = 0;
+                  });
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'تم إنهاء جلسة العمل وحساب الساعات بنجاح ✓',
+                        style: GoogleFonts.cairo(),
+                      ),
+                      backgroundColor: AppColors.emerald,
+                    ),
+                  );
+                },
+                child: Text(
+                  'تأكيد الإنهاء',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+    );
+  }
+
+  void _showOvertimeModal() {
+    final hoursController = TextEditingController(text: '2.5');
+    final reasonController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: Row(
+              children: [
+                const Icon(Icons.more_time_rounded, color: AppColors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'طلب عمل إضافي (Overtime)',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -120,198 +381,78 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('اختر المشروع للبدء في احتساب ساعات العمل الفعلي:', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
-                  const SizedBox(height: 12),
-                  if (projects.isNotEmpty)
-                    DropdownButtonFormField<String>(
-                      value: selectedProject,
-                      isExpanded: true,
-                      decoration: InputDecoration(labelText: 'المشروع', labelStyle: GoogleFonts.cairo(fontSize: 12)),
-                      items: projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis))).toList(),
-                      onChanged: (val) => setDialogState(() => selectedProject = val),
+                  Text(
+                    'ساعات العمل الإضافي المنجزة بعد الدوام الرسمي:',
+                    style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
                     ),
+                  ),
                   const SizedBox(height: 12),
                   TextField(
-                    controller: notesController,
-                    decoration: InputDecoration(labelText: 'ملاحظة البدء (اختياري)', hintText: 'e.g. تركيب كبائن السيرفرات', labelStyle: GoogleFonts.cairo(fontSize: 12)),
+                    controller: hoursController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: 'عدد الساعات',
+                      labelStyle: GoogleFonts.cairo(fontSize: 12),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: reasonController,
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      labelText: 'سبب وسياق العمل الإضافي',
+                      hintText:
+                          'e.g. استكمال برمجة الـ Core Switch لغرفة المراقبة',
+                      labelStyle: GoogleFonts.cairo(fontSize: 12),
+                    ),
                   ),
                 ],
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text('إلغاء', style: GoogleFonts.cairo()),
+              ),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: AppColors.emerald, foregroundColor: Colors.white),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.black87,
+                ),
                 onPressed: () async {
                   final messenger = ScaffoldMessenger.of(context);
                   Navigator.pop(ctx);
                   try {
-                    await _dio.dio.post(ApiConstants.workSessionsStart, data: {
-                      if (selectedProject != null) 'projectId': selectedProject,
-                      'notes': notesController.text.trim(),
-                    });
+                    await _dio.dio.post(
+                      ApiConstants.overtimeSubmit,
+                      data: {
+                        'hours': double.tryParse(hoursController.text) ?? 2.0,
+                        'reason': reasonController.text.trim(),
+                        'overtimeDate': DateTime.now().toIso8601String(),
+                      },
+                    );
                   } catch (_) {}
-                  _activeWorkSession = {
-                    'id': 'sess_${DateTime.now().millisecondsSinceEpoch}',
-                    'startTime': DateTime.now().toIso8601String(),
-                    'projectName': projects.firstWhere((p) => p.id == selectedProject, orElse: () => projects.first).name,
-                  };
-                  _sessionElapsedSeconds = 0;
-                  _startSessionTimer();
-                  setState(() {});
                   messenger.showSnackBar(
-                    SnackBar(content: Text('بدأت جلسة العمل الميدانية بنجاح ⏱', style: GoogleFonts.cairo()), backgroundColor: AppColors.emerald),
+                    SnackBar(
+                      content: Text(
+                        'تم تقديم طلب العمل الإضافي بنجاح وهو قيد المراجعة 🚀',
+                        style: GoogleFonts.cairo(),
+                      ),
+                      backgroundColor: AppColors.emerald,
+                    ),
                   );
                 },
-                child: Text('بدء الجلسة الآن', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Future<void> _endSessionDialog() async {
-    final breakController = TextEditingController(text: '30');
-    final notesController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            const Icon(Icons.stop_circle_rounded, color: AppColors.rose),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'إنهاء جلسة العمل الميدانية',
-                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('الوقت المنقضي: ${_formatSessionTime()}', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary)),
-              const SizedBox(height: 12),
-              TextField(
-                controller: breakController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: 'وقت الراحة بالدقائق (Break Minutes)', labelStyle: GoogleFonts.cairo(fontSize: 12)),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: notesController,
-                decoration: InputDecoration(labelText: 'ملاحظات الإنجاز الميداني', labelStyle: GoogleFonts.cairo(fontSize: 12)),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.rose, foregroundColor: Colors.white),
-            onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              Navigator.pop(ctx);
-              final id = _activeWorkSession?['id']?.toString() ?? 'curr';
-              try {
-                await _dio.dio.post('${ApiConstants.workSessions}/$id/end', data: {
-                  'breakMinutes': int.tryParse(breakController.text) ?? 30,
-                  'notes': notesController.text.trim(),
-                });
-              } catch (_) {}
-              _sessionTimer?.cancel();
-              setState(() {
-                _activeWorkSession = null;
-                _sessionElapsedSeconds = 0;
-              });
-              messenger.showSnackBar(
-                SnackBar(content: Text('تم إنهاء جلسة العمل وحساب الساعات بنجاح ✓', style: GoogleFonts.cairo()), backgroundColor: AppColors.emerald),
-              );
-            },
-            child: Text('تأكيد الإنهاء', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showOvertimeModal() {
-    final hoursController = TextEditingController(text: '2.5');
-    final reasonController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            const Icon(Icons.more_time_rounded, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'طلب عمل إضافي (Overtime)',
-                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('ساعات العمل الإضافي المنجزة بعد الدوام الرسمي:', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
-              const SizedBox(height: 12),
-              TextField(
-                controller: hoursController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: 'عدد الساعات', labelStyle: GoogleFonts.cairo(fontSize: 12)),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: reasonController,
-                maxLines: 2,
-                decoration: InputDecoration(
-                  labelText: 'سبب وسياق العمل الإضافي',
-                  hintText: 'e.g. استكمال برمجة الـ Core Switch لغرفة المراقبة',
-                  labelStyle: GoogleFonts.cairo(fontSize: 12),
+                child: Text(
+                  'تقديم الطلب للاعتماد',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
                 ),
               ),
             ],
           ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('إلغاء', style: GoogleFonts.cairo())),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black87),
-            onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              Navigator.pop(ctx);
-              try {
-                await _dio.dio.post(ApiConstants.overtimeSubmit, data: {
-                  'hours': double.tryParse(hoursController.text) ?? 2.0,
-                  'reason': reasonController.text.trim(),
-                  'overtimeDate': DateTime.now().toIso8601String(),
-                });
-              } catch (_) {}
-              messenger.showSnackBar(
-                SnackBar(content: Text('تم تقديم طلب العمل الإضافي بنجاح وهو قيد المراجعة 🚀', style: GoogleFonts.cairo()), backgroundColor: AppColors.emerald),
-              );
-            },
-            child: Text('تقديم الطلب للاعتماد', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
     );
   }
 
@@ -339,9 +480,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        actions: const [
-          HelpAppBarAction(topicId: 'workspace_overview'),
-        ],
+        actions: const [HelpAppBarAction(topicId: 'workspace_overview')],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
@@ -373,16 +512,19 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     return BlocBuilder<TasksCubit, TasksState>(
       builder: (context, state) {
         if (state is TasksLoading) {
-          return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          );
         }
 
         final allTasks = state is TasksLoaded ? state.tasks : <TaskModel>[];
         // Filter tasks assigned to current user (or all if not filtered)
-        final myTasks = allTasks.where((t) {
-          if (currentUserId.isEmpty) return true;
-          return t.assignedToUserId == currentUserId ||
-              (t.assignedToName != null && t.assignedToName!.isNotEmpty);
-        }).toList();
+        final myTasks =
+            allTasks.where((t) {
+              if (currentUserId.isEmpty) return true;
+              return t.assignedToUserId == currentUserId ||
+                  (t.assignedToName != null && t.assignedToName!.isNotEmpty);
+            }).toList();
 
         final pendingTasks = myTasks.where((t) => t.isPending).length;
         final inProgressTasks = myTasks.where((t) => t.isInProgress).length;
@@ -402,9 +544,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   color: AppColors.card,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: _activeWorkSession != null
-                        ? AppColors.emerald.withValues(alpha: 0.7)
-                        : AppColors.cardBorder,
+                    color:
+                        _activeWorkSession != null
+                            ? AppColors.emerald.withValues(alpha: 0.7)
+                            : AppColors.cardBorder,
                     width: _activeWorkSession != null ? 1.5 : 1.0,
                   ),
                 ),
@@ -416,15 +559,21 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: _activeWorkSession != null
-                                ? AppColors.emerald.withValues(alpha: 0.15)
-                                : AppColors.primary.withValues(alpha: 0.12),
+                            color:
+                                _activeWorkSession != null
+                                    ? AppColors.emerald.withValues(alpha: 0.15)
+                                    : AppColors.primary.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
-                            _activeWorkSession != null ? Icons.timer_rounded : Icons.av_timer_rounded,
+                            _activeWorkSession != null
+                                ? Icons.timer_rounded
+                                : Icons.av_timer_rounded,
                             size: 16,
-                            color: _activeWorkSession != null ? AppColors.emerald : AppColors.primary,
+                            color:
+                                _activeWorkSession != null
+                                    ? AppColors.emerald
+                                    : AppColors.primary,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -433,18 +582,27 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _activeWorkSession != null ? 'جلسة عمل ميدانية جارية' : 'جلسات العمل الميدانية',
+                                _activeWorkSession != null
+                                    ? 'جلسة عمل ميدانية جارية'
+                                    : 'جلسات العمل الميدانية',
                                 style: GoogleFonts.cairo(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
-                                  color: _activeWorkSession != null ? AppColors.emerald : AppColors.textPrimary,
+                                  color:
+                                      _activeWorkSession != null
+                                          ? AppColors.emerald
+                                          : AppColors.textPrimary,
                                 ),
                               ),
                               Text(
                                 _activeWorkSession != null
-                                    ? (_activeWorkSession!['projectName'] ?? 'موقع العمل الميداني')
+                                    ? (_activeWorkSession!['projectName'] ??
+                                        'موقع العمل الميداني')
                                     : 'بدء احتساب ساعات التواجد بالموقع واحتساب الاستراحات',
-                                style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                                style: GoogleFonts.cairo(
+                                  fontSize: 11,
+                                  color: AppColors.textMuted,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -452,18 +610,34 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           ),
                         ),
                         if (_isLoadingSession)
-                          const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.primary,
+                            ),
+                          )
                         else if (_activeWorkSession != null)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.emerald.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.emerald.withValues(alpha: 0.4)),
+                              border: Border.all(
+                                color: AppColors.emerald.withValues(alpha: 0.4),
+                              ),
                             ),
                             child: Text(
                               _formatSessionTime(),
-                              style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                              style: GoogleFonts.outfit(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.emerald,
+                              ),
                             ),
                           ),
                       ],
@@ -477,11 +651,24 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.emerald,
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 11),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
                               ),
-                              icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                              label: Text('بدء جلسة عمل جديدة ▶', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold)),
+                              icon: const Icon(
+                                Icons.play_arrow_rounded,
+                                size: 18,
+                              ),
+                              label: Text(
+                                'بدء جلسة عمل جديدة ▶',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                               onPressed: _startSessionDialog,
                             ),
                           )
@@ -491,11 +678,21 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.rose,
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 11),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
                               ),
                               icon: const Icon(Icons.stop_rounded, size: 18),
-                              label: Text('إنهاء الجلسة واحتساب الساعات ⏹', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold)),
+                              label: Text(
+                                'إنهاء الجلسة واحتساب الساعات ⏹',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                               onPressed: _endSessionDialog,
                             ),
                           ),
@@ -504,11 +701,22 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.secondary,
                             side: const BorderSide(color: AppColors.secondary),
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 11,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                           icon: const Icon(Icons.more_time_rounded, size: 16),
-                          label: Text('طلب إضافي', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold)),
+                          label: Text(
+                            'طلب إضافي',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           onPressed: _showOvertimeModal,
                         ),
                       ],
@@ -530,15 +738,20 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     end: Alignment.bottomLeft,
                   ),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   children: [
                     CircleAvatar(
                       radius: 26,
                       backgroundColor: AppColors.primary,
-                      child: const Icon(Icons.engineering_rounded,
-                          color: Colors.black87, size: 28),
+                      child: const Icon(
+                        Icons.engineering_rounded,
+                        color: Colors.black87,
+                        size: 28,
+                      ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -572,18 +785,30 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
               Row(
                 children: [
                   Expanded(
-                    child: _buildStatBadge('قيد التنفيذ', '$inProgressTasks',
-                        AppColors.statusInProgress, Icons.play_circle_outline),
+                    child: _buildStatBadge(
+                      'قيد التنفيذ',
+                      '$inProgressTasks',
+                      AppColors.statusInProgress,
+                      Icons.play_circle_outline,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _buildStatBadge('بانتظار البدء', '$pendingTasks',
-                        AppColors.statusPending, Icons.hourglass_empty_rounded),
+                    child: _buildStatBadge(
+                      'بانتظار البدء',
+                      '$pendingTasks',
+                      AppColors.statusPending,
+                      Icons.hourglass_empty_rounded,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _buildStatBadge('مكتملة بنجاح', '$completedTasks',
-                        AppColors.emerald, Icons.check_circle_outline),
+                    child: _buildStatBadge(
+                      'مكتملة بنجاح',
+                      '$completedTasks',
+                      AppColors.emerald,
+                      Icons.check_circle_outline,
+                    ),
                   ),
                 ],
               ),
@@ -619,7 +844,11 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
   }
 
   Widget _buildStatBadge(
-      String title, String count, Color color, IconData icon) {
+    String title,
+    String count,
+    Color color,
+    IconData icon,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       decoration: BoxDecoration(
@@ -662,17 +891,18 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
         onTap: () {
           showDialog(
             context: context,
-            builder: (ctx) => UpdateTaskDialog(
-              task: task,
-              onSave: (newStatus, newProgress, notes) {
-                context.read<TasksCubit>().updateStatus(
+            builder:
+                (ctx) => UpdateTaskDialog(
+                  task: task,
+                  onSave: (newStatus, newProgress, notes) {
+                    context.read<TasksCubit>().updateStatus(
                       id: task.id,
                       status: newStatus,
                       progress: newProgress,
                       notes: notes,
                     );
-              },
-            ),
+                  },
+                ),
           );
         },
         child: Padding(
@@ -694,8 +924,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     ),
                   ),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
@@ -751,7 +983,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       'التسليم: ${DateHelper.formatArabic(task.dueAt)}',
                       style: GoogleFonts.cairo(
                         fontSize: 11,
-                        color: task.isOverdue ? AppColors.rose : AppColors.textMuted,
+                        color:
+                            task.isOverdue
+                                ? AppColors.rose
+                                : AppColors.textMuted,
                       ),
                     ),
                 ],
@@ -781,13 +1016,19 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     return BlocBuilder<ProjectsCubit, ProjectsState>(
       builder: (context, state) {
         if (state is ProjectsLoading) {
-          return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          );
         }
 
-        final allProjects = state is ProjectsLoaded ? state.projects : <ProjectModel>[];
-        final myProjects = assignedProjectIds.isNotEmpty
-            ? allProjects.where((p) => assignedProjectIds.contains(p.id)).toList()
-            : allProjects;
+        final allProjects =
+            state is ProjectsLoaded ? state.projects : <ProjectModel>[];
+        final myProjects =
+            assignedProjectIds.isNotEmpty
+                ? allProjects
+                    .where((p) => assignedProjectIds.contains(p.id))
+                    .toList()
+                : allProjects;
 
         return RefreshIndicator(
           onRefresh: () => context.read<ProjectsCubit>().loadProjects(),
@@ -804,32 +1045,41 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 ),
               ),
               const SizedBox(height: 12),
-              ...myProjects.map((p) => Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: AppColors.cardBorder,
-                        child: Icon(Icons.apartment_rounded, color: AppColors.primary),
+              ...myProjects.map(
+                (p) => Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: AppColors.cardBorder,
+                      child: Icon(
+                        Icons.apartment_rounded,
+                        color: AppColors.primary,
                       ),
-                      title: Text(
-                        p.name,
-                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: Text(
-                        'كود: ${p.code} | نسبة الإنجاز: ${p.completionPercentage.toInt()}%',
-                        style: GoogleFonts.cairo(fontSize: 12),
-                      ),
-                      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.primary),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (ctx) => ProjectDetailsScreen(project: p),
-                          ),
-                        );
-                      },
                     ),
-                  )),
+                    title: Text(
+                      p.name,
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(
+                      'كود: ${p.code} | نسبة الإنجاز: ${p.completionPercentage.toInt()}%',
+                      style: GoogleFonts.cairo(fontSize: 12),
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 14,
+                      color: AppColors.primary,
+                    ),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (ctx) => ProjectDetailsScreen(project: p),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
             ],
           ),
         );
@@ -841,15 +1091,19 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     return BlocBuilder<DailyReportsCubit, DailyReportsState>(
       builder: (context, state) {
         if (state is DailyReportsLoading) {
-          return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          );
         }
 
-        final allReports = state is DailyReportsLoaded ? state.reports : <DailyReportModel>[];
-        final myReports = allReports.where((r) {
-          if (currentUserId.isEmpty) return true;
-          return r.createdBy == currentUserId ||
-              (r.createdByName != null && r.createdByName!.isNotEmpty);
-        }).toList();
+        final allReports =
+            state is DailyReportsLoaded ? state.reports : <DailyReportModel>[];
+        final myReports =
+            allReports.where((r) {
+              if (currentUserId.isEmpty) return true;
+              return r.createdBy == currentUserId ||
+                  (r.createdByName != null && r.createdByName!.isNotEmpty);
+            }).toList();
 
         return RefreshIndicator(
           onRefresh: () => context.read<DailyReportsCubit>().loadReports(),
@@ -866,36 +1120,46 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 ),
               ),
               const SizedBox(height: 12),
-              ...myReports.map((r) => Card(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    child: ListTile(
-                      title: Text(
-                        r.projectName ?? 'مشروع إنشائي',
-                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+              ...myReports.map(
+                (r) => Card(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: ListTile(
+                    title: Text(
+                      r.projectName ?? 'مشروع إنشائي',
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(
+                      'التاريخ: ${DateHelper.formatArabic(r.reportDate)} | الحالة: ${r.statusText}',
+                      style: GoogleFonts.cairo(fontSize: 12),
+                    ),
+                    onTap: () => _showReportDetailsDialog(r),
+                    trailing: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
                       ),
-                      subtitle: Text(
-                        'التاريخ: ${DateHelper.formatArabic(r.reportDate)} | الحالة: ${r.statusText}',
-                        style: GoogleFonts.cairo(fontSize: 12),
+                      decoration: BoxDecoration(
+                        color: (r.isApproved
+                                ? AppColors.emerald
+                                : AppColors.primary)
+                            .withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(6),
                       ),
-                      onTap: () => _showReportDetailsDialog(r),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: (r.isApproved ? AppColors.emerald : AppColors.primary)
-                              .withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          r.statusText,
-                          style: GoogleFonts.cairo(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: r.isApproved ? AppColors.emerald : AppColors.primary,
-                          ),
+                      child: Text(
+                        r.statusText,
+                        style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color:
+                              r.isApproved
+                                  ? AppColors.emerald
+                                  : AppColors.primary,
                         ),
                       ),
                     ),
-                  )),
+                  ),
+                ),
+              ),
             ],
           ),
         );
@@ -937,9 +1201,21 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _buildCircleProgress('معدل الالتزام', '96%', AppColors.emerald),
-                  _buildCircleProgress('اعتماد التقارير', '92%', AppColors.secondary),
-                  _buildCircleProgress('إنجاز المهام', '88%', AppColors.primary),
+                  _buildCircleProgress(
+                    'معدل الالتزام',
+                    '96%',
+                    AppColors.emerald,
+                  ),
+                  _buildCircleProgress(
+                    'اعتماد التقارير',
+                    '92%',
+                    AppColors.secondary,
+                  ),
+                  _buildCircleProgress(
+                    'إنجاز المهام',
+                    '88%',
+                    AppColors.primary,
+                  ),
                 ],
               ),
             ],
@@ -974,7 +1250,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
         const SizedBox(height: 8),
         Text(
           label,
-          style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
+          style: GoogleFonts.cairo(
+            fontSize: 12,
+            color: AppColors.textSecondary,
+          ),
         ),
       ],
     );
@@ -1020,7 +1299,11 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           color: AppColors.primary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.assignment_rounded, color: AppColors.primary, size: 24),
+                        child: const Icon(
+                          Icons.assignment_rounded,
+                          color: AppColors.primary,
+                          size: 24,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -1046,18 +1329,32 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: (r.isApproved ? AppColors.emerald : AppColors.primary).withValues(alpha: 0.15),
+                          color: (r.isApproved
+                                  ? AppColors.emerald
+                                  : AppColors.primary)
+                              .withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: (r.isApproved ? AppColors.emerald : AppColors.primary).withValues(alpha: 0.4)),
+                          border: Border.all(
+                            color: (r.isApproved
+                                    ? AppColors.emerald
+                                    : AppColors.primary)
+                                .withValues(alpha: 0.4),
+                          ),
                         ),
                         child: Text(
                           r.statusText,
                           style: GoogleFonts.cairo(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: r.isApproved ? AppColors.emerald : AppColors.primary,
+                            color:
+                                r.isApproved
+                                    ? AppColors.emerald
+                                    : AppColors.primary,
                           ),
                         ),
                       ),
@@ -1071,19 +1368,36 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     runSpacing: 8,
                     children: [
                       if (r.workingHours > 0)
-                        _buildMetaBadge(Icons.timer_outlined, '${r.workingHours} ساعة عمل', AppColors.primary),
+                        _buildMetaBadge(
+                          Icons.timer_outlined,
+                          '${r.workingHours} ساعة عمل',
+                          AppColors.primary,
+                        ),
                       if (r.workersCount > 0)
-                        _buildMetaBadge(Icons.group_outlined, '${r.workersCount} عمال وفنيين', AppColors.secondary),
+                        _buildMetaBadge(
+                          Icons.group_outlined,
+                          '${r.workersCount} عمال وفنيين',
+                          AppColors.secondary,
+                        ),
                       if (r.manpower != null && r.manpower!.isNotEmpty)
-                        _buildMetaBadge(Icons.engineering_outlined, r.manpower!, AppColors.teal),
+                        _buildMetaBadge(
+                          Icons.engineering_outlined,
+                          r.manpower!,
+                          AppColors.teal,
+                        ),
                     ],
                   ),
                   const SizedBox(height: 16),
 
-                  if (r.workCompleted != null && r.workCompleted!.isNotEmpty) ...[
+                  if (r.workCompleted != null &&
+                      r.workCompleted!.isNotEmpty) ...[
                     Text(
                       'الأعمال المكتملة والمنجزة:',
-                      style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                      style: GoogleFonts.cairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.emerald,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Container(
@@ -1102,10 +1416,15 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     const SizedBox(height: 14),
                   ],
 
-                  if (r.workInProgress != null && r.workInProgress!.isNotEmpty) ...[
+                  if (r.workInProgress != null &&
+                      r.workInProgress!.isNotEmpty) ...[
                     Text(
                       'الأعمال الجارية:',
-                      style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.secondary),
+                      style: GoogleFonts.cairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.secondary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Container(
@@ -1127,7 +1446,11 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   if (r.mediaFileIds.isNotEmpty) ...[
                     Text(
                       'المرفقات والأدلة الميدانية (${r.mediaFileIds.length}):',
-                      style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                      style: GoogleFonts.cairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     SizedBox(
@@ -1136,11 +1459,12 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         scrollDirection: Axis.horizontal,
                         itemCount: r.mediaFileIds.length,
                         separatorBuilder: (_, __) => const SizedBox(width: 8),
-                        itemBuilder: (ctx, idx) => buildMediaAttachmentThumbnail(
-                          context,
-                          r.mediaFileIds[idx],
-                          'دليل_ميداني_${idx + 1}.jpg',
-                        ),
+                        itemBuilder:
+                            (ctx, idx) => buildMediaAttachmentThumbnail(
+                              context,
+                              r.mediaFileIds[idx],
+                              'دليل_ميداني_${idx + 1}.jpg',
+                            ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -1154,7 +1478,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         side: const BorderSide(color: AppColors.cardBorder),
                       ),
                       icon: const Icon(Icons.close_rounded, size: 18),
-                      label: Text('إغلاق', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                      label: Text(
+                        'إغلاق',
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                      ),
                       onPressed: () => Navigator.pop(ctx),
                     ),
                   ),
@@ -1180,7 +1507,14 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
         children: [
           Icon(icon, size: 14, color: color),
           const SizedBox(width: 6),
-          Text(text, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: color)),
+          Text(
+            text,
+            style: GoogleFonts.cairo(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
         ],
       ),
     );

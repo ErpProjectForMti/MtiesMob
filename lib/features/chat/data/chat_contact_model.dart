@@ -22,7 +22,8 @@ class ChatContactModel {
   factory ChatContactModel.fromJson(Map<String, dynamic> json) {
     final firstName = json['firstName']?.toString() ?? '';
     final lastName = json['lastName']?.toString() ?? '';
-    var name = json['fullName']?.toString() ??
+    var name =
+        json['fullName']?.toString() ??
         json['userName']?.toString() ??
         json['name']?.toString();
     if (name == null || name.trim().isEmpty) {
@@ -98,4 +99,3 @@ class ChatContactModel {
     }
   }
 }
-

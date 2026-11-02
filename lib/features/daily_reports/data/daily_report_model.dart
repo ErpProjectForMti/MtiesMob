@@ -148,14 +148,16 @@ class DailyReportModel {
       projectName: json['projectName']?.toString(),
       siteId: json['siteId']?.toString(),
       siteName: json['siteName']?.toString(),
-      reportDate: json['reportDate']?.toString() ??
-          DateTime.now().toIso8601String(),
+      reportDate:
+          json['reportDate']?.toString() ?? DateTime.now().toIso8601String(),
       workType: json['workType']?.toString(),
       workStatus: json['workStatus']?.toString(),
       workingHours: (json['workingHours'] as num?)?.toDouble() ?? 0.0,
       shortNote: json['shortNote']?.toString(),
       clientReportId: json['clientReportId']?.toString(),
-      isImmutable: json['isImmutable'] == true || json['status']?.toString().toLowerCase() == 'approved',
+      isImmutable:
+          json['isImmutable'] == true ||
+          json['status']?.toString().toLowerCase() == 'approved',
       revisionNumber: (json['revisionNumber'] as num?)?.toInt() ?? 1,
       weather: json['weather']?.toString(),
       workersCount: (json['workersCount'] as num?)?.toInt() ?? 0,
@@ -170,13 +172,16 @@ class DailyReportModel {
       safetyNotes: json['safetyNotes']?.toString(),
       tomorrowPlan: json['tomorrowPlan']?.toString(),
       status: json['status']?.toString() ?? 'Draft',
-      mediaFileIds: (json['mediaFileIds'] as List<dynamic>?)
+      mediaFileIds:
+          (json['mediaFileIds'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
       createdAt: json['createdAt']?.toString(),
-      createdBy: json['createdBy']?.toString() ?? json['createdByUserId']?.toString(),
-      createdByName: json['createdByName']?.toString() ?? json['authorName']?.toString(),
+      createdBy:
+          json['createdBy']?.toString() ?? json['createdByUserId']?.toString(),
+      createdByName:
+          json['createdByName']?.toString() ?? json['authorName']?.toString(),
     );
   }
 }

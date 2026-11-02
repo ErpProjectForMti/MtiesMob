@@ -29,8 +29,9 @@ class NotificationsRepository {
         }
 
         return items
-            .map((e) =>
-                AppNotificationModel.fromJson(e as Map<String, dynamic>))
+            .map(
+              (e) => AppNotificationModel.fromJson(e as Map<String, dynamic>),
+            )
             .toList();
       }
     } catch (_) {}

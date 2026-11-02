@@ -7,6 +7,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../data/ai_models.dart';
 import '../logic/ai_chat_cubit.dart';
@@ -69,7 +70,17 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     try {
       final result = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['pdf', 'docx', 'xlsx', 'csv', 'txt', 'png', 'jpg', 'jpeg', 'log'],
+        allowedExtensions: [
+          'pdf',
+          'docx',
+          'xlsx',
+          'csv',
+          'txt',
+          'png',
+          'jpg',
+          'jpeg',
+          'log',
+        ],
       );
 
       if (result != null && result.files.single.path != null) {
@@ -92,100 +103,117 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   void _sendMessage() {
     final text = _inputController.text.trim();
-    if (text.isEmpty && context.read<AiChatCubit>().state.pendingAttachments.isEmpty) {
+    if (text.isEmpty &&
+        context.read<AiChatCubit>().state.pendingAttachments.isEmpty) {
       return;
     }
 
     _inputController.clear();
-    context.read<AiChatCubit>().sendMessage(
-      text,
-      category: _selectedCategory,
-    );
+    context.read<AiChatCubit>().sendMessage(text, category: _selectedCategory);
     _scrollToBottom();
   }
 
   void _showQuotaExceededDialog(AiChatState state) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            const Icon(Icons.timer_outlined, color: AppColors.rose, size: 24),
-            const SizedBox(width: 8),
-            Text(
-              'الحصة اليومية مستهلكة',
-              style: GoogleFonts.cairo(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-                fontSize: 16,
-              ),
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
             ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              state.errorMessage ??
-                  'عفواً، لقد تجاوزت الحصة اليومية المخصصة لك من الذكاء الاصطناعي (50,000 توكن).\n\n'
-                  'سيتم تجديد رصيدك تلقائياً خلال ${state.dailyResetHoursRemaining} ساعة دون أي تكلفة مالية.',
-              style: GoogleFonts.cairo(
-                color: AppColors.textSecondary,
-                fontSize: 13,
-                height: 1.5,
-              ),
+            title: Row(
+              children: [
+                const Icon(
+                  Icons.timer_outlined,
+                  color: AppColors.rose,
+                  size: 24,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'الحصة اليومية مستهلكة',
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.info_outline, color: AppColors.primary, size: 18),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'الخدمة مجانية تماماً لكافة مهندسي وفنيي MTI وتتجدد الحصص دورياً.',
-                      style: GoogleFonts.cairo(
-                        color: AppColors.primary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  state.errorMessage ??
+                      'عفواً، لقد تجاوزت الحصة اليومية المخصصة لك من الذكاء الاصطناعي (50,000 توكن).\n\n'
+                          'سيتم تجديد رصيدك تلقائياً خلال ${state.dailyResetHoursRemaining} ساعة دون أي تكلفة مالية.',
+                  style: GoogleFonts.cairo(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.3),
                     ),
                   ),
-                ],
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.info_outline,
+                        color: AppColors.primary,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'الخدمة مجانية تماماً لكافة مهندسي وفنيي MTI وتتجدد الحصص دورياً.',
+                          style: GoogleFonts.cairo(
+                            color: AppColors.primary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(
+                  'حسناً، فهمت',
+                  style: GoogleFonts.cairo(color: AppColors.primary),
+                ),
               ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('حسناً، فهمت', style: GoogleFonts.cairo(color: AppColors.primary)),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.black,
+                ),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const AiUsageScreen()),
+                  );
+                },
+                child: Text(
+                  'عرض التفاصيل',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.black,
-            ),
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AiUsageScreen()),
-              );
-            },
-            child: Text('عرض التفاصيل', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
     );
   }
 
@@ -215,15 +243,22 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           body: Column(
             children: [
               _buildQuotaHeaderBar(state),
-              if (state.quotaWarning != null) _buildQuotaWarningBanner(state.quotaWarning!),
+              if (state.quotaWarning != null)
+                _buildQuotaWarningBanner(state.quotaWarning!),
               _buildCategorySelector(),
-              const Divider(height: 1, thickness: 1, color: AppColors.cardBorder),
-              Expanded(
-                child: state.messages.isEmpty && !state.isLoading
-                    ? _buildEmptyState()
-                    : _buildMessagesList(state),
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: AppColors.cardBorder,
               ),
-              if (state.pendingAttachments.isNotEmpty) _buildPendingAttachmentsBar(state),
+              Expanded(
+                child:
+                    state.messages.isEmpty && !state.isLoading
+                        ? _buildEmptyState()
+                        : _buildMessagesList(state),
+              ),
+              if (state.pendingAttachments.isNotEmpty)
+                _buildPendingAttachmentsBar(state),
               _buildInputComposer(state),
             ],
           ),
@@ -250,7 +285,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               color: AppColors.primary.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(Icons.psychology_rounded, color: AppColors.primary, size: 20),
+            child: const Icon(
+              Icons.psychology_rounded,
+              color: AppColors.primary,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Flexible(
@@ -269,7 +308,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  state.currentConversation?.title ?? 'استشارات وحلول هندسية فورية',
+                  state.currentConversation?.title ??
+                      'استشارات وحلول هندسية فورية',
                   style: GoogleFonts.cairo(
                     color: AppColors.textMuted,
                     fontSize: 10,
@@ -284,7 +324,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.pie_chart_outline_rounded, color: AppColors.secondary),
+          icon: const Icon(
+            Icons.pie_chart_outline_rounded,
+            color: AppColors.secondary,
+          ),
           tooltip: 'الحصص والاستهلاك',
           onPressed: () {
             Navigator.push(
@@ -299,7 +342,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const KnowledgeContributionScreen()),
+              MaterialPageRoute(
+                builder: (_) => const KnowledgeContributionScreen(),
+              ),
             );
           },
         ),
@@ -313,6 +358,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             );
           },
         ),
+        const HelpAppBarAction(topicId: 'ai_assistant_overview'),
       ],
     );
   }
@@ -323,7 +369,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     final remaining = state.dailyTokensRemaining;
     final limit = state.dailyTokenLimit;
     final hours = state.dailyResetHoursRemaining;
-    final ratio = limit > 0 ? ((limit - remaining) / limit).clamp(0.0, 1.0) : 0.0;
+    final ratio =
+        limit > 0 ? ((limit - remaining) / limit).clamp(0.0, 1.0) : 0.0;
     final numberFmt = NumberFormat('#,###');
 
     Color statusColor;
@@ -371,7 +418,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     style: GoogleFonts.cairo(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: state.isDailyQuotaExceeded ? AppColors.rose : AppColors.textPrimary,
+                      color:
+                          state.isDailyQuotaExceeded
+                              ? AppColors.rose
+                              : AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -384,7 +434,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(Icons.arrow_forward_ios_rounded, size: 10, color: AppColors.textMuted),
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 10,
+                  color: AppColors.textMuted,
+                ),
               ],
             ),
             const SizedBox(height: 6),
@@ -416,7 +470,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.psychology_rounded, color: AppColors.primary, size: 24),
+                  const Icon(
+                    Icons.psychology_rounded,
+                    color: AppColors.primary,
+                    size: 24,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -429,7 +487,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.add_circle_outline_rounded, color: AppColors.primary),
+                    icon: const Icon(
+                      Icons.add_circle_outline_rounded,
+                      color: AppColors.primary,
+                    ),
                     onPressed: () {
                       Navigator.pop(context);
                       context.read<AiChatCubit>().startNewConversation(
@@ -442,53 +503,81 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               ),
             ),
             Expanded(
-              child: state.conversations.isEmpty
-                  ? Center(
-                      child: Text(
-                        'لا توجد محادثات سابقة',
-                        style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 13),
-                      ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      itemCount: state.conversations.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.cardBorder),
-                      itemBuilder: (ctx, idx) {
-                        final conv = state.conversations[idx];
-                        final isSelected = conv.id == state.currentConversation?.id;
-                        return ListTile(
-                          selected: isSelected,
-                          selectedTileColor: AppColors.primary.withValues(alpha: 0.1),
-                          leading: Icon(
-                            Icons.chat_bubble_outline_rounded,
-                            color: isSelected ? AppColors.primary : AppColors.textMuted,
-                            size: 18,
+              child:
+                  state.conversations.isEmpty
+                      ? Center(
+                        child: Text(
+                          'لا توجد محادثات سابقة',
+                          style: GoogleFonts.cairo(
+                            color: AppColors.textMuted,
+                            fontSize: 13,
                           ),
-                          title: Text(
-                            conv.title,
-                            style: GoogleFonts.cairo(
-                              color: isSelected ? AppColors.primary : AppColors.textPrimary,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                              fontSize: 13,
+                        ),
+                      )
+                      : ListView.separated(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        itemCount: state.conversations.length,
+                        separatorBuilder:
+                            (_, __) => const Divider(
+                              height: 1,
+                              color: AppColors.cardBorder,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(
-                            conv.category,
-                            style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 11),
-                          ),
-                          trailing: Text(
-                            DateFormat('MM/dd').format(conv.createdAt),
-                            style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 10),
-                          ),
-                          onTap: () {
-                            Navigator.pop(context);
-                            context.read<AiChatCubit>().switchConversation(conv);
-                          },
-                        );
-                      },
-                    ),
+                        itemBuilder: (ctx, idx) {
+                          final conv = state.conversations[idx];
+                          final isSelected =
+                              conv.id == state.currentConversation?.id;
+                          return ListTile(
+                            selected: isSelected,
+                            selectedTileColor: AppColors.primary.withValues(
+                              alpha: 0.1,
+                            ),
+                            leading: Icon(
+                              Icons.chat_bubble_outline_rounded,
+                              color:
+                                  isSelected
+                                      ? AppColors.primary
+                                      : AppColors.textMuted,
+                              size: 18,
+                            ),
+                            title: Text(
+                              conv.title,
+                              style: GoogleFonts.cairo(
+                                color:
+                                    isSelected
+                                        ? AppColors.primary
+                                        : AppColors.textPrimary,
+                                fontWeight:
+                                    isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                fontSize: 13,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              conv.category,
+                              style: GoogleFonts.cairo(
+                                color: AppColors.textMuted,
+                                fontSize: 11,
+                              ),
+                            ),
+                            trailing: Text(
+                              DateFormat('MM/dd').format(conv.createdAt),
+                              style: GoogleFonts.cairo(
+                                color: AppColors.textMuted,
+                                fontSize: 10,
+                              ),
+                            ),
+                            onTap: () {
+                              Navigator.pop(context);
+                              context.read<AiChatCubit>().switchConversation(
+                                conv,
+                              );
+                            },
+                          );
+                        },
+                      ),
             ),
           ],
         ),
@@ -503,7 +592,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       color: AppColors.rose.withValues(alpha: 0.15),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded, color: AppColors.rose, size: 18),
+          const Icon(
+            Icons.warning_amber_rounded,
+            color: AppColors.rose,
+            size: 18,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -546,7 +639,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             side: BorderSide(
               color: isSelected ? AppColors.primary : AppColors.cardBorder,
             ),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             onSelected: (val) {
               setState(() => _selectedCategory = cat);
             },
@@ -574,9 +669,15 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             decoration: BoxDecoration(
               color: AppColors.card,
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.3),
+              ),
             ),
-            child: const Icon(Icons.psychology_rounded, size: 54, color: AppColors.primary),
+            child: const Icon(
+              Icons.psychology_rounded,
+              size: 54,
+              color: AppColors.primary,
+            ),
           ),
           const SizedBox(height: 16),
           Text(
@@ -629,7 +730,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.lightbulb_outline_rounded, color: AppColors.primary, size: 18),
+                      const Icon(
+                        Icons.lightbulb_outline_rounded,
+                        color: AppColors.primary,
+                        size: 18,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -640,7 +745,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           ),
                         ),
                       ),
-                      const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textMuted, size: 12),
+                      const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        color: AppColors.textMuted,
+                        size: 12,
+                      ),
                     ],
                   ),
                 ),
@@ -656,7 +765,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     return ListView.builder(
       controller: _scrollController,
       padding: const EdgeInsets.all(16),
-      itemCount: state.messages.length + (state.isLoading && !state.isStreaming ? 1 : 0),
+      itemCount:
+          state.messages.length +
+          (state.isLoading && !state.isStreaming ? 1 : 0),
       itemBuilder: (ctx, idx) {
         if (idx == state.messages.length) {
           return _buildLoadingBubble();
@@ -684,12 +795,18 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             const SizedBox(
               width: 16,
               height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.primary,
+              ),
             ),
             const SizedBox(width: 10),
             Text(
               'جارٍ استرجاع التوصيات الهندسية المعتمدة...',
-              style: GoogleFonts.cairo(color: AppColors.textSecondary, fontSize: 12),
+              style: GoogleFonts.cairo(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
             ),
           ],
         ),
@@ -712,7 +829,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           color: isUser ? AppColors.surface : AppColors.card,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isUser ? AppColors.cardBorder : AppColors.cardBorder.withValues(alpha: 0.8),
+            color:
+                isUser
+                    ? AppColors.cardBorder
+                    : AppColors.cardBorder.withValues(alpha: 0.8),
           ),
         ),
         child: Column(
@@ -800,12 +920,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   Widget _buildResponseBadge(AiMessageModel msg) {
     final bool isVerified = msg.isHumanVerified;
     final Color badgeColor = isVerified ? AppColors.emerald : Colors.orange;
-    final String badgeLabel = isVerified
-        ? '✓ حل فني معتمد من MTI'
-        : '⚠ اقتراح صادر عن الذكاء الاصطناعي';
-    final IconData badgeIcon = isVerified
-        ? Icons.verified_rounded
-        : Icons.auto_awesome_rounded;
+    final String badgeLabel =
+        isVerified
+            ? '✓ حل فني معتمد من MTI'
+            : '⚠ اقتراح صادر عن الذكاء الاصطناعي';
+    final IconData badgeIcon =
+        isVerified ? Icons.verified_rounded : Icons.auto_awesome_rounded;
 
     return Container(
       width: double.infinity,
@@ -813,7 +933,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       decoration: BoxDecoration(
         color: badgeColor.withValues(alpha: 0.12),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(bottom: BorderSide(color: badgeColor.withValues(alpha: 0.25))),
+        border: Border(
+          bottom: BorderSide(color: badgeColor.withValues(alpha: 0.25)),
+        ),
       ),
       child: Row(
         children: [
@@ -839,7 +961,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.menu_book_rounded, color: AppColors.teal, size: 12),
+                  const Icon(
+                    Icons.menu_book_rounded,
+                    color: AppColors.teal,
+                    size: 12,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     'قاعدة المعرفة MTI',
@@ -864,7 +990,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       children: [
         Row(
           children: [
-            const Icon(Icons.menu_book_rounded, color: AppColors.teal, size: 16),
+            const Icon(
+              Icons.menu_book_rounded,
+              color: AppColors.teal,
+              size: 16,
+            ),
             const SizedBox(width: 6),
             Text(
               'المصادر والمراجع المعتمدة (${citations.length}):',
@@ -905,7 +1035,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.teal.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(6),
@@ -926,7 +1059,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   children: [
                     if (cite.isVerifiedSolution) ...[
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.emerald.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
@@ -944,7 +1080,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     ],
                     Expanded(
                       child: Text(
-                        [cite.categoryName, cite.articleType, if (cite.versionNumber != null) 'إصدار ${cite.versionNumber}']
+                        [
+                              cite.categoryName,
+                              cite.articleType,
+                              if (cite.versionNumber != null)
+                                'إصدار ${cite.versionNumber}',
+                            ]
                             .whereType<String>()
                             .where((s) => s.isNotEmpty)
                             .join(' • '),
@@ -986,13 +1127,19 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     );
   }
 
-  Widget _buildSourceReferencesSection(List<AiSourceReferenceModel> references) {
+  Widget _buildSourceReferencesSection(
+    List<AiSourceReferenceModel> references,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            const Icon(Icons.menu_book_rounded, color: AppColors.teal, size: 16),
+            const Icon(
+              Icons.menu_book_rounded,
+              color: AppColors.teal,
+              size: 16,
+            ),
             const SizedBox(width: 6),
             Text(
               'المراجع والأدلة الهندسية:',
@@ -1025,9 +1172,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     fontSize: 11,
                   ),
                 ),
-                if (ref.sourceType.isNotEmpty || (ref.pageOrSection != null && ref.pageOrSection!.isNotEmpty))
+                if (ref.sourceType.isNotEmpty ||
+                    (ref.pageOrSection != null &&
+                        ref.pageOrSection!.isNotEmpty))
                   Text(
-                    [ref.sourceType, ref.pageOrSection].whereType<String>().join(' • '),
+                    [
+                      ref.sourceType,
+                      ref.pageOrSection,
+                    ].whereType<String>().join(' • '),
                     style: GoogleFonts.cairo(
                       color: AppColors.textMuted,
                       fontSize: 10,
@@ -1045,27 +1197,35 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     return Wrap(
       spacing: 6,
       runSpacing: 6,
-      children: attachments.map((att) {
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppColors.inputBackground,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.cardBorder),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.attachment_rounded, size: 14, color: AppColors.secondary),
-              const SizedBox(width: 4),
-              Text(
-                att.fileName,
-                style: GoogleFonts.cairo(color: AppColors.textSecondary, fontSize: 10),
+      children:
+          attachments.map((att) {
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.inputBackground,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.cardBorder),
               ),
-            ],
-          ),
-        );
-      }).toList(),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.attachment_rounded,
+                    size: 14,
+                    color: AppColors.secondary,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    att.fileName,
+                    style: GoogleFonts.cairo(
+                      color: AppColors.textSecondary,
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
     );
   }
 
@@ -1085,7 +1245,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                icon: const Icon(Icons.copy_rounded, size: 15, color: AppColors.textMuted),
+                icon: const Icon(
+                  Icons.copy_rounded,
+                  size: 15,
+                  color: AppColors.textMuted,
+                ),
                 tooltip: 'نسخ الإجابة',
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
@@ -1093,7 +1257,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   Clipboard.setData(ClipboardData(text: msg.content));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('تم نسخ الرد الهندسي إلى الحافظة', style: GoogleFonts.cairo()),
+                      content: Text(
+                        'تم نسخ الرد الهندسي إلى الحافظة',
+                        style: GoogleFonts.cairo(),
+                      ),
                       duration: const Duration(seconds: 1),
                     ),
                   );
@@ -1102,9 +1269,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               const SizedBox(width: 8),
               IconButton(
                 icon: Icon(
-                  msg.feedback == 'helpful' ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined,
+                  msg.feedback == 'helpful'
+                      ? Icons.thumb_up_alt_rounded
+                      : Icons.thumb_up_alt_outlined,
                   size: 15,
-                  color: msg.feedback == 'helpful' ? AppColors.emerald : AppColors.textMuted,
+                  color:
+                      msg.feedback == 'helpful'
+                          ? AppColors.emerald
+                          : AppColors.textMuted,
                 ),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
@@ -1116,9 +1288,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               const SizedBox(width: 8),
               IconButton(
                 icon: Icon(
-                  msg.feedback == 'not_helpful' ? Icons.thumb_down_alt_rounded : Icons.thumb_down_alt_outlined,
+                  msg.feedback == 'not_helpful'
+                      ? Icons.thumb_down_alt_rounded
+                      : Icons.thumb_down_alt_outlined,
                   size: 15,
-                  color: msg.feedback == 'not_helpful' ? AppColors.rose : AppColors.textMuted,
+                  color:
+                      msg.feedback == 'not_helpful'
+                          ? AppColors.rose
+                          : AppColors.textMuted,
                 ),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
@@ -1135,12 +1312,18 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               if (msg.totalTokens > 0) ...[
                 Text(
                   '${msg.totalTokens} توكن • ',
-                  style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 10),
+                  style: GoogleFonts.cairo(
+                    color: AppColors.textMuted,
+                    fontSize: 10,
+                  ),
                 ),
               ],
               Text(
                 DateFormat('hh:mm a').format(msg.createdAt),
-                style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 10),
+                style: GoogleFonts.cairo(
+                  color: AppColors.textMuted,
+                  fontSize: 10,
+                ),
               ),
             ],
           ),
@@ -1165,9 +1348,16 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               backgroundColor: AppColors.card,
               label: Text(
                 att.fileName,
-                style: GoogleFonts.cairo(color: AppColors.textPrimary, fontSize: 10),
+                style: GoogleFonts.cairo(
+                  color: AppColors.textPrimary,
+                  fontSize: 10,
+                ),
               ),
-              deleteIcon: const Icon(Icons.close_rounded, size: 14, color: AppColors.rose),
+              deleteIcon: const Icon(
+                Icons.close_rounded,
+                size: 14,
+                color: AppColors.rose,
+              ),
               onDeleted: () {
                 context.read<AiChatCubit>().removeAttachment(att.id);
               },
@@ -1193,41 +1383,67 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             IconButton(
-              icon: state.isUploadingAttachment
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
-                    )
-                  : const Icon(Icons.attach_file_rounded, color: AppColors.primary),
+              icon:
+                  state.isUploadingAttachment
+                      ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primary,
+                        ),
+                      )
+                      : const Icon(
+                        Icons.attach_file_rounded,
+                        color: AppColors.primary,
+                      ),
               tooltip: 'إرفاق ملف أو صورة',
-              onPressed: (state.isLoading || state.isUploadingAttachment || isExceeded) ? null : _pickAttachment,
+              onPressed:
+                  (state.isLoading || state.isUploadingAttachment || isExceeded)
+                      ? null
+                      : _pickAttachment,
             ),
             Expanded(
               child: Container(
                 constraints: const BoxConstraints(maxHeight: 120),
                 decoration: BoxDecoration(
-                  color: isExceeded ? AppColors.surface : AppColors.inputBackground,
+                  color:
+                      isExceeded
+                          ? AppColors.surface
+                          : AppColors.inputBackground,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: isExceeded ? AppColors.rose.withValues(alpha: 0.5) : AppColors.cardBorder,
+                    color:
+                        isExceeded
+                            ? AppColors.rose.withValues(alpha: 0.5)
+                            : AppColors.cardBorder,
                   ),
                 ),
                 child: TextField(
                   controller: _inputController,
                   maxLines: null,
                   enabled: !isExceeded && !state.isLoading,
-                  style: GoogleFonts.cairo(color: AppColors.textPrimary, fontSize: 13),
+                  style: GoogleFonts.cairo(
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                  ),
                   decoration: InputDecoration(
-                    hintText: isExceeded
-                        ? 'تم استهلاك الحصة اليومية. يتجدد بعد ${state.dailyResetHoursRemaining} ساعة.'
-                        : 'اكتب استفسارك الهندسي هنا...',
+                    hintText:
+                        isExceeded
+                            ? 'تم استهلاك الحصة اليومية. يتجدد بعد ${state.dailyResetHoursRemaining} ساعة.'
+                            : 'اكتب استفسارك الهندسي هنا...',
                     hintStyle: GoogleFonts.cairo(
-                      color: isExceeded ? AppColors.rose.withValues(alpha: 0.7) : AppColors.textMuted,
+                      color:
+                          isExceeded
+                              ? AppColors.rose.withValues(alpha: 0.7)
+                              : AppColors.textMuted,
                       fontSize: 12,
                     ),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                   ),
                 ),
               ),
@@ -1245,9 +1461,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   size: 20,
                 ),
                 tooltip: isExceeded ? 'الحصة اليومية مستهلكة' : 'إرسال',
-                onPressed: (state.isLoading || isExceeded)
-                    ? (isExceeded ? () => _showQuotaExceededDialog(state) : null)
-                    : _sendMessage,
+                onPressed:
+                    (state.isLoading || isExceeded)
+                        ? (isExceeded
+                            ? () => _showQuotaExceededDialog(state)
+                            : null)
+                        : _sendMessage,
               ),
             ),
           ],

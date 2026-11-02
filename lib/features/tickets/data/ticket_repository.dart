@@ -19,10 +19,7 @@ class TicketRepository {
     int pageSize = 20,
   }) async {
     try {
-      final queryParams = <String, dynamic>{
-        'page': page,
-        'pageSize': pageSize,
-      };
+      final queryParams = <String, dynamic>{'page': page, 'pageSize': pageSize};
 
       if (searchTerm != null && searchTerm.trim().isNotEmpty) {
         queryParams['searchTerm'] = searchTerm.trim();
@@ -68,7 +65,11 @@ class TicketRepository {
           rawList = d['items'];
         }
 
-        return rawList.map((j) => TicketModel.fromJson(Map<String, dynamic>.from(j as Map))).toList();
+        return rawList
+            .map(
+              (j) => TicketModel.fromJson(Map<String, dynamic>.from(j as Map)),
+            )
+            .toList();
       }
     } catch (_) {
       // Fallback or network error
@@ -82,9 +83,12 @@ class TicketRepository {
       final res = await _dio.dio.get(ApiConstants.ticketDetails(id));
       if (res.statusCode == 200 && res.data != null) {
         final d = res.data;
-        final map = d is Map<String, dynamic>
-            ? d
-            : (d is Map && d['data'] is Map ? Map<String, dynamic>.from(d['data'] as Map) : null);
+        final map =
+            d is Map<String, dynamic>
+                ? d
+                : (d is Map && d['data'] is Map
+                    ? Map<String, dynamic>.from(d['data'] as Map)
+                    : null);
         if (map != null) {
           return TicketModel.fromJson(map);
         }
@@ -148,9 +152,12 @@ class TicketRepository {
       );
       if (res.statusCode == 200 && res.data != null) {
         final d = res.data;
-        final map = d is Map<String, dynamic>
-            ? d
-            : (d is Map && d['data'] is Map ? Map<String, dynamic>.from(d['data'] as Map) : null);
+        final map =
+            d is Map<String, dynamic>
+                ? d
+                : (d is Map && d['data'] is Map
+                    ? Map<String, dynamic>.from(d['data'] as Map)
+                    : null);
         if (map != null) {
           return TicketMessage.fromJson(map);
         }
@@ -175,7 +182,8 @@ class TicketRepository {
           'subject': subject,
           'category': category,
           'priority': priority,
-          if (description != null && description.isNotEmpty) 'description': description,
+          if (description != null && description.isNotEmpty)
+            'description': description,
           if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
           if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
           if (attachmentMediaIds != null && attachmentMediaIds.isNotEmpty)
@@ -195,7 +203,8 @@ class TicketRepository {
         id: 't-101',
         ticketNumber: 'TCK-2026-081',
         subject: 'انقطاع بث كاميرات المراقبة بالبوابة الرئيسية 3 و 4',
-        description: 'توقف مفاجئ في إشارة الفيديو لكاميرات الـ 8MP الخارجية وتظهر شاشة سوداء على شاشة التحكم في غرفة العمليات.',
+        description:
+            'توقف مفاجئ في إشارة الفيديو لكاميرات الـ 8MP الخارجية وتظهر شاشة سوداء على شاشة التحكم في غرفة العمليات.',
         category: 'CCTV Cameras',
         priority: 3, // Urgent
         status: 0, // Open
@@ -221,7 +230,8 @@ class TicketRepository {
             senderId: 'cust-01',
             senderName: 'أ/ شريف حسني (مدير أمن الموقع)',
             senderRole: 'Customer',
-            message: 'برجاء سرعة توجيه مهندس الصيانة نظراً لأهمية تأمين بوابات الموقع الرئيسية أثناء خروج المعدات.',
+            message:
+                'برجاء سرعة توجيه مهندس الصيانة نظراً لأهمية تأمين بوابات الموقع الرئيسية أثناء خروج المعدات.',
             createdAt: now.subtract(const Duration(hours: 2)),
             isFromCustomer: true,
           ),
@@ -231,7 +241,8 @@ class TicketRepository {
         id: 't-102',
         ticketNumber: 'TCK-2026-079',
         subject: 'امتلاء مساحة تسجيل أجهزة NVR بمبنى الخدمات',
-        description: 'إنذار صوتي متكرر من جهاز التسجيل الرئيسي NVR 32Ch بعد وصول سعة الهاردات إلى 98% وتوقف الكتابة التلقائية.',
+        description:
+            'إنذار صوتي متكرر من جهاز التسجيل الرئيسي NVR 32Ch بعد وصول سعة الهاردات إلى 98% وتوقف الكتابة التلقائية.',
         category: 'NVR & Storage',
         priority: 2, // High
         status: 2, // InProgress
@@ -247,7 +258,8 @@ class TicketRepository {
             senderId: 'eng-02',
             senderName: 'م. خالد جمال',
             senderRole: 'Engineer',
-            message: 'تم فحص إعدادات التخزين، جاري تفعيل خاصية Overwrite القديم وتفريغ مساحات النسخ الاحتياطي.',
+            message:
+                'تم فحص إعدادات التخزين، جاري تفعيل خاصية Overwrite القديم وتفريغ مساحات النسخ الاحتياطي.',
             createdAt: now.subtract(const Duration(hours: 4)),
             isFromCustomer: false,
           ),
@@ -257,7 +269,8 @@ class TicketRepository {
         id: 't-103',
         ticketNumber: 'TCK-2026-075',
         subject: 'برمجة وضبط كروت التحكم في الدخول (Access Control)',
-        description: 'طلب إضافة وتفعيل 25 كارت تعريف وبصمة ذكية جديدة لطاقم التمريض وغرف العمليات.',
+        description:
+            'طلب إضافة وتفعيل 25 كارت تعريف وبصمة ذكية جديدة لطاقم التمريض وغرف العمليات.',
         category: 'Access Control',
         priority: 1, // Medium
         status: 4, // Resolved
@@ -267,13 +280,15 @@ class TicketRepository {
         assignedToUserId: 'eng-01',
         assignedToUserName: 'م. عبد الحميد اسماعيل',
         createdAt: now.subtract(const Duration(days: 3)),
-        resolutionNotes: 'تمت برمجة كافة الكروت البيومترية ومزامنتها بنجاح مع قاعدة بيانات ZKTeco المركزية.',
+        resolutionNotes:
+            'تمت برمجة كافة الكروت البيومترية ومزامنتها بنجاح مع قاعدة بيانات ZKTeco المركزية.',
       ),
       TicketModel(
         id: 't-104',
         ticketNumber: 'TCK-2026-072',
         subject: 'عطل في سويتش البنية التحتية PoE الموزع لكاميرات السور',
-        description: 'فصل مفاجئ في التيار عن 8 كاميرات مراقبة على السور الغربي بسبب تلف في محول الباور لسويتش Ruijie.',
+        description:
+            'فصل مفاجئ في التيار عن 8 كاميرات مراقبة على السور الغربي بسبب تلف في محول الباور لسويتش Ruijie.',
         category: 'Networking',
         priority: 2, // High
         status: 1, // Assigned
@@ -288,7 +303,8 @@ class TicketRepository {
         id: 't-105',
         ticketNumber: 'TCK-2026-070',
         subject: 'طلب صيانة وقائية وتنظيف عدسات كاميرات الموقع الإنشائي',
-        description: 'تراكم الأتربة والغبار الإنشائي على زجاج الكاميرات البانورامية في محيط الونش البرجي.',
+        description:
+            'تراكم الأتربة والغبار الإنشائي على زجاج الكاميرات البانورامية في محيط الونش البرجي.',
         category: 'Maintenance',
         priority: 0, // Low
         status: 5, // Closed
@@ -298,9 +314,9 @@ class TicketRepository {
         assignedToUserId: 'eng-01',
         assignedToUserName: 'م. عبد الحميد اسماعيل',
         createdAt: now.subtract(const Duration(days: 7)),
-        resolutionNotes: 'تم تنظيف كافة العدسات ومعايرة الفوكس وضبط زوايا الرؤية FOV.',
+        resolutionNotes:
+            'تم تنظيف كافة العدسات ومعايرة الفوكس وضبط زوايا الرؤية FOV.',
       ),
     ];
   }
 }
-

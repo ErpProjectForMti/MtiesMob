@@ -69,16 +69,20 @@ class ProjectModel {
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
     List<SiteModel> parsedSites = [];
     if (json['sites'] is List) {
-      parsedSites = (json['sites'] as List)
-          .map((s) => SiteModel.fromJson(s as Map<String, dynamic>))
-          .toList();
+      parsedSites =
+          (json['sites'] as List)
+              .map((s) => SiteModel.fromJson(s as Map<String, dynamic>))
+              .toList();
     }
 
     final rawSitesCount = json['totalSitesCount'] ?? json['sitesCount'];
 
     return ProjectModel(
       id: json['id']?.toString() ?? '',
-      name: json['name']?.toString() ?? json['title']?.toString() ?? 'مشروع هندسي',
+      name:
+          json['name']?.toString() ??
+          json['title']?.toString() ??
+          'مشروع هندسي',
       code: json['code']?.toString() ?? json['projectCode']?.toString(),
       description: json['description']?.toString(),
       clientName: json['clientName']?.toString(),

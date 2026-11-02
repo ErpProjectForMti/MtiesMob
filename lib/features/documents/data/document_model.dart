@@ -47,27 +47,35 @@ class DocumentModel {
   factory DocumentModel.fromJson(Map<String, dynamic> json) {
     return DocumentModel(
       id: json['id']?.toString() ?? json['Id']?.toString() ?? '',
-      title: json['title']?.toString() ??
+      title:
+          json['title']?.toString() ??
           json['name']?.toString() ??
           'مستند هندسي',
-      documentType: json['documentTypeNameAr']?.toString() ??
+      documentType:
+          json['documentTypeNameAr']?.toString() ??
           json['documentTypeNameEn']?.toString() ??
           json['documentType']?.toString() ??
           json['category']?.toString(),
-      version: json['currentVersionNumber'] != null
-          ? 'v${json['currentVersionNumber']}'
-          : (json['version']?.toString() ?? json['revision']?.toString() ?? 'v1.0'),
+      version:
+          json['currentVersionNumber'] != null
+              ? 'v${json['currentVersionNumber']}'
+              : (json['version']?.toString() ??
+                  json['revision']?.toString() ??
+                  'v1.0'),
       fileUrl: json['fileUrl']?.toString() ?? json['downloadUrl']?.toString(),
-      createdAt: json['createdAt']?.toString() ??
-          json['uploadedAt']?.toString(),
-      isLocked: json['isLocked'] == true ||
+      createdAt:
+          json['createdAt']?.toString() ?? json['uploadedAt']?.toString(),
+      isLocked:
+          json['isLocked'] == true ||
           json['status']?.toString().toLowerCase() == 'approved',
       projectId: json['projectId']?.toString(),
       projectName: json['projectName']?.toString(),
       documentNumber: json['documentNumber']?.toString(),
       description: json['description']?.toString(),
       status: json['status']?.toString(),
-      ownerUserName: json['ownerUserName']?.toString() ?? json['uploadedByUserName']?.toString(),
+      ownerUserName:
+          json['ownerUserName']?.toString() ??
+          json['uploadedByUserName']?.toString(),
       approvedByUserName: json['approvedByUserName']?.toString(),
     );
   }
@@ -76,7 +84,10 @@ class DocumentModel {
     return DocumentModel(
       id: dto.id,
       title: dto.title,
-      documentType: dto.documentTypeNameAr ?? dto.documentTypeNameEn ?? 'مستند نهائي للمشروع',
+      documentType:
+          dto.documentTypeNameAr ??
+          dto.documentTypeNameEn ??
+          'مستند نهائي للمشروع',
       version: 'v${dto.currentVersionNumber}',
       createdAt: dto.createdAt,
       isLocked: dto.status.toLowerCase() == 'approved',

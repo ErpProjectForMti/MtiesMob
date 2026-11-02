@@ -17,11 +17,12 @@ class AuthRepository {
   }) async {
     try {
       final deviceId = await _storage.getOrCreateDeviceId();
-      final deviceInfo = Platform.isAndroid
-          ? 'Android Mobile (${Platform.operatingSystemVersion})'
-          : (Platform.isIOS
-              ? 'iOS Device (${Platform.operatingSystemVersion})'
-              : 'Flutter Mobile Client');
+      final deviceInfo =
+          Platform.isAndroid
+              ? 'Android Mobile (${Platform.operatingSystemVersion})'
+              : (Platform.isIOS
+                  ? 'iOS Device (${Platform.operatingSystemVersion})'
+                  : 'Flutter Mobile Client');
 
       final response = await _dioClient.dio.post(
         ApiConstants.login,
@@ -64,7 +65,9 @@ class AuthRepository {
     } on DioException catch (e) {
       final serverMsg = e.response?.data?['message'];
       if (serverMsg != null) {
-        if (serverMsg.toString().toLowerCase().contains('invalid credentials')) {
+        if (serverMsg.toString().toLowerCase().contains(
+          'invalid credentials',
+        )) {
           throw Exception('اسم المستخدم أو كلمة المرور غير صحيحة');
         }
         throw Exception(serverMsg.toString());
@@ -72,7 +75,9 @@ class AuthRepository {
       if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.receiveTimeout ||
           e.type == DioExceptionType.connectionError) {
-        throw Exception('تعذر الاتصال بخادم MTI، يرجى التأكد من اتصال الإنترنت.');
+        throw Exception(
+          'تعذر الاتصال بخادم MTI، يرجى التأكد من اتصال الإنترنت.',
+        );
       }
       throw Exception('تعذر الاتصال بالخادم. يرجى التحقق من الشبكة.');
     } catch (e) {

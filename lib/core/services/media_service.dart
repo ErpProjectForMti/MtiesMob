@@ -95,29 +95,28 @@ class MediaService {
             // Finalize registration with backend
             final finalizeResponse = await _dioClient.dio.post(
               ApiConstants.mediaFinalize,
-              data: {
-                'mediaFileId': mediaFileId,
-              },
+              data: {'mediaFileId': mediaFileId},
             );
 
             if (finalizeResponse.statusCode == 200) {
-              debugPrint('[MediaService] File successfully uploaded to B2: $mediaFileId');
+              debugPrint(
+                '[MediaService] File successfully uploaded to B2: $mediaFileId',
+              );
               return mediaFileId;
             }
           }
         }
       }
     } catch (e) {
-      debugPrint('[MediaService] Direct B2 upload error: $e, trying multipart fallback...');
+      debugPrint(
+        '[MediaService] Direct B2 upload error: $e, trying multipart fallback...',
+      );
     }
 
     // 2. Secondary Fallback: Multi-part direct upload to /api/Media/upload
     try {
       final formData = FormData.fromMap({
-        'file': MultipartFile.fromBytes(
-          fileBytes,
-          filename: fileName,
-        ),
+        'file': MultipartFile.fromBytes(fileBytes, filename: fileName),
         'entityType': entityType,
         if (projectId != null) 'projectId': projectId,
         if (siteId != null) 'siteId': siteId,

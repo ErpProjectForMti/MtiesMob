@@ -16,11 +16,17 @@ class CustomerDocumentsScreen extends StatelessWidget {
     required this.onRefresh,
   });
 
-  Future<void> _downloadDocument(BuildContext context, CustomerDocumentModel doc) async {
+  Future<void> _downloadDocument(
+    BuildContext context,
+    CustomerDocumentModel doc,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(
       SnackBar(
-        content: Text('جاري طلب تصريح تنزيل المستند: ${doc.title}', style: GoogleFonts.cairo()),
+        content: Text(
+          'جاري طلب تصريح تنزيل المستند: ${doc.title}',
+          style: GoogleFonts.cairo(),
+        ),
         backgroundColor: AppColors.primary,
       ),
     );
@@ -34,7 +40,10 @@ class CustomerDocumentsScreen extends StatelessWidget {
     } else {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('تم التحقق من صلاحية الوصول وجاري تجهيز الملف', style: GoogleFonts.cairo()),
+          content: Text(
+            'تم التحقق من صلاحية الوصول وجاري تجهيز الملف',
+            style: GoogleFonts.cairo(),
+          ),
           backgroundColor: AppColors.emerald,
         ),
       );
@@ -58,12 +67,19 @@ class CustomerDocumentsScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.security_rounded, color: AppColors.emerald, size: 20),
+                const Icon(
+                  Icons.security_rounded,
+                  color: AppColors.emerald,
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'المستندات والمخططات المدرجة هنا هي فقط ما تم اعتماده ونشره رسمياً لحسابك.',
-                    style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
+                    style: GoogleFonts.cairo(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ),
               ],
@@ -83,63 +99,86 @@ class CustomerDocumentsScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 60),
                 child: Column(
                   children: [
-                    const Icon(Icons.folder_off_outlined, size: 48, color: AppColors.textMuted),
+                    const Icon(
+                      Icons.folder_off_outlined,
+                      size: 48,
+                      color: AppColors.textMuted,
+                    ),
                     const SizedBox(height: 12),
-                    Text('لا توجد مستندات منشورة حتى الآن', style: GoogleFonts.cairo(color: AppColors.textMuted)),
+                    Text(
+                      'لا توجد مستندات منشورة حتى الآن',
+                      style: GoogleFonts.cairo(color: AppColors.textMuted),
+                    ),
                   ],
                 ),
               ),
             )
           else
-            ...documents.map((doc) => Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: AppColors.cardBorder),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 20,
-                          backgroundColor: AppColors.secondary.withValues(alpha: 0.15),
-                          child: const Icon(Icons.picture_as_pdf_rounded, color: AppColors.secondary, size: 20),
+            ...documents.map(
+              (doc) => Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 20,
+                        backgroundColor: AppColors.secondary.withValues(
+                          alpha: 0.15,
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                doc.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+                        child: const Icon(
+                          Icons.picture_as_pdf_rounded,
+                          color: AppColors.secondary,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              doc.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'المشروع: ${doc.projectName ?? "عام"} • ${DateHelper.formatArabic(doc.createdAt)}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'المشروع: ${doc.projectName ?? "عام"} • ${DateHelper.formatArabic(doc.createdAt)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color: AppColors.textMuted,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
-                        IconButton(
-                          icon: const Icon(Icons.download_rounded, color: AppColors.primary),
-                          tooltip: 'تحميل المستند',
-                          onPressed: () => _downloadDocument(context, doc),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        icon: const Icon(
+                          Icons.download_rounded,
+                          color: AppColors.primary,
                         ),
-                      ],
-                    ),
+                        tooltip: 'تحميل المستند',
+                        onPressed: () => _downloadDocument(context, doc),
+                      ),
+                    ],
                   ),
-                )),
+                ),
+              ),
+            ),
         ],
       ),
     );
   }
 }
-

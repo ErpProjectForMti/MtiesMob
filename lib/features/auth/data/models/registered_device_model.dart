@@ -35,11 +35,14 @@ class RegisteredDeviceModel {
   }) {
     final rawDeviceId = json['deviceId']?.toString();
     final rawId = json['id']?.toString();
-    final devId = (rawDeviceId != null && rawDeviceId.isNotEmpty)
-        ? rawDeviceId
-        : (rawId ?? '');
-    final isCurrent = currentDeviceId != null &&
-        (currentDeviceId == rawDeviceId || (rawDeviceId == null && currentDeviceId == rawId));
+    final devId =
+        (rawDeviceId != null && rawDeviceId.isNotEmpty)
+            ? rawDeviceId
+            : (rawId ?? '');
+    final isCurrent =
+        currentDeviceId != null &&
+        (currentDeviceId == rawDeviceId ||
+            (rawDeviceId == null && currentDeviceId == rawId));
 
     return RegisteredDeviceModel(
       id: rawId,
@@ -50,17 +53,20 @@ class RegisteredDeviceModel {
       appVersion: json['appVersion']?.toString(),
       biometricType: json['biometricType']?.toString() ?? 'Biometric',
       biometricEnabled: json['biometricEnabled'] == true,
-      createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt'].toString())
-          : null,
-      lastActiveAt: json['lastUsedAt'] != null
-          ? DateTime.tryParse(json['lastUsedAt'].toString())
-          : (json['lastActiveAt'] != null
-              ? DateTime.tryParse(json['lastActiveAt'].toString())
-              : null),
-      revokedAt: json['revokedAt'] != null
-          ? DateTime.tryParse(json['revokedAt'].toString())
-          : null,
+      createdAt:
+          json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt'].toString())
+              : null,
+      lastActiveAt:
+          json['lastUsedAt'] != null
+              ? DateTime.tryParse(json['lastUsedAt'].toString())
+              : (json['lastActiveAt'] != null
+                  ? DateTime.tryParse(json['lastActiveAt'].toString())
+                  : null),
+      revokedAt:
+          json['revokedAt'] != null
+              ? DateTime.tryParse(json['revokedAt'].toString())
+              : null,
       isActive: (json['isActive'] ?? true) && json['revokedAt'] == null,
       isCurrentDevice: isCurrent,
     );
@@ -84,4 +90,3 @@ class RegisteredDeviceModel {
     };
   }
 }
-

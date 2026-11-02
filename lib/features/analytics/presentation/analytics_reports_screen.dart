@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 
 class AnalyticsReportsScreen extends StatefulWidget {
@@ -51,6 +52,7 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen> {
               );
             },
           ),
+          const HelpAppBarAction(topicId: 'analytics_overview'),
         ],
       ),
       body: ListView(
@@ -88,34 +90,51 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen> {
                           filled: true,
                           fillColor: AppColors.inputBackground,
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 8),
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide:
-                                const BorderSide(color: AppColors.cardBorder),
+                            borderSide: const BorderSide(
+                              color: AppColors.cardBorder,
+                            ),
                           ),
                         ),
                         dropdownColor: AppColors.card,
                         items: const [
                           DropdownMenuItem(
-                              value: 'DailySite',
-                              child: Text('تقارير المواقع اليومية',
-                                  overflow: TextOverflow.ellipsis)),
+                            value: 'DailySite',
+                            child: Text(
+                              'تقارير المواقع اليومية',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                           DropdownMenuItem(
-                              value: 'TasksProgress',
-                              child: Text('سجل إنجاز المهام',
-                                  overflow: TextOverflow.ellipsis)),
+                            value: 'TasksProgress',
+                            child: Text(
+                              'سجل إنجاز المهام',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                           DropdownMenuItem(
-                              value: 'ManpowerAttendance',
-                              child: Text('توزيع الفنيين والمعدات',
-                                  overflow: TextOverflow.ellipsis)),
+                            value: 'ManpowerAttendance',
+                            child: Text(
+                              'توزيع الفنيين والمعدات',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                           DropdownMenuItem(
-                              value: 'ProjectHandover',
-                              child: Text('محاضر التسليم والضمان',
-                                  overflow: TextOverflow.ellipsis)),
+                            value: 'ProjectHandover',
+                            child: Text(
+                              'محاضر التسليم والضمان',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                         onChanged: (val) {
-                          if (val != null) setState(() => _selectedReportType = val);
+                          if (val != null) {
+                            setState(() => _selectedReportType = val);
+                          }
                         },
                       ),
                     ),
@@ -130,34 +149,51 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen> {
                           filled: true,
                           fillColor: AppColors.inputBackground,
                           contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 8),
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide:
-                                const BorderSide(color: AppColors.cardBorder),
+                            borderSide: const BorderSide(
+                              color: AppColors.cardBorder,
+                            ),
                           ),
                         ),
                         dropdownColor: AppColors.card,
                         items: const [
                           DropdownMenuItem(
-                              value: 'ThisWeek',
-                              child: Text('الأسبوع الحالي',
-                                  overflow: TextOverflow.ellipsis)),
+                            value: 'ThisWeek',
+                            child: Text(
+                              'الأسبوع الحالي',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                           DropdownMenuItem(
-                              value: 'ThisMonth',
-                              child: Text('الشهر الحالي',
-                                  overflow: TextOverflow.ellipsis)),
+                            value: 'ThisMonth',
+                            child: Text(
+                              'الشهر الحالي',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                           DropdownMenuItem(
-                              value: 'Quarter',
-                              child: Text('الربع الأخير',
-                                  overflow: TextOverflow.ellipsis)),
+                            value: 'Quarter',
+                            child: Text(
+                              'الربع الأخير',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                           DropdownMenuItem(
-                              value: 'AllYear',
-                              child: Text('كامل العام',
-                                  overflow: TextOverflow.ellipsis)),
+                            value: 'AllYear',
+                            child: Text(
+                              'كامل العام',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                         onChanged: (val) {
-                          if (val != null) setState(() => _selectedPeriod = val);
+                          if (val != null) {
+                            setState(() => _selectedPeriod = val);
+                          }
                         },
                       ),
                     ),
@@ -223,8 +259,11 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const Icon(Icons.show_chart_rounded,
-                        color: AppColors.primary, size: 20),
+                    const Icon(
+                      Icons.show_chart_rounded,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -264,7 +303,11 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen> {
   }
 
   Widget _buildMetricCard(
-      String label, String value, IconData icon, Color color) {
+    String label,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -298,7 +341,11 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen> {
   }
 
   Widget _buildProjectKpiBar(
-      String name, double progress, String note, Color color) {
+    String name,
+    double progress,
+    String note,
+    Color color,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

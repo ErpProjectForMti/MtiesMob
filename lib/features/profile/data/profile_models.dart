@@ -30,13 +30,13 @@ class DurationComponents {
   }
 
   Map<String, dynamic> toJson() => {
-        'years': years,
-        'months': months,
-        'days': days,
-        'totalDays': totalDays,
-        'display': display,
-        'displayAr': displayAr,
-      };
+    'years': years,
+    'months': months,
+    'days': days,
+    'totalDays': totalDays,
+    'display': display,
+    'displayAr': displayAr,
+  };
 }
 
 class CompanyInfo {
@@ -62,20 +62,15 @@ class CompanyInfo {
       );
     }
     final str = data?.toString() ?? 'MTI Engineering Solutions';
-    return CompanyInfo(
-      id: '',
-      code: 'MTI',
-      name: str,
-      nameAr: str,
-    );
+    return CompanyInfo(id: '', code: 'MTI', name: str, nameAr: str);
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'code': code,
-        'name': name,
-        'nameAr': nameAr,
-      };
+    'id': id,
+    'code': code,
+    'name': name,
+    'nameAr': nameAr,
+  };
 }
 
 class DepartmentInfo {
@@ -101,20 +96,15 @@ class DepartmentInfo {
       );
     }
     final str = data?.toString() ?? '';
-    return DepartmentInfo(
-      id: '',
-      code: '',
-      name: str,
-      nameAr: str,
-    );
+    return DepartmentInfo(id: '', code: '', name: str, nameAr: str);
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'code': code,
-        'name': name,
-        'nameAr': nameAr,
-      };
+    'id': id,
+    'code': code,
+    'name': name,
+    'nameAr': nameAr,
+  };
 }
 
 class ProfileAssignmentItem {
@@ -137,20 +127,14 @@ class ProfileAssignmentItem {
       );
     }
     final str = data?.toString() ?? '';
-    return ProfileAssignmentItem(
-      id: str,
-      name: str,
-    );
+    return ProfileAssignmentItem(id: str, name: str);
   }
 
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'role': role,
-      };
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'role': role};
 
   @override
-  String toString() => (role != null && role!.isNotEmpty) ? '$name ($role)' : name;
+  String toString() =>
+      (role != null && role!.isNotEmpty) ? '$name ($role)' : name;
 }
 
 class UserProfileModel {
@@ -240,7 +224,8 @@ class UserProfileModel {
 
   /// Section 7: Dynamically calculate employment duration from employmentStartDate with leap year support
   DurationComponents get employmentDuration {
-    if (serverEmploymentDuration != null && serverEmploymentDuration!.displayAr.isNotEmpty) {
+    if (serverEmploymentDuration != null &&
+        serverEmploymentDuration!.displayAr.isNotEmpty) {
       return serverEmploymentDuration!;
     }
 
@@ -269,7 +254,8 @@ class UserProfileModel {
 
   /// Formatted in Arabic - prioritizes server exact calculated displayAr (e.g. "4 سنوات و7 أشهر و18 يومًا")
   String get formattedEmploymentDurationArabic {
-    if (serverEmploymentDuration != null && serverEmploymentDuration!.displayAr.isNotEmpty) {
+    if (serverEmploymentDuration != null &&
+        serverEmploymentDuration!.displayAr.isNotEmpty) {
       return serverEmploymentDuration!.displayAr;
     }
 
@@ -313,15 +299,20 @@ class UserProfileModel {
 
   /// Formatted in English - prioritizes server display (e.g. "4 years, 7 months, 18 days")
   String get formattedEmploymentDurationEnglish {
-    if (serverEmploymentDuration != null && serverEmploymentDuration!.display.isNotEmpty) {
+    if (serverEmploymentDuration != null &&
+        serverEmploymentDuration!.display.isNotEmpty) {
       return serverEmploymentDuration!.display;
     }
 
     final d = employmentDuration;
     final parts = <String>[];
     if (d.years > 0) parts.add('${d.years} ${d.years == 1 ? "Year" : "Years"}');
-    if (d.months > 0) parts.add('${d.months} ${d.months == 1 ? "Month" : "Months"}');
-    if (d.days > 0 || parts.isEmpty) parts.add('${d.days} ${d.days == 1 ? "Day" : "Days"}');
+    if (d.months > 0) {
+      parts.add('${d.months} ${d.months == 1 ? "Month" : "Months"}');
+    }
+    if (d.days > 0 || parts.isEmpty) {
+      parts.add('${d.days} ${d.days == 1 ? "Day" : "Days"}');
+    }
     return parts.join(', ');
   }
 
@@ -362,7 +353,8 @@ class UserProfileModel {
   }) {
     List<String> parsedSkills = [];
     if (profileData?['skills'] is List) {
-      parsedSkills = (profileData!['skills'] as List).map((e) => e.toString()).toList();
+      parsedSkills =
+          (profileData!['skills'] as List).map((e) => e.toString()).toList();
     } else if (profileData?['skillsJson'] != null) {
       try {
         final decoded = jsonDecode(profileData!['skillsJson'].toString());
@@ -381,29 +373,37 @@ class UserProfileModel {
       ];
     }
 
-    final hireDateStr = profileData?['employmentStartDate']?.toString() ??
+    final hireDateStr =
+        profileData?['employmentStartDate']?.toString() ??
         userDetailsData?['hireDate']?.toString() ??
         userDetailsData?['createdAt']?.toString() ??
         user.createdAt?.toIso8601String();
-    final hireDate = hireDateStr != null ? DateTime.tryParse(hireDateStr) : null;
+    final hireDate =
+        hireDateStr != null ? DateTime.tryParse(hireDateStr) : null;
 
-    final code = profileData?['employeeCode']?.toString() ??
+    final code =
+        profileData?['employeeCode']?.toString() ??
         userDetailsData?['employeeCode']?.toString() ??
         user.employeeCode ??
         'MTI-${user.id.substring(0, 8).toUpperCase()}';
 
-    final dept = profileData?['department'] != null
-        ? DepartmentInfo.fromJson(profileData!['department']).nameAr
-        : (userDetailsData?['departmentName']?.toString() ??
-            user.departmentName ??
-            (user.isEngineer ? 'الهندسة الميدانية والتشغيل' : 'الإدارة العامة للمشروعات'));
+    final dept =
+        profileData?['department'] != null
+            ? DepartmentInfo.fromJson(profileData!['department']).nameAr
+            : (userDetailsData?['departmentName']?.toString() ??
+                user.departmentName ??
+                (user.isEngineer
+                    ? 'الهندسة الميدانية والتشغيل'
+                    : 'الإدارة العامة للمشروعات'));
 
-    final job = profileData?['jobTitle']?.toString() ??
+    final job =
+        profileData?['jobTitle']?.toString() ??
         userDetailsData?['jobTitle']?.toString() ??
         user.jobTitle ??
         (user.roles.isNotEmpty ? user.roles.first : 'مهندس أنظمة أمنية');
 
-    final pic = profileData?['profileImageUrl']?.toString() ??
+    final pic =
+        profileData?['profileImageUrl']?.toString() ??
         profileData?['profilePictureUrl']?.toString() ??
         userDetailsData?['profilePictureUrl']?.toString() ??
         user.profilePictureUrl;
@@ -412,7 +412,9 @@ class UserProfileModel {
 
     DurationComponents? duration;
     if (profileData?['employmentDuration'] is Map<String, dynamic>) {
-      duration = DurationComponents.fromJson(profileData!['employmentDuration'] as Map<String, dynamic>);
+      duration = DurationComponents.fromJson(
+        profileData!['employmentDuration'] as Map<String, dynamic>,
+      );
     }
 
     return UserProfileModel(
@@ -420,36 +422,44 @@ class UserProfileModel {
       firstName: user.firstName ?? '',
       lastName: user.lastName ?? '',
       fullName: user.fullName,
-      username: profileData?['username']?.toString() ?? (user.email.contains('@') ? user.email.split('@').first : user.email),
+      username:
+          profileData?['username']?.toString() ??
+          (user.email.contains('@') ? user.email.split('@').first : user.email),
       email: user.email,
       phoneNumber: user.phoneNumber,
       phoneNumber2: profileData?['phoneNumber2']?.toString(),
       address: profileData?['address']?.toString(),
       nationalId: profileData?['nationalId']?.toString(),
-      birthDate: profileData?['birthDate'] != null
-          ? DateTime.tryParse(profileData!['birthDate'].toString())
-          : null,
+      birthDate:
+          profileData?['birthDate'] != null
+              ? DateTime.tryParse(profileData!['birthDate'].toString())
+              : null,
       jobTitle: job,
-      departmentId: userDetailsData?['departmentId']?.toString() ?? user.departmentId,
+      departmentId:
+          userDetailsData?['departmentId']?.toString() ?? user.departmentId,
       departmentName: dept,
       companyName: 'MTI Engineering Solutions',
       employeeCode: code,
       employmentStartDate: hireDate ?? DateTime(2021, 3, 15),
       serverEmploymentDuration: duration,
-      bio: profileData?['bio']?.toString() ??
+      bio:
+          profileData?['bio']?.toString() ??
           'مهندس نظم أمنية متكاملة وتحكم بالمشاريع الميدانية في شركة MTI Engineering Solutions.',
       profilePictureUrl: pic,
       coverImageUrl: cover,
       skills: parsedSkills,
-      specializations: profileData?['specializations'] is List
-          ? (profileData!['specializations'] as List).map((e) => e.toString()).toList()
-          : const [
-              'CCTV Systems',
-              'NVR & Storage Infrastructure',
-              'Access Control',
-              'IP Networking',
-              'VMS Integration',
-            ],
+      specializations:
+          profileData?['specializations'] is List
+              ? (profileData!['specializations'] as List)
+                  .map((e) => e.toString())
+                  .toList()
+              : const [
+                'CCTV Systems',
+                'NVR & Storage Infrastructure',
+                'Access Control',
+                'IP Networking',
+                'VMS Integration',
+              ],
       emergencyContact: profileData?['emergencyContact']?.toString(),
       role: user.roles.isNotEmpty ? user.roles.first : 'Engineer',
       roles: user.roles,
@@ -457,8 +467,12 @@ class UserProfileModel {
       assignedProjects: user.assignedProjectIds,
       assignedSites: user.assignedSiteIds,
       teamsCount: (userDetailsData?['teamsCount'] as num?)?.toInt() ?? 2,
-      projectsCount: (userDetailsData?['projectsCount'] as num?)?.toInt() ?? user.assignedProjectIds.length,
-      sitesCount: (userDetailsData?['sitesCount'] as num?)?.toInt() ?? user.assignedSiteIds.length,
+      projectsCount:
+          (userDetailsData?['projectsCount'] as num?)?.toInt() ??
+          user.assignedProjectIds.length,
+      sitesCount:
+          (userDetailsData?['sitesCount'] as num?)?.toInt() ??
+          user.assignedSiteIds.length,
       isOffline: isOffline,
       lastCachedAt: lastCachedAt,
     );
@@ -488,7 +502,9 @@ class UserProfileModel {
     // 3. Duration
     DurationComponents? duration;
     if (json['employmentDuration'] is Map<String, dynamic>) {
-      duration = DurationComponents.fromJson(json['employmentDuration'] as Map<String, dynamic>);
+      duration = DurationComponents.fromJson(
+        json['employmentDuration'] as Map<String, dynamic>,
+      );
     }
 
     // 4. Assigned Projects
@@ -525,25 +541,33 @@ class UserProfileModel {
 
     // 6. Employment Histories
     final rawHistories = json['employmentHistories'] as List<dynamic>? ?? [];
-    final List<EmploymentHistoryItem> histories = rawHistories
-        .whereType<Map<String, dynamic>>()
-        .map((h) => EmploymentHistoryItem.fromJson(h))
-        .toList();
+    final List<EmploymentHistoryItem> histories =
+        rawHistories
+            .whereType<Map<String, dynamic>>()
+            .map((h) => EmploymentHistoryItem.fromJson(h))
+            .toList();
 
-    final pic = json['profileImageUrl']?.toString() ?? json['profilePictureUrl']?.toString();
+    final pic =
+        json['profileImageUrl']?.toString() ??
+        json['profilePictureUrl']?.toString();
 
     return UserProfileModel(
       userId: json['id']?.toString() ?? json['userId']?.toString() ?? '',
       firstName: json['firstName']?.toString() ?? '',
       lastName: json['lastName']?.toString() ?? '',
-      fullName: json['fullName']?.toString() ?? '${json["firstName"] ?? ""} ${json["lastName"] ?? ""}'.trim(),
+      fullName:
+          json['fullName']?.toString() ??
+          '${json["firstName"] ?? ""} ${json["lastName"] ?? ""}'.trim(),
       username: json['username']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
       phoneNumber: json['phone']?.toString() ?? json['phoneNumber']?.toString(),
       phoneNumber2: json['phoneNumber2']?.toString(),
       address: json['address']?.toString(),
       nationalId: json['nationalId']?.toString(),
-      birthDate: json['birthDate'] != null ? DateTime.tryParse(json['birthDate'].toString()) : null,
+      birthDate:
+          json['birthDate'] != null
+              ? DateTime.tryParse(json['birthDate'].toString())
+              : null,
       jobTitle: json['jobTitle']?.toString(),
       departmentId: json['departmentId']?.toString() ?? dept?.id,
       department: dept,
@@ -551,19 +575,40 @@ class UserProfileModel {
       company: comp,
       companyName: cName,
       employeeCode: json['employeeCode']?.toString() ?? 'MTI-EMP-001',
-      employmentStartDate: json['employmentStartDate'] != null
-          ? DateTime.tryParse(json['employmentStartDate'].toString())
-          : null,
+      employmentStartDate:
+          json['employmentStartDate'] != null
+              ? DateTime.tryParse(json['employmentStartDate'].toString())
+              : null,
       serverEmploymentDuration: duration,
       bio: json['bio']?.toString(),
       profilePictureUrl: pic,
       coverImageUrl: json['coverImageUrl']?.toString(),
-      skills: (json['skills'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-      specializations: (json['specializations'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      skills:
+          (json['skills'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      specializations:
+          (json['specializations'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
       emergencyContact: json['emergencyContact']?.toString(),
-      role: json['role']?.toString() ?? ((json['roles'] as List<dynamic>?)?.isNotEmpty == true ? json['roles'][0].toString() : 'Engineer'),
-      roles: (json['roles'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-      permissions: (json['permissions'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      role:
+          json['role']?.toString() ??
+          ((json['roles'] as List<dynamic>?)?.isNotEmpty == true
+              ? json['roles'][0].toString()
+              : 'Engineer'),
+      roles:
+          (json['roles'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      permissions:
+          (json['permissions'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
       accountStatus: json['accountStatus']?.toString() ?? 'Active',
       assignedProjects: projectStrings,
       assignedProjectItems: projectItems,
@@ -571,12 +616,14 @@ class UserProfileModel {
       assignedSiteItems: siteItems,
       employmentHistories: histories,
       teamsCount: (json['teamsCount'] as num?)?.toInt() ?? 0,
-      projectsCount: (json['projectsCount'] as num?)?.toInt() ?? projectStrings.length,
+      projectsCount:
+          (json['projectsCount'] as num?)?.toInt() ?? projectStrings.length,
       sitesCount: (json['sitesCount'] as num?)?.toInt() ?? siteStrings.length,
       isOffline: json['isOffline'] == true,
-      lastCachedAt: json['lastCachedAt'] != null
-          ? DateTime.tryParse(json['lastCachedAt'].toString())
-          : null,
+      lastCachedAt:
+          json['lastCachedAt'] != null
+              ? DateTime.tryParse(json['lastCachedAt'].toString())
+              : null,
     );
   }
 
@@ -615,13 +662,16 @@ class UserProfileModel {
       'roles': roles,
       'permissions': permissions,
       'accountStatus': accountStatus,
-      'assignedProjects': assignedProjectItems.isNotEmpty
-          ? assignedProjectItems.map((p) => p.toJson()).toList()
-          : assignedProjects,
-      'assignedSites': assignedSiteItems.isNotEmpty
-          ? assignedSiteItems.map((s) => s.toJson()).toList()
-          : assignedSites,
-      'employmentHistories': employmentHistories.map((h) => h.toJson()).toList(),
+      'assignedProjects':
+          assignedProjectItems.isNotEmpty
+              ? assignedProjectItems.map((p) => p.toJson()).toList()
+              : assignedProjects,
+      'assignedSites':
+          assignedSiteItems.isNotEmpty
+              ? assignedSiteItems.map((s) => s.toJson()).toList()
+              : assignedSites,
+      'employmentHistories':
+          employmentHistories.map((h) => h.toJson()).toList(),
       'teamsCount': teamsCount,
       'projectsCount': projectsCount,
       'sitesCount': sitesCount,
@@ -670,7 +720,8 @@ class UserProfileModel {
       companyName: companyName,
       employeeCode: employeeCode,
       employmentStartDate: employmentStartDate,
-      serverEmploymentDuration: serverEmploymentDuration ?? this.serverEmploymentDuration,
+      serverEmploymentDuration:
+          serverEmploymentDuration ?? this.serverEmploymentDuration,
       bio: bio ?? this.bio,
       profilePictureUrl: profilePictureUrl ?? this.profilePictureUrl,
       coverImageUrl: coverImageUrl ?? this.coverImageUrl,
@@ -773,29 +824,44 @@ class EmployeeSummaryModel {
   }
 
   factory EmployeeSummaryModel.fromJson(Map<String, dynamic> json) {
-    final name = json['fullName']?.toString() ??
+    final name =
+        json['fullName']?.toString() ??
         '${json['firstName'] ?? ""} ${json['lastName'] ?? ""}'.trim();
 
-    final dateStr = json['employmentStartDate']?.toString() ??
+    final dateStr =
+        json['employmentStartDate']?.toString() ??
         json['createdAt']?.toString() ??
         json['hireDate']?.toString();
-    final date = dateStr != null ? (DateTime.tryParse(dateStr) ?? DateTime(2021, 3, 15)) : DateTime(2021, 3, 15);
+    final date =
+        dateStr != null
+            ? (DateTime.tryParse(dateStr) ?? DateTime(2021, 3, 15))
+            : DateTime(2021, 3, 15);
 
     final id = json['id']?.toString() ?? '';
-    final code = json['employeeCode']?.toString() ?? 'MTI-${id.isNotEmpty ? id.substring(0, 8).toUpperCase() : "001"}';
+    final code =
+        json['employeeCode']?.toString() ??
+        'MTI-${id.isNotEmpty ? id.substring(0, 8).toUpperCase() : "001"}';
 
-    final pic = json['profileImageUrl']?.toString() ?? json['profilePictureUrl']?.toString();
+    final pic =
+        json['profileImageUrl']?.toString() ??
+        json['profilePictureUrl']?.toString();
 
     String dName = 'العمليات الهندسية';
     if (json['department'] is Map<String, dynamic>) {
-      dName = json['department']['nameAr']?.toString() ?? json['department']['name']?.toString() ?? dName;
+      dName =
+          json['department']['nameAr']?.toString() ??
+          json['department']['name']?.toString() ??
+          dName;
     } else if (json['departmentName'] != null) {
       dName = json['departmentName'].toString();
     }
 
     String cName = 'MTI Engineering Solutions';
     if (json['company'] is Map<String, dynamic>) {
-      cName = json['company']['nameAr']?.toString() ?? json['company']['name']?.toString() ?? cName;
+      cName =
+          json['company']['nameAr']?.toString() ??
+          json['company']['name']?.toString() ??
+          cName;
     } else if (json['companyName'] != null) {
       cName = json['companyName'].toString();
     }
@@ -811,7 +877,11 @@ class EmployeeSummaryModel {
       employeeCode: code,
       profilePictureUrl: pic,
       employmentStartDate: date,
-      roles: (json['roles'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      roles:
+          (json['roles'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
       isActive: json['accountStatus'] == 'Active' || json['isActive'] == true,
     );
   }
@@ -847,16 +917,26 @@ class EmploymentHistoryItem {
     String p = json['period']?.toString() ?? '';
     if (p.isEmpty && start != null) {
       final sYear = DateTime.tryParse(start)?.year.toString() ?? '';
-      final eYear = end != null ? (DateTime.tryParse(end)?.year.toString() ?? '') : 'الآن';
+      final eYear =
+          end != null
+              ? (DateTime.tryParse(end)?.year.toString() ?? '')
+              : 'الآن';
       p = '$sYear - $eYear';
     }
 
     return EmploymentHistoryItem(
       id: json['id']?.toString(),
       period: p,
-      roleTitle: json['jobTitle']?.toString() ?? json['roleTitle']?.toString() ?? 'مهندس أنظمة',
-      department: json['departmentName']?.toString() ?? json['department']?.toString() ?? 'المكتب الفني',
-      companyName: json['companyName']?.toString() ?? 'MTI Engineering Solutions',
+      roleTitle:
+          json['jobTitle']?.toString() ??
+          json['roleTitle']?.toString() ??
+          'مهندس أنظمة',
+      department:
+          json['departmentName']?.toString() ??
+          json['department']?.toString() ??
+          'المكتب الفني',
+      companyName:
+          json['companyName']?.toString() ?? 'MTI Engineering Solutions',
       startDate: start,
       endDate: end,
       description: json['description']?.toString() ?? '',
@@ -865,14 +945,14 @@ class EmploymentHistoryItem {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'jobTitle': roleTitle,
-        'departmentName': department,
-        'companyName': companyName,
-        'startDate': startDate,
-        'endDate': endDate,
-        'period': period,
-        'description': description,
-        'isCurrent': isCurrent,
-      };
+    'id': id,
+    'jobTitle': roleTitle,
+    'departmentName': department,
+    'companyName': companyName,
+    'startDate': startDate,
+    'endDate': endDate,
+    'period': period,
+    'description': description,
+    'isCurrent': isCurrent,
+  };
 }

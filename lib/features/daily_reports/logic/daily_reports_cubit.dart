@@ -37,22 +37,32 @@ class DailyReportsCubit extends Cubit<DailyReportsState> {
     _reportSub = SignalRService().onReportUpdated.listen((event) {
       if (state is DailyReportsLoaded) {
         final currentReports = (state as DailyReportsLoaded).reports;
-        final reportId = event['entityId']?.toString() ?? event['reportId']?.toString() ?? event['id']?.toString();
-        final rawType = event['eventType']?.toString() ?? event['type']?.toString() ?? '';
-        final status = event['payload']?['status']?.toString() ??
+        final reportId =
+            event['entityId']?.toString() ??
+            event['reportId']?.toString() ??
+            event['id']?.toString();
+        final rawType =
+            event['eventType']?.toString() ?? event['type']?.toString() ?? '';
+        final status =
+            event['payload']?['status']?.toString() ??
             event['status']?.toString() ??
-            (rawType.toLowerCase().contains('approved') ? 'Approved' : (rawType.toLowerCase().contains('rejected') ? 'Rejected' : null));
+            (rawType.toLowerCase().contains('approved')
+                ? 'Approved'
+                : (rawType.toLowerCase().contains('rejected')
+                    ? 'Rejected'
+                    : null));
 
         if (reportId != null && status != null) {
-          final updated = currentReports.map((r) {
-            if (r.id == reportId) {
-              return r.copyWith(
-                status: status,
-                isImmutable: status.toLowerCase() == 'approved',
-              );
-            }
-            return r;
-          }).toList();
+          final updated =
+              currentReports.map((r) {
+                if (r.id == reportId) {
+                  return r.copyWith(
+                    status: status,
+                    isImmutable: status.toLowerCase() == 'approved',
+                  );
+                }
+                return r;
+              }).toList();
           emit(DailyReportsLoaded(updated));
         }
       }
@@ -115,9 +125,17 @@ class DailyReportsCubit extends Cubit<DailyReportsState> {
     }
   }
 
-  Future<bool> reviewReport(String reportId, String status, {String? notes}) async {
+  Future<bool> reviewReport(
+    String reportId,
+    String status, {
+    String? notes,
+  }) async {
     try {
-      final success = await _repository.reviewReport(reportId, status, notes: notes);
+      final success = await _repository.reviewReport(
+        reportId,
+        status,
+        notes: notes,
+      );
       if (success) {
         await loadReports();
       }

@@ -18,15 +18,15 @@ class OfflineAttendanceSyncItem {
   });
 
   Map<String, dynamic> toJson({String? fallbackDeviceId}) => {
-        'clientPunchId': clientPunchId,
-        'punchTime': punchTime,
-        'punchType': punchType,
-        if (projectId != null) 'projectId': projectId,
-        if (siteId != null) 'siteId': siteId,
-        if (deviceId != null || fallbackDeviceId != null)
-          'deviceId': deviceId ?? fallbackDeviceId,
-        if (notes != null) 'notes': notes,
-      };
+    'clientPunchId': clientPunchId,
+    'punchTime': punchTime,
+    'punchType': punchType,
+    if (projectId != null) 'projectId': projectId,
+    if (siteId != null) 'siteId': siteId,
+    if (deviceId != null || fallbackDeviceId != null)
+      'deviceId': deviceId ?? fallbackDeviceId,
+    if (notes != null) 'notes': notes,
+  };
 
   factory OfflineAttendanceSyncItem.fromJson(Map<String, dynamic> json) =>
       OfflineAttendanceSyncItem(
@@ -74,21 +74,21 @@ class OfflineDailyReportSyncItem {
   });
 
   Map<String, dynamic> toJson() => {
-        'clientReportId': clientReportId,
-        'projectId': projectId,
-        'siteId': siteId,
-        'reportDate': reportDate,
-        'workType': workType,
-        'workStatus': workStatus,
-        'workingHours': workingHours,
-        if (shortNote != null) 'shortNote': shortNote,
-        if (workCompleted != null) 'workCompleted': workCompleted,
-        if (workInProgress != null) 'workInProgress': workInProgress,
-        if (problems != null) 'problems': problems,
-        if (weather != null) 'weather': weather,
-        'workersCount': workersCount,
-        'mediaFileIds': mediaFileIds,
-      };
+    'clientReportId': clientReportId,
+    'projectId': projectId,
+    'siteId': siteId,
+    'reportDate': reportDate,
+    'workType': workType,
+    'workStatus': workStatus,
+    'workingHours': workingHours,
+    if (shortNote != null) 'shortNote': shortNote,
+    if (workCompleted != null) 'workCompleted': workCompleted,
+    if (workInProgress != null) 'workInProgress': workInProgress,
+    if (problems != null) 'problems': problems,
+    if (weather != null) 'weather': weather,
+    'workersCount': workersCount,
+    'mediaFileIds': mediaFileIds,
+  };
 
   factory OfflineDailyReportSyncItem.fromJson(Map<String, dynamic> json) =>
       OfflineDailyReportSyncItem(
@@ -104,10 +104,12 @@ class OfflineDailyReportSyncItem {
         workInProgress: json['workInProgress']?.toString(),
         problems: json['problems']?.toString(),
         weather: json['weather']?.toString(),
-        workersCount: json['workersCount'] is int
-            ? json['workersCount'] as int
-            : int.tryParse(json['workersCount']?.toString() ?? '1') ?? 1,
-        mediaFileIds: (json['mediaFileIds'] as List<dynamic>?)
+        workersCount:
+            json['workersCount'] is int
+                ? json['workersCount'] as int
+                : int.tryParse(json['workersCount']?.toString() ?? '1') ?? 1,
+        mediaFileIds:
+            (json['mediaFileIds'] as List<dynamic>?)
                 ?.map((e) => e.toString())
                 .toList() ??
             [],
@@ -144,19 +146,19 @@ class OfflineExpenseSyncItem {
   });
 
   Map<String, dynamic> toJson() => {
-        'clientExpenseId': clientExpenseId,
-        if (projectId != null) 'projectId': projectId,
-        if (siteId != null) 'siteId': siteId,
-        'title': title,
-        'category': category,
-        'amount': amount,
-        if (tax != null) 'tax': tax,
-        'currency': currency,
-        'expenseDate': expenseDate,
-        if (notes != null) 'notes': notes,
-        if (receiptMediaFileId != null) 'receiptMediaFileId': receiptMediaFileId,
-        if (mediaFileIds != null) 'mediaFileIds': mediaFileIds,
-      };
+    'clientExpenseId': clientExpenseId,
+    if (projectId != null) 'projectId': projectId,
+    if (siteId != null) 'siteId': siteId,
+    'title': title,
+    'category': category,
+    'amount': amount,
+    if (tax != null) 'tax': tax,
+    'currency': currency,
+    'expenseDate': expenseDate,
+    if (notes != null) 'notes': notes,
+    if (receiptMediaFileId != null) 'receiptMediaFileId': receiptMediaFileId,
+    if (mediaFileIds != null) 'mediaFileIds': mediaFileIds,
+  };
 
   factory OfflineExpenseSyncItem.fromJson(Map<String, dynamic> json) =>
       OfflineExpenseSyncItem(
@@ -171,9 +173,10 @@ class OfflineExpenseSyncItem {
         expenseDate: json['expenseDate']?.toString() ?? '',
         notes: json['notes']?.toString(),
         receiptMediaFileId: json['receiptMediaFileId']?.toString(),
-        mediaFileIds: (json['mediaFileIds'] as List<dynamic>?)
-            ?.map((e) => e.toString())
-            .toList(),
+        mediaFileIds:
+            (json['mediaFileIds'] as List<dynamic>?)
+                ?.map((e) => e.toString())
+                .toList(),
       );
 }
 
@@ -205,11 +208,13 @@ class OfflineBatchSyncResultDto {
             (json['processedReportsCount'] as num?)?.toInt() ?? 0,
         processedExpensesCount:
             (json['processedExpensesCount'] as num?)?.toInt() ?? 0,
-        syncedItemIds: (json['syncedItemIds'] as List<dynamic>?)
+        syncedItemIds:
+            (json['syncedItemIds'] as List<dynamic>?)
                 ?.map((e) => e.toString())
                 .toList() ??
             [],
-        errors: (json['errors'] as List<dynamic>?)
+        errors:
+            (json['errors'] as List<dynamic>?)
                 ?.map((e) => e.toString())
                 .toList() ??
             [],
@@ -235,14 +240,13 @@ class ProjectSyncDto {
   });
 
   factory ProjectSyncDto.fromJson(Map<String, dynamic> json) => ProjectSyncDto(
-        id: json['id']?.toString() ?? '',
-        code: json['code']?.toString(),
-        name: json['name']?.toString(),
-        status: json['status']?.toString(),
-        progressPercentage:
-            (json['progressPercentage'] as num?)?.toDouble(),
-        updatedAt: json['updatedAt']?.toString(),
-      );
+    id: json['id']?.toString() ?? '',
+    code: json['code']?.toString(),
+    name: json['name']?.toString(),
+    status: json['status']?.toString(),
+    progressPercentage: (json['progressPercentage'] as num?)?.toDouble(),
+    updatedAt: json['updatedAt']?.toString(),
+  );
 }
 
 class SyncResponseDto {
@@ -276,11 +280,11 @@ class SyncResponseDto {
       newNotificationsCount: parseCount(json['newNotifications']),
       updatedTasksCount: parseCount(json['updatedTasks']),
       updatedDailyReportsCount: parseCount(json['updatedDailyReports']),
-      projectChanges: (json['projectChanges'] as List<dynamic>?)
+      projectChanges:
+          (json['projectChanges'] as List<dynamic>?)
               ?.map((e) => ProjectSyncDto.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
     );
   }
 }
-

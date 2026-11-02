@@ -146,32 +146,41 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
 
   Future<void> _loadAll() async {
     setState(() => _isLoading = true);
-    await Future.wait([
-      _loadMaterials(),
-      _loadRequests(),
-      _loadAssets(),
-    ]);
+    await Future.wait([_loadMaterials(), _loadRequests(), _loadAssets()]);
     if (mounted) setState(() => _isLoading = false);
   }
 
   IconData _getIconForCategory(String? cat, String? name) {
     final lower = '${cat ?? ""} ${name ?? ""}'.toLowerCase();
-    if (lower.contains('cam') || lower.contains('كامير') || lower.contains('cctv')) {
+    if (lower.contains('cam') ||
+        lower.contains('كامير') ||
+        lower.contains('cctv')) {
       return Icons.videocam_rounded;
     }
-    if (lower.contains('nvr') || lower.contains('سيرفر') || lower.contains('server')) {
+    if (lower.contains('nvr') ||
+        lower.contains('سيرفر') ||
+        lower.contains('server')) {
       return Icons.dns_rounded;
     }
-    if (lower.contains('switch') || lower.contains('سويتش') || lower.contains('شبك')) {
+    if (lower.contains('switch') ||
+        lower.contains('سويتش') ||
+        lower.contains('شبك')) {
       return Icons.hub_rounded;
     }
-    if (lower.contains('cable') || lower.contains('كابل') || lower.contains('سلك')) {
+    if (lower.contains('cable') ||
+        lower.contains('كابل') ||
+        lower.contains('سلك')) {
       return Icons.cable_rounded;
     }
-    if (lower.contains('lock') || lower.contains('قفل') || lower.contains('access') || lower.contains('دخول')) {
+    if (lower.contains('lock') ||
+        lower.contains('قفل') ||
+        lower.contains('access') ||
+        lower.contains('دخول')) {
       return Icons.lock_clock_rounded;
     }
-    if (lower.contains('ups') || lower.contains('طاقة') || lower.contains('power')) {
+    if (lower.contains('ups') ||
+        lower.contains('طاقة') ||
+        lower.contains('power')) {
       return Icons.battery_charging_full_rounded;
     }
     return Icons.inventory_2_rounded;
@@ -190,20 +199,31 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
         }
         if (raw.isNotEmpty && mounted) {
           setState(() {
-            _inventory = raw.map((item) {
-              final stock = (item['stockQuantity'] ?? item['stock'] ?? 0).toString();
-              final isLow = (item['stockQuantity'] ?? item['stock'] ?? 10) is num &&
-                  (item['stockQuantity'] ?? item['stock'] ?? 10) <= 5;
-              return {
-                'name': item['name']?.toString() ?? 'صنف مخزني',
-                'stock': stock,
-                'unit': item['unit']?.toString() ?? 'وحدة',
-                'site': item['location']?.toString() ?? item['warehouseName']?.toString() ?? 'المستودع الرئيسي',
-                'status': item['status']?.toString() ?? (isLow ? 'قارب على النفاد' : 'متوفر كافي'),
-                'icon': _getIconForCategory(item['category']?.toString(), item['name']?.toString()),
-                'category': item['category']?.toString() ?? '',
-              };
-            }).toList();
+            _inventory =
+                raw.map((item) {
+                  final stock =
+                      (item['stockQuantity'] ?? item['stock'] ?? 0).toString();
+                  final isLow =
+                      (item['stockQuantity'] ?? item['stock'] ?? 10) is num &&
+                      (item['stockQuantity'] ?? item['stock'] ?? 10) <= 5;
+                  return {
+                    'name': item['name']?.toString() ?? 'صنف مخزني',
+                    'stock': stock,
+                    'unit': item['unit']?.toString() ?? 'وحدة',
+                    'site':
+                        item['location']?.toString() ??
+                        item['warehouseName']?.toString() ??
+                        'المستودع الرئيسي',
+                    'status':
+                        item['status']?.toString() ??
+                        (isLow ? 'قارب على النفاد' : 'متوفر كافي'),
+                    'icon': _getIconForCategory(
+                      item['category']?.toString(),
+                      item['name']?.toString(),
+                    ),
+                    'category': item['category']?.toString() ?? '',
+                  };
+                }).toList();
           });
         }
       }
@@ -223,23 +243,38 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
         }
         if (raw.isNotEmpty && mounted) {
           setState(() {
-            _requests = raw.map((item) {
-              final status = item['status']?.toString() ?? 'قيد التوريد والشحن';
-              Color col = AppColors.secondary;
-              if (status.contains('استلام') || status.toLowerCase().contains('received')) {
-                col = AppColors.emerald;
-              } else if (status.contains('معتمد') || status.toLowerCase().contains('approved')) {
-                col = AppColors.primary;
-              }
-              return {
-                'code': item['code']?.toString() ?? item['requestNumber']?.toString() ?? 'REQ-${item['id'] ?? ''}',
-                'material': item['materialName']?.toString() ?? item['material']?.toString() ?? 'مهمات موقع',
-                'project': item['projectName']?.toString() ?? item['project']?.toString() ?? 'مشروع الموقع',
-                'date': item['date']?.toString().split('T').first ?? DateTime.now().toString().split(' ').first,
-                'status': status,
-                'color': col,
-              };
-            }).toList();
+            _requests =
+                raw.map((item) {
+                  final status =
+                      item['status']?.toString() ?? 'قيد التوريد والشحن';
+                  Color col = AppColors.secondary;
+                  if (status.contains('استلام') ||
+                      status.toLowerCase().contains('received')) {
+                    col = AppColors.emerald;
+                  } else if (status.contains('معتمد') ||
+                      status.toLowerCase().contains('approved')) {
+                    col = AppColors.primary;
+                  }
+                  return {
+                    'code':
+                        item['code']?.toString() ??
+                        item['requestNumber']?.toString() ??
+                        'REQ-${item['id'] ?? ''}',
+                    'material':
+                        item['materialName']?.toString() ??
+                        item['material']?.toString() ??
+                        'مهمات موقع',
+                    'project':
+                        item['projectName']?.toString() ??
+                        item['project']?.toString() ??
+                        'مشروع الموقع',
+                    'date':
+                        item['date']?.toString().split('T').first ??
+                        DateTime.now().toString().split(' ').first,
+                    'status': status,
+                    'color': col,
+                  };
+                }).toList();
           });
         }
       }
@@ -259,15 +294,25 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
         }
         if (raw.isNotEmpty && mounted) {
           setState(() {
-            _assets = raw.map((item) {
-              return {
-                'name': item['name']?.toString() ?? 'جهاز فحص وعهدة',
-                'code': item['code']?.toString() ?? item['serialNumber']?.toString() ?? 'AST-${item['id'] ?? ''}',
-                'custody': item['assignedToUserName']?.toString() ?? item['custody']?.toString() ?? 'مسؤول الموقع',
-                'status': item['status']?.toString() ?? 'يعمل بكفاءة',
-                'battery': item['batteryLevel'] != null ? '${item['batteryLevel']}%' : '90%',
-              };
-            }).toList();
+            _assets =
+                raw.map((item) {
+                  return {
+                    'name': item['name']?.toString() ?? 'جهاز فحص وعهدة',
+                    'code':
+                        item['code']?.toString() ??
+                        item['serialNumber']?.toString() ??
+                        'AST-${item['id'] ?? ''}',
+                    'custody':
+                        item['assignedToUserName']?.toString() ??
+                        item['custody']?.toString() ??
+                        'مسؤول الموقع',
+                    'status': item['status']?.toString() ?? 'يعمل بكفاءة',
+                    'battery':
+                        item['batteryLevel'] != null
+                            ? '${item['batteryLevel']}%'
+                            : '90%',
+                  };
+                }).toList();
           });
         }
       }
@@ -279,7 +324,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
     final materialController = TextEditingController();
     final quantityController = TextEditingController(text: '1');
     final unitController = TextEditingController(text: 'عدد');
-    final projectController = TextEditingController(text: 'مشروع العاصمة الإدارية');
+    final projectController = TextEditingController(
+      text: 'مشروع العاصمة الإدارية',
+    );
     final notesController = TextEditingController();
     bool isSubmitting = false;
 
@@ -315,13 +362,20 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                               color: AppColors.primary.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.add_shopping_cart_rounded, color: AppColors.primary, size: 22),
+                            child: const Icon(
+                              Icons.add_shopping_cart_rounded,
+                              color: AppColors.primary,
+                              size: 22,
+                            ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'طلب توريد مهمات ومواد للموقع',
-                              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
                             ),
                           ),
                         ],
@@ -332,10 +386,19 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         decoration: InputDecoration(
                           labelText: 'اسم الصنف أو المهمات المطلوبة *',
                           hintText: 'مثال: كاميرات مراقبة 8MP أو سويتش 24 بورت',
-                          prefixIcon: const Icon(Icons.inventory_rounded, color: AppColors.primary),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                          prefixIcon: const Icon(
+                            Icons.inventory_rounded,
+                            color: AppColors.primary,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
-                        validator: (v) => v == null || v.trim().isEmpty ? 'يرجى كتابة اسم الصنف' : null,
+                        validator:
+                            (v) =>
+                                v == null || v.trim().isEmpty
+                                    ? 'يرجى كتابة اسم الصنف'
+                                    : null,
                       ),
                       const SizedBox(height: 12),
                       Row(
@@ -347,10 +410,19 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                               keyboardType: TextInputType.number,
                               decoration: InputDecoration(
                                 labelText: 'الكمية المطلوبة *',
-                                prefixIcon: const Icon(Icons.numbers_rounded, color: AppColors.primary),
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                prefixIcon: const Icon(
+                                  Icons.numbers_rounded,
+                                  color: AppColors.primary,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
                               ),
-                              validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                              validator:
+                                  (v) =>
+                                      v == null || v.trim().isEmpty
+                                          ? 'مطلوب'
+                                          : null,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -361,7 +433,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                               decoration: InputDecoration(
                                 labelText: 'الوحدة',
                                 hintText: 'كاميرا / لفة / جهاز',
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
                               ),
                             ),
                           ),
@@ -372,10 +446,19 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         controller: projectController,
                         decoration: InputDecoration(
                           labelText: 'المشروع والموقع الميداني *',
-                          prefixIcon: const Icon(Icons.apartment_rounded, color: AppColors.primary),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                          prefixIcon: const Icon(
+                            Icons.apartment_rounded,
+                            color: AppColors.primary,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
-                        validator: (v) => v == null || v.trim().isEmpty ? 'يرجى تحديد المشروع' : null,
+                        validator:
+                            (v) =>
+                                v == null || v.trim().isEmpty
+                                    ? 'يرجى تحديد المشروع'
+                                    : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -383,9 +466,15 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         maxLines: 2,
                         decoration: InputDecoration(
                           labelText: 'ملاحظات وتفاصيل التوريد (اختياري)',
-                          hintText: 'مثال: مطلوب توريد عاجل قبل موعد الفحص يوم الأحد',
-                          prefixIcon: const Icon(Icons.notes_rounded, color: AppColors.primary),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                          hintText:
+                              'مثال: مطلوب توريد عاجل قبل موعد الفحص يوم الأحد',
+                          prefixIcon: const Icon(
+                            Icons.notes_rounded,
+                            color: AppColors.primary,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -394,60 +483,88 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
-                        onPressed: isSubmitting
-                            ? null
-                            : () async {
-                                if (formKey.currentState?.validate() ?? false) {
-                                  final messenger = ScaffoldMessenger.of(context);
-                                  final navigator = Navigator.of(modalContext);
-                                  setModalState(() => isSubmitting = true);
-                                  try {
-                                    await _dio.dio.post(
-                                      ApiConstants.materialsRequests,
-                                      data: {
-                                        'materialName': materialController.text.trim(),
-                                        'quantity': double.tryParse(quantityController.text.trim()) ?? 1,
-                                        'unit': unitController.text.trim(),
-                                        'projectName': projectController.text.trim(),
-                                        'notes': notesController.text.trim(),
-                                      },
+                        onPressed:
+                            isSubmitting
+                                ? null
+                                : () async {
+                                  if (formKey.currentState?.validate() ??
+                                      false) {
+                                    final messenger = ScaffoldMessenger.of(
+                                      context,
                                     );
-                                  } catch (_) {}
+                                    final navigator = Navigator.of(
+                                      modalContext,
+                                    );
+                                    setModalState(() => isSubmitting = true);
+                                    try {
+                                      await _dio.dio.post(
+                                        ApiConstants.materialsRequests,
+                                        data: {
+                                          'materialName':
+                                              materialController.text.trim(),
+                                          'quantity':
+                                              double.tryParse(
+                                                quantityController.text.trim(),
+                                              ) ??
+                                              1,
+                                          'unit': unitController.text.trim(),
+                                          'projectName':
+                                              projectController.text.trim(),
+                                          'notes': notesController.text.trim(),
+                                        },
+                                      );
+                                    } catch (_) {}
 
-                                  setState(() {
-                                    _requests.insert(0, {
-                                      'code': 'REQ-MTI-2026-${_requests.length + 90}',
-                                      'material': '${materialController.text} (${quantityController.text} ${unitController.text})',
-                                      'project': projectController.text,
-                                      'date': DateTime.now().toString().split(' ')[0],
-                                      'status': 'قيد التوريد والشحن',
-                                      'color': AppColors.secondary,
+                                    setState(() {
+                                      _requests.insert(0, {
+                                        'code':
+                                            'REQ-MTI-2026-${_requests.length + 90}',
+                                        'material':
+                                            '${materialController.text} (${quantityController.text} ${unitController.text})',
+                                        'project': projectController.text,
+                                        'date':
+                                            DateTime.now().toString().split(
+                                              ' ',
+                                            )[0],
+                                        'status': 'قيد التوريد والشحن',
+                                        'color': AppColors.secondary,
+                                      });
                                     });
-                                  });
 
-                                  if (mounted) {
-                                    navigator.pop();
-                                    messenger.showSnackBar(
-                                      const SnackBar(
-                                        content: Text('تم إرسال طلب التوريد بنجاح للمستودع وإدارة المشتريات 📦'),
-                                        backgroundColor: AppColors.emerald,
-                                      ),
-                                    );
+                                    if (mounted) {
+                                      navigator.pop();
+                                      messenger.showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'تم إرسال طلب التوريد بنجاح للمستودع وإدارة المشتريات 📦',
+                                          ),
+                                          backgroundColor: AppColors.emerald,
+                                        ),
+                                      );
+                                    }
                                   }
-                                }
-                              },
-                        child: isSubmitting
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                              )
-                            : Text(
-                                'إرسال طلب التوريد للمستودع',
-                                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14),
-                              ),
+                                },
+                        child:
+                            isSubmitting
+                                ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                                : Text(
+                                  'إرسال طلب التوريد للمستودع',
+                                  style: GoogleFonts.cairo(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
                       ),
                     ],
                   ),
@@ -496,11 +613,23 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textMuted,
           indicatorColor: AppColors.primary,
-          labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
+          labelStyle: GoogleFonts.cairo(
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
+          ),
           tabs: const [
-            Tab(icon: Icon(Icons.inventory_2_outlined, size: 18), text: 'أرصدة الكاميرات والشبكات'),
-            Tab(icon: Icon(Icons.local_shipping_outlined, size: 18), text: 'طلبات التوريد للمواقع'),
-            Tab(icon: Icon(Icons.precision_manufacturing_outlined, size: 18), text: 'أجهزة الفحص والتتبع'),
+            Tab(
+              icon: Icon(Icons.inventory_2_outlined, size: 18),
+              text: 'أرصدة الكاميرات والشبكات',
+            ),
+            Tab(
+              icon: Icon(Icons.local_shipping_outlined, size: 18),
+              text: 'طلبات التوريد للمواقع',
+            ),
+            Tab(
+              icon: Icon(Icons.precision_manufacturing_outlined, size: 18),
+              text: 'أجهزة الفحص والتتبع',
+            ),
           ],
         ),
       ),
@@ -509,12 +638,19 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
-        label: Text('طلب توريد جديد', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12)),
+        label: Text(
+          'طلب توريد جديد',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
+        ),
         onPressed: _showAddRequestDialog,
       ),
       body: Column(
         children: [
-          if (_isLoading) const LinearProgressIndicator(minHeight: 2, color: AppColors.primary),
+          if (_isLoading)
+            const LinearProgressIndicator(
+              minHeight: 2,
+              color: AppColors.primary,
+            ),
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -531,14 +667,15 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
   }
 
   Widget _buildInventoryTab() {
-    final filtered = _inventory.where((inv) {
-      if (_searchQuery.trim().isEmpty) return true;
-      final q = _searchQuery.toLowerCase();
-      final name = (inv['name'] ?? '').toString().toLowerCase();
-      final site = (inv['site'] ?? '').toString().toLowerCase();
-      final cat = (inv['category'] ?? '').toString().toLowerCase();
-      return name.contains(q) || site.contains(q) || cat.contains(q);
-    }).toList();
+    final filtered =
+        _inventory.where((inv) {
+          if (_searchQuery.trim().isEmpty) return true;
+          final q = _searchQuery.toLowerCase();
+          final name = (inv['name'] ?? '').toString().toLowerCase();
+          final site = (inv['site'] ?? '').toString().toLowerCase();
+          final cat = (inv['category'] ?? '').toString().toLowerCase();
+          return name.contains(q) || site.contains(q) || cat.contains(q);
+        }).toList();
 
     return RefreshIndicator(
       color: AppColors.primary,
@@ -551,22 +688,33 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
             controller: _searchController,
             decoration: InputDecoration(
               hintText: 'البحث في أرصدة المواد والمستودعات...',
-              hintStyle: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
-              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary, size: 20),
-              suffixIcon: _searchQuery.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear_rounded, size: 18),
-                      onPressed: () {
-                        setState(() {
-                          _searchController.clear();
-                          _searchQuery = '';
-                        });
-                      },
-                    )
-                  : null,
+              hintStyle: GoogleFonts.cairo(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              suffixIcon:
+                  _searchQuery.isNotEmpty
+                      ? IconButton(
+                        icon: const Icon(Icons.clear_rounded, size: 18),
+                        onPressed: () {
+                          setState(() {
+                            _searchController.clear();
+                            _searchQuery = '';
+                          });
+                        },
+                      )
+                      : null,
               filled: true,
               fillColor: AppColors.card,
-              contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 0,
+                horizontal: 12,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: const BorderSide(color: AppColors.cardBorder),
@@ -584,7 +732,10 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
             children: [
               Text(
                 'أرصدة معدات وأنظمة الأمان بالمستودعات:',
-                style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold),
+                style: GoogleFonts.cairo(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -594,7 +745,11 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                 ),
                 child: Text(
                   '${filtered.length} صنف مسجل',
-                  style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                  style: GoogleFonts.cairo(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
             ],
@@ -602,12 +757,18 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
           const SizedBox(height: 12),
           ...filtered.map((inv) {
             final isLow = inv['status'] == 'قارب على النفاد';
-            final iconData = inv['icon'] as IconData? ?? Icons.inventory_2_rounded;
+            final iconData =
+                inv['icon'] as IconData? ?? Icons.inventory_2_rounded;
             return Card(
               margin: const EdgeInsets.only(bottom: 10),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: isLow ? AppColors.rose.withValues(alpha: 0.5) : AppColors.cardBorder),
+                side: BorderSide(
+                  color:
+                      isLow
+                          ? AppColors.rose.withValues(alpha: 0.5)
+                          : AppColors.cardBorder,
+                ),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(12),
@@ -616,10 +777,15 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: (isLow ? AppColors.rose : AppColors.primary).withValues(alpha: 0.12),
+                        color: (isLow ? AppColors.rose : AppColors.primary)
+                            .withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(iconData, color: isLow ? AppColors.rose : AppColors.primary, size: 20),
+                      child: Icon(
+                        iconData,
+                        color: isLow ? AppColors.rose : AppColors.primary,
+                        size: 20,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -628,23 +794,34 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         children: [
                           Text(
                             inv['name'].toString(),
-                            style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              color: AppColors.textPrimary,
+                            ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 3),
                           Text(
                             '${inv['site']} • رصيد: ${inv['stock']} ${inv['unit']}',
-                            style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2.5,
+                      ),
                       decoration: BoxDecoration(
-                        color: (isLow ? AppColors.rose : AppColors.emerald).withValues(alpha: 0.12),
+                        color: (isLow ? AppColors.rose : AppColors.emerald)
+                            .withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -679,7 +856,10 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
             children: [
               Text(
                 'أوامر الشراء وطلبات الصرف الميدانية للمواقع:',
-                style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold),
+                style: GoogleFonts.cairo(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -689,39 +869,67 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                 ),
                 child: Text(
                   '${_requests.length} طلبات توريد',
-                  style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondary),
+                  style: GoogleFonts.cairo(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.secondary,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          ..._requests.map((req) => Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: AppColors.cardBorder),
-                ),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: (req['color'] as Color).withValues(alpha: 0.15),
-                    child: Icon(Icons.local_shipping_rounded, color: req['color'] as Color, size: 18),
+          ..._requests.map(
+            (req) => Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: (req['color'] as Color).withValues(
+                    alpha: 0.15,
                   ),
-                  title: Text(req['material'] as String, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
-                  subtitle: Text('كود: ${req['code']} | المشروع: ${req['project']}\nالتاريخ: ${req['date']}', style: GoogleFonts.cairo(fontSize: 11)),
-                  isThreeLine: true,
-                  trailing: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: (req['color'] as Color).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      req['status'] as String,
-                      style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: req['color'] as Color),
-                    ),
+                  child: Icon(
+                    Icons.local_shipping_rounded,
+                    color: req['color'] as Color,
+                    size: 18,
                   ),
                 ),
-              )),
+                title: Text(
+                  req['material'] as String,
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+                subtitle: Text(
+                  'كود: ${req['code']} | المشروع: ${req['project']}\nالتاريخ: ${req['date']}',
+                  style: GoogleFonts.cairo(fontSize: 11),
+                ),
+                isThreeLine: true,
+                trailing: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: (req['color'] as Color).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    req['status'] as String,
+                    style: GoogleFonts.cairo(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: req['color'] as Color,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
           const SizedBox(height: 60),
         ],
       ),
@@ -740,7 +948,10 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
             children: [
               Text(
                 'سجل عِدد الفحص والآليات المحمولة بالمواقع:',
-                style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold),
+                style: GoogleFonts.cairo(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -750,51 +961,80 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                 ),
                 child: Text(
                   '${_assets.length} أجهزة فحص',
-                  style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                  style: GoogleFonts.cairo(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.emerald,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          ..._assets.map((ast) => Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: AppColors.cardBorder),
-                ),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.15),
-                    child: const Icon(Icons.handyman_rounded, color: AppColors.primary, size: 18),
+          ..._assets.map(
+            (ast) => Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+                  child: const Icon(
+                    Icons.handyman_rounded,
+                    color: AppColors.primary,
+                    size: 18,
                   ),
-                  title: Text(ast['name']!, style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
-                  subtitle: Text('الكود: ${ast['code']} | العهدة: ${ast['custody']}', style: GoogleFonts.cairo(fontSize: 11)),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: AppColors.emerald.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          ast['status']!,
-                          style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                ),
+                title: Text(
+                  ast['name']!,
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+                subtitle: Text(
+                  'الكود: ${ast['code']} | العهدة: ${ast['custody']}',
+                  style: GoogleFonts.cairo(fontSize: 11),
+                ),
+                trailing: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.emerald.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        ast['status']!,
+                        style: GoogleFonts.cairo(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.emerald,
                         ),
                       ),
-                      if (ast['battery'] != null && ast['battery'] != '--') ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          'البطارية: ${ast['battery']}',
-                          style: GoogleFonts.cairo(fontSize: 9, color: AppColors.textMuted),
+                    ),
+                    if (ast['battery'] != null && ast['battery'] != '--') ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        'البطارية: ${ast['battery']}',
+                        style: GoogleFonts.cairo(
+                          fontSize: 9,
+                          color: AppColors.textMuted,
                         ),
-                      ],
+                      ),
                     ],
-                  ),
+                  ],
                 ),
-              )),
+              ),
+            ),
+          ),
           const SizedBox(height: 60),
         ],
       ),

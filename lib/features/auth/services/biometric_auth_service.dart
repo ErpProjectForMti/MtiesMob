@@ -1,5 +1,6 @@
 import 'dart:io';
-import 'package:biometric_signature/biometric_signature.dart' hide BiometricType;
+import 'package:biometric_signature/biometric_signature.dart'
+    hide BiometricType;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:local_auth/local_auth.dart';
@@ -9,15 +10,11 @@ import '../../../core/storage/storage_service.dart';
 import '../data/models/registered_device_model.dart';
 import '../data/user_model.dart';
 
-enum BiometricCapabilityType {
-  none,
-  fingerprint,
-  face,
-  generic,
-}
+enum BiometricCapabilityType { none, fingerprint, face, generic }
 
 class BiometricAuthService {
-  static final BiometricAuthService _instance = BiometricAuthService._internal();
+  static final BiometricAuthService _instance =
+      BiometricAuthService._internal();
   factory BiometricAuthService() => _instance;
   BiometricAuthService._internal();
 
@@ -46,7 +43,8 @@ class BiometricAuthService {
       final bool supported = await isBiometricsSupportedOnDevice();
       if (!supported) return BiometricCapabilityType.none;
 
-      final List<BiometricType> available = await _localAuth.getAvailableBiometrics();
+      final List<BiometricType> available =
+          await _localAuth.getAvailableBiometrics();
       if (available.contains(BiometricType.face)) {
         return BiometricCapabilityType.face;
       } else if (available.contains(BiometricType.fingerprint)) {
@@ -101,7 +99,9 @@ class BiometricAuthService {
       if (!isEnabled) return false;
 
       final keyId = await _storage.getBiometricKeyId();
-      final keyExists = await _biometricSignature.biometricKeyExists(keyAlias: keyId);
+      final keyExists = await _biometricSignature.biometricKeyExists(
+        keyAlias: keyId,
+      );
       return keyExists;
     } catch (e) {
       debugPrint('[BiometricAuthService] Error in canShowBiometricLogin: $e');
@@ -111,9 +111,10 @@ class BiometricAuthService {
 
   /// Gather device metadata for registration without external native plugin conflicts
   Map<String, String> _getDeviceMetadata() {
-    String deviceName = Platform.isAndroid
-        ? 'هاتف أندرويد'
-        : (Platform.isIOS ? 'جهاز آبل iOS' : 'جهاز ذكي');
+    String deviceName =
+        Platform.isAndroid
+            ? 'هاتف أندرويد'
+            : (Platform.isIOS ? 'جهاز آبل iOS' : 'جهاز ذكي');
     String platformName = Platform.isIOS ? 'iOS' : 'Android';
     String platformVersion = Platform.operatingSystemVersion;
     String appVersion = '1.0.0';
@@ -164,9 +165,7 @@ class BiometricAuthService {
       // 4. Send to Backend
       final response = await _dioClient.dio.post(
         ApiConstants.biometricRegister,
-        options: Options(
-          headers: {'Authorization': 'Bearer $jwtToken'},
-        ),
+        options: Options(headers: {'Authorization': 'Bearer $jwtToken'}),
         data: {
           'deviceId': deviceId,
           'deviceName': metadata['deviceName'],
@@ -189,11 +188,14 @@ class BiometricAuthService {
         await _storage.setBiometricKeyId(keyId);
         return true;
       } else {
-        final msg = response.data?['message'] ?? 'فشل تسجيل بيانات البصمة على الخادم';
+        final msg =
+            response.data?['message'] ?? 'فشل تسجيل بيانات البصمة على الخادم';
         throw Exception(msg);
       }
     } on DioException catch (e) {
-      final msg = e.response?.data?['message'] ?? 'فشل الاتصال بالخادم أثناء تسجيل البصمة';
+      final msg =
+          e.response?.data?['message'] ??
+          'فشل الاتصال بالخادم أثناء تسجيل البصمة';
       throw Exception(msg);
     } catch (e) {
       throw Exception(e.toString().replaceAll('Exception: ', ''));
@@ -207,9 +209,13 @@ class BiometricAuthService {
     final keyId = await _storage.getBiometricKeyId();
 
     // 1. Check local key existence
-    final keyExists = await _biometricSignature.biometricKeyExists(keyAlias: keyId);
+    final keyExists = await _biometricSignature.biometricKeyExists(
+      keyAlias: keyId,
+    );
     if (!keyExists) {
-      throw Exception('لم يتم العثور على مفتاح البصمة المسجل لهذا الجهاز. يرجى تسجيل الدخول بكلمة المرور أولاً.');
+      throw Exception(
+        'لم يتم العثور على مفتاح البصمة المسجل لهذا الجهاز. يرجى تسجيل الدخول بكلمة المرور أولاً.',
+      );
     }
 
     // 2. Request Biometric Challenge from Backend
@@ -234,11 +240,15 @@ class BiometricAuthService {
           throw Exception('استجابة التحدي الأمني غير مكتملة من الخادم.');
         }
       } else {
-        final msg = challengeResponse.data?['message'] ?? 'فشل طلب التحدي الأمني من الخادم.';
+        final msg =
+            challengeResponse.data?['message'] ??
+            'فشل طلب التحدي الأمني من الخادم.';
         throw Exception(msg);
       }
     } on DioException catch (e) {
-      final msg = e.response?.data?['message'] ?? 'تعذر الاتصال بالخادم لطلب التحدي الأمني.';
+      final msg =
+          e.response?.data?['message'] ??
+          'تعذر الاتصال بالخادم لطلب التحدي الأمني.';
       throw Exception(msg);
     }
 
@@ -285,7 +295,8 @@ class BiometricAuthService {
       );
 
       if (loginResponse.statusCode == 200 &&
-          (loginResponse.data['success'] == true || loginResponse.data['data'] != null)) {
+          (loginResponse.data['success'] == true ||
+              loginResponse.data['data'] != null)) {
         final data = loginResponse.data['data'] ?? loginResponse.data;
         final accessToken = data['accessToken'] as String;
         final refreshToken = data['refreshToken'] as String?;
@@ -311,11 +322,15 @@ class BiometricAuthService {
 
         return user;
       } else {
-        final msg = loginResponse.data?['message'] ?? 'فشل التحقق من تسجيل الدخول بالبصمة.';
+        final msg =
+            loginResponse.data?['message'] ??
+            'فشل التحقق من تسجيل الدخول بالبصمة.';
         throw Exception(msg);
       }
     } on DioException catch (e) {
-      final msg = e.response?.data?['message'] ?? 'تعذر اعتماد تسجيل الدخول بالبصمة من الخادم.';
+      final msg =
+          e.response?.data?['message'] ??
+          'تعذر اعتماد تسجيل الدخول بالبصمة من الخادم.';
       throw Exception(msg);
     } catch (e) {
       throw Exception(e.toString().replaceAll('Exception: ', ''));
@@ -372,10 +387,12 @@ class BiometricAuthService {
                 // Exclude devices that are already explicitly revoked
                 return item['revokedAt'] == null;
               })
-              .map((item) => RegisteredDeviceModel.fromJson(
-                    item as Map<String, dynamic>,
-                    currentDeviceId: currentDeviceId,
-                  ))
+              .map(
+                (item) => RegisteredDeviceModel.fromJson(
+                  item as Map<String, dynamic>,
+                  currentDeviceId: currentDeviceId,
+                ),
+              )
               .toList();
         }
       }
@@ -410,7 +427,9 @@ class BiometricAuthService {
     } on DioException catch (e) {
       // 404 indicates device is already non-existent/revoked on the server
       if (e.response?.statusCode == 404) {
-        debugPrint('[BiometricAuthService] Device already removed on server (404): $deviceIdToRevoke');
+        debugPrint(
+          '[BiometricAuthService] Device already removed on server (404): $deviceIdToRevoke',
+        );
         if (deviceIdToRevoke == currentDeviceId) {
           try {
             await _biometricSignature.deleteKeys(keyAlias: keyId);

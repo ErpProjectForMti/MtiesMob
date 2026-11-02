@@ -13,8 +13,8 @@ class KnowledgeContributionCubit extends Cubit<KnowledgeContributionState> {
   static const String _draftKey = 'knowledge_submission_draft';
 
   KnowledgeContributionCubit({AiRepository? repository})
-      : _repository = repository ?? AiRepository(),
-        super(const KnowledgeContributionState());
+    : _repository = repository ?? AiRepository(),
+      super(const KnowledgeContributionState());
 
   /// Load user's previous knowledge submissions
   Future<void> loadSubmissions() async {
@@ -23,10 +23,12 @@ class KnowledgeContributionCubit extends Cubit<KnowledgeContributionState> {
       final list = await _repository.getMySubmissions();
       emit(state.copyWith(isLoading: false, submissions: list));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'فشل تحميل المساهمات السابقة: ${e.toString()}',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'فشل تحميل المساهمات السابقة: ${e.toString()}',
+        ),
+      );
     }
   }
 
@@ -61,61 +63,85 @@ class KnowledgeContributionCubit extends Cubit<KnowledgeContributionState> {
   Future<void> uploadAttachment(File file) async {
     emit(state.copyWith(isUploadingAttachment: true, errorMessage: null));
     try {
-      final attachment = await _repository.uploadAttachment(file, 'knowledge_draft');
+      final attachment = await _repository.uploadAttachment(
+        file,
+        'knowledge_draft',
+      );
       if (attachment != null) {
-        final updated = List<AiAttachmentModel>.from(state.pendingAttachments)..add(attachment);
-        emit(state.copyWith(
-          isUploadingAttachment: false,
-          pendingAttachments: updated,
-        ));
+        final updated = List<AiAttachmentModel>.from(state.pendingAttachments)
+          ..add(attachment);
+        emit(
+          state.copyWith(
+            isUploadingAttachment: false,
+            pendingAttachments: updated,
+          ),
+        );
       } else {
-        emit(state.copyWith(
-          isUploadingAttachment: false,
-          errorMessage: 'لم نتمكن من رفع المرفق.',
-        ));
+        emit(
+          state.copyWith(
+            isUploadingAttachment: false,
+            errorMessage: 'لم نتمكن من رفع المرفق.',
+          ),
+        );
       }
     } catch (e) {
-      emit(state.copyWith(
-        isUploadingAttachment: false,
-        errorMessage: e.toString().replaceFirst('Exception: ', ''),
-      ));
+      emit(
+        state.copyWith(
+          isUploadingAttachment: false,
+          errorMessage: e.toString().replaceFirst('Exception: ', ''),
+        ),
+      );
     }
   }
 
   /// Remove attachment
   void removeAttachment(String attachmentId) {
-    final updated = state.pendingAttachments.where((a) => a.id != attachmentId).toList();
+    final updated =
+        state.pendingAttachments.where((a) => a.id != attachmentId).toList();
     emit(state.copyWith(pendingAttachments: updated));
   }
 
   /// Submit the problem & solution knowledge entry
   Future<bool> submitContribution(KnowledgeContributionModel model) async {
-    emit(state.copyWith(isSubmitting: true, errorMessage: null, submitSuccess: false));
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        errorMessage: null,
+        submitSuccess: false,
+      ),
+    );
     try {
       final success = await _repository.contributeKnowledge(model);
       if (success) {
         await clearDraft();
-        final updatedSubmissions = List<KnowledgeContributionModel>.from(state.submissions)
-          ..insert(0, model);
-        emit(state.copyWith(
-          isSubmitting: false,
-          submitSuccess: true,
-          submissions: updatedSubmissions,
-          pendingAttachments: [],
-        ));
+        final updatedSubmissions = List<KnowledgeContributionModel>.from(
+          state.submissions,
+        )..insert(0, model);
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            submitSuccess: true,
+            submissions: updatedSubmissions,
+            pendingAttachments: [],
+          ),
+        );
         return true;
       } else {
-        emit(state.copyWith(
-          isSubmitting: false,
-          errorMessage: 'تعذر إرسال المساهمة للمراجعة.',
-        ));
+        emit(
+          state.copyWith(
+            isSubmitting: false,
+            errorMessage: 'تعذر إرسال المساهمة للمراجعة.',
+          ),
+        );
         return false;
       }
     } catch (e) {
-      emit(state.copyWith(
-        isSubmitting: false,
-        errorMessage: 'حدث خطأ أثناء الإرسال: ${e.toString()}',
-      ));
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          errorMessage: 'حدث خطأ أثناء الإرسال: ${e.toString()}',
+        ),
+      );
       return false;
     }
   }

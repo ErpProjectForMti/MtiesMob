@@ -36,39 +36,17 @@ class MtiEngineeringApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<AuthCubit>(
-          create: (_) => AuthCubit()..checkAuth(),
-        ),
-        BlocProvider<DashboardCubit>(
-          create: (_) => DashboardCubit(),
-        ),
-        BlocProvider<ProjectsCubit>(
-          create: (_) => ProjectsCubit(),
-        ),
-        BlocProvider<TasksCubit>(
-          create: (_) => TasksCubit(),
-        ),
-        BlocProvider<DailyReportsCubit>(
-          create: (_) => DailyReportsCubit(),
-        ),
-        BlocProvider<ChatCubit>(
-          create: (_) => ChatCubit(),
-        ),
-        BlocProvider<DocumentsCubit>(
-          create: (_) => DocumentsCubit(),
-        ),
-        BlocProvider<NotificationsCubit>(
-          create: (_) => NotificationsCubit(),
-        ),
-        BlocProvider<AttendanceCubit>(
-          create: (_) => AttendanceCubit(),
-        ),
-        BlocProvider<ProfileCubit>(
-          create: (_) => ProfileCubit(),
-        ),
-        BlocProvider<AiChatCubit>(
-          create: (_) => AiChatCubit(),
-        ),
+        BlocProvider<AuthCubit>(create: (_) => AuthCubit()..checkAuth()),
+        BlocProvider<DashboardCubit>(create: (_) => DashboardCubit()),
+        BlocProvider<ProjectsCubit>(create: (_) => ProjectsCubit()),
+        BlocProvider<TasksCubit>(create: (_) => TasksCubit()),
+        BlocProvider<DailyReportsCubit>(create: (_) => DailyReportsCubit()),
+        BlocProvider<ChatCubit>(create: (_) => ChatCubit()),
+        BlocProvider<DocumentsCubit>(create: (_) => DocumentsCubit()),
+        BlocProvider<NotificationsCubit>(create: (_) => NotificationsCubit()),
+        BlocProvider<AttendanceCubit>(create: (_) => AttendanceCubit()),
+        BlocProvider<ProfileCubit>(create: (_) => ProfileCubit()),
+        BlocProvider<AiChatCubit>(create: (_) => AiChatCubit()),
         BlocProvider<KnowledgeContributionCubit>(
           create: (_) => KnowledgeContributionCubit(),
         ),
@@ -79,10 +57,7 @@ class MtiEngineeringApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.darkTheme,
         locale: const Locale('ar', 'EG'),
-        supportedLocales: const [
-          Locale('ar', 'EG'),
-          Locale('en', 'US'),
-        ],
+        supportedLocales: const [Locale('ar', 'EG'), Locale('en', 'US')],
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,

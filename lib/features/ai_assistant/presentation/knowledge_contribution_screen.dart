@@ -13,10 +13,12 @@ class KnowledgeContributionScreen extends StatefulWidget {
   const KnowledgeContributionScreen({super.key});
 
   @override
-  State<KnowledgeContributionScreen> createState() => _KnowledgeContributionScreenState();
+  State<KnowledgeContributionScreen> createState() =>
+      _KnowledgeContributionScreenState();
 }
 
-class _KnowledgeContributionScreenState extends State<KnowledgeContributionScreen>
+class _KnowledgeContributionScreenState
+    extends State<KnowledgeContributionScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final _formKey = GlobalKey<FormState>();
@@ -25,8 +27,10 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
   final TextEditingController _deviceModelController = TextEditingController();
   final TextEditingController _firmwareController = TextEditingController();
   final TextEditingController _errorCodeController = TextEditingController();
-  final TextEditingController _stepsAttemptedController = TextEditingController();
-  final TextEditingController _proposedSolutionController = TextEditingController();
+  final TextEditingController _stepsAttemptedController =
+      TextEditingController();
+  final TextEditingController _proposedSolutionController =
+      TextEditingController();
 
   String _selectedCategory = 'CCTV';
   final List<String> _categories = [
@@ -84,13 +88,25 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
     try {
       final result = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['pdf', 'docx', 'xlsx', 'csv', 'txt', 'png', 'jpg', 'jpeg', 'log'],
+        allowedExtensions: [
+          'pdf',
+          'docx',
+          'xlsx',
+          'csv',
+          'txt',
+          'png',
+          'jpg',
+          'jpeg',
+          'log',
+        ],
       );
 
       if (result != null && result.files.single.path != null) {
         final file = File(result.files.single.path!);
         if (mounted) {
-          await context.read<KnowledgeContributionCubit>().uploadAttachment(file);
+          await context.read<KnowledgeContributionCubit>().uploadAttachment(
+            file,
+          );
         }
       }
     } catch (e) {
@@ -118,7 +134,10 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
     context.read<KnowledgeContributionCubit>().saveDraft(draft);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('تم حفظ المسودة بنجاح محلياً', style: GoogleFonts.cairo()),
+        content: Text(
+          'تم حفظ المسودة بنجاح محلياً',
+          style: GoogleFonts.cairo(),
+        ),
         backgroundColor: AppColors.emerald,
         duration: const Duration(seconds: 2),
       ),
@@ -135,7 +154,10 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
     context.read<KnowledgeContributionCubit>().clearDraft();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('تم تفريغ النموذج ومسح المسودة', style: GoogleFonts.cairo()),
+        content: Text(
+          'تم تفريغ النموذج ومسح المسودة',
+          style: GoogleFonts.cairo(),
+        ),
         backgroundColor: AppColors.surface,
         duration: const Duration(seconds: 2),
       ),
@@ -151,14 +173,27 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
     final model = KnowledgeContributionModel(
       id: newId,
       title: _titleController.text.trim(),
-      description: _stepsAttemptedController.text.trim().isNotEmpty
-          ? _stepsAttemptedController.text.trim()
-          : _titleController.text.trim(),
+      description:
+          _stepsAttemptedController.text.trim().isNotEmpty
+              ? _stepsAttemptedController.text.trim()
+              : _titleController.text.trim(),
       category: _selectedCategory,
-      deviceModel: _deviceModelController.text.trim().isNotEmpty ? _deviceModelController.text.trim() : null,
-      firmwareVersion: _firmwareController.text.trim().isNotEmpty ? _firmwareController.text.trim() : null,
-      errorCode: _errorCodeController.text.trim().isNotEmpty ? _errorCodeController.text.trim() : null,
-      stepsAttempted: _stepsAttemptedController.text.trim().isNotEmpty ? _stepsAttemptedController.text.trim() : null,
+      deviceModel:
+          _deviceModelController.text.trim().isNotEmpty
+              ? _deviceModelController.text.trim()
+              : null,
+      firmwareVersion:
+          _firmwareController.text.trim().isNotEmpty
+              ? _firmwareController.text.trim()
+              : null,
+      errorCode:
+          _errorCodeController.text.trim().isNotEmpty
+              ? _errorCodeController.text.trim()
+              : null,
+      stepsAttempted:
+          _stepsAttemptedController.text.trim().isNotEmpty
+              ? _stepsAttemptedController.text.trim()
+              : null,
       proposedSolution: _proposedSolutionController.text.trim(),
       attachments: cubit.state.pendingAttachments.map((a) => a.id).toList(),
       status: 'submitted',
@@ -209,34 +244,47 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
           indicatorColor: AppColors.primary,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textMuted,
-          labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+          labelStyle: GoogleFonts.cairo(
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+          ),
           tabs: const [
-            Tab(icon: Icon(Icons.add_task_rounded, size: 20), text: 'مساهمة جديدة'),
-            Tab(icon: Icon(Icons.history_edu_rounded, size: 20), text: 'مساهماتي السابقة'),
+            Tab(
+              icon: Icon(Icons.add_task_rounded, size: 20),
+              text: 'مساهمة جديدة',
+            ),
+            Tab(
+              icon: Icon(Icons.history_edu_rounded, size: 20),
+              text: 'مساهماتي السابقة',
+            ),
           ],
         ),
       ),
-      body: BlocConsumer<KnowledgeContributionCubit, KnowledgeContributionState>(
-        listener: (context, state) {
-          if (state.errorMessage != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.errorMessage!, style: GoogleFonts.cairo()),
-                backgroundColor: AppColors.rose,
-              ),
-            );
-          }
-        },
-        builder: (context, state) {
-          return TabBarView(
-            controller: _tabController,
-            children: [
-              _buildNewContributionTab(state),
-              _buildMySubmissionsTab(state),
-            ],
-          );
-        },
-      ),
+      body:
+          BlocConsumer<KnowledgeContributionCubit, KnowledgeContributionState>(
+            listener: (context, state) {
+              if (state.errorMessage != null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      state.errorMessage!,
+                      style: GoogleFonts.cairo(),
+                    ),
+                    backgroundColor: AppColors.rose,
+                  ),
+                );
+              }
+            },
+            builder: (context, state) {
+              return TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildNewContributionTab(state),
+                  _buildMySubmissionsTab(state),
+                ],
+              );
+            },
+          ),
     );
   }
 
@@ -251,9 +299,14 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
           _buildTextField(
             controller: _titleController,
             label: 'عنوان العطل أو المشكلة الفنية *',
-            hint: 'مثال: انقطاع بث كاميرات IP في الموقع الخارجي عند تفعيل الـ WDR',
+            hint:
+                'مثال: انقطاع بث كاميرات IP في الموقع الخارجي عند تفعيل الـ WDR',
             icon: Icons.title_rounded,
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'يرجى إدخال عنوان المشكلة' : null,
+            validator:
+                (v) =>
+                    (v == null || v.trim().isEmpty)
+                        ? 'يرجى إدخال عنوان المشكلة'
+                        : null,
           ),
           const SizedBox(height: 14),
           _buildCategoryDropdown(),
@@ -283,7 +336,8 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
           _buildTextField(
             controller: _errorCodeController,
             label: 'كود الخطأ أو الأعراض الملاحظة',
-            hint: 'مثال: Error Code 0x80004005 أو وميض لمبة الـ PoE بلون كهرماني',
+            hint:
+                'مثال: Error Code 0x80004005 أو وميض لمبة الـ PoE بلون كهرماني',
             icon: Icons.error_outline_rounded,
             maxLines: 2,
           ),
@@ -291,7 +345,8 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
           _buildTextField(
             controller: _stepsAttemptedController,
             label: 'الخطوات التي تم تجربتها مسبقاً',
-            hint: 'مثال: إعادة تشغيل السويتش، اختبار كابل الـ CAT6 عبر الـ Fluke Tester...',
+            hint:
+                'مثال: إعادة تشغيل السويتش، اختبار كابل الـ CAT6 عبر الـ Fluke Tester...',
             icon: Icons.checklist_rounded,
             maxLines: 3,
           ),
@@ -299,9 +354,14 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
           _buildTextField(
             controller: _proposedSolutionController,
             label: 'الحل الهندسي المنفذ أو المقترح *',
-            hint: 'اشرح بدقة الخطوات التي أدت لحل المشكلة أو التوصية الفنية المعتمدة...',
+            hint:
+                'اشرح بدقة الخطوات التي أدت لحل المشكلة أو التوصية الفنية المعتمدة...',
             icon: Icons.check_circle_outline_rounded,
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'يرجى توضيح الحل المقترح' : null,
+            validator:
+                (v) =>
+                    (v == null || v.trim().isEmpty)
+                        ? 'يرجى توضيح الحل المقترح'
+                        : null,
             maxLines: 4,
           ),
           const SizedBox(height: 16),
@@ -355,20 +415,24 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
           value: _selectedCategory,
           isExpanded: true,
           dropdownColor: AppColors.surface,
-          icon: const Icon(Icons.arrow_drop_down_rounded, color: AppColors.primary),
-          items: _categories.map((c) {
-            return DropdownMenuItem<String>(
-              value: c,
-              child: Text(
-                'التصنيف الهندسي: $c',
-                style: GoogleFonts.cairo(
-                  color: AppColors.textPrimary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            );
-          }).toList(),
+          icon: const Icon(
+            Icons.arrow_drop_down_rounded,
+            color: AppColors.primary,
+          ),
+          items:
+              _categories.map((c) {
+                return DropdownMenuItem<String>(
+                  value: c,
+                  child: Text(
+                    'التصنيف الهندسي: $c',
+                    style: GoogleFonts.cairo(
+                      color: AppColors.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                );
+              }).toList(),
           onChanged: (val) {
             if (val != null) setState(() => _selectedCategory = val);
           },
@@ -394,11 +458,17 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
         labelText: label,
         labelStyle: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 13),
         hintText: hint,
-        hintStyle: GoogleFonts.cairo(color: AppColors.textMuted.withValues(alpha: 0.5), fontSize: 12),
+        hintStyle: GoogleFonts.cairo(
+          color: AppColors.textMuted.withValues(alpha: 0.5),
+          fontSize: 12,
+        ),
         prefixIcon: Icon(icon, color: AppColors.primary, size: 20),
         filled: true,
         fillColor: AppColors.card,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.cardBorder),
@@ -431,7 +501,11 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
             children: [
               Row(
                 children: [
-                  const Icon(Icons.attach_file_rounded, color: AppColors.primary, size: 20),
+                  const Icon(
+                    Icons.attach_file_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     'المرفقات وسجلات الأعطال (Logs / Images)',
@@ -445,14 +519,21 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
               ),
               TextButton.icon(
                 onPressed: state.isUploadingAttachment ? null : _pickAttachment,
-                icon: state.isUploadingAttachment
-                    ? const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
-                      )
-                    : const Icon(Icons.add_rounded, size: 18),
-                label: Text('إضافة ملف', style: GoogleFonts.cairo(fontSize: 12)),
+                icon:
+                    state.isUploadingAttachment
+                        ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.primary,
+                          ),
+                        )
+                        : const Icon(Icons.add_rounded, size: 18),
+                label: Text(
+                  'إضافة ملف',
+                  style: GoogleFonts.cairo(fontSize: 12),
+                ),
                 style: TextButton.styleFrom(foregroundColor: AppColors.primary),
               ),
             ],
@@ -462,28 +543,45 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 'يمكنك إرفاق صور للمشكلة، مخططات، أو ملفات Log (بحد أقصى 25 ميجابايت).',
-                style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 11),
+                style: GoogleFonts.cairo(
+                  color: AppColors.textMuted,
+                  fontSize: 11,
+                ),
               ),
             )
           else
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: state.pendingAttachments.map((att) {
-                return Chip(
-                  backgroundColor: AppColors.surface,
-                  side: const BorderSide(color: AppColors.cardBorder),
-                  avatar: const Icon(Icons.insert_drive_file_rounded, size: 16, color: AppColors.secondary),
-                  label: Text(
-                    att.fileName,
-                    style: GoogleFonts.cairo(color: AppColors.textPrimary, fontSize: 11),
-                  ),
-                  deleteIcon: const Icon(Icons.close_rounded, size: 16, color: AppColors.rose),
-                  onDeleted: () {
-                    context.read<KnowledgeContributionCubit>().removeAttachment(att.id);
-                  },
-                );
-              }).toList(),
+              children:
+                  state.pendingAttachments.map((att) {
+                    return Chip(
+                      backgroundColor: AppColors.surface,
+                      side: const BorderSide(color: AppColors.cardBorder),
+                      avatar: const Icon(
+                        Icons.insert_drive_file_rounded,
+                        size: 16,
+                        color: AppColors.secondary,
+                      ),
+                      label: Text(
+                        att.fileName,
+                        style: GoogleFonts.cairo(
+                          color: AppColors.textPrimary,
+                          fontSize: 11,
+                        ),
+                      ),
+                      deleteIcon: const Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: AppColors.rose,
+                      ),
+                      onDeleted: () {
+                        context
+                            .read<KnowledgeContributionCubit>()
+                            .removeAttachment(att.id);
+                      },
+                    );
+                  }).toList(),
             ),
         ],
       ),
@@ -498,15 +596,21 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
           height: 48,
           child: ElevatedButton.icon(
             onPressed: state.isSubmitting ? null : _submitContribution,
-            icon: state.isSubmitting
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
-                  )
-                : const Icon(Icons.send_rounded, size: 20),
+            icon:
+                state.isSubmitting
+                    ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.black,
+                      ),
+                    )
+                    : const Icon(Icons.send_rounded, size: 20),
             label: Text(
-              state.isSubmitting ? 'جارٍ الإرسال...' : 'إرسال للمكتب الفني للاعتماد',
+              state.isSubmitting
+                  ? 'جارٍ الإرسال...'
+                  : 'إرسال للمكتب الفني للاعتماد',
               style: GoogleFonts.cairo(
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
@@ -515,7 +619,9 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.black,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           ),
         ),
@@ -526,11 +632,16 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
               child: OutlinedButton.icon(
                 onPressed: _saveCurrentAsDraft,
                 icon: const Icon(Icons.save_outlined, size: 18),
-                label: Text('حفظ كمسودة', style: GoogleFonts.cairo(fontSize: 12)),
+                label: Text(
+                  'حفظ كمسودة',
+                  style: GoogleFonts.cairo(fontSize: 12),
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textSecondary,
                   side: const BorderSide(color: AppColors.cardBorder),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
             ),
@@ -539,11 +650,18 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
               child: OutlinedButton.icon(
                 onPressed: _clearForm,
                 icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                label: Text('تفريغ النموذج', style: GoogleFonts.cairo(fontSize: 12)),
+                label: Text(
+                  'تفريغ النموذج',
+                  style: GoogleFonts.cairo(fontSize: 12),
+                ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.rose,
-                  side: BorderSide(color: AppColors.rose.withValues(alpha: 0.3)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  side: BorderSide(
+                    color: AppColors.rose.withValues(alpha: 0.3),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
             ),
@@ -555,7 +673,9 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
 
   Widget _buildMySubmissionsTab(KnowledgeContributionState state) {
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
     }
 
     if (state.submissions.isEmpty) {
@@ -565,7 +685,11 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.history_edu_rounded, size: 54, color: AppColors.textMuted),
+              const Icon(
+                Icons.history_edu_rounded,
+                size: 54,
+                color: AppColors.textMuted,
+              ),
               const SizedBox(height: 16),
               Text(
                 'لا توجد مساهمات معرفية مسجلة حتى الآن',
@@ -579,7 +703,10 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
               Text(
                 'شارك الحلول والأعطال التي واجهتك في الميدان لمساعدة زملائك وتعزيز قاعدة المعرفة المركزية لـ MTI.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 12),
+                style: GoogleFonts.cairo(
+                  color: AppColors.textMuted,
+                  fontSize: 12,
+                ),
               ),
             ],
           ),
@@ -589,7 +716,8 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
 
     return RefreshIndicator(
       color: AppColors.primary,
-      onRefresh: () => context.read<KnowledgeContributionCubit>().loadSubmissions(),
+      onRefresh:
+          () => context.read<KnowledgeContributionCubit>().loadSubmissions(),
       child: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: state.submissions.length,
@@ -655,7 +783,10 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
               const SizedBox(width: 8),
               Text(
                 dateStr,
-                style: GoogleFonts.cairo(color: AppColors.textMuted, fontSize: 10),
+                style: GoogleFonts.cairo(
+                  color: AppColors.textMuted,
+                  fontSize: 10,
+                ),
               ),
             ],
           ),
@@ -707,10 +838,14 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
                   ),
                   child: Text(
                     item.proposedSolution ?? item.description,
-                    style: GoogleFonts.cairo(color: AppColors.textSecondary, fontSize: 12),
+                    style: GoogleFonts.cairo(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
-                if (item.reviewerFeedback != null && item.reviewerFeedback!.isNotEmpty) ...[
+                if (item.reviewerFeedback != null &&
+                    item.reviewerFeedback!.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   Container(
                     width: double.infinity,
@@ -718,7 +853,9 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
                     decoration: BoxDecoration(
                       color: AppColors.secondary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: AppColors.secondary.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -734,7 +871,10 @@ class _KnowledgeContributionScreenState extends State<KnowledgeContributionScree
                         const SizedBox(height: 2),
                         Text(
                           item.reviewerFeedback!,
-                          style: GoogleFonts.cairo(color: AppColors.textPrimary, fontSize: 11),
+                          style: GoogleFonts.cairo(
+                            color: AppColors.textPrimary,
+                            fontSize: 11,
+                          ),
                         ),
                       ],
                     ),

@@ -27,9 +27,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   void initState() {
     super.initState();
     final user = context.read<AuthCubit>().currentUser;
-    context
-        .read<ChatCubit>()
-        .openConversation(widget.conversation.id, user?.id);
+    context.read<ChatCubit>().openConversation(
+      widget.conversation.id,
+      user?.id,
+    );
   }
 
   @override
@@ -54,7 +55,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   bool _shouldShowDateHeader(List<MessageModel> msgs, int index) {
     if (index == 0) return true;
     final currentDate = DateHelper.parseSafeDateTime(msgs[index].createdAt);
-    final previousDate = DateHelper.parseSafeDateTime(msgs[index - 1].createdAt);
+    final previousDate = DateHelper.parseSafeDateTime(
+      msgs[index - 1].createdAt,
+    );
     if (currentDate == null) return false;
     if (previousDate == null) return true;
     return !DateHelper.isSameDay(currentDate, previousDate);
@@ -88,11 +91,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
     final user = context.read<AuthCubit>().currentUser;
     context.read<ChatCubit>().sendMessage(
-          content: text,
-          attachmentMediaIds: mediaIds,
-          currentUserId: user?.id,
-          senderName: user?.fullName,
-        );
+      content: text,
+      attachmentMediaIds: mediaIds,
+      currentUserId: user?.id,
+      senderName: user?.fullName,
+    );
 
     _messageController.clear();
     context.read<ChatCubit>().stopTyping();
@@ -106,57 +109,58 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'إرفاق وسائط أو مخططات هندسية',
-                style: GoogleFonts.cairo(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      builder:
+          (ctx) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildPickerOption(
-                    icon: Icons.camera_alt_rounded,
-                    label: 'الكاميرا',
-                    color: AppColors.primary,
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      _uploadAndSend(ImageSource.camera);
-                    },
+                  Text(
+                    'إرفاق وسائط أو مخططات هندسية',
+                    style: GoogleFonts.cairo(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
-                  _buildPickerOption(
-                    icon: Icons.photo_library_rounded,
-                    label: 'المعرض',
-                    color: AppColors.secondary,
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      _uploadAndSend(ImageSource.gallery);
-                    },
-                  ),
-                  _buildPickerOption(
-                    icon: Icons.description_rounded,
-                    label: 'مستند / CAD',
-                    color: AppColors.emerald,
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      _uploadAndSendDocument();
-                    },
+                  const SizedBox(height: 18),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _buildPickerOption(
+                        icon: Icons.camera_alt_rounded,
+                        label: 'الكاميرا',
+                        color: AppColors.primary,
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          _uploadAndSend(ImageSource.camera);
+                        },
+                      ),
+                      _buildPickerOption(
+                        icon: Icons.photo_library_rounded,
+                        label: 'المعرض',
+                        color: AppColors.secondary,
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          _uploadAndSend(ImageSource.gallery);
+                        },
+                      ),
+                      _buildPickerOption(
+                        icon: Icons.description_rounded,
+                        label: 'مستند / CAD',
+                        color: AppColors.emerald,
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          _uploadAndSendDocument();
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
   }
 
@@ -297,9 +301,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               child: RefreshIndicator(
                 onRefresh: () async {
                   final user = context.read<AuthCubit>().currentUser;
-                  await context
-                      .read<ChatCubit>()
-                      .openConversation(widget.conversation.id, user?.id);
+                  await context.read<ChatCubit>().openConversation(
+                    widget.conversation.id,
+                    user?.id,
+                  );
                 },
                 color: AppColors.primary,
                 backgroundColor: AppColors.surface,
@@ -323,20 +328,23 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
                       if (messages.isEmpty) {
                         return LayoutBuilder(
-                          builder: (context, constraints) => SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                              child: Center(
-                                child: Text(
-                                  'لا توجد رسائل سابقة. ابدأ المحادثة الميدانية الآن!',
-                                  style: GoogleFonts.cairo(
-                                    color: AppColors.textMuted,
+                          builder:
+                              (context, constraints) => SingleChildScrollView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: constraints.maxHeight,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      'لا توجد رسائل سابقة. ابدأ المحادثة الميدانية الآن!',
+                                      style: GoogleFonts.cairo(
+                                        color: AppColors.textMuted,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
                         );
                       }
 
@@ -349,31 +357,34 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         ),
                         itemCount: messages.length,
                         itemBuilder: (context, index) {
-                        final msg = messages[index];
-                        final showDateHeader =
-                            _shouldShowDateHeader(messages, index);
-                        final date =
-                            DateHelper.parseSafeDateTime(msg.createdAt);
-
-                        if (showDateHeader && date != null) {
-                          return Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _buildDateHeader(date),
-                              _buildMessageBubble(msg),
-                            ],
+                          final msg = messages[index];
+                          final showDateHeader = _shouldShowDateHeader(
+                            messages,
+                            index,
                           );
-                        }
-                        return _buildMessageBubble(msg);
-                      },
-                    );
-                  }
+                          final date = DateHelper.parseSafeDateTime(
+                            msg.createdAt,
+                          );
 
-                  return const SizedBox.shrink();
-                },
+                          if (showDateHeader && date != null) {
+                            return Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _buildDateHeader(date),
+                                _buildMessageBubble(msg),
+                              ],
+                            );
+                          }
+                          return _buildMessageBubble(msg);
+                        },
+                      );
+                    }
+
+                    return const SizedBox.shrink();
+                  },
+                ),
               ),
             ),
-          ),
 
             if (_isUploading)
               Container(
@@ -409,9 +420,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: const BoxDecoration(
                 color: AppColors.surface,
-                border: Border(
-                  top: BorderSide(color: AppColors.cardBorder),
-                ),
+                border: Border(top: BorderSide(color: AppColors.cardBorder)),
               ),
               child: SafeArea(
                 child: Row(
@@ -529,29 +538,35 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       height: 140,
                       width: double.infinity,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.image,
-                                size: 14, color: Colors.white70),
-                            const SizedBox(width: 4),
-                            Text(
-                              'مرفق صورة موقع',
-                              style: GoogleFonts.cairo(
-                                fontSize: 11,
-                                color: Colors.white70,
-                              ),
+                      errorBuilder:
+                          (_, __, ___) => Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
                             ),
-                          ],
-                        ),
-                      ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.image,
+                                  size: 14,
+                                  color: Colors.white70,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'مرفق صورة موقع',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 11,
+                                    color: Colors.white70,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                     ),
                   ),
                 ),
@@ -571,11 +586,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 ),
                 if (isMine) ...[
                   const SizedBox(width: 4),
-                  const Icon(
-                    Icons.done_all,
-                    size: 14,
-                    color: Colors.black54,
-                  ),
+                  const Icon(Icons.done_all, size: 14, color: Colors.black54),
                 ],
               ],
             ),

@@ -40,12 +40,16 @@ class AttendanceRecordModel {
     return AttendanceRecordModel(
       id: json['id']?.toString() ?? '',
       userId: json['userId']?.toString() ?? '',
-      userName: json['userName']?.toString() ?? json['userFullName']?.toString(),
+      userName:
+          json['userName']?.toString() ?? json['userFullName']?.toString(),
       checkInTime: parseDate(json['checkInTime'] ?? json['checkIn']),
       checkOutTime: parseDate(json['checkOutTime'] ?? json['checkOut']),
       date: parseDate(json['date'] ?? json['attendanceDate']),
       status: json['status']?.toString() ?? 'Present',
-      workingHours: ((json['workingHours'] ?? json['regularHours']) as num?)?.toDouble() ?? 8.0,
+      workingHours:
+          ((json['workingHours'] ?? json['regularHours']) as num?)
+              ?.toDouble() ??
+          8.0,
       overtimeHours: (json['overtimeHours'] as num?)?.toDouble() ?? 0.0,
       notes: json['notes']?.toString(),
       projectId: json['projectId']?.toString(),
@@ -111,7 +115,8 @@ class MonthlySheetModel {
   });
 
   bool get isOpen => status.toLowerCase() == 'open';
-  bool get isClosed => status.toLowerCase() == 'closed' || status.toLowerCase() == 'submitted';
+  bool get isClosed =>
+      status.toLowerCase() == 'closed' || status.toLowerCase() == 'submitted';
   bool get isApproved => status.toLowerCase() == 'approved';
 
   factory MonthlySheetModel.fromJson(Map<String, dynamic> json) {
@@ -125,13 +130,16 @@ class MonthlySheetModel {
 
     return MonthlySheetModel(
       id: json['id']?.toString() ?? '',
-      title: json['title']?.toString() ?? 'دورة شيت $m-$y (إغلاق يوم ${json['cutoffDay'] ?? 25})',
+      title:
+          json['title']?.toString() ??
+          'دورة شيت $m-$y (إغلاق يوم ${json['cutoffDay'] ?? 25})',
       year: y,
       month: m,
       cutoffDay: (json['cutoffDay'] as num?)?.toInt() ?? 25,
       status: json['status']?.toString() ?? 'Open',
       totalWorkingHours: (json['totalWorkingHours'] as num?)?.toDouble() ?? 0.0,
-      totalOvertimeHours: (json['totalOvertimeHours'] as num?)?.toDouble() ?? 0.0,
+      totalOvertimeHours:
+          (json['totalOvertimeHours'] as num?)?.toDouble() ?? 0.0,
       entriesCount: (json['entriesCount'] as num?)?.toInt() ?? 0,
       closedAt: parseDate(json['closedAt']),
       submittedToUserId: json['submittedToUserId']?.toString(),
@@ -209,4 +217,3 @@ class DailyLogEntry {
     );
   }
 }
-

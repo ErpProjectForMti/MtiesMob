@@ -34,9 +34,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
           'التقارير اليومية للمواقع',
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
         ),
-        actions: const [
-          HelpAppBarAction(topicId: 'reports_overview'),
-        ],
+        actions: const [HelpAppBarAction(topicId: 'reports_overview')],
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'daily_reports_create_fab',
@@ -46,9 +44,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
           final cubit = context.read<DailyReportsCubit>();
           await Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => const CreateReportScreen(),
-            ),
+            MaterialPageRoute(builder: (_) => const CreateReportScreen()),
           );
           if (mounted) {
             cubit.loadReports();
@@ -92,115 +88,152 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                 builder: (context, state) {
                   if (state is DailyReportsLoading) {
                     return const Center(
-                      child: CircularProgressIndicator(color: AppColors.primary),
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                      ),
                     );
                   }
 
                   if (state is DailyReportsError) {
                     return LayoutBuilder(
-                      builder: (context, constraints) => SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                          child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(Icons.error_outline_rounded, size: 48, color: AppColors.rose),
-                                  const SizedBox(height: 12),
-                                  Text(state.message, style: GoogleFonts.cairo()),
-                                  const SizedBox(height: 16),
-                                  ElevatedButton(
-                                    onPressed: () => context.read<DailyReportsCubit>().loadReports(),
-                                    child: Text('إعادة المحاولة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                      builder:
+                          (context, constraints) => SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: constraints.maxHeight,
+                              ),
+                              child: Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.error_outline_rounded,
+                                        size: 48,
+                                        color: AppColors.rose,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        state.message,
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      ElevatedButton(
+                                        onPressed:
+                                            () =>
+                                                context
+                                                    .read<DailyReportsCubit>()
+                                                    .loadReports(),
+                                        child: Text(
+                                          'إعادة المحاولة',
+                                          style: GoogleFonts.cairo(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
                     );
                   }
 
                   if (state is DailyReportsLoaded) {
                     final allReports = state.reports;
-                    final filteredReports = allReports.where((r) {
-                      if (_selectedFilter == 'All') return true;
-                      return r.status.toLowerCase() == _selectedFilter.toLowerCase();
-                    }).toList();
+                    final filteredReports =
+                        allReports.where((r) {
+                          if (_selectedFilter == 'All') return true;
+                          return r.status.toLowerCase() ==
+                              _selectedFilter.toLowerCase();
+                        }).toList();
 
                     if (filteredReports.isEmpty) {
                       return LayoutBuilder(
-                        builder: (context, constraints) => SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                            child: Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(32),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(16),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.card,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(color: AppColors.cardBorder),
-                                      ),
-                                      child: const Icon(
-                                        Icons.description_outlined,
-                                        size: 44,
-                                        color: AppColors.primary,
-                                      ),
+                        builder:
+                            (context, constraints) => SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight,
+                                ),
+                                child: Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(32),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(16),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.card,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: AppColors.cardBorder,
+                                            ),
+                                          ),
+                                          child: const Icon(
+                                            Icons.description_outlined,
+                                            size: 44,
+                                            color: AppColors.primary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        Text(
+                                          'لا توجد تقارير في هذا التصنيف',
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'يمكنك رفع تقرير ميداني جديد موثق بالصور بالكاميرا.',
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                            color: AppColors.textSecondary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 18),
+                                        ElevatedButton.icon(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppColors.primary,
+                                            foregroundColor: Colors.black87,
+                                          ),
+                                          onPressed: () async {
+                                            final cubit =
+                                                context
+                                                    .read<DailyReportsCubit>();
+                                            await Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder:
+                                                    (_) =>
+                                                        const CreateReportScreen(),
+                                              ),
+                                            );
+                                            if (mounted) cubit.loadReports();
+                                          },
+                                          icon: const Icon(Icons.add, size: 18),
+                                          label: Text(
+                                            'إنشاء تقرير جديد الآن',
+                                            style: GoogleFonts.cairo(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      'لا توجد تقارير في هذا التصنيف',
-                                      style: GoogleFonts.cairo(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      'يمكنك رفع تقرير ميداني جديد موثق بالصور بالكاميرا.',
-                                      textAlign: TextAlign.center,
-                                      style: GoogleFonts.cairo(
-                                        fontSize: 12,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 18),
-                                    ElevatedButton.icon(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: AppColors.primary,
-                                        foregroundColor: Colors.black87,
-                                      ),
-                                      onPressed: () async {
-                                        final cubit = context.read<DailyReportsCubit>();
-                                        await Navigator.push(
-                                          context,
-                                          MaterialPageRoute(builder: (_) => const CreateReportScreen()),
-                                        );
-                                        if (mounted) cubit.loadReports();
-                                      },
-                                      icon: const Icon(Icons.add, size: 18),
-                                      label: Text(
-                                        'إنشاء تقرير جديد الآن',
-                                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
                       );
                     }
 
@@ -284,7 +317,11 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today_rounded, size: 13, color: AppColors.primary),
+                    const Icon(
+                      Icons.calendar_today_rounded,
+                      size: 13,
+                      color: AppColors.primary,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       report.reportDate.split('T').first,
@@ -297,20 +334,33 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                     if (report.isImmutable) ...[
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1.5,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.emerald.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: AppColors.emerald.withValues(alpha: 0.3)),
+                          border: Border.all(
+                            color: AppColors.emerald.withValues(alpha: 0.3),
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.lock_rounded, size: 10, color: AppColors.emerald),
+                            const Icon(
+                              Icons.lock_rounded,
+                              size: 10,
+                              color: AppColors.emerald,
+                            ),
                             const SizedBox(width: 3),
                             Text(
                               'مقفل ومعتمد',
-                              style: GoogleFonts.cairo(fontSize: 9, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                              style: GoogleFonts.cairo(
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.emerald,
+                              ),
                             ),
                           ],
                         ),
@@ -322,7 +372,10 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2.5,
+                      ),
                       decoration: BoxDecoration(
                         color: statusColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(6),
@@ -339,8 +392,13 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                     const SizedBox(width: 6),
                     InkWell(
                       onTap: () {
-                        final pdfUrl = ApiConstants.dailySiteReportPdf(report.id);
-                        launchUrlString(pdfUrl, mode: LaunchMode.externalApplication);
+                        final pdfUrl = ApiConstants.dailySiteReportPdf(
+                          report.id,
+                        );
+                        launchUrlString(
+                          pdfUrl,
+                          mode: LaunchMode.externalApplication,
+                        );
                       },
                       borderRadius: BorderRadius.circular(6),
                       child: Container(
@@ -349,7 +407,11 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                           color: AppColors.rose.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Icon(Icons.picture_as_pdf_rounded, size: 14, color: AppColors.rose),
+                        child: const Icon(
+                          Icons.picture_as_pdf_rounded,
+                          size: 14,
+                          color: AppColors.rose,
+                        ),
                       ),
                     ),
                   ],
@@ -362,7 +424,10 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
@@ -370,11 +435,19 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.videocam_rounded, size: 13, color: AppColors.primary),
+                      const Icon(
+                        Icons.videocam_rounded,
+                        size: 13,
+                        color: AppColors.primary,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         workTypeLabel,
-                        style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                        style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ],
                   ),
@@ -382,14 +455,21 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                 if (report.workingHours > 0) ...[
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       '⏱ ${report.workingHours} س',
-                      style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                      style: GoogleFonts.outfit(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ),
                 ],
@@ -402,15 +482,22 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                 report.shortNote!,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
+                style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
               ),
-            ] else if (report.workCompleted != null && report.workCompleted!.isNotEmpty) ...[
+            ] else if (report.workCompleted != null &&
+                report.workCompleted!.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
                 report.workCompleted!,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
+                style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ],
 
@@ -422,12 +509,19 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
             Row(
               children: [
                 if (report.projectName != null) ...[
-                  const Icon(Icons.business_rounded, size: 12, color: AppColors.textMuted),
+                  const Icon(
+                    Icons.business_rounded,
+                    size: 12,
+                    color: AppColors.textMuted,
+                  ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       report.projectName!,
-                      style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+                      style: GoogleFonts.cairo(
+                        fontSize: 10,
+                        color: AppColors.textMuted,
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -437,20 +531,33 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                     onTap: () => _showAttachmentsSheet(context, report),
                     borderRadius: BorderRadius.circular(4),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.emerald.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: AppColors.emerald.withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: AppColors.emerald.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.photo_library_rounded, size: 12, color: AppColors.emerald),
+                          const Icon(
+                            Icons.photo_library_rounded,
+                            size: 12,
+                            color: AppColors.emerald,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             '${report.mediaFileIds.length} أدلة ومرفقات 👁',
-                            style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                            style: GoogleFonts.cairo(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.emerald,
+                            ),
                           ),
                         ],
                       ),
@@ -492,7 +599,10 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
               const SizedBox(height: 16),
               Text(
                 'مرفقات وأدلة التقرير اليومي ()',
-                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
               ),
               const SizedBox(height: 14),
               SizedBox(

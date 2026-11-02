@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/data/user_model.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../auth/presentation/security_settings_dialog.dart';
@@ -21,7 +22,8 @@ class MyProfileScreen extends StatefulWidget {
   State<MyProfileScreen> createState() => _MyProfileScreenState();
 }
 
-class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProviderStateMixin {
+class _MyProfileScreenState extends State<MyProfileScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final ImagePicker _picker = ImagePicker();
 
@@ -101,16 +103,28 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                 ),
                 const SizedBox(height: 16),
                 ListTile(
-                  leading: const Icon(Icons.camera_alt_outlined, color: AppColors.primary),
-                  title: Text('التقاط بالكاميرا مباشرة', style: GoogleFonts.cairo(fontSize: 14)),
+                  leading: const Icon(
+                    Icons.camera_alt_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    'التقاط بالكاميرا مباشرة',
+                    style: GoogleFonts.cairo(fontSize: 14),
+                  ),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.camera, isCover: isCover);
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.photo_library_outlined, color: AppColors.secondary),
-                  title: Text('اختيار من معرض الصور', style: GoogleFonts.cairo(fontSize: 14)),
+                  leading: const Icon(
+                    Icons.photo_library_outlined,
+                    color: AppColors.secondary,
+                  ),
+                  title: Text(
+                    'اختيار من معرض الصور',
+                    style: GoogleFonts.cairo(fontSize: 14),
+                  ),
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickImage(ImageSource.gallery, isCover: isCover);
@@ -118,8 +132,17 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                 ),
                 if (!isCover)
                   ListTile(
-                    leading: const Icon(Icons.delete_outline_rounded, color: AppColors.rose),
-                    title: Text('حذف الصورة الحالية', style: GoogleFonts.cairo(fontSize: 14, color: AppColors.rose)),
+                    leading: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: AppColors.rose,
+                    ),
+                    title: Text(
+                      'حذف الصورة الحالية',
+                      style: GoogleFonts.cairo(
+                        fontSize: 14,
+                        color: AppColors.rose,
+                      ),
+                    ),
                     onTap: () {
                       Navigator.pop(ctx);
                       context.read<ProfileCubit>().deleteProfilePhoto();
@@ -127,8 +150,17 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                   )
                 else
                   ListTile(
-                    leading: const Icon(Icons.delete_outline_rounded, color: AppColors.rose),
-                    title: Text('حذف صورة الغلاف الحالية', style: GoogleFonts.cairo(fontSize: 14, color: AppColors.rose)),
+                    leading: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: AppColors.rose,
+                    ),
+                    title: Text(
+                      'حذف صورة الغلاف الحالية',
+                      style: GoogleFonts.cairo(
+                        fontSize: 14,
+                        color: AppColors.rose,
+                      ),
+                    ),
                     onTap: () {
                       Navigator.pop(ctx);
                       context.read<ProfileCubit>().deleteCoverPhoto();
@@ -142,7 +174,11 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
     );
   }
 
-  void _showEditProfileModal(BuildContext context, UserProfileModel profile, UserModel? user) {
+  void _showEditProfileModal(
+    BuildContext context,
+    UserProfileModel profile,
+    UserModel? user,
+  ) {
     final fullNameCtrl = TextEditingController(text: profile.fullName);
     final jobTitleCtrl = TextEditingController(text: profile.jobTitle ?? '');
     final emailCtrl = TextEditingController(text: profile.email);
@@ -150,7 +186,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
     final bioCtrl = TextEditingController(text: profile.bio ?? '');
     final phone2Ctrl = TextEditingController(text: profile.phoneNumber2 ?? '');
     final addressCtrl = TextEditingController(text: profile.address ?? '');
-    final emergencyCtrl = TextEditingController(text: profile.emergencyContact ?? '');
+    final emergencyCtrl = TextEditingController(
+      text: profile.emergencyContact ?? '',
+    );
     final skills = List<String>.from(profile.skills);
     final skillInputCtrl = TextEditingController();
 
@@ -213,12 +251,19 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.info_outline, size: 18, color: AppColors.secondary),
+                          const Icon(
+                            Icons.info_outline,
+                            size: 18,
+                            color: AppColors.secondary,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'يمكنك تعديل بياناتك الشخصية والمهنية بالكامل، مع بقاء كود الموظف التعريفي ثابتاً لربط الحسابات وسجلات النظام.',
-                              style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ),
                         ],
@@ -228,7 +273,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
 
                     // Employee Code (Read-Only / Fixed)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.card.withValues(alpha: 0.4),
                         borderRadius: BorderRadius.circular(10),
@@ -236,7 +284,11 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.badge_outlined, size: 20, color: AppColors.textMuted),
+                          const Icon(
+                            Icons.badge_outlined,
+                            size: 20,
+                            color: AppColors.textMuted,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
@@ -244,7 +296,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                               children: [
                                 Text(
                                   'كود الموظف التعريفي (ثابت - لا يمكن تعديله)',
-                                  style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 10,
+                                    color: AppColors.textMuted,
+                                  ),
                                 ),
                                 Text(
                                   profile.employeeCode,
@@ -257,7 +312,11 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                               ],
                             ),
                           ),
-                          const Icon(Icons.lock_outline, size: 16, color: AppColors.textMuted),
+                          const Icon(
+                            Icons.lock_outline,
+                            size: 16,
+                            color: AppColors.textMuted,
+                          ),
                         ],
                       ),
                     ),
@@ -300,14 +359,18 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                     const SizedBox(height: 14),
 
                     // Bio
-                    Text('النبذة المهنية والتعريف الشخصي:', style: GoogleFonts.cairo(fontSize: 12)),
+                    Text(
+                      'النبذة المهنية والتعريف الشخصي:',
+                      style: GoogleFonts.cairo(fontSize: 12),
+                    ),
                     const SizedBox(height: 6),
                     TextField(
                       controller: bioCtrl,
                       maxLines: 3,
                       style: GoogleFonts.cairo(fontSize: 12),
                       decoration: const InputDecoration(
-                        hintText: 'اكتب نبذة مختصرة عن مسؤولياتك وخبراتك الهندسية...',
+                        hintText:
+                            'اكتب نبذة مختصرة عن مسؤولياتك وخبراتك الهندسية...',
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -334,7 +397,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                             style: GoogleFonts.cairo(fontSize: 12),
                             decoration: const InputDecoration(
                               labelText: 'هاتف إضافي',
-                              prefixIcon: Icon(Icons.phone_iphone_outlined, size: 18),
+                              prefixIcon: Icon(
+                                Icons.phone_iphone_outlined,
+                                size: 18,
+                              ),
                             ),
                           ),
                         ),
@@ -345,7 +411,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                             style: GoogleFonts.cairo(fontSize: 12),
                             decoration: const InputDecoration(
                               labelText: 'اتصال الطوارئ',
-                              prefixIcon: Icon(Icons.contact_phone_outlined, size: 18),
+                              prefixIcon: Icon(
+                                Icons.contact_phone_outlined,
+                                size: 18,
+                              ),
                             ),
                           ),
                         ),
@@ -365,7 +434,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                     const SizedBox(height: 14),
 
                     // Skills Tags
-                    Text('المهارات الفنية المعتمدة:', style: GoogleFonts.cairo(fontSize: 12)),
+                    Text(
+                      'المهارات الفنية المعتمدة:',
+                      style: GoogleFonts.cairo(fontSize: 12),
+                    ),
                     const SizedBox(height: 6),
                     Row(
                       children: [
@@ -392,9 +464,17 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.secondary,
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
                           ),
-                          child: Text('إضافة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                          child: Text(
+                            'إضافة',
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -402,17 +482,23 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                     Wrap(
                       spacing: 6,
                       runSpacing: 6,
-                      children: skills.map((s) {
-                        return Chip(
-                          label: Text(s, style: GoogleFonts.cairo(fontSize: 11)),
-                          backgroundColor: AppColors.card,
-                          side: const BorderSide(color: AppColors.cardBorder),
-                          deleteIcon: const Icon(Icons.close, size: 14),
-                          onDeleted: () {
-                            setModalState(() => skills.remove(s));
-                          },
-                        );
-                      }).toList(),
+                      children:
+                          skills.map((s) {
+                            return Chip(
+                              label: Text(
+                                s,
+                                style: GoogleFonts.cairo(fontSize: 11),
+                              ),
+                              backgroundColor: AppColors.card,
+                              side: const BorderSide(
+                                color: AppColors.cardBorder,
+                              ),
+                              deleteIcon: const Icon(Icons.close, size: 14),
+                              onDeleted: () {
+                                setModalState(() => skills.remove(s));
+                              },
+                            );
+                          }).toList(),
                     ),
                     const SizedBox(height: 24),
 
@@ -437,7 +523,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
 
                         messenger.showSnackBar(
                           SnackBar(
-                            content: Text('تم حفظ التعديلات بنجاح!', style: GoogleFonts.cairo()),
+                            content: Text(
+                              'تم حفظ التعديلات بنجاح!',
+                              style: GoogleFonts.cairo(),
+                            ),
                             backgroundColor: AppColors.emerald,
                           ),
                         );
@@ -446,11 +535,16 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.black87,
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       child: Text(
                         'حفظ كافة التغييرات',
-                        style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+                        style: GoogleFonts.cairo(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -474,7 +568,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.actionMessage!, style: GoogleFonts.cairo()),
-              backgroundColor: state.actionMessage!.contains('❌') ? AppColors.rose : AppColors.emerald,
+              backgroundColor:
+                  state.actionMessage!.contains('❌')
+                      ? AppColors.rose
+                      : AppColors.emerald,
               duration: const Duration(seconds: 2),
             ),
           );
@@ -484,25 +581,40 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
         if (state is ProfileLoading && state is! ProfileLoaded) {
           return const Scaffold(
             backgroundColor: AppColors.background,
-            body: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+            body: Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            ),
           );
         }
 
         if (state is ProfileError && state is! ProfileLoaded) {
           return Scaffold(
-            appBar: AppBar(title: Text('الملف الشخصي', style: GoogleFonts.cairo())),
+            appBar: AppBar(
+              title: Text('الملف الشخصي', style: GoogleFonts.cairo()),
+            ),
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.error_outline_rounded, color: AppColors.rose, size: 54),
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.rose,
+                      size: 54,
+                    ),
                     const SizedBox(height: 14),
-                    Text(state.message, style: GoogleFonts.cairo(fontSize: 14), textAlign: TextAlign.center),
+                    Text(
+                      state.message,
+                      style: GoogleFonts.cairo(fontSize: 14),
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 16),
                     ElevatedButton(
-                      onPressed: () => context.read<ProfileCubit>().loadProfile(fallbackUser: user),
+                      onPressed:
+                          () => context.read<ProfileCubit>().loadProfile(
+                            fallbackUser: user,
+                          ),
                       child: Text('إعادة المحاولة', style: GoogleFonts.cairo()),
                     ),
                   ],
@@ -512,17 +624,19 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
           );
         }
 
-        final profile = state is ProfileLoaded
-            ? state.profile
-            : UserProfileModel.fromCombined(
-                user: user ??
-                    UserModel(
-                      id: 'local',
-                      email: 'engineer@mti.com',
-                      fullName: 'مهندس موقع',
-                      isActive: true,
-                    ),
-              );
+        final profile =
+            state is ProfileLoaded
+                ? state.profile
+                : UserProfileModel.fromCombined(
+                  user:
+                      user ??
+                      UserModel(
+                        id: 'local',
+                        email: 'engineer@mti.com',
+                        fullName: 'مهندس موقع',
+                        isActive: true,
+                      ),
+                );
 
         final isOffline = state is ProfileLoaded ? state.isOffline : false;
         final lastCachedAt = state is ProfileLoaded ? state.lastCachedAt : null;
@@ -537,25 +651,36 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                   pinned: true,
                   backgroundColor: AppColors.surface,
                   title: Text(
-                    innerBoxIsScrolled ? profile.fullName : 'الملف المهني الميداني',
-                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+                    innerBoxIsScrolled
+                        ? profile.fullName
+                        : 'الملف المهني الميداني',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                   actions: [
                     IconButton(
                       tooltip: 'دليل الزملاء والموظفين',
                       icon: const Icon(Icons.people_alt_outlined),
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const PeopleDirectoryScreen()),
-                      ),
+                      onPressed:
+                          () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const PeopleDirectoryScreen(),
+                            ),
+                          ),
                     ),
                     IconButton(
                       tooltip: 'الأمان وإدارة الأجهزة',
                       icon: const Icon(Icons.security_rounded),
                       onPressed: () {
-                        if (user != null) SecuritySettingsDialog.show(context, user);
+                        if (user != null) {
+                          SecuritySettingsDialog.show(context, user);
+                        }
                       },
                     ),
+                    const HelpAppBarAction(topicId: 'profile_overview'),
                   ],
                   flexibleSpace: FlexibleSpaceBar(
                     background: Stack(
@@ -570,12 +695,16 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              if (profile.coverImageUrl != null && profile.coverImageUrl!.isNotEmpty)
+                              if (profile.coverImageUrl != null &&
+                                  profile.coverImageUrl!.isNotEmpty)
                                 CachedNetworkImage(
                                   imageUrl: profile.coverImageUrl!,
                                   fit: BoxFit.cover,
-                                  placeholder: (_, __) => Container(color: AppColors.card),
-                                  errorWidget: (_, __, ___) => _buildDefaultCover(),
+                                  placeholder:
+                                      (_, __) =>
+                                          Container(color: AppColors.card),
+                                  errorWidget:
+                                      (_, __, ___) => _buildDefaultCover(),
                                 )
                               else
                                 _buildDefaultCover(),
@@ -583,10 +712,15 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                                 top: 40,
                                 left: 16,
                                 child: InkWell(
-                                  onTap: () => _showImagePickerSheet(isCover: true),
+                                  onTap:
+                                      () =>
+                                          _showImagePickerSheet(isCover: true),
                                   borderRadius: BorderRadius.circular(20),
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 6,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: Colors.black54,
                                       borderRadius: BorderRadius.circular(20),
@@ -595,9 +729,19 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(Icons.camera_alt_outlined, color: Colors.white, size: 14),
+                                        const Icon(
+                                          Icons.camera_alt_outlined,
+                                          color: Colors.white,
+                                          size: 14,
+                                        ),
                                         const SizedBox(width: 4),
-                                        Text('تغيير الغلاف', style: GoogleFonts.cairo(color: Colors.white, fontSize: 11)),
+                                        Text(
+                                          'تغيير الغلاف',
+                                          style: GoogleFonts.cairo(
+                                            color: Colors.white,
+                                            fontSize: 11,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -626,47 +770,78 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                                         height: 88,
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
-                                          border: Border.all(color: AppColors.surface, width: 3.5),
+                                          border: Border.all(
+                                            color: AppColors.surface,
+                                            width: 3.5,
+                                          ),
                                           boxShadow: [
                                             BoxShadow(
-                                              color: Colors.black.withValues(alpha: 0.35),
+                                              color: Colors.black.withValues(
+                                                alpha: 0.35,
+                                              ),
                                               blurRadius: 10,
                                               offset: const Offset(0, 4),
                                             ),
                                           ],
                                         ),
                                         child: ClipOval(
-                                          child: profile.profilePictureUrl != null && profile.profilePictureUrl!.isNotEmpty
-                                              ? CachedNetworkImage(
-                                                  imageUrl: profile.profilePictureUrl!,
-                                                  fit: BoxFit.cover,
-                                                  placeholder: (_, __) => Container(
-                                                    color: AppColors.card,
-                                                    child: const Center(
-                                                      child: SizedBox(
-                                                        width: 20,
-                                                        height: 20,
-                                                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
-                                                      ),
-                                                    ),
+                                          child:
+                                              profile.profilePictureUrl !=
+                                                          null &&
+                                                      profile
+                                                          .profilePictureUrl!
+                                                          .isNotEmpty
+                                                  ? CachedNetworkImage(
+                                                    imageUrl:
+                                                        profile
+                                                            .profilePictureUrl!,
+                                                    fit: BoxFit.cover,
+                                                    placeholder:
+                                                        (_, __) => Container(
+                                                          color: AppColors.card,
+                                                          child: const Center(
+                                                            child: SizedBox(
+                                                              width: 20,
+                                                              height: 20,
+                                                              child: CircularProgressIndicator(
+                                                                strokeWidth: 2,
+                                                                color:
+                                                                    AppColors
+                                                                        .primary,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                    errorWidget:
+                                                        (_, __, ___) =>
+                                                            _buildAvatarFallback(
+                                                              profile,
+                                                            ),
+                                                  )
+                                                  : _buildAvatarFallback(
+                                                    profile,
                                                   ),
-                                                  errorWidget: (_, __, ___) => _buildAvatarFallback(profile),
-                                                )
-                                              : _buildAvatarFallback(profile),
                                         ),
                                       ),
                                       Positioned(
                                         bottom: 2,
                                         right: 2,
                                         child: InkWell(
-                                          onTap: () => _showImagePickerSheet(isCover: false),
+                                          onTap:
+                                              () => _showImagePickerSheet(
+                                                isCover: false,
+                                              ),
                                           child: Container(
                                             padding: const EdgeInsets.all(6),
                                             decoration: const BoxDecoration(
                                               color: AppColors.primary,
                                               shape: BoxShape.circle,
                                             ),
-                                            child: const Icon(Icons.camera_alt_rounded, size: 14, color: Colors.black87),
+                                            child: const Icon(
+                                              Icons.camera_alt_rounded,
+                                              size: 14,
+                                              color: Colors.black87,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -675,7 +850,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                                   const SizedBox(width: 14),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                           children: [
@@ -692,11 +868,16 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                                               ),
                                             ),
                                             const SizedBox(width: 4),
-                                            const Icon(Icons.verified_rounded, color: AppColors.primary, size: 16),
+                                            const Icon(
+                                              Icons.verified_rounded,
+                                              color: AppColors.primary,
+                                              size: 16,
+                                            ),
                                           ],
                                         ),
                                         Text(
-                                          profile.jobTitle ?? 'مهندس نظم أمنية ميدانية',
+                                          profile.jobTitle ??
+                                              'مهندس نظم أمنية ميدانية',
                                           style: GoogleFonts.cairo(
                                             fontSize: 12,
                                             color: AppColors.textSecondary,
@@ -708,13 +889,13 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                                           children: [
                                             Expanded(
                                               child: Text(
-                                              '${profile.departmentName} • ${profile.companyName}',
-                                              style: GoogleFonts.cairo(
-                                                fontSize: 11,
-                                                color: AppColors.textMuted,
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
+                                                '${profile.departmentName} • ${profile.companyName}',
+                                                style: GoogleFonts.cairo(
+                                                  fontSize: 11,
+                                                  color: AppColors.textMuted,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
                                               ),
                                             ),
                                           ],
@@ -737,7 +918,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                     unselectedLabelColor: AppColors.textMuted,
                     indicatorColor: AppColors.primary,
                     indicatorWeight: 3,
-                    labelStyle: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
+                    labelStyle: GoogleFonts.cairo(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                     tabs: const [
                       Tab(text: 'البيانات الوظيفية'),
                       Tab(text: 'معلومات الاتصال'),
@@ -754,16 +938,26 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                 if (isOffline)
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     color: AppColors.rose.withValues(alpha: 0.15),
                     child: Row(
                       children: [
-                        const Icon(Icons.cloud_off_rounded, size: 16, color: AppColors.rose),
+                        const Icon(
+                          Icons.cloud_off_rounded,
+                          size: 16,
+                          color: AppColors.rose,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'أنت تعمل حالياً بدون اتصال إنترنت (Offline). يتم عرض النسخة المحفوظة محلياً • آخر تحديث: ${lastCachedAt != null ? DateFormat('yyyy-MM-dd HH:mm').format(lastCachedAt) : "غير محدد"}',
-                            style: GoogleFonts.cairo(fontSize: 11, color: AppColors.rose),
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              color: AppColors.rose,
+                            ),
                           ),
                         ),
                       ],
@@ -772,32 +966,60 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
 
                 // Quick Action Bar
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                   child: Row(
                     children: [
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: () => _showEditProfileModal(context, profile, user),
+                          onPressed:
+                              () =>
+                                  _showEditProfileModal(context, profile, user),
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: AppColors.primary),
                             padding: const EdgeInsets.symmetric(vertical: 8),
                           ),
-                          icon: const Icon(Icons.edit_note_rounded, size: 18, color: AppColors.primary),
-                          label: Text('تعديل الملف', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.bold)),
+                          icon: const Icon(
+                            Icons.edit_note_rounded,
+                            size: 18,
+                            color: AppColors.primary,
+                          ),
+                          label: Text(
+                            'تعديل الملف',
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: () {
-                            if (user != null) SecuritySettingsDialog.show(context, user);
+                            if (user != null) {
+                              SecuritySettingsDialog.show(context, user);
+                            }
                           },
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: AppColors.cardBorder),
                             padding: const EdgeInsets.symmetric(vertical: 8),
                           ),
-                          icon: const Icon(Icons.fingerprint_rounded, size: 18, color: AppColors.emerald),
-                          label: Text('الأمان والبصمة', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textPrimary)),
+                          icon: const Icon(
+                            Icons.fingerprint_rounded,
+                            size: 18,
+                            color: AppColors.emerald,
+                          ),
+                          label: Text(
+                            'الأمان والبصمة',
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -828,17 +1050,17 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            Color(0xFF0F172A),
-            Color(0xFF1E293B),
-            Color(0xFF0F766E),
-          ],
+          colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF0F766E)],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
       ),
       child: Center(
-        child: Icon(Icons.engineering_rounded, size: 64, color: Colors.white.withValues(alpha: 0.1)),
+        child: Icon(
+          Icons.engineering_rounded,
+          size: 64,
+          color: Colors.white.withValues(alpha: 0.1),
+        ),
       ),
     );
   }
@@ -849,7 +1071,11 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
       child: Center(
         child: Text(
           profile.fullName.isNotEmpty ? profile.fullName.characters.first : 'M',
-          style: GoogleFonts.cairo(fontSize: 32, fontWeight: FontWeight.bold, color: AppColors.primary),
+          style: GoogleFonts.cairo(
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+            color: AppColors.primary,
+          ),
         ),
       ),
     );
@@ -883,17 +1109,21 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
             children: [
               Row(
                 children: [
-                  const Icon(Icons.access_time_rounded, color: AppColors.primary, size: 20),
+                  const Icon(
+                    Icons.access_time_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                    'مدة الخدمة والخبرة بالشركة (محسوبة حياً)',
-                    style: GoogleFonts.cairo(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                      'مدة الخدمة والخبرة بالشركة (محسوبة حياً)',
+                      style: GoogleFonts.cairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
                     ),
-                  ),
                   ),
                 ],
               ),
@@ -917,8 +1147,21 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('تاريخ بدء العمل الرسمي:', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
-                  Text(formattedStartDate, style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary)),
+                  Text(
+                    'تاريخ بدء العمل الرسمي:',
+                    style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  Text(
+                    formattedStartDate,
+                    style: GoogleFonts.outfit(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -926,16 +1169,41 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
         ),
         const SizedBox(height: 14),
 
-        _buildInfoTile(Icons.badge_outlined, 'كود الموظف الرسمي', profile.employeeCode, isCopyable: true),
-        _buildInfoTile(Icons.corporate_fare_rounded, 'الشركة', profile.companyName),
-        _buildInfoTile(Icons.domain_rounded, 'الإدارة / القسم', profile.departmentName),
-        _buildInfoTile(Icons.work_outline_rounded, 'المسمى الوظيفي', profile.jobTitle ?? 'مهندس أنظمة'),
-        _buildInfoTile(Icons.admin_panel_settings_outlined, 'الأدوار والصلاحيات', '${profile.roles.join(", ")} • (${profile.permissions.length} صلاحية مسندة)'),
+        _buildInfoTile(
+          Icons.badge_outlined,
+          'كود الموظف الرسمي',
+          profile.employeeCode,
+          isCopyable: true,
+        ),
+        _buildInfoTile(
+          Icons.corporate_fare_rounded,
+          'الشركة',
+          profile.companyName,
+        ),
+        _buildInfoTile(
+          Icons.domain_rounded,
+          'الإدارة / القسم',
+          profile.departmentName,
+        ),
+        _buildInfoTile(
+          Icons.work_outline_rounded,
+          'المسمى الوظيفي',
+          profile.jobTitle ?? 'مهندس أنظمة',
+        ),
+        _buildInfoTile(
+          Icons.admin_panel_settings_outlined,
+          'الأدوار والصلاحيات',
+          '${profile.roles.join(", ")} • (${profile.permissions.length} صلاحية مسندة)',
+        ),
         if (profile.employmentHistories.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(
             'سجل التدرج الوظيفي والتاريخ المهني بالشركة:',
-            style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+            style: GoogleFonts.cairo(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
           ),
           const SizedBox(height: 8),
           ...profile.employmentHistories.map((hist) {
@@ -952,12 +1220,20 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: (hist.isCurrent ? AppColors.emerald : AppColors.secondary).withValues(alpha: 0.15),
+                      color: (hist.isCurrent
+                              ? AppColors.emerald
+                              : AppColors.secondary)
+                          .withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      hist.isCurrent ? Icons.work_rounded : Icons.history_rounded,
-                      color: hist.isCurrent ? AppColors.emerald : AppColors.secondary,
+                      hist.isCurrent
+                          ? Icons.work_rounded
+                          : Icons.history_rounded,
+                      color:
+                          hist.isCurrent
+                              ? AppColors.emerald
+                              : AppColors.secondary,
                       size: 18,
                     ),
                   ),
@@ -976,14 +1252,20 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                         ),
                         Text(
                           ' • ',
-                          style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   if (hist.period.isNotEmpty)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(6),
@@ -991,7 +1273,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                       ),
                       child: Text(
                         hist.period,
-                        style: GoogleFonts.outfit(fontSize: 10, color: AppColors.textMuted),
+                        style: GoogleFonts.outfit(
+                          fontSize: 10,
+                          color: AppColors.textMuted,
+                        ),
                       ),
                     ),
                 ],
@@ -1008,13 +1293,39 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildInfoTile(Icons.email_outlined, 'البريد الإلكتروني الرسمي', profile.email, isCopyable: true),
-        _buildInfoTile(Icons.phone_outlined, 'رقم الهاتف الأساسي', profile.phoneNumber ?? 'غير مسجل', isCopyable: true),
-        _buildInfoTile(Icons.phone_android_outlined, 'رقم هاتف بديل', profile.phoneNumber2 ?? 'غير مسجل'),
-        _buildInfoTile(Icons.location_on_outlined, 'العنوان ومحل الإقامة', profile.address ?? 'جمهورية مصر العربية'),
-        _buildInfoTile(Icons.emergency_outlined, 'جهة اتصال الطوارئ', profile.emergencyContact ?? 'مسجلة لدى الموارد البشرية (HR)'),
+        _buildInfoTile(
+          Icons.email_outlined,
+          'البريد الإلكتروني الرسمي',
+          profile.email,
+          isCopyable: true,
+        ),
+        _buildInfoTile(
+          Icons.phone_outlined,
+          'رقم الهاتف الأساسي',
+          profile.phoneNumber ?? 'غير مسجل',
+          isCopyable: true,
+        ),
+        _buildInfoTile(
+          Icons.phone_android_outlined,
+          'رقم هاتف بديل',
+          profile.phoneNumber2 ?? 'غير مسجل',
+        ),
+        _buildInfoTile(
+          Icons.location_on_outlined,
+          'العنوان ومحل الإقامة',
+          profile.address ?? 'جمهورية مصر العربية',
+        ),
+        _buildInfoTile(
+          Icons.emergency_outlined,
+          'جهة اتصال الطوارئ',
+          profile.emergencyContact ?? 'مسجلة لدى الموارد البشرية (HR)',
+        ),
         if (profile.nationalId != null && profile.nationalId!.isNotEmpty)
-          _buildInfoTile(Icons.credit_card_outlined, 'الرقم القومي / إثبات الهوية', profile.nationalId!),
+          _buildInfoTile(
+            Icons.credit_card_outlined,
+            'الرقم القومي / إثبات الهوية',
+            profile.nationalId!,
+          ),
       ],
     );
   }
@@ -1035,11 +1346,24 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('النبذة المهنية:', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textSecondary)),
+              Text(
+                'النبذة المهنية:',
+                style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textSecondary,
+                ),
+              ),
               const SizedBox(height: 6),
               Text(
-                profile.bio != null && profile.bio!.isNotEmpty ? profile.bio! : 'لم يتم إضافة نبذة مهنية بعد.',
-                style: GoogleFonts.cairo(fontSize: 13, color: AppColors.textPrimary, height: 1.5),
+                profile.bio != null && profile.bio!.isNotEmpty
+                    ? profile.bio!
+                    : 'لم يتم إضافة نبذة مهنية بعد.',
+                style: GoogleFonts.cairo(
+                  fontSize: 13,
+                  color: AppColors.textPrimary,
+                  height: 1.5,
+                ),
               ),
             ],
           ),
@@ -1047,49 +1371,92 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
         const SizedBox(height: 14),
 
         // Skills
-        Text('المهارات الفنية المعتمدة:', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        Text(
+          'المهارات الفنية المعتمدة:',
+          style: GoogleFonts.cairo(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: profile.skills.map((skill) {
-            return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.check_circle_rounded, size: 14, color: AppColors.primary),
-                  const SizedBox(width: 6),
-                  Text(skill, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                ],
-              ),
-            );
-          }).toList(),
+          children:
+              profile.skills.map((skill) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        skill,
+                        style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
         ),
         const SizedBox(height: 16),
 
         // Specializations
-        Text('الأنظمة المعتمدة والتخصصات الميدانية:', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        Text(
+          'الأنظمة المعتمدة والتخصصات الميدانية:',
+          style: GoogleFonts.cairo(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: profile.specializations.map((spec) {
-            return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.secondary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3)),
-              ),
-              child: Text(spec, style: GoogleFonts.cairo(fontSize: 11, color: AppColors.secondary)),
-            );
-          }).toList(),
+          children:
+              profile.specializations.map((spec) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.secondary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.secondary.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Text(
+                    spec,
+                    style: GoogleFonts.cairo(
+                      fontSize: 11,
+                      color: AppColors.secondary,
+                    ),
+                  ),
+                );
+              }).toList(),
         ),
       ],
     );
@@ -1103,20 +1470,42 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
         Row(
           children: [
             Expanded(
-              child: _buildCountCard('المشاريع المسندة', '${profile.projectsCount}', Icons.apartment_rounded, AppColors.primary),
+              child: _buildCountCard(
+                'المشاريع المسندة',
+                '${profile.projectsCount}',
+                Icons.apartment_rounded,
+                AppColors.primary,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _buildCountCard('المواقع الميدانية', '${profile.sitesCount}', Icons.pin_drop_rounded, AppColors.secondary),
+              child: _buildCountCard(
+                'المواقع الميدانية',
+                '${profile.sitesCount}',
+                Icons.pin_drop_rounded,
+                AppColors.secondary,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _buildCountCard('فرق العمل', '${profile.teamsCount}', Icons.groups_rounded, AppColors.emerald),
+              child: _buildCountCard(
+                'فرق العمل',
+                '${profile.teamsCount}',
+                Icons.groups_rounded,
+                AppColors.emerald,
+              ),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        Text('المشاريع المسندة رسمياً:', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        Text(
+          'المشاريع المسندة رسمياً:',
+          style: GoogleFonts.cairo(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
         const SizedBox(height: 8),
         if (profile.assignedProjects.isEmpty)
           Container(
@@ -1126,23 +1515,39 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: AppColors.cardBorder),
             ),
-            child: Text('مسند لك كافة مشاريع الصلاحية الميدانية في نطاق الإدارة الهندسية.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textMuted)),
+            child: Text(
+              'مسند لك كافة مشاريع الصلاحية الميدانية في نطاق الإدارة الهندسية.',
+              style: GoogleFonts.cairo(
+                fontSize: 12,
+                color: AppColors.textMuted,
+              ),
+            ),
           )
         else
-          ...profile.assignedProjects.map((p) => Card(
-                color: AppColors.card,
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  leading: const Icon(Icons.apartment_rounded, color: AppColors.primary),
-                  title: Text(p, style: GoogleFonts.cairo(fontSize: 13)),
-                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+          ...profile.assignedProjects.map(
+            (p) => Card(
+              color: AppColors.card,
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                leading: const Icon(
+                  Icons.apartment_rounded,
+                  color: AppColors.primary,
                 ),
-              )),
+                title: Text(p, style: GoogleFonts.cairo(fontSize: 13)),
+                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+              ),
+            ),
+          ),
       ],
     );
   }
 
-  Widget _buildCountCard(String label, String count, IconData icon, Color color) {
+  Widget _buildCountCard(
+    String label,
+    String count,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -1154,14 +1559,30 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
         children: [
           Icon(icon, color: color, size: 22),
           const SizedBox(height: 6),
-          Text(count, style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: color)),
-          Text(label, style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted), maxLines: 1),
+          Text(
+            count,
+            style: GoogleFonts.outfit(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+          Text(
+            label,
+            style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+            maxLines: 1,
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildInfoTile(IconData icon, String label, String value, {bool isCopyable = false}) {
+  Widget _buildInfoTile(
+    IconData icon,
+    String label,
+    String value, {
+    bool isCopyable = false,
+  }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -1178,19 +1599,39 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+                Text(
+                  label,
+                  style: GoogleFonts.cairo(
+                    fontSize: 11,
+                    color: AppColors.textMuted,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(value, style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                Text(
+                  value,
+                  style: GoogleFonts.cairo(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ],
             ),
           ),
           if (isCopyable)
             IconButton(
-              icon: const Icon(Icons.copy_rounded, size: 16, color: AppColors.textMuted),
+              icon: const Icon(
+                Icons.copy_rounded,
+                size: 16,
+                color: AppColors.textMuted,
+              ),
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('تم نسخ $label إلى الحافظة', style: GoogleFonts.cairo()),
+                    content: Text(
+                      'تم نسخ $label إلى الحافظة',
+                      style: GoogleFonts.cairo(),
+                    ),
                     duration: const Duration(seconds: 1),
                   ),
                 );
@@ -1201,4 +1642,3 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
     );
   }
 }
-

@@ -43,10 +43,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
   Future<void> loadAllData() async {
     emit(AttendanceLoading());
     try {
-      await Future.wait([
-        _fetchRecords(),
-        _fetchMonthlySheets(),
-      ]);
+      await Future.wait([_fetchRecords(), _fetchMonthlySheets()]);
       _emitLoaded();
     } catch (e) {
       // In case of network error, provide default sample sheets & records so UI is immediately interactive
@@ -69,15 +66,19 @@ class AttendanceCubit extends Cubit<AttendanceState> {
           rawList = d['items'];
         }
 
-        _records = rawList.map((j) => AttendanceRecordModel.fromJson(j)).toList();
+        _records =
+            rawList.map((j) => AttendanceRecordModel.fromJson(j)).toList();
 
         // Check if user checked in today
         final now = DateTime.now();
-        final todayMatches = _records.where((r) {
-          if (r.date == null && r.checkInTime == null) return false;
-          final d = r.date ?? r.checkInTime!;
-          return d.year == now.year && d.month == now.month && d.day == now.day;
-        }).toList();
+        final todayMatches =
+            _records.where((r) {
+              if (r.date == null && r.checkInTime == null) return false;
+              final d = r.date ?? r.checkInTime!;
+              return d.year == now.year &&
+                  d.month == now.month &&
+                  d.day == now.day;
+            }).toList();
 
         if (todayMatches.isNotEmpty) {
           _todayRecord = todayMatches.first;
@@ -101,7 +102,8 @@ class AttendanceCubit extends Cubit<AttendanceState> {
         } else if (d is Map && d['data'] is List) {
           rawList = d['data'];
         }
-        _monthlySheets = rawList.map((j) => MonthlySheetModel.fromJson(j)).toList();
+        _monthlySheets =
+            rawList.map((j) => MonthlySheetModel.fromJson(j)).toList();
       }
     } catch (_) {}
   }
@@ -174,12 +176,14 @@ class AttendanceCubit extends Cubit<AttendanceState> {
   }
 
   void _emitLoaded() {
-    emit(AttendanceLoaded(
-      records: List.from(_records),
-      monthlySheets: List.from(_monthlySheets),
-      todayRecord: _todayRecord,
-      isCheckedIn: _isCheckedIn,
-    ));
+    emit(
+      AttendanceLoaded(
+        records: List.from(_records),
+        monthlySheets: List.from(_monthlySheets),
+        todayRecord: _todayRecord,
+        isCheckedIn: _isCheckedIn,
+      ),
+    );
   }
 
   // ==========================================
@@ -208,9 +212,10 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       final now = DateTime.now();
       _isCheckedIn = true;
       _todayRecord = AttendanceRecordModel(
-        id: (res.data is Map && res.data['id'] != null)
-            ? res.data['id'].toString()
-            : 'punch-${now.millisecondsSinceEpoch}',
+        id:
+            (res.data is Map && res.data['id'] != null)
+                ? res.data['id'].toString()
+                : 'punch-${now.millisecondsSinceEpoch}',
         userId: 'current',
         checkInTime: now,
         date: now,
@@ -259,9 +264,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     }
   }
 
-  Future<bool> checkOut({
-    String? notes,
-  }) async {
+  Future<bool> checkOut({String? notes}) async {
     final clientOpId = const Uuid().v4();
     final deviceId = await StorageService().getOrCreateDeviceId();
 
@@ -279,9 +282,10 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       final now = DateTime.now();
       _isCheckedIn = false;
       if (_todayRecord != null) {
-        final hours = _todayRecord!.checkInTime != null
-            ? now.difference(_todayRecord!.checkInTime!).inMinutes / 60.0
-            : 8.0;
+        final hours =
+            _todayRecord!.checkInTime != null
+                ? now.difference(_todayRecord!.checkInTime!).inMinutes / 60.0
+                : 8.0;
 
         _todayRecord = AttendanceRecordModel(
           id: _todayRecord!.id,
@@ -318,9 +322,10 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       } catch (_) {}
       _isCheckedIn = false;
       if (_todayRecord != null) {
-        final hours = _todayRecord!.checkInTime != null
-            ? now.difference(_todayRecord!.checkInTime!).inMinutes / 60.0
-            : 8.0;
+        final hours =
+            _todayRecord!.checkInTime != null
+                ? now.difference(_todayRecord!.checkInTime!).inMinutes / 60.0
+                : 8.0;
 
         _todayRecord = AttendanceRecordModel(
           id: _todayRecord!.id,
@@ -364,18 +369,19 @@ class AttendanceCubit extends Cubit<AttendanceState> {
         },
       );
 
-      final newSheet = (res.data is Map && res.data['id'] != null)
-          ? MonthlySheetModel.fromJson(res.data as Map<String, dynamic>)
-          : MonthlySheetModel(
-              id: 'sheet-$year-$month-$cutoffDay',
-              title: 'دورة شيت $month-$year (إغلاق يوم $cutoffDay)',
-              year: year,
-              month: month,
-              cutoffDay: cutoffDay,
-              status: 'Open',
-              notes: notes,
-              projectId: projectId,
-            );
+      final newSheet =
+          (res.data is Map && res.data['id'] != null)
+              ? MonthlySheetModel.fromJson(res.data as Map<String, dynamic>)
+              : MonthlySheetModel(
+                id: 'sheet-$year-$month-$cutoffDay',
+                title: 'دورة شيت $month-$year (إغلاق يوم $cutoffDay)',
+                year: year,
+                month: month,
+                cutoffDay: cutoffDay,
+                status: 'Open',
+                notes: notes,
+                projectId: projectId,
+              );
 
       _monthlySheets.insert(0, newSheet);
       _emitLoaded();
@@ -429,7 +435,10 @@ class AttendanceCubit extends Cubit<AttendanceState> {
           entriesCount: cur.entriesCount,
           closedAt: DateTime.now(),
           submittedToUserId: recipientUserId,
-          submittedToUserName: recipientUserId != null ? 'مسؤول الموارد البشرية (HR)' : 'الإدارة المالية',
+          submittedToUserName:
+              recipientUserId != null
+                  ? 'مسؤول الموارد البشرية (HR)'
+                  : 'الإدارة المالية',
           notes: notes ?? cur.notes,
           projectId: cur.projectId,
           projectName: cur.projectName,
@@ -497,7 +506,10 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     }
   }
 
-  Future<bool> rejectSheet(String sheetId, {required String rejectReason}) async {
+  Future<bool> rejectSheet(
+    String sheetId, {
+    required String rejectReason,
+  }) async {
     try {
       final res = await _dio.dio.post(
         ApiConstants.attendanceRejectSheet(sheetId),
@@ -595,17 +607,33 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     return generateBOMUtf8Csv(_records, title: title);
   }
 
-  String generateBOMUtf8Csv(List<AttendanceRecordModel> records, {String? title}) {
+  String generateBOMUtf8Csv(
+    List<AttendanceRecordModel> records, {
+    String? title,
+  }) {
     // UTF-8 BOM bytes \uFEFF ensures Excel displays Arabic text properly without gibberish
     final sb = StringBuffer('\uFEFF');
-    sb.writeln('كود السجل,اسم المهندس / الفني,المشروع,الموقع,التاريخ,وقت الحضور,وقت الانصراف,ساعات العمل,ساعات الإضافي,الحالة,ملاحظات');
+    sb.writeln(
+      'كود السجل,اسم المهندس / الفني,المشروع,الموقع,التاريخ,وقت الحضور,وقت الانصراف,ساعات العمل,ساعات الإضافي,الحالة,ملاحظات',
+    );
 
     for (final r in records) {
-      final checkIn = r.checkInTime != null ? '${r.checkInTime!.hour}:${r.checkInTime!.minute.toString().padLeft(2, '0')}' : '--';
-      final checkOut = r.checkOutTime != null ? '${r.checkOutTime!.hour}:${r.checkOutTime!.minute.toString().padLeft(2, '0')}' : '--';
-      final dateStr = r.date != null ? '${r.date!.year}-${r.date!.month.toString().padLeft(2, '0')}-${r.date!.day.toString().padLeft(2, '0')}' : '--';
+      final checkIn =
+          r.checkInTime != null
+              ? '${r.checkInTime!.hour}:${r.checkInTime!.minute.toString().padLeft(2, '0')}'
+              : '--';
+      final checkOut =
+          r.checkOutTime != null
+              ? '${r.checkOutTime!.hour}:${r.checkOutTime!.minute.toString().padLeft(2, '0')}'
+              : '--';
+      final dateStr =
+          r.date != null
+              ? '${r.date!.year}-${r.date!.month.toString().padLeft(2, '0')}-${r.date!.day.toString().padLeft(2, '0')}'
+              : '--';
 
-      sb.writeln('"${r.id}","${r.userName ?? 'مهندس الموقع'}","${r.projectName ?? 'المشروع العام'}","${r.siteName ?? 'الموقع الميداني'}","$dateStr","$checkIn","$checkOut",${r.workingHours},${r.overtimeHours},"${r.status}","${r.notes ?? ''}"');
+      sb.writeln(
+        '"${r.id}","${r.userName ?? 'مهندس الموقع'}","${r.projectName ?? 'المشروع العام'}","${r.siteName ?? 'الموقع الميداني'}","$dateStr","$checkIn","$checkOut",${r.workingHours},${r.overtimeHours},"${r.status}","${r.notes ?? ''}"',
+      );
     }
 
     return sb.toString();

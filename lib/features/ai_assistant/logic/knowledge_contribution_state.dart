@@ -35,7 +35,8 @@ class KnowledgeContributionState extends Equatable {
     return KnowledgeContributionState(
       isLoading: isLoading ?? this.isLoading,
       isSubmitting: isSubmitting ?? this.isSubmitting,
-      isUploadingAttachment: isUploadingAttachment ?? this.isUploadingAttachment,
+      isUploadingAttachment:
+          isUploadingAttachment ?? this.isUploadingAttachment,
       submitSuccess: submitSuccess ?? this.submitSuccess,
       errorMessage: errorMessage,
       submissions: submissions ?? this.submissions,
@@ -46,13 +47,13 @@ class KnowledgeContributionState extends Equatable {
 
   @override
   List<Object?> get props => [
-        isLoading,
-        isSubmitting,
-        isUploadingAttachment,
-        submitSuccess,
-        errorMessage,
-        submissions,
-        pendingAttachments,
-        loadedDraft,
-      ];
+    isLoading,
+    isSubmitting,
+    isUploadingAttachment,
+    submitSuccess,
+    errorMessage,
+    submissions,
+    pendingAttachments,
+    loadedDraft,
+  ];
 }

@@ -16,10 +16,12 @@ class CreateCustomerTicketDialog extends StatefulWidget {
   });
 
   @override
-  State<CreateCustomerTicketDialog> createState() => _CreateCustomerTicketDialogState();
+  State<CreateCustomerTicketDialog> createState() =>
+      _CreateCustomerTicketDialogState();
 }
 
-class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog> {
+class _CreateCustomerTicketDialogState
+    extends State<CreateCustomerTicketDialog> {
   final _formKey = GlobalKey<FormState>();
   final _subjectController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -48,13 +50,19 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
     if (!_formKey.currentState!.validate()) return;
     if (_selectedProjectId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('برجاء اختيار المشروع', style: GoogleFonts.cairo()), backgroundColor: AppColors.rose),
+        SnackBar(
+          content: Text('برجاء اختيار المشروع', style: GoogleFonts.cairo()),
+          backgroundColor: AppColors.rose,
+        ),
       );
       return;
     }
 
-    final projectSites = widget.sites.where((s) => s.projectId == _selectedProjectId).toList();
-    final siteId = _selectedSiteId ?? (projectSites.isNotEmpty ? projectSites.first.id : _selectedProjectId!);
+    final projectSites =
+        widget.sites.where((s) => s.projectId == _selectedProjectId).toList();
+    final siteId =
+        _selectedSiteId ??
+        (projectSites.isNotEmpty ? projectSites.first.id : _selectedProjectId!);
 
     setState(() => _isSubmitting = true);
     final messenger = ScaffoldMessenger.of(context);
@@ -74,14 +82,20 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
         nav.pop(true);
         messenger.showSnackBar(
           SnackBar(
-            content: Text('تم إرسال تذكرة الدعم الفني بنجاح، جاري المتابعة من فريق الموقع ✅', style: GoogleFonts.cairo()),
+            content: Text(
+              'تم إرسال تذكرة الدعم الفني بنجاح، جاري المتابعة من فريق الموقع ✅',
+              style: GoogleFonts.cairo(),
+            ),
             backgroundColor: AppColors.emerald,
           ),
         );
       } else {
         messenger.showSnackBar(
           SnackBar(
-            content: Text('حدث خطأ أثناء إرسال التذكرة', style: GoogleFonts.cairo()),
+            content: Text(
+              'حدث خطأ أثناء إرسال التذكرة',
+              style: GoogleFonts.cairo(),
+            ),
             backgroundColor: AppColors.rose,
           ),
         );
@@ -91,7 +105,8 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
 
   @override
   Widget build(BuildContext context) {
-    final availableSites = widget.sites.where((s) => s.projectId == _selectedProjectId).toList();
+    final availableSites =
+        widget.sites.where((s) => s.projectId == _selectedProjectId).toList();
 
     return AlertDialog(
       backgroundColor: AppColors.surface,
@@ -103,7 +118,10 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
           Expanded(
             child: Text(
               'فتح تذكرة دعم فني جديدة',
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -118,7 +136,10 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
             children: [
               Text(
                 'اختر المشروع والموقع لوصف الطلب أو الاستفسار:',
-                style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                style: GoogleFonts.cairo(
+                  fontSize: 11,
+                  color: AppColors.textMuted,
+                ),
               ),
               const SizedBox(height: 12),
 
@@ -131,7 +152,19 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
                   labelStyle: GoogleFonts.cairo(fontSize: 12),
                   prefixIcon: const Icon(Icons.apartment_rounded, size: 18),
                 ),
-                items: widget.projects.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis))).toList(),
+                items:
+                    widget.projects
+                        .map(
+                          (p) => DropdownMenuItem(
+                            value: p.id,
+                            child: Text(
+                              p.name,
+                              style: GoogleFonts.cairo(fontSize: 12),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        )
+                        .toList(),
                 onChanged: (val) {
                   setState(() {
                     _selectedProjectId = val;
@@ -151,7 +184,19 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
                     labelStyle: GoogleFonts.cairo(fontSize: 12),
                     prefixIcon: const Icon(Icons.pin_drop_rounded, size: 18),
                   ),
-                  items: availableSites.map((s) => DropdownMenuItem(value: s.id, child: Text(s.name, style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis))).toList(),
+                  items:
+                      availableSites
+                          .map(
+                            (s) => DropdownMenuItem(
+                              value: s.id,
+                              child: Text(
+                                s.name,
+                                style: GoogleFonts.cairo(fontSize: 12),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                          .toList(),
                   onChanged: (val) => setState(() => _selectedSiteId = val),
                 ),
                 const SizedBox(height: 12),
@@ -167,10 +212,38 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
                   prefixIcon: const Icon(Icons.flag_outlined, size: 18),
                 ),
                 items: [
-                  DropdownMenuItem(value: 'Low', child: Text('منخفض', style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis)),
-                  DropdownMenuItem(value: 'Medium', child: Text('متوسط (عادي)', style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis)),
-                  DropdownMenuItem(value: 'High', child: Text('مرتفع (هام)', style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis)),
-                  DropdownMenuItem(value: 'Urgent', child: Text('عاجل طارئ', style: GoogleFonts.cairo(fontSize: 12), overflow: TextOverflow.ellipsis)),
+                  DropdownMenuItem(
+                    value: 'Low',
+                    child: Text(
+                      'منخفض',
+                      style: GoogleFonts.cairo(fontSize: 12),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Medium',
+                    child: Text(
+                      'متوسط (عادي)',
+                      style: GoogleFonts.cairo(fontSize: 12),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 'High',
+                    child: Text(
+                      'مرتفع (هام)',
+                      style: GoogleFonts.cairo(fontSize: 12),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Urgent',
+                    child: Text(
+                      'عاجل طارئ',
+                      style: GoogleFonts.cairo(fontSize: 12),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
                 onChanged: (val) {
                   if (val != null) setState(() => _selectedPriority = val);
@@ -181,7 +254,11 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
               // Subject
               TextFormField(
                 controller: _subjectController,
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'عنوان المشكلة مطلوب' : null,
+                validator:
+                    (v) =>
+                        (v == null || v.trim().isEmpty)
+                            ? 'عنوان المشكلة مطلوب'
+                            : null,
                 style: GoogleFonts.cairo(fontSize: 12),
                 decoration: InputDecoration(
                   labelText: 'موضوع التذكرة *',
@@ -216,10 +293,12 @@ class _CreateCustomerTicketDialogState extends State<CreateCustomerTicketDialog>
             foregroundColor: Colors.black87,
           ),
           onPressed: _isSubmitting ? null : _submit,
-          child: Text(_isSubmitting ? 'جاري الإرسال...' : 'إرسال التذكرة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+          child: Text(
+            _isSubmitting ? 'جاري الإرسال...' : 'إرسال التذكرة',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          ),
         ),
       ],
     );
   }
 }
-

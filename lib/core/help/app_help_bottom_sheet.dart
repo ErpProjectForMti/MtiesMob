@@ -4,7 +4,7 @@ import '../theme/app_colors.dart';
 import 'app_help_registry.dart';
 import 'help_models.dart';
 
-/// نافذة سفلية أنيقة تعرض شرحاً تفاعلياً وخطوات الاستخدام لأي ميزة في التطبيق
+/// نافذة سفلية أنيقة تعرض شرحاً تفاعلياً وخطوات الاستخدام لأي ميزة في التطبيق مع زر للانتقال المباشر
 class AppHelpBottomSheet extends StatelessWidget {
   final HelpTopic topic;
 
@@ -91,7 +91,10 @@ class AppHelpBottomSheet extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.textMuted,
+                  ),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   onPressed: () => Navigator.pop(context),
@@ -131,7 +134,11 @@ class AppHelpBottomSheet extends StatelessWidget {
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        const Icon(Icons.format_list_numbered_rounded, size: 16, color: AppColors.primary),
+                        const Icon(
+                          Icons.format_list_numbered_rounded,
+                          size: 16,
+                          color: AppColors.primary,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           'طريقة الاستخدام خطوة بخطوة:',
@@ -160,7 +167,9 @@ class AppHelpBottomSheet extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: accent.withValues(alpha: 0.15),
                                 shape: BoxShape.circle,
-                                border: Border.all(color: accent.withValues(alpha: 0.4)),
+                                border: Border.all(
+                                  color: accent.withValues(alpha: 0.4),
+                                ),
                               ),
                               child: Center(
                                 child: Text(
@@ -198,12 +207,18 @@ class AppHelpBottomSheet extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: accent.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: accent.withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: accent.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.lightbulb_rounded, color: accent, size: 18),
+                          Icon(
+                            Icons.lightbulb_rounded,
+                            color: accent,
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Column(
@@ -238,24 +253,84 @@ class AppHelpBottomSheet extends StatelessWidget {
             ),
           ),
 
-          // Bottom Action
+          // Bottom Actions
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
-            child: SizedBox(
-              height: 46,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: accent,
-                  foregroundColor: accent == AppColors.primary ? Colors.black87 : Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                onPressed: () => Navigator.pop(context),
-                child: Text(
-                  'فهمت ذلك، ابدأ الآن',
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
-                ),
-              ),
-            ),
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+            child:
+                topic.hasNavigationTarget
+                    ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          height: 48,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: accent,
+                              foregroundColor:
+                                  accent == AppColors.primary
+                                      ? Colors.black87
+                                      : Colors.white,
+                              elevation: 2,
+                              shadowColor: accent.withValues(alpha: 0.4),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            onPressed: () => topic.navigateToTarget(context),
+                            icon: const Icon(
+                              Icons.arrow_outward_rounded,
+                              size: 20,
+                            ),
+                            label: Text(
+                              topic.actionButtonLabel ??
+                                  'الانتقال إلى ${topic.targetName ?? topic.title} ➔',
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          height: 38,
+                          child: TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: Text(
+                              'إغلاق الشرح والبقاء هنا',
+                              style: GoogleFonts.cairo(
+                                color: AppColors.textSecondary,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                    : SizedBox(
+                      height: 46,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: accent,
+                          foregroundColor:
+                              accent == AppColors.primary
+                                  ? Colors.black87
+                                  : Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(
+                          'فهمت ذلك، ابدأ الآن',
+                          style: GoogleFonts.cairo(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ),
           ),
         ],
       ),
@@ -337,4 +412,3 @@ class HelpAppBarAction extends StatelessWidget {
     );
   }
 }
-

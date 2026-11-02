@@ -39,7 +39,9 @@ class ChatRepository {
   }
 
   Future<List<MessageModel>> getMessages(
-      String conversationId, String? currentUserId) async {
+    String conversationId,
+    String? currentUserId,
+  ) async {
     try {
       final response = await _dioClient.dio.get(
         '${ApiConstants.chatConversations}/$conversationId/messages',
@@ -79,8 +81,7 @@ class ChatRepository {
     String? currentUserId,
     String? senderName,
   }) async {
-    final clientMsgId =
-        clientMessageId ?? 'flutter-${_uuid.v4()}';
+    final clientMsgId = clientMessageId ?? 'flutter-${_uuid.v4()}';
     try {
       final response = await _dioClient.dio.post(
         '${ApiConstants.chatConversations}/$conversationId/messages',
@@ -94,9 +95,10 @@ class ChatRepository {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final resData = response.data is Map<String, dynamic>
-            ? (response.data['data'] ?? response.data)
-            : response.data;
+        final resData =
+            response.data is Map<String, dynamic>
+                ? (response.data['data'] ?? response.data)
+                : response.data;
         if (resData is Map<String, dynamic>) {
           return MessageModel.fromJson(resData, currentUserId);
         }
@@ -179,7 +181,10 @@ class ChatRepository {
               if (contactsMap.containsKey(model.id)) {
                 final existing = contactsMap[model.id]!;
                 contactsMap[model.id] = existing.copyWith(
-                  fullName: model.fullName.isNotEmpty ? model.fullName : existing.fullName,
+                  fullName:
+                      model.fullName.isNotEmpty
+                          ? model.fullName
+                          : existing.fullName,
                   isOnline: model.isOnline,
                   lastSeenAt: model.lastSeenAt ?? existing.lastSeenAt,
                   role: model.role ?? existing.role,
@@ -218,9 +223,10 @@ class ChatRepository {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final resData = response.data is Map<String, dynamic>
-            ? (response.data['data'] ?? response.data)
-            : response.data;
+        final resData =
+            response.data is Map<String, dynamic>
+                ? (response.data['data'] ?? response.data)
+                : response.data;
         if (resData is Map<String, dynamic>) {
           var conv = ConversationModel.fromJson(resData);
           if (conv.title.isEmpty || conv.title == 'محادثة هندسية') {

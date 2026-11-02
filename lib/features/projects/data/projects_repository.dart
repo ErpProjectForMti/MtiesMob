@@ -34,7 +34,9 @@ class ProjectsRepository {
 
   Future<ProjectModel?> getProjectDetails(String projectId) async {
     try {
-      final response = await _dioClient.dio.get('${ApiConstants.projects}/$projectId');
+      final response = await _dioClient.dio.get(
+        '${ApiConstants.projects}/$projectId',
+      );
       if (response.statusCode == 200 && response.data != null) {
         final resData = response.data['data'] ?? response.data;
         return ProjectModel.fromJson(resData as Map<String, dynamic>);
@@ -43,7 +45,10 @@ class ProjectsRepository {
     return null;
   }
 
-  Future<bool> updateProject(String projectId, Map<String, dynamic> data) async {
+  Future<bool> updateProject(
+    String projectId,
+    Map<String, dynamic> data,
+  ) async {
     try {
       final response = await _dioClient.dio.put(
         '${ApiConstants.projects}/$projectId',
@@ -57,9 +62,10 @@ class ProjectsRepository {
 
   Future<List<SiteModel>> getSites({String? projectId}) async {
     try {
-      final url = projectId != null
-          ? '${ApiConstants.projects}/$projectId/sites'
-          : ApiConstants.sites;
+      final url =
+          projectId != null
+              ? '${ApiConstants.projects}/$projectId/sites'
+              : ApiConstants.sites;
       final response = await _dioClient.dio.get(url);
       if (response.statusCode == 200 && response.data != null) {
         final data = response.data;

@@ -69,7 +69,10 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
     if (_selectedProjectId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('برجاء اختيار المشروع التابع له المهمة', style: GoogleFonts.cairo()),
+          content: Text(
+            'برجاء اختيار المشروع التابع له المهمة',
+            style: GoogleFonts.cairo(),
+          ),
           backgroundColor: AppColors.rose,
         ),
       );
@@ -95,14 +98,20 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
         navigator.pop(true);
         messenger.showSnackBar(
           SnackBar(
-            content: Text('تم إنشاء وتكليف المهمة الميدانية بنجاح ✅', style: GoogleFonts.cairo()),
+            content: Text(
+              'تم إنشاء وتكليف المهمة الميدانية بنجاح ✅',
+              style: GoogleFonts.cairo(),
+            ),
             backgroundColor: AppColors.emerald,
           ),
         );
       } else {
         messenger.showSnackBar(
           SnackBar(
-            content: Text('فشل إنشاء المهمة، تأكد من الاتصال بالخادم', style: GoogleFonts.cairo()),
+            content: Text(
+              'فشل إنشاء المهمة، تأكد من الاتصال بالخادم',
+              style: GoogleFonts.cairo(),
+            ),
             backgroundColor: AppColors.rose,
           ),
         );
@@ -135,7 +144,11 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                         color: AppColors.primary.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.add_task_rounded, color: AppColors.primary, size: 24),
+                      child: const Icon(
+                        Icons.add_task_rounded,
+                        color: AppColors.primary,
+                        size: 24,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -161,7 +174,10 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppColors.textMuted,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -171,13 +187,21 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                 // Task Title
                 TextFormField(
                   controller: _titleController,
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'عنوان المهمة مطلوب' : null,
+                  validator:
+                      (v) =>
+                          (v == null || v.trim().isEmpty)
+                              ? 'عنوان المهمة مطلوب'
+                              : null,
                   style: GoogleFonts.cairo(fontSize: 13),
                   decoration: InputDecoration(
                     labelText: 'عنوان المهمة *',
                     hintText: 'e.g. تركيب كاميرات الواجهة الشمالية وبرمجة NVR',
                     labelStyle: GoogleFonts.cairo(fontSize: 12),
-                    prefixIcon: const Icon(Icons.assignment_outlined, size: 20, color: AppColors.primary),
+                    prefixIcon: const Icon(
+                      Icons.assignment_outlined,
+                      size: 20,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -185,7 +209,10 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                 // Project Selector
                 BlocBuilder<ProjectsCubit, ProjectsState>(
                   builder: (context, state) {
-                    final projects = state is ProjectsLoaded ? state.projects : <ProjectModel>[];
+                    final projects =
+                        state is ProjectsLoaded
+                            ? state.projects
+                            : <ProjectModel>[];
                     if (_selectedProjectId == null && projects.isNotEmpty) {
                       _selectedProjectId = projects.first.id;
                     }
@@ -196,18 +223,23 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                       decoration: InputDecoration(
                         labelText: 'المشروع التابع له *',
                         labelStyle: GoogleFonts.cairo(fontSize: 12),
-                        prefixIcon: const Icon(Icons.apartment_rounded, size: 20, color: AppColors.secondary),
+                        prefixIcon: const Icon(
+                          Icons.apartment_rounded,
+                          size: 20,
+                          color: AppColors.secondary,
+                        ),
                       ),
-                      items: projects.map((p) {
-                        return DropdownMenuItem<String>(
-                          value: p.id,
-                          child: Text(
-                            p.name,
-                            style: GoogleFonts.cairo(fontSize: 12),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        );
-                      }).toList(),
+                      items:
+                          projects.map((p) {
+                            return DropdownMenuItem<String>(
+                              value: p.id,
+                              child: Text(
+                                p.name,
+                                style: GoogleFonts.cairo(fontSize: 12),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            );
+                          }).toList(),
                       onChanged: (val) {
                         setState(() {
                           _selectedProjectId = val;
@@ -230,8 +262,15 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                         decoration: InputDecoration(
                           labelText: 'الأولوية',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
-                          prefixIcon: const Icon(Icons.flag_outlined, size: 18, color: AppColors.emerald),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          prefixIcon: const Icon(
+                            Icons.flag_outlined,
+                            size: 18,
+                            color: AppColors.emerald,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 10,
+                          ),
                         ),
                         items: [
                           DropdownMenuItem(
@@ -268,7 +307,9 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                           ),
                         ],
                         onChanged: (val) {
-                          if (val != null) setState(() => _selectedPriority = val);
+                          if (val != null) {
+                            setState(() => _selectedPriority = val);
+                          }
                         },
                       ),
                     ),
@@ -283,8 +324,15 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                           decoration: InputDecoration(
                             labelText: 'موعد التسليم',
                             labelStyle: GoogleFonts.cairo(fontSize: 12),
-                            prefixIcon: const Icon(Icons.event_outlined, size: 18, color: AppColors.primary),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                            prefixIcon: const Icon(
+                              Icons.event_outlined,
+                              size: 18,
+                              color: AppColors.primary,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 10,
+                            ),
                           ),
                           child: Text(
                             _dueDate != null
@@ -292,7 +340,10 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                                 : 'اختر التاريخ',
                             style: GoogleFonts.outfit(
                               fontSize: 12,
-                              color: _dueDate != null ? AppColors.textPrimary : AppColors.textMuted,
+                              color:
+                                  _dueDate != null
+                                      ? AppColors.textPrimary
+                                      : AppColors.textMuted,
                             ),
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
@@ -311,7 +362,8 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                   style: GoogleFonts.cairo(fontSize: 12),
                   decoration: InputDecoration(
                     labelText: 'تفاصيل ومواصفات التكليف (اختياري)',
-                    hintText: 'أدخل تعليمات التنفيذ، المواد المطلوبة، أو معايير الفحص...',
+                    hintText:
+                        'أدخل تعليمات التنفيذ، المواد المطلوبة، أو معايير الفحص...',
                     labelStyle: GoogleFonts.cairo(fontSize: 12),
                     alignLabelWithHint: true,
                   ),
@@ -323,12 +375,18 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
+                        onPressed:
+                            _isSubmitting
+                                ? null
+                                : () => Navigator.of(context).pop(),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           side: const BorderSide(color: AppColors.cardBorder),
                         ),
-                        child: Text('إلغاء', style: GoogleFonts.cairo(fontSize: 13)),
+                        child: Text(
+                          'إلغاء',
+                          style: GoogleFonts.cairo(fontSize: 13),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -341,16 +399,25 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                           foregroundColor: Colors.black87,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
-                        icon: _isSubmitting
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black87),
-                              )
-                            : const Icon(Icons.check_rounded, size: 18),
+                        icon:
+                            _isSubmitting
+                                ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.black87,
+                                  ),
+                                )
+                                : const Icon(Icons.check_rounded, size: 18),
                         label: Text(
-                          _isSubmitting ? 'جاري الحفظ والتكليف...' : 'حفظ وإسناد المهمة',
-                          style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold),
+                          _isSubmitting
+                              ? 'جاري الحفظ والتكليف...'
+                              : 'حفظ وإسناد المهمة',
+                          style: GoogleFonts.cairo(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -364,4 +431,3 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
     );
   }
 }
-

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/notification_service.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_helper.dart';
 import '../data/notification_model.dart';
@@ -55,21 +56,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           IconButton(
             tooltip: 'اختبار إشعار فوري (FCM Test)',
             onPressed: _isSendingTestPush ? null : _triggerTestPush,
-            icon: _isSendingTestPush
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.primary,
+            icon:
+                _isSendingTestPush
+                    ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.primary,
+                      ),
+                    )
+                    : const Icon(
+                      Icons.send_to_mobile_rounded,
+                      color: AppColors.secondary,
                     ),
-                  )
-                : const Icon(Icons.send_to_mobile_rounded,
-                    color: AppColors.secondary),
           ),
           TextButton.icon(
-            onPressed: () =>
-                context.read<NotificationsCubit>().markAllAsRead(),
+            onPressed: () => context.read<NotificationsCubit>().markAllAsRead(),
             icon: const Icon(Icons.done_all, size: 18),
             label: Text(
               'تحديد الكل',
@@ -80,11 +83,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
             ),
           ),
+          const HelpAppBarAction(topicId: 'notifications_overview'),
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () =>
-            context.read<NotificationsCubit>().loadNotifications(),
+        onRefresh: () => context.read<NotificationsCubit>().loadNotifications(),
         color: AppColors.primary,
         backgroundColor: AppColors.surface,
         child: BlocBuilder<NotificationsCubit, NotificationsState>(
@@ -97,31 +100,41 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
             if (state is NotificationsError) {
               return LayoutBuilder(
-                builder: (context, constraints) => SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.notifications_off_outlined,
-                              size: 48, color: AppColors.rose),
-                          const SizedBox(height: 12),
-                          Text(state.message, style: GoogleFonts.cairo()),
-                          const SizedBox(height: 16),
-                          ElevatedButton(
-                            onPressed: () => context
-                                .read<NotificationsCubit>()
-                                .loadNotifications(),
-                            child: Text('إعادة المحاولة',
-                                style: GoogleFonts.cairo()),
+                builder:
+                    (context, constraints) => SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.notifications_off_outlined,
+                                size: 48,
+                                color: AppColors.rose,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(state.message, style: GoogleFonts.cairo()),
+                              const SizedBox(height: 16),
+                              ElevatedButton(
+                                onPressed:
+                                    () =>
+                                        context
+                                            .read<NotificationsCubit>()
+                                            .loadNotifications(),
+                                child: Text(
+                                  'إعادة المحاولة',
+                                  style: GoogleFonts.cairo(),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
               );
             }
 
@@ -129,18 +142,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               final allNotifs = state.notifications;
               final unreadCount = allNotifs.where((n) => !n.isRead).length;
 
-              final filtered = allNotifs.where((n) {
-                if (_selectedFilter == 'Unread') return !n.isRead;
-                if (_selectedFilter == 'Tasks') {
-                  final t = n.type.toLowerCase();
-                  return t.contains('task') || t.contains('ticket') || t.contains('مهم');
-                }
-                if (_selectedFilter == 'Approvals') {
-                  final t = n.type.toLowerCase();
-                  return t.contains('approval') || t.contains('report') || t.contains('اعتماد');
-                }
-                return true;
-              }).toList();
+              final filtered =
+                  allNotifs.where((n) {
+                    if (_selectedFilter == 'Unread') return !n.isRead;
+                    if (_selectedFilter == 'Tasks') {
+                      final t = n.type.toLowerCase();
+                      return t.contains('task') ||
+                          t.contains('ticket') ||
+                          t.contains('مهم');
+                    }
+                    if (_selectedFilter == 'Approvals') {
+                      final t = n.type.toLowerCase();
+                      return t.contains('approval') ||
+                          t.contains('report') ||
+                          t.contains('اعتماد');
+                    }
+                    return true;
+                  }).toList();
 
               return Column(
                 children: [
@@ -153,7 +171,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         children: [
                           _buildFilterChip('الكل (${allNotifs.length})', 'All'),
                           const SizedBox(width: 8),
-                          _buildFilterChip('غير مقروءة ($unreadCount)', 'Unread'),
+                          _buildFilterChip(
+                            'غير مقروءة ($unreadCount)',
+                            'Unread',
+                          ),
                           const SizedBox(width: 8),
                           _buildFilterChip('المهام والبلاغات', 'Tasks'),
                           const SizedBox(width: 8),
@@ -165,71 +186,83 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
                   // Notifications List
                   Expanded(
-                    child: filtered.isEmpty
-                        ? LayoutBuilder(
-                            builder: (context, constraints) => SingleChildScrollView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                    minHeight: constraints.maxHeight),
-                                child: Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(32),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.all(20),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.card,
-                                            borderRadius:
-                                                BorderRadius.circular(20),
-                                            border: Border.all(
-                                                color: AppColors.cardBorder),
-                                          ),
-                                          child: const Icon(
-                                            Icons.notifications_none_rounded,
-                                            size: 46,
-                                            color: AppColors.primary,
+                    child:
+                        filtered.isEmpty
+                            ? LayoutBuilder(
+                              builder:
+                                  (
+                                    context,
+                                    constraints,
+                                  ) => SingleChildScrollView(
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    child: ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minHeight: constraints.maxHeight,
+                                      ),
+                                      child: Center(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(32),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Container(
+                                                padding: const EdgeInsets.all(
+                                                  20,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.card,
+                                                  borderRadius:
+                                                      BorderRadius.circular(20),
+                                                  border: Border.all(
+                                                    color: AppColors.cardBorder,
+                                                  ),
+                                                ),
+                                                child: const Icon(
+                                                  Icons
+                                                      .notifications_none_rounded,
+                                                  size: 46,
+                                                  color: AppColors.primary,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 18),
+                                              Text(
+                                                _selectedFilter == 'Unread'
+                                                    ? 'لا توجد إشعارات غير مقروءة'
+                                                    : 'لا توجد إشعارات مسجلة حالياً',
+                                                style: GoogleFonts.cairo(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: AppColors.textPrimary,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Text(
+                                                'كافة تنبيهات المهام وبلاغات الأعطال والاعتمادات تظهر هنا لحظياً.',
+                                                textAlign: TextAlign.center,
+                                                style: GoogleFonts.cairo(
+                                                  fontSize: 12,
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        const SizedBox(height: 18),
-                                        Text(
-                                          _selectedFilter == 'Unread'
-                                              ? 'لا توجد إشعارات غير مقروءة'
-                                              : 'لا توجد إشعارات مسجلة حالياً',
-                                          style: GoogleFonts.cairo(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                            color: AppColors.textPrimary,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          'كافة تنبيهات المهام وبلاغات الأعطال والاعتمادات تظهر هنا لحظياً.',
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.cairo(
-                                            fontSize: 12,
-                                            color: AppColors.textSecondary,
-                                          ),
-                                        ),
-                                      ],
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ),
+                            )
+                            : ListView.builder(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                              itemCount: filtered.length,
+                              itemBuilder: (context, index) {
+                                final notif = filtered[index];
+                                return _buildNotificationCard(notif);
+                              },
                             ),
-                          )
-                        : ListView.builder(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                            itemCount: filtered.length,
-                            itemBuilder: (context, index) {
-                              final notif = filtered[index];
-                              return _buildNotificationCard(notif);
-                            },
-                          ),
                   ),
                 ],
               );
@@ -290,9 +323,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(
-          color: notif.isRead
-              ? AppColors.cardBorder
-              : AppColors.primary.withValues(alpha: 0.4),
+          color:
+              notif.isRead
+                  ? AppColors.cardBorder
+                  : AppColors.primary.withValues(alpha: 0.4),
         ),
       ),
       color: notif.isRead ? AppColors.card : AppColors.surface,
@@ -327,13 +361,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.cairo(
-                              fontWeight: notif.isRead
-                                  ? FontWeight.w600
-                                  : FontWeight.bold,
+                              fontWeight:
+                                  notif.isRead
+                                      ? FontWeight.w600
+                                      : FontWeight.bold,
                               fontSize: 13,
-                              color: notif.isRead
-                                  ? AppColors.textPrimary
-                                  : Colors.white,
+                              color:
+                                  notif.isRead
+                                      ? AppColors.textPrimary
+                                      : Colors.white,
                             ),
                           ),
                         ),
@@ -362,8 +398,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ),
                     ),
                     if (notif.createdAt != null &&
-                        DateHelper.formatConversationTime(notif.createdAt)
-                            .isNotEmpty) ...[
+                        DateHelper.formatConversationTime(
+                          notif.createdAt,
+                        ).isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Text(
                         DateHelper.formatConversationTime(notif.createdAt),

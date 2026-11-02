@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 
 class OrganizationScreen extends StatefulWidget {
@@ -47,17 +48,30 @@ class _OrganizationScreenState extends State<OrganizationScreen>
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
+        actions: const [HelpAppBarAction(topicId: 'organization_overview')],
         bottom: TabBar(
           controller: _tabController,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textMuted,
           indicatorColor: AppColors.primary,
           indicatorWeight: 3,
-          labelStyle: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
+          labelStyle: GoogleFonts.cairo(
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
+          ),
           tabs: const [
-            Tab(icon: Icon(Icons.account_tree_outlined, size: 20), text: 'الهيكل الإداري'),
-            Tab(icon: Icon(Icons.grid_view_rounded, size: 20), text: 'مصفوفة RACI'),
-            Tab(icon: Icon(Icons.groups_outlined, size: 20), text: 'ضغط فرق العمل'),
+            Tab(
+              icon: Icon(Icons.account_tree_outlined, size: 20),
+              text: 'الهيكل الإداري',
+            ),
+            Tab(
+              icon: Icon(Icons.grid_view_rounded, size: 20),
+              text: 'مصفوفة RACI',
+            ),
+            Tab(
+              icon: Icon(Icons.groups_outlined, size: 20),
+              text: 'ضغط فرق العمل',
+            ),
           ],
         ),
       ),
@@ -204,7 +218,8 @@ class _OrganizationScreenState extends State<OrganizationScreen>
         'i': 'المحاسبة',
       },
       {
-        'process': 'الفحص والاختبار النهائي والتسليم (Commissioning & Handover)',
+        'process':
+            'الفحص والاختبار النهائي والتسليم (Commissioning & Handover)',
         'r': 'مهندس الموقع',
         'a': 'الاستشاري العام',
         'c': 'العميل',
@@ -227,19 +242,35 @@ class _OrganizationScreenState extends State<OrganizationScreen>
             children: [
               Expanded(
                 child: _buildRaciBadge(
-                    'R', 'Responsible', 'المسؤول المباشر', AppColors.primary),
+                  'R',
+                  'Responsible',
+                  'المسؤول المباشر',
+                  AppColors.primary,
+                ),
               ),
               Expanded(
                 child: _buildRaciBadge(
-                    'A', 'Accountable', 'المعتمد النهائي', AppColors.rose),
+                  'A',
+                  'Accountable',
+                  'المعتمد النهائي',
+                  AppColors.rose,
+                ),
               ),
               Expanded(
                 child: _buildRaciBadge(
-                    'C', 'Consulted', 'المستشار الفني', AppColors.secondary),
+                  'C',
+                  'Consulted',
+                  'المستشار الفني',
+                  AppColors.secondary,
+                ),
               ),
               Expanded(
                 child: _buildRaciBadge(
-                    'I', 'Informed', 'المطلَع إدارياً', AppColors.emerald),
+                  'I',
+                  'Informed',
+                  'المطلَع إدارياً',
+                  AppColors.emerald,
+                ),
               ),
             ],
           ),
@@ -250,57 +281,70 @@ class _OrganizationScreenState extends State<OrganizationScreen>
           style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        ...raciItems.map((raci) => Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: const BorderSide(color: AppColors.cardBorder),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      raci['process']!,
-                      style: GoogleFonts.cairo(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: AppColors.textPrimary,
+        ...raciItems.map(
+          (raci) => Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: AppColors.cardBorder),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    raci['process']!,
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const Divider(height: 18, color: AppColors.cardBorder),
+                  // Constrained Row with Expanded children to guarantee 0 overflow
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildRaciRolePill(
+                          'R',
+                          raci['r']!,
+                          AppColors.primary,
+                        ),
                       ),
-                    ),
-                    const Divider(height: 18, color: AppColors.cardBorder),
-                    // Constrained Row with Expanded children to guarantee 0 overflow
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildRaciRolePill(
-                              'R', raci['r']!, AppColors.primary),
+                      Expanded(
+                        child: _buildRaciRolePill(
+                          'A',
+                          raci['a']!,
+                          AppColors.rose,
                         ),
-                        Expanded(
-                          child: _buildRaciRolePill(
-                              'A', raci['a']!, AppColors.rose),
+                      ),
+                      Expanded(
+                        child: _buildRaciRolePill(
+                          'C',
+                          raci['c']!,
+                          AppColors.secondary,
                         ),
-                        Expanded(
-                          child: _buildRaciRolePill(
-                              'C', raci['c']!, AppColors.secondary),
+                      ),
+                      Expanded(
+                        child: _buildRaciRolePill(
+                          'I',
+                          raci['i']!,
+                          AppColors.emerald,
                         ),
-                        Expanded(
-                          child: _buildRaciRolePill(
-                              'I', raci['i']!, AppColors.emerald),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            )),
+            ),
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildRaciBadge(
-      String letter, String code, String desc, Color color) {
+  Widget _buildRaciBadge(String letter, String code, String desc, Color color) {
     return Column(
       children: [
         CircleAvatar(
@@ -447,7 +491,9 @@ class _OrganizationScreenState extends State<OrganizationScreen>
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: (isHigh ? AppColors.rose : AppColors.emerald)
                               .withValues(alpha: 0.12),
@@ -479,7 +525,8 @@ class _OrganizationScreenState extends State<OrganizationScreen>
                       value: load,
                       backgroundColor: AppColors.cardBorder,
                       valueColor: AlwaysStoppedAnimation(
-                          isHigh ? AppColors.rose : AppColors.primary),
+                        isHigh ? AppColors.rose : AppColors.primary,
+                      ),
                       minHeight: 6,
                     ),
                   ),

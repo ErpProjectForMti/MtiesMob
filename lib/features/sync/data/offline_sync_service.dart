@@ -35,7 +35,9 @@ class OfflineSyncService {
     _signalRSub?.cancel();
     _signalRSub = SignalRService().onConnectionStateChanged.listen((connected) {
       if (connected) {
-        debugPrint('[OfflineSyncService] SignalR reconnected -> triggering reconnectionSync()');
+        debugPrint(
+          '[OfflineSyncService] SignalR reconnected -> triggering reconnectionSync()',
+        );
         reconnectionSync();
       }
     });
@@ -63,7 +65,9 @@ class OfflineSyncService {
     list.add(jsonEncode(item.toJson()));
     await prefs.setStringList(_attendanceKey, list);
     await updatePendingCount();
-    debugPrint('[OfflineSyncService] Queued offline attendance: ${item.clientPunchId}');
+    debugPrint(
+      '[OfflineSyncService] Queued offline attendance: ${item.clientPunchId}',
+    );
   }
 
   /// Queue a Daily Site Report offline
@@ -73,7 +77,9 @@ class OfflineSyncService {
     list.add(jsonEncode(item.toJson()));
     await prefs.setStringList(_reportsKey, list);
     await updatePendingCount();
-    debugPrint('[OfflineSyncService] Queued offline report: ${item.clientReportId}');
+    debugPrint(
+      '[OfflineSyncService] Queued offline report: ${item.clientReportId}',
+    );
   }
 
   /// Queue an Expense offline
@@ -83,7 +89,9 @@ class OfflineSyncService {
     list.add(jsonEncode(item.toJson()));
     await prefs.setStringList(_expensesKey, list);
     await updatePendingCount();
-    debugPrint('[OfflineSyncService] Queued offline expense: ${item.clientExpenseId}');
+    debugPrint(
+      '[OfflineSyncService] Queued offline expense: ${item.clientExpenseId}',
+    );
   }
 
   /// Read all pending attendance items
@@ -91,7 +99,11 @@ class OfflineSyncService {
     final prefs = await SharedPreferences.getInstance();
     final list = prefs.getStringList(_attendanceKey) ?? [];
     return list
-        .map((s) => OfflineAttendanceSyncItem.fromJson(jsonDecode(s) as Map<String, dynamic>))
+        .map(
+          (s) => OfflineAttendanceSyncItem.fromJson(
+            jsonDecode(s) as Map<String, dynamic>,
+          ),
+        )
         .toList();
   }
 
@@ -100,7 +112,11 @@ class OfflineSyncService {
     final prefs = await SharedPreferences.getInstance();
     final list = prefs.getStringList(_reportsKey) ?? [];
     return list
-        .map((s) => OfflineDailyReportSyncItem.fromJson(jsonDecode(s) as Map<String, dynamic>))
+        .map(
+          (s) => OfflineDailyReportSyncItem.fromJson(
+            jsonDecode(s) as Map<String, dynamic>,
+          ),
+        )
         .toList();
   }
 
@@ -109,7 +125,11 @@ class OfflineSyncService {
     final prefs = await SharedPreferences.getInstance();
     final list = prefs.getStringList(_expensesKey) ?? [];
     return list
-        .map((s) => OfflineExpenseSyncItem.fromJson(jsonDecode(s) as Map<String, dynamic>))
+        .map(
+          (s) => OfflineExpenseSyncItem.fromJson(
+            jsonDecode(s) as Map<String, dynamic>,
+          ),
+        )
         .toList();
   }
 
@@ -134,15 +154,19 @@ class OfflineSyncService {
       final payload = {
         'batchId': batchId,
         'deviceId': deviceId,
-        'platform': Platform.isAndroid ? 'Android' : (Platform.isIOS ? 'iOS' : 'Web'),
+        'platform':
+            Platform.isAndroid ? 'Android' : (Platform.isIOS ? 'iOS' : 'Web'),
         'deviceTimestamp': DateTime.now().toIso8601String(),
-        'attendanceLogs': attItems.map((e) => e.toJson(fallbackDeviceId: deviceId)).toList(),
+        'attendanceLogs':
+            attItems.map((e) => e.toJson(fallbackDeviceId: deviceId)).toList(),
         'dailyReports': repItems.map((e) => e.toJson()).toList(),
         'expenses': expItems.map((e) => e.toJson()).toList(),
       };
 
-      debugPrint('[OfflineSyncService] Sending batch sync: $batchId with '
-          '${attItems.length} punches, ${repItems.length} reports, ${expItems.length} expenses');
+      debugPrint(
+        '[OfflineSyncService] Sending batch sync: $batchId with '
+        '${attItems.length} punches, ${repItems.length} reports, ${expItems.length} expenses',
+      );
 
       dynamic response;
       try {
@@ -163,7 +187,9 @@ class OfflineSyncService {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         final dynamic rawData = response.data['data'] ?? response.data;
-        final result = OfflineBatchSyncResultDto.fromJson(rawData as Map<String, dynamic>);
+        final result = OfflineBatchSyncResultDto.fromJson(
+          rawData as Map<String, dynamic>,
+        );
 
         final syncedSet = result.syncedItemIds.toSet();
 
@@ -174,25 +200,29 @@ class OfflineSyncService {
           await prefs.remove(_expensesKey);
         } else {
           // Remove only acknowledged items
-          final remainingAtt = attItems
-              .where((it) => !syncedSet.contains(it.clientPunchId))
-              .map((e) => jsonEncode(e.toJson()))
-              .toList();
-          final remainingRep = repItems
-              .where((it) => !syncedSet.contains(it.clientReportId))
-              .map((e) => jsonEncode(e.toJson()))
-              .toList();
-          final remainingExp = expItems
-              .where((it) => !syncedSet.contains(it.clientExpenseId))
-              .map((e) => jsonEncode(e.toJson()))
-              .toList();
+          final remainingAtt =
+              attItems
+                  .where((it) => !syncedSet.contains(it.clientPunchId))
+                  .map((e) => jsonEncode(e.toJson()))
+                  .toList();
+          final remainingRep =
+              repItems
+                  .where((it) => !syncedSet.contains(it.clientReportId))
+                  .map((e) => jsonEncode(e.toJson()))
+                  .toList();
+          final remainingExp =
+              expItems
+                  .where((it) => !syncedSet.contains(it.clientExpenseId))
+                  .map((e) => jsonEncode(e.toJson()))
+                  .toList();
 
           await prefs.setStringList(_attendanceKey, remainingAtt);
           await prefs.setStringList(_reportsKey, remainingRep);
           await prefs.setStringList(_expensesKey, remainingExp);
         }
 
-        if (result.serverSyncTime != null && result.serverSyncTime!.isNotEmpty) {
+        if (result.serverSyncTime != null &&
+            result.serverSyncTime!.isNotEmpty) {
           await prefs.setString(_lastSyncKey, result.serverSyncTime!);
         }
 
@@ -245,9 +275,12 @@ class OfflineSyncService {
 
       if (response.statusCode == 200) {
         final dynamic rawData = response.data['data'] ?? response.data;
-        final result = SyncResponseDto.fromJson(rawData as Map<String, dynamic>);
+        final result = SyncResponseDto.fromJson(
+          rawData as Map<String, dynamic>,
+        );
 
-        if (result.serverTimestamp != null && result.serverTimestamp!.isNotEmpty) {
+        if (result.serverTimestamp != null &&
+            result.serverTimestamp!.isNotEmpty) {
           await prefs.setString(_lastSyncKey, result.serverTimestamp!);
         }
 
@@ -265,4 +298,3 @@ class OfflineSyncService {
     return null;
   }
 }
-

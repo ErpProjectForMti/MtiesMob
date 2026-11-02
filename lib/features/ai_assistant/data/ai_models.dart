@@ -88,7 +88,8 @@ class AiCapabilityModel {
       );
     }
 
-    final hasAiPermission = user.hasPermission('Ai.Chat') ||
+    final hasAiPermission =
+        user.hasPermission('Ai.Chat') ||
         user.hasPermission('Ai.View') ||
         user.hasPermission('Intelligence.View') ||
         user.isEngineer ||
@@ -98,13 +99,19 @@ class AiCapabilityModel {
     return AiCapabilityModel(
       canUseAi: hasAiPermission,
       canSendMessages: hasAiPermission,
-      canUploadFiles: hasAiPermission &&
-          (user.hasPermission('Documents.Upload') || user.isEngineer || user.isProjectManager),
+      canUploadFiles:
+          hasAiPermission &&
+          (user.hasPermission('Documents.Upload') ||
+              user.isEngineer ||
+              user.isProjectManager),
       canSearchKnowledge: hasAiPermission,
       canViewOwnConversations: hasAiPermission,
       canCreateProblems: hasAiPermission,
       canSubmitSolutions: hasAiPermission,
-      canCreateKnowledgeArticles: user.hasPermission('Ai.Manage') || user.isAdmin || user.isProjectManager,
+      canCreateKnowledgeArticles:
+          user.hasPermission('Ai.Manage') ||
+          user.isAdmin ||
+          user.isProjectManager,
       canViewOwnUsage: hasAiPermission,
     );
   }
@@ -115,11 +122,17 @@ class AiCapabilityModel {
       canSendMessages: json['canChat'] ?? json['canSendMessages'] ?? true,
       canUploadFiles: json['canUploadFiles'] ?? true,
       canSearchKnowledge: json['canSearchKnowledge'] ?? true,
-      canViewOwnConversations: json['canViewOwnHistory'] ?? json['canViewOwnConversations'] ?? true,
-      canCreateProblems: json['canCreateKnowledge'] ?? json['canCreateProblems'] ?? true,
+      canViewOwnConversations:
+          json['canViewOwnHistory'] ?? json['canViewOwnConversations'] ?? true,
+      canCreateProblems:
+          json['canCreateKnowledge'] ?? json['canCreateProblems'] ?? true,
       canSubmitSolutions: json['canSubmitSolutions'] ?? true,
-      canCreateKnowledgeArticles: json['canApproveKnowledge'] ?? json['canCreateKnowledgeArticles'] ?? false,
-      canViewOwnUsage: json['canViewOwnHistory'] ?? json['canViewOwnUsage'] ?? true,
+      canCreateKnowledgeArticles:
+          json['canApproveKnowledge'] ??
+          json['canCreateKnowledgeArticles'] ??
+          false,
+      canViewOwnUsage:
+          json['canViewOwnHistory'] ?? json['canViewOwnUsage'] ?? true,
     );
   }
 }
@@ -160,15 +173,15 @@ class AiCitation {
   }
 
   Map<String, dynamic> toJson() => {
-        'articleId': articleId,
-        'title': title,
-        'categoryName': categoryName,
-        'articleType': articleType,
-        'versionNumber': versionNumber,
-        'isVerifiedSolution': isVerifiedSolution,
-        'relevanceScore': relevanceScore,
-        'snippet': snippet,
-      };
+    'articleId': articleId,
+    'title': title,
+    'categoryName': categoryName,
+    'articleType': articleType,
+    'versionNumber': versionNumber,
+    'isVerifiedSolution': isVerifiedSolution,
+    'relevanceScore': relevanceScore,
+    'snippet': snippet,
+  };
 }
 
 /// Section 4: Source reference behind an answer
@@ -192,7 +205,8 @@ class AiSourceReferenceModel {
       title: json['title']?.toString() ?? 'مرجع هندسي معتمد',
       sourceType: json['sourceType']?.toString() ?? 'دليل مواصفات MTI',
       version: json['version']?.toString(),
-      pageOrSection: json['pageOrSection']?.toString() ?? json['section']?.toString(),
+      pageOrSection:
+          json['pageOrSection']?.toString() ?? json['section']?.toString(),
       documentId: json['documentId']?.toString(),
     );
   }
@@ -231,9 +245,13 @@ class AiAttachmentModel {
   factory AiAttachmentModel.fromJson(Map<String, dynamic> json) {
     return AiAttachmentModel(
       id: json['id']?.toString() ?? '',
-      fileName: json['fileName']?.toString() ?? json['name']?.toString() ?? 'ملف مرفق',
+      fileName:
+          json['fileName']?.toString() ??
+          json['name']?.toString() ??
+          'ملف مرفق',
       fileSize: (json['fileSize'] as num?)?.toInt() ?? 0,
-      contentType: json['contentType']?.toString() ?? 'application/octet-stream',
+      contentType:
+          json['contentType']?.toString() ?? 'application/octet-stream',
       url: json['url']?.toString(),
       uploadStatus: json['uploadStatus']?.toString() ?? 'uploaded',
       indexingStatus: json['indexingStatus']?.toString() ?? 'indexed',
@@ -303,8 +321,12 @@ class AiMessageModel {
   bool get isAssistant => role == 'assistant' || senderType == 'Assistant';
 
   factory AiMessageModel.fromJson(Map<String, dynamic> json) {
-    final sender = json['senderType']?.toString() ?? (json['role'] == 'assistant' ? 'Assistant' : 'User');
-    final roleStr = json['role']?.toString() ?? (sender == 'Assistant' ? 'assistant' : 'user');
+    final sender =
+        json['senderType']?.toString() ??
+        (json['role'] == 'assistant' ? 'Assistant' : 'User');
+    final roleStr =
+        json['role']?.toString() ??
+        (sender == 'Assistant' ? 'assistant' : 'user');
 
     final bool isHuman = json['isHumanVerified'] == true;
     final bool isGrounded = json['isKnowledgeGrounded'] == true;
@@ -320,38 +342,45 @@ class AiMessageModel {
         rType = AiResponseType.approvedSolution;
       } else if (typeStr == 'historical_case' || typeStr == 'historical') {
         rType = AiResponseType.historicalCase;
-      } else if (typeStr == 'unverified_troubleshooting' || typeStr == 'unverified') {
+      } else if (typeStr == 'unverified_troubleshooting' ||
+          typeStr == 'unverified') {
         rType = AiResponseType.unverifiedRecommendation;
       }
     }
 
     // Parse citations
     final rawCitations = (json['citations'] as List<dynamic>?) ?? [];
-    final List<AiCitation> parsedCitations = rawCitations
-        .whereType<Map<String, dynamic>>()
-        .map((c) => AiCitation.fromJson(c))
-        .toList();
+    final List<AiCitation> parsedCitations =
+        rawCitations
+            .whereType<Map<String, dynamic>>()
+            .map((c) => AiCitation.fromJson(c))
+            .toList();
 
     // Parse references or convert from citations
     List<AiSourceReferenceModel> refsList = [];
     if (json['references'] is List) {
-      refsList = (json['references'] as List)
-          .whereType<Map<String, dynamic>>()
-          .map((e) => AiSourceReferenceModel.fromJson(e))
-          .toList();
+      refsList =
+          (json['references'] as List)
+              .whereType<Map<String, dynamic>>()
+              .map((e) => AiSourceReferenceModel.fromJson(e))
+              .toList();
     }
     if (refsList.isEmpty && parsedCitations.isNotEmpty) {
-      refsList = parsedCitations
-          .map((c) => AiSourceReferenceModel(
-                title: c.title,
-                sourceType: c.categoryName,
-                pageOrSection: c.snippet,
-                documentId: c.articleId,
-              ))
-          .toList();
+      refsList =
+          parsedCitations
+              .map(
+                (c) => AiSourceReferenceModel(
+                  title: c.title,
+                  sourceType: c.categoryName,
+                  pageOrSection: c.snippet,
+                  documentId: c.articleId,
+                ),
+              )
+              .toList();
     }
 
-    final attachList = (json['attachments'] as List<dynamic>?)
+    final attachList =
+        (json['attachments'] as List<dynamic>?)
             ?.map((e) => AiAttachmentModel.fromJson(e as Map<String, dynamic>))
             .toList() ??
         [];
@@ -362,9 +391,11 @@ class AiMessageModel {
       role: roleStr,
       senderType: sender,
       content: json['content']?.toString() ?? '',
-      createdAt: json['createdAt'] != null
-          ? (DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now())
-          : DateTime.now(),
+      createdAt:
+          json['createdAt'] != null
+              ? (DateTime.tryParse(json['createdAt'].toString()) ??
+                  DateTime.now())
+              : DateTime.now(),
       isStreaming: json['isStreaming'] == true,
       responseType: rType,
       isHumanVerified: isHuman || rType == AiResponseType.approvedSolution,
@@ -489,15 +520,20 @@ class AiConversationModel {
       isPinned: json['isPinned'] == true,
       totalTokensUsed: (json['totalTokensUsed'] as num?)?.toInt() ?? 0,
       messageCount: (json['messageCount'] as num?)?.toInt() ?? 0,
-      lastMessageAtUtc: json['lastMessageAtUtc'] != null
-          ? DateTime.tryParse(json['lastMessageAtUtc'].toString())
-          : null,
-      createdAt: json['createdAt'] != null
-          ? (DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now())
-          : DateTime.now(),
-      updatedAt: json['updatedAt'] != null
-          ? (DateTime.tryParse(json['updatedAt'].toString()) ?? DateTime.now())
-          : DateTime.now(),
+      lastMessageAtUtc:
+          json['lastMessageAtUtc'] != null
+              ? DateTime.tryParse(json['lastMessageAtUtc'].toString())
+              : null,
+      createdAt:
+          json['createdAt'] != null
+              ? (DateTime.tryParse(json['createdAt'].toString()) ??
+                  DateTime.now())
+              : DateTime.now(),
+      updatedAt:
+          json['updatedAt'] != null
+              ? (DateTime.tryParse(json['updatedAt'].toString()) ??
+                  DateTime.now())
+              : DateTime.now(),
     );
   }
 
@@ -606,18 +642,29 @@ class AiQuotaUsageModel {
     this.messageAr,
   });
 
-  int get dailyTotalTokens => dailyTokensUsed > 0 ? dailyTokensUsed : (dailyInputTokens + dailyOutputTokens);
-  int get monthlyTotalTokens => monthlyTokensUsed > 0 ? monthlyTokensUsed : (monthlyInputTokens + monthlyOutputTokens);
+  int get dailyTotalTokens =>
+      dailyTokensUsed > 0
+          ? dailyTokensUsed
+          : (dailyInputTokens + dailyOutputTokens);
+  int get monthlyTotalTokens =>
+      monthlyTokensUsed > 0
+          ? monthlyTokensUsed
+          : (monthlyInputTokens + monthlyOutputTokens);
   DateTime? get dailyResetTime => dailyResetAtUtc;
   DateTime? get monthlyResetTime => monthlyResetAtUtc;
 
   double get dailyUsageRatio =>
-      dailyTokenLimit > 0 ? (dailyTotalTokens / dailyTokenLimit).clamp(0.0, 1.0) : 0.0;
+      dailyTokenLimit > 0
+          ? (dailyTotalTokens / dailyTokenLimit).clamp(0.0, 1.0)
+          : 0.0;
 
   double get monthlyUsageRatio =>
-      monthlyTokenLimit > 0 ? (monthlyTotalTokens / monthlyTokenLimit).clamp(0.0, 1.0) : 0.0;
+      monthlyTokenLimit > 0
+          ? (monthlyTotalTokens / monthlyTokenLimit).clamp(0.0, 1.0)
+          : 0.0;
 
-  bool get isDailyQuotaExceeded => isQuotaExhausted || dailyTokensRemaining <= 0;
+  bool get isDailyQuotaExceeded =>
+      isQuotaExhausted || dailyTokensRemaining <= 0;
 
   AiQuotaUsageModel copyWith({
     String? userId,
@@ -673,15 +720,20 @@ class AiQuotaUsageModel {
       dailyTokensRemaining: dailyTokensRemaining ?? this.dailyTokensRemaining,
       dailyPercentUsed: dailyPercentUsed ?? this.dailyPercentUsed,
       dailyResetAtUtc: dailyResetAtUtc ?? this.dailyResetAtUtc,
-      dailyResetHoursRemaining: dailyResetHoursRemaining ?? this.dailyResetHoursRemaining,
+      dailyResetHoursRemaining:
+          dailyResetHoursRemaining ?? this.dailyResetHoursRemaining,
       monthlyTokenLimit: monthlyTokenLimit ?? this.monthlyTokenLimit,
       monthlyTokensUsed: monthlyTokensUsed ?? this.monthlyTokensUsed,
-      monthlyTokensRemaining: monthlyTokensRemaining ?? this.monthlyTokensRemaining,
+      monthlyTokensRemaining:
+          monthlyTokensRemaining ?? this.monthlyTokensRemaining,
       monthlyPercentUsed: monthlyPercentUsed ?? this.monthlyPercentUsed,
       monthlyResetAtUtc: monthlyResetAtUtc ?? this.monthlyResetAtUtc,
-      monthlyResetDaysRemaining: monthlyResetDaysRemaining ?? this.monthlyResetDaysRemaining,
-      maxInputTokensPerRequest: maxInputTokensPerRequest ?? this.maxInputTokensPerRequest,
-      maxOutputTokensPerRequest: maxOutputTokensPerRequest ?? this.maxOutputTokensPerRequest,
+      monthlyResetDaysRemaining:
+          monthlyResetDaysRemaining ?? this.monthlyResetDaysRemaining,
+      maxInputTokensPerRequest:
+          maxInputTokensPerRequest ?? this.maxInputTokensPerRequest,
+      maxOutputTokensPerRequest:
+          maxOutputTokensPerRequest ?? this.maxOutputTokensPerRequest,
       allowedModels: allowedModels ?? this.allowedModels,
       effectiveScope: effectiveScope ?? this.effectiveScope,
       hasActiveOverride: hasActiveOverride ?? this.hasActiveOverride,
@@ -690,7 +742,8 @@ class AiQuotaUsageModel {
       dailyOutputTokens: dailyOutputTokens ?? this.dailyOutputTokens,
       monthlyInputTokens: monthlyInputTokens ?? this.monthlyInputTokens,
       monthlyOutputTokens: monthlyOutputTokens ?? this.monthlyOutputTokens,
-      financialCostEstimate: financialCostEstimate ?? this.financialCostEstimate,
+      financialCostEstimate:
+          financialCostEstimate ?? this.financialCostEstimate,
       isWarningThreshold: isWarningThreshold ?? this.isWarningThreshold,
       isQuotaExhausted: isQuotaExhausted ?? this.isQuotaExhausted,
       warningMessage: warningMessage ?? this.warningMessage,
@@ -701,30 +754,52 @@ class AiQuotaUsageModel {
 
   factory AiQuotaUsageModel.fromJson(Map<String, dynamic> json) {
     final dLimit = (json['dailyTokenLimit'] as num?)?.toInt() ?? 50000;
-    final dUsed = (json['dailyTokensUsed'] as num?)?.toInt() ?? (json['dailyTotalTokens'] as num?)?.toInt() ?? 0;
-    final dRem = (json['dailyTokensRemaining'] as num?)?.toInt() ?? (dLimit - dUsed).clamp(0, dLimit);
-    final dPercent = (json['dailyPercentUsed'] as num?)?.toDouble() ?? (dLimit > 0 ? (dUsed / dLimit) * 100 : 0.0);
+    final dUsed =
+        (json['dailyTokensUsed'] as num?)?.toInt() ??
+        (json['dailyTotalTokens'] as num?)?.toInt() ??
+        0;
+    final dRem =
+        (json['dailyTokensRemaining'] as num?)?.toInt() ??
+        (dLimit - dUsed).clamp(0, dLimit);
+    final dPercent =
+        (json['dailyPercentUsed'] as num?)?.toDouble() ??
+        (dLimit > 0 ? (dUsed / dLimit) * 100 : 0.0);
 
     final mLimit = (json['monthlyTokenLimit'] as num?)?.toInt() ?? 1000000;
-    final mUsed = (json['monthlyTokensUsed'] as num?)?.toInt() ?? (json['monthlyTotalTokens'] as num?)?.toInt() ?? 0;
-    final mRem = (json['monthlyTokensRemaining'] as num?)?.toInt() ?? (mLimit - mUsed).clamp(0, mLimit);
-    final mPercent = (json['monthlyPercentUsed'] as num?)?.toDouble() ?? (mLimit > 0 ? (mUsed / mLimit) * 100 : 0.0);
+    final mUsed =
+        (json['monthlyTokensUsed'] as num?)?.toInt() ??
+        (json['monthlyTotalTokens'] as num?)?.toInt() ??
+        0;
+    final mRem =
+        (json['monthlyTokensRemaining'] as num?)?.toInt() ??
+        (mLimit - mUsed).clamp(0, mLimit);
+    final mPercent =
+        (json['monthlyPercentUsed'] as num?)?.toDouble() ??
+        (mLimit > 0 ? (mUsed / mLimit) * 100 : 0.0);
 
-    final dHours = (json['dailyResetHoursRemaining'] as num?)?.toDouble() ??
+    final dHours =
+        (json['dailyResetHoursRemaining'] as num?)?.toDouble() ??
         (json['hoursUntilReset'] as num?)?.toDouble() ??
         24.0;
 
-    final dReset = json['dailyResetAtUtc'] != null
-        ? DateTime.tryParse(json['dailyResetAtUtc'].toString())
-        : (json['dailyResetTime'] != null
-            ? DateTime.tryParse(json['dailyResetTime'].toString())
-            : (json['resetAtUtc'] != null ? DateTime.tryParse(json['resetAtUtc'].toString()) : null));
+    final dReset =
+        json['dailyResetAtUtc'] != null
+            ? DateTime.tryParse(json['dailyResetAtUtc'].toString())
+            : (json['dailyResetTime'] != null
+                ? DateTime.tryParse(json['dailyResetTime'].toString())
+                : (json['resetAtUtc'] != null
+                    ? DateTime.tryParse(json['resetAtUtc'].toString())
+                    : null));
 
-    final mReset = json['monthlyResetAtUtc'] != null
-        ? DateTime.tryParse(json['monthlyResetAtUtc'].toString())
-        : (json['monthlyResetTime'] != null ? DateTime.tryParse(json['monthlyResetTime'].toString()) : null);
+    final mReset =
+        json['monthlyResetAtUtc'] != null
+            ? DateTime.tryParse(json['monthlyResetAtUtc'].toString())
+            : (json['monthlyResetTime'] != null
+                ? DateTime.tryParse(json['monthlyResetTime'].toString())
+                : null);
 
-    final isExhausted = json['isQuotaExhausted'] == true ||
+    final isExhausted =
+        json['isQuotaExhausted'] == true ||
         dRem <= 0 ||
         json['code'] == 'AI_DAILY_QUOTA_EXCEEDED' ||
         json['code'] == 'AI_MONTHLY_QUOTA_EXCEEDED';
@@ -750,22 +825,35 @@ class AiQuotaUsageModel {
       monthlyTokensRemaining: mRem,
       monthlyPercentUsed: mPercent,
       monthlyResetAtUtc: mReset,
-      monthlyResetDaysRemaining: (json['monthlyResetDaysRemaining'] as num?)?.toInt() ?? 30,
-      maxInputTokensPerRequest: (json['maxInputTokensPerRequest'] as num?)?.toInt() ?? 8000,
-      maxOutputTokensPerRequest: (json['maxOutputTokensPerRequest'] as num?)?.toInt() ?? 2048,
-      allowedModels: (json['allowedModels'] as List<dynamic>?)?.map((e) => e.toString()).toList() ??
+      monthlyResetDaysRemaining:
+          (json['monthlyResetDaysRemaining'] as num?)?.toInt() ?? 30,
+      maxInputTokensPerRequest:
+          (json['maxInputTokensPerRequest'] as num?)?.toInt() ?? 8000,
+      maxOutputTokensPerRequest:
+          (json['maxOutputTokensPerRequest'] as num?)?.toInt() ?? 2048,
+      allowedModels:
+          (json['allowedModels'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
           ['gpt-4o-mini', 'gemini-1.5-flash'],
       effectiveScope: json['effectiveScope']?.toString() ?? 'Company',
       hasActiveOverride: json['hasActiveOverride'] == true,
       activeOverrideReason: json['activeOverrideReason']?.toString(),
-      dailyInputTokens: (json['dailyInputTokens'] as num?)?.toInt() ?? (dUsed ~/ 3),
-      dailyOutputTokens: (json['dailyOutputTokens'] as num?)?.toInt() ?? (dUsed * 2 ~/ 3),
-      monthlyInputTokens: (json['monthlyInputTokens'] as num?)?.toInt() ?? (mUsed ~/ 3),
-      monthlyOutputTokens: (json['monthlyOutputTokens'] as num?)?.toInt() ?? (mUsed * 2 ~/ 3),
-      financialCostEstimate: (json['financialCostEstimate'] as num?)?.toDouble(),
-      isWarningThreshold: json['isWarningThreshold'] == true || dPercent >= 80.0,
+      dailyInputTokens:
+          (json['dailyInputTokens'] as num?)?.toInt() ?? (dUsed ~/ 3),
+      dailyOutputTokens:
+          (json['dailyOutputTokens'] as num?)?.toInt() ?? (dUsed * 2 ~/ 3),
+      monthlyInputTokens:
+          (json['monthlyInputTokens'] as num?)?.toInt() ?? (mUsed ~/ 3),
+      monthlyOutputTokens:
+          (json['monthlyOutputTokens'] as num?)?.toInt() ?? (mUsed * 2 ~/ 3),
+      financialCostEstimate:
+          (json['financialCostEstimate'] as num?)?.toDouble(),
+      isWarningThreshold:
+          json['isWarningThreshold'] == true || dPercent >= 80.0,
       isQuotaExhausted: isExhausted,
-      warningMessage: json['messageAr']?.toString() ?? json['warningMessage']?.toString(),
+      warningMessage:
+          json['messageAr']?.toString() ?? json['warningMessage']?.toString(),
       errorCode: json['code']?.toString(),
       messageAr: json['messageAr']?.toString(),
     );
@@ -825,17 +913,25 @@ class AiQuotaExceededException implements Exception {
   });
 
   factory AiQuotaExceededException.fromJson(Map<String, dynamic> json) {
-    final data = json['data'] is Map<String, dynamic> ? json['data'] as Map<String, dynamic> : json;
+    final data =
+        json['data'] is Map<String, dynamic>
+            ? json['data'] as Map<String, dynamic>
+            : json;
     return AiQuotaExceededException(
       code: json['code']?.toString() ?? 'AI_QUOTA_EXCEEDED',
       message: json['message']?.toString() ?? 'AI Quota Exceeded',
-      messageAr: json['messageAr']?.toString() ??
+      messageAr:
+          json['messageAr']?.toString() ??
           data['messageAr']?.toString() ??
           'عفواً، لقد تجاوزت الحصة المخصصة لك من الذكاء الاصطناعي.',
-      hoursUntilReset: (data['hoursUntilReset'] as num?)?.toDouble() ??
+      hoursUntilReset:
+          (data['hoursUntilReset'] as num?)?.toDouble() ??
           (json['hoursUntilReset'] as num?)?.toDouble() ??
           0.0,
-      resetAtUtc: data['resetAtUtc'] != null ? DateTime.tryParse(data['resetAtUtc'].toString()) : null,
+      resetAtUtc:
+          data['resetAtUtc'] != null
+              ? DateTime.tryParse(data['resetAtUtc'].toString())
+              : null,
     );
   }
 
@@ -864,7 +960,8 @@ class KnowledgeContributionModel {
   final String? projectId;
   final String? siteId;
   final List<String> attachments;
-  final String status; // 'draft' | 'submitted' | 'under_review' | 'approved' | 'rejected' | 'published'
+  final String
+  status; // 'draft' | 'submitted' | 'under_review' | 'approved' | 'rejected' | 'published'
   final String? reviewerFeedback;
   final String? rejectionReason;
   final DateTime createdAt;
@@ -939,16 +1036,23 @@ class KnowledgeContributionModel {
       verificationMethod: json['verificationMethod']?.toString(),
       projectId: json['projectId']?.toString(),
       siteId: json['siteId']?.toString(),
-      attachments: (json['attachments'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      attachments:
+          (json['attachments'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
       status: json['status']?.toString() ?? 'draft',
       reviewerFeedback: json['reviewerFeedback']?.toString(),
       rejectionReason: json['rejectionReason']?.toString(),
-      createdAt: json['createdAt'] != null
-          ? (DateTime.tryParse(json['createdAt'].toString()) ?? DateTime.now())
-          : DateTime.now(),
-      updatedAt: json['updatedAt'] != null
-          ? DateTime.tryParse(json['updatedAt'].toString())
-          : null,
+      createdAt:
+          json['createdAt'] != null
+              ? (DateTime.tryParse(json['createdAt'].toString()) ??
+                  DateTime.now())
+              : DateTime.now(),
+      updatedAt:
+          json['updatedAt'] != null
+              ? DateTime.tryParse(json['updatedAt'].toString())
+              : null,
     );
   }
 

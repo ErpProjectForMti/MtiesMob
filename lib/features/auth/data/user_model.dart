@@ -43,22 +43,38 @@ class UserModel {
     this.hireDate,
   });
 
-  bool get isEngineer => roles.any((r) =>
-      ['engineer', 'siteengineer', 'fieldengineer'].contains(r.toLowerCase()));
-  bool get isProjectManager => roles.any((r) =>
-      ['projectmanager', 'pm', 'manager'].contains(r.toLowerCase()));
-  bool get isAdmin => roles.any((r) =>
-      ['admin', 'superadmin', 'systemadmin'].contains(r.toLowerCase()));
-  bool get isTechnicalOffice => roles.any((r) =>
-      ['technicaloffice', 'to', 'caddesigner'].contains(r.toLowerCase()));
-  bool get isAccounting => roles.any((r) =>
-      ['accounting', 'accountant', 'finance'].contains(r.toLowerCase()));
-  bool get isHR => roles.any((r) =>
-      ['hr', 'generalmanager', 'gm'].contains(r.toLowerCase()));
-  bool get isProcurement => roles.any((r) =>
-      ['procurement', 'warehouse', 'materials'].contains(r.toLowerCase()));
-  bool get isCustomer => isCustomerUser || roles.any((r) =>
-      ['customer', 'client', 'customeradmin', 'customeruser'].contains(r.toLowerCase()));
+  bool get isEngineer => roles.any(
+    (r) =>
+        ['engineer', 'siteengineer', 'fieldengineer'].contains(r.toLowerCase()),
+  );
+  bool get isProjectManager => roles.any(
+    (r) => ['projectmanager', 'pm', 'manager'].contains(r.toLowerCase()),
+  );
+  bool get isAdmin => roles.any(
+    (r) => ['admin', 'superadmin', 'systemadmin'].contains(r.toLowerCase()),
+  );
+  bool get isTechnicalOffice => roles.any(
+    (r) => ['technicaloffice', 'to', 'caddesigner'].contains(r.toLowerCase()),
+  );
+  bool get isAccounting => roles.any(
+    (r) => ['accounting', 'accountant', 'finance'].contains(r.toLowerCase()),
+  );
+  bool get isHR => roles.any(
+    (r) => ['hr', 'generalmanager', 'gm'].contains(r.toLowerCase()),
+  );
+  bool get isProcurement => roles.any(
+    (r) => ['procurement', 'warehouse', 'materials'].contains(r.toLowerCase()),
+  );
+  bool get isCustomer =>
+      isCustomerUser ||
+      roles.any(
+        (r) => [
+          'customer',
+          'client',
+          'customeradmin',
+          'customeruser',
+        ].contains(r.toLowerCase()),
+      );
 
   bool hasAnyRole(List<String> targetRoles) {
     if (isAdmin) return true;
@@ -69,36 +85,46 @@ class UserModel {
 
   bool hasPermission(String permission) {
     if (isAdmin) return true;
-    return permissions.map((p) => p.toLowerCase()).contains(permission.toLowerCase());
+    return permissions
+        .map((p) => p.toLowerCase())
+        .contains(permission.toLowerCase());
   }
 
-  factory UserModel.fromJson(Map<String, dynamic> json,
-      {List<dynamic>? assignedProjects, List<dynamic>? assignedSites}) {
+  factory UserModel.fromJson(
+    Map<String, dynamic> json, {
+    List<dynamic>? assignedProjects,
+    List<dynamic>? assignedSites,
+  }) {
     return UserModel(
       id: json['id']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
       firstName: json['firstName']?.toString(),
       lastName: json['lastName']?.toString(),
-      fullName: json['fullName']?.toString() ??
-          (' ').trim(),
+      fullName: json['fullName']?.toString() ?? (' ').trim(),
       phoneNumber: json['phoneNumber']?.toString(),
       jobTitle: json['jobTitle']?.toString(),
       isActive: json['isActive'] == true,
       roles: (json['roles'] as List<dynamic>?)?.cast<String>() ?? [],
       permissions:
           (json['permissions'] as List<dynamic>?)?.cast<String>() ?? [],
-      assignedProjectIds: assignedProjects != null
-          ? assignedProjects.map((e) => e.toString()).toList()
-          : (json['scopes'] != null && json['scopes']['projects'] is List)
-              ? (json['scopes']['projects'] as List).map((e) => e.toString()).toList()
+      assignedProjectIds:
+          assignedProjects != null
+              ? assignedProjects.map((e) => e.toString()).toList()
+              : (json['scopes'] != null && json['scopes']['projects'] is List)
+              ? (json['scopes']['projects'] as List)
+                  .map((e) => e.toString())
+                  .toList()
               : (json['assignedProjectIds'] as List<dynamic>?)
                       ?.map((e) => e.toString())
                       .toList() ??
                   [],
-      assignedSiteIds: assignedSites != null
-          ? assignedSites.map((e) => e.toString()).toList()
-          : (json['scopes'] != null && json['scopes']['sites'] is List)
-              ? (json['scopes']['sites'] as List).map((e) => e.toString()).toList()
+      assignedSiteIds:
+          assignedSites != null
+              ? assignedSites.map((e) => e.toString()).toList()
+              : (json['scopes'] != null && json['scopes']['sites'] is List)
+              ? (json['scopes']['sites'] as List)
+                  .map((e) => e.toString())
+                  .toList()
               : (json['assignedSiteIds'] as List<dynamic>?)
                       ?.map((e) => e.toString())
                       .toList() ??
@@ -109,8 +135,14 @@ class UserModel {
       departmentName: json['departmentName']?.toString(),
       profilePictureUrl: json['profilePictureUrl']?.toString(),
       employeeCode: json['employeeCode']?.toString(),
-      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
-      hireDate: json['hireDate'] != null ? DateTime.tryParse(json['hireDate'].toString()) : null,
+      createdAt:
+          json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt'].toString())
+              : null,
+      hireDate:
+          json['hireDate'] != null
+              ? DateTime.tryParse(json['hireDate'].toString())
+              : null,
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../../core/utils/date_helper.dart';
 import '../data/chat_contact_model.dart';
 import '../data/chat_model.dart';
@@ -28,7 +29,6 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
     context.read<ChatCubit>().loadConversations();
     _fetchContacts();
   }
-
 
   String _normalizeArabic(String text) {
     var s = text.toLowerCase();
@@ -60,17 +60,15 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
     setState(() => _isOpeningChat = true);
     try {
       final conv = await context.read<ChatCubit>().startDirectChat(
-            contact.id,
-            defaultTitle: contact.fullName,
-          );
+        contact.id,
+        defaultTitle: contact.fullName,
+      );
       if (!mounted) return;
       setState(() => _isOpeningChat = false);
 
       await Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => ChatRoomScreen(conversation: conv),
-        ),
+        MaterialPageRoute(builder: (_) => ChatRoomScreen(conversation: conv)),
       );
 
       if (mounted) {
@@ -128,8 +126,10 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                       const SizedBox(height: 16),
                       Row(
                         children: [
-                          const Icon(Icons.person_add_alt_1_rounded,
-                              color: AppColors.primary),
+                          const Icon(
+                            Icons.person_add_alt_1_rounded,
+                            color: AppColors.primary,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             'بدء محادثة جديدة',
@@ -154,21 +154,35 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                           setModalState(() {
                             modalQuery = val;
                             final q = _normalizeArabic(val.trim());
-                            final qDigits = val.replaceAll(RegExp(r'[^\d]'), '');
+                            final qDigits = val.replaceAll(
+                              RegExp(r'[^\d]'),
+                              '',
+                            );
                             if (q.isEmpty) {
                               filtered = List.from(_contacts);
                             } else {
-                              filtered = _contacts.where((u) {
-                                final name = _normalizeArabic(u.fullName);
-                                final phone = (u.phoneNumber ?? '').replaceAll(RegExp(r'[^\d]'), '');
-                                final email = _normalizeArabic(u.email ?? '');
-                                final role = _normalizeArabic(u.displayRole);
-                                final nameMatch = name.contains(q);
-                                final roleMatch = role.contains(q);
-                                final emailMatch = email.contains(q);
-                                final phoneMatch = qDigits.isNotEmpty && phone.contains(qDigits);
-                                return nameMatch || roleMatch || emailMatch || phoneMatch;
-                              }).toList();
+                              filtered =
+                                  _contacts.where((u) {
+                                    final name = _normalizeArabic(u.fullName);
+                                    final phone = (u.phoneNumber ?? '')
+                                        .replaceAll(RegExp(r'[^\d]'), '');
+                                    final email = _normalizeArabic(
+                                      u.email ?? '',
+                                    );
+                                    final role = _normalizeArabic(
+                                      u.displayRole,
+                                    );
+                                    final nameMatch = name.contains(q);
+                                    final roleMatch = role.contains(q);
+                                    final emailMatch = email.contains(q);
+                                    final phoneMatch =
+                                        qDigits.isNotEmpty &&
+                                        phone.contains(qDigits);
+                                    return nameMatch ||
+                                        roleMatch ||
+                                        emailMatch ||
+                                        phoneMatch;
+                                  }).toList();
                             }
                           });
                         },
@@ -178,59 +192,67 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                             fontSize: 13,
                             color: AppColors.textMuted,
                           ),
-                          prefixIcon: const Icon(Icons.search,
-                              color: AppColors.primary),
-                          suffixIcon: modalQuery.isNotEmpty
-                              ? IconButton(
-                                  icon: const Icon(Icons.close_rounded, size: 18),
-                                  onPressed: () {
-                                    modalSearchController.clear();
-                                    setModalState(() {
-                                      modalQuery = '';
-                                      filtered = List.from(_contacts);
-                                    });
-                                  },
-                                )
-                              : null,
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            color: AppColors.primary,
+                          ),
+                          suffixIcon:
+                              modalQuery.isNotEmpty
+                                  ? IconButton(
+                                    icon: const Icon(
+                                      Icons.close_rounded,
+                                      size: 18,
+                                    ),
+                                    onPressed: () {
+                                      modalSearchController.clear();
+                                      setModalState(() {
+                                        modalQuery = '';
+                                        filtered = List.from(_contacts);
+                                      });
+                                    },
+                                  )
+                                  : null,
                           filled: true,
                           fillColor: AppColors.card,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                const BorderSide(color: AppColors.cardBorder),
+                            borderSide: const BorderSide(
+                              color: AppColors.cardBorder,
+                            ),
                           ),
                         ),
                       ),
                       const SizedBox(height: 14),
                       Expanded(
-                        child: _isLoadingContacts
-                            ? const Center(
-                                child: CircularProgressIndicator(
-                                  color: AppColors.primary,
-                                ),
-                              )
-                            : filtered.isEmpty
-                                ? Center(
-                                    child: Text(
-                                      'لا توجد نتائج مطابقة',
-                                      style: GoogleFonts.cairo(
-                                        color: AppColors.textMuted,
-                                      ),
-                                    ),
-                                  )
-                                : ListView.separated(
-                                    controller: scrollController,
-                                    itemCount: filtered.length,
-                                    separatorBuilder: (_, __) =>
-                                        const Divider(height: 1),
-                                    itemBuilder: (_, idx) {
-                                      final user = filtered[idx];
-                                      return _buildContactTile(user, () {
-                                        Navigator.pop(ctx);
-                                        _openDirectChat(user);
-                                      });
-                                    },
+                        child:
+                            _isLoadingContacts
+                                ? const Center(
+                                  child: CircularProgressIndicator(
+                                    color: AppColors.primary,
                                   ),
+                                )
+                                : filtered.isEmpty
+                                ? Center(
+                                  child: Text(
+                                    'لا توجد نتائج مطابقة',
+                                    style: GoogleFonts.cairo(
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                )
+                                : ListView.separated(
+                                  controller: scrollController,
+                                  itemCount: filtered.length,
+                                  separatorBuilder:
+                                      (_, __) => const Divider(height: 1),
+                                  itemBuilder: (_, idx) {
+                                    final user = filtered[idx];
+                                    return _buildContactTile(user, () {
+                                      Navigator.pop(ctx);
+                                      _openDirectChat(user);
+                                    });
+                                  },
+                                ),
                       ),
                     ],
                   ),
@@ -264,6 +286,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
               _fetchContacts();
             },
           ),
+          const HelpAppBarAction(topicId: 'chat_overview'),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -297,34 +320,37 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                       fontSize: 13,
                       color: AppColors.textMuted,
                     ),
-                    prefixIcon:
-                        const Icon(Icons.search, color: AppColors.primary),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.close, size: 18),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _searchQuery = '');
-                            },
-                          )
-                        : null,
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      color: AppColors.primary,
+                    ),
+                    suffixIcon:
+                        _searchQuery.isNotEmpty
+                            ? IconButton(
+                              icon: const Icon(Icons.close, size: 18),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _searchQuery = '');
+                              },
+                            )
+                            : null,
                     filled: true,
                     fillColor: AppColors.card,
                     contentPadding: const EdgeInsets.symmetric(vertical: 0),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide:
-                          const BorderSide(color: AppColors.cardBorder),
+                      borderSide: const BorderSide(color: AppColors.cardBorder),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide:
-                          const BorderSide(color: AppColors.cardBorder),
+                      borderSide: const BorderSide(color: AppColors.cardBorder),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide:
-                          const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
                 ),
@@ -351,38 +377,53 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
 
                       if (state is ChatError && _searchQuery.isEmpty) {
                         return LayoutBuilder(
-                          builder: (context, constraints) => SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                              child: Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(Icons.chat_bubble_outline,
-                                        size: 48, color: AppColors.rose),
-                                    const SizedBox(height: 12),
-                                    Text(state.message, style: GoogleFonts.cairo()),
-                                    const SizedBox(height: 16),
-                                    ElevatedButton(
-                                      onPressed: () {
-                                        context.read<ChatCubit>().loadConversations();
-                                        _fetchContacts();
-                                      },
-                                      child: Text('إعادة المحاولة',
-                                          style: GoogleFonts.cairo()),
+                          builder:
+                              (context, constraints) => SingleChildScrollView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: constraints.maxHeight,
+                                  ),
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(
+                                          Icons.chat_bubble_outline,
+                                          size: 48,
+                                          color: AppColors.rose,
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          state.message,
+                                          style: GoogleFonts.cairo(),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        ElevatedButton(
+                                          onPressed: () {
+                                            context
+                                                .read<ChatCubit>()
+                                                .loadConversations();
+                                            _fetchContacts();
+                                          },
+                                          child: Text(
+                                            'إعادة المحاولة',
+                                            style: GoogleFonts.cairo(),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
                         );
                       }
 
-                      final allConversations = state is ConversationsLoaded
-                          ? state.conversations
-                          : <ConversationModel>[];
+                      final allConversations =
+                          state is ConversationsLoaded
+                              ? state.conversations
+                              : <ConversationModel>[];
 
                       if (_searchQuery.isNotEmpty) {
                         return _buildSearchResults(allConversations);
@@ -400,8 +441,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                                 decoration: BoxDecoration(
                                   color: AppColors.card,
                                   borderRadius: BorderRadius.circular(20),
-                                  border:
-                                      Border.all(color: AppColors.cardBorder),
+                                  border: Border.all(
+                                    color: AppColors.cardBorder,
+                                  ),
                                 ),
                                 child: const Icon(
                                   Icons.forum_outlined,
@@ -436,13 +478,16 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                                   backgroundColor: AppColors.primary,
                                   foregroundColor: Colors.black87,
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 12),
+                                    horizontal: 20,
+                                    vertical: 12,
+                                  ),
                                 ),
                                 icon: const Icon(Icons.person_search_rounded),
                                 label: Text(
                                   'تصفح المهندسين والمستخدمين',
                                   style: GoogleFonts.cairo(
-                                      fontWeight: FontWeight.bold),
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 onPressed: () => _showNewChatModal(context),
                               ),
@@ -473,8 +518,10 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
               color: Colors.black54,
               child: Center(
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 20,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.card,
                     borderRadius: BorderRadius.circular(16),
@@ -514,24 +561,28 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
     final q = _normalizeArabic(_searchQuery.trim());
     final qDigits = _searchQuery.replaceAll(RegExp(r'[^\d]'), '');
 
-    final matchedConvs = conversations.where((c) {
-      final titleMatch = _normalizeArabic(c.title).contains(q);
-      final msgMatch = _normalizeArabic(c.lastMessageText ?? '').contains(q);
-      final projMatch = _normalizeArabic(c.projectName ?? '').contains(q);
-      return titleMatch || msgMatch || projMatch;
-    }).toList();
+    final matchedConvs =
+        conversations.where((c) {
+          final titleMatch = _normalizeArabic(c.title).contains(q);
+          final msgMatch = _normalizeArabic(
+            c.lastMessageText ?? '',
+          ).contains(q);
+          final projMatch = _normalizeArabic(c.projectName ?? '').contains(q);
+          return titleMatch || msgMatch || projMatch;
+        }).toList();
 
-    final matchedUsers = _contacts.where((u) {
-      final name = _normalizeArabic(u.fullName);
-      final phone = (u.phoneNumber ?? '').replaceAll(RegExp(r'[^\d]'), '');
-      final email = _normalizeArabic(u.email ?? '');
-      final role = _normalizeArabic(u.displayRole);
-      final nameMatch = name.contains(q);
-      final phoneMatch = qDigits.isNotEmpty && phone.contains(qDigits);
-      final emailMatch = email.contains(q);
-      final roleMatch = role.contains(q);
-      return nameMatch || phoneMatch || emailMatch || roleMatch;
-    }).toList();
+    final matchedUsers =
+        _contacts.where((u) {
+          final name = _normalizeArabic(u.fullName);
+          final phone = (u.phoneNumber ?? '').replaceAll(RegExp(r'[^\d]'), '');
+          final email = _normalizeArabic(u.email ?? '');
+          final role = _normalizeArabic(u.displayRole);
+          final nameMatch = name.contains(q);
+          final phoneMatch = qDigits.isNotEmpty && phone.contains(qDigits);
+          final emailMatch = email.contains(q);
+          final roleMatch = role.contains(q);
+          return nameMatch || phoneMatch || emailMatch || roleMatch;
+        }).toList();
 
     if (matchedConvs.isEmpty && matchedUsers.isEmpty) {
       return Center(
@@ -540,8 +591,11 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.search_off_rounded,
-                  size: 54, color: AppColors.textMuted),
+              const Icon(
+                Icons.search_off_rounded,
+                size: 54,
+                color: AppColors.textMuted,
+              ),
               const SizedBox(height: 14),
               Text(
                 'لم يتم العثور على أي نتائج',
@@ -575,10 +629,12 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
             matchedConvs.length,
             Icons.chat_bubble_outline_rounded,
           ),
-          ...matchedConvs.map((conv) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: _buildConversationItem(conv),
-              )),
+          ...matchedConvs.map(
+            (conv) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _buildConversationItem(conv),
+            ),
+          ),
           const SizedBox(height: 12),
         ],
         if (matchedUsers.isNotEmpty) ...[
@@ -587,10 +643,12 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
             matchedUsers.length,
             Icons.people_alt_outlined,
           ),
-          ...matchedUsers.map((user) => Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: _buildContactTile(user, () => _openDirectChat(user)),
-              )),
+          ...matchedUsers.map(
+            (user) => Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: _buildContactTile(user, () => _openDirectChat(user)),
+            ),
+          ),
         ],
       ],
     );
@@ -702,8 +760,11 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
           if (user.phoneNumber != null && user.phoneNumber!.isNotEmpty)
             Row(
               children: [
-                const Icon(Icons.phone_rounded,
-                    size: 13, color: AppColors.emerald),
+                const Icon(
+                  Icons.phone_rounded,
+                  size: 13,
+                  color: AppColors.emerald,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   user.phoneNumber!,
@@ -737,13 +798,13 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   Widget _buildConversationItem(ConversationModel conv) {
     return Card(
       child: ListTile(
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: CircleAvatar(
           radius: 24,
-          backgroundColor: conv.isGroup
-              ? AppColors.secondary.withValues(alpha: 0.15)
-              : AppColors.primary.withValues(alpha: 0.15),
+          backgroundColor:
+              conv.isGroup
+                  ? AppColors.secondary.withValues(alpha: 0.15)
+                  : AppColors.primary.withValues(alpha: 0.15),
           child: Icon(
             conv.isGroup ? Icons.groups_rounded : Icons.person_rounded,
             color: conv.isGroup ? AppColors.secondary : AppColors.primary,
@@ -761,8 +822,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
               ),
             ),
             if (conv.lastMessageTime != null &&
-                DateHelper.formatConversationTime(conv.lastMessageTime)
-                    .isNotEmpty)
+                DateHelper.formatConversationTime(
+                  conv.lastMessageTime,
+                ).isNotEmpty)
               Text(
                 DateHelper.formatConversationTime(conv.lastMessageTime),
                 style: GoogleFonts.cairo(
@@ -773,8 +835,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
             if (conv.unreadCount > 0) ...[
               const SizedBox(width: 8),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(10),

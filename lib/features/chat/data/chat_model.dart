@@ -26,14 +26,16 @@ class MessageModel {
   });
 
   factory MessageModel.fromJson(
-      Map<String, dynamic> json, String? currentUserId) {
-    final senderId = json['senderUserId']?.toString() ??
-        json['senderId']?.toString() ??
-        '';
-    
+    Map<String, dynamic> json,
+    String? currentUserId,
+  ) {
+    final senderId =
+        json['senderUserId']?.toString() ?? json['senderId']?.toString() ?? '';
+
     final currentId = currentUserId?.trim().toLowerCase();
     final sId = senderId.trim().toLowerCase();
-    final isMine = currentId != null && currentId.isNotEmpty && sId == currentId;
+    final isMine =
+        currentId != null && currentId.isNotEmpty && sId == currentId;
 
     final attachments = <String>[];
     if (json['attachmentMediaIds'] is List) {
@@ -54,12 +56,14 @@ class MessageModel {
       }
     }
 
-    var rawCreatedAt = json['createdAt']?.toString() ??
+    var rawCreatedAt =
+        json['createdAt']?.toString() ??
         json['sentAt']?.toString() ??
         json['createdOn']?.toString() ??
         json['timestamp']?.toString();
 
-    if (rawCreatedAt != null && DateHelper.parseSafeDateTime(rawCreatedAt) == null) {
+    if (rawCreatedAt != null &&
+        DateHelper.parseSafeDateTime(rawCreatedAt) == null) {
       rawCreatedAt = null;
     }
 
@@ -67,8 +71,8 @@ class MessageModel {
       id: json['id']?.toString() ?? '',
       conversationId: json['conversationId']?.toString() ?? '',
       senderUserId: senderId,
-      senderName: json['senderName']?.toString() ??
-          (isMine ? 'أنا' : 'مهندس MTI'),
+      senderName:
+          json['senderName']?.toString() ?? (isMine ? 'أنا' : 'مهندس MTI'),
       content: json['content']?.toString() ?? json['text']?.toString() ?? '',
       createdAt: rawCreatedAt ?? DateTime.now().toIso8601String(),
       isMine: isMine,
@@ -131,18 +135,24 @@ class ConversationModel {
     String? lastTime;
     if (json['lastMessage'] != null && json['lastMessage'] is Map) {
       final lm = json['lastMessage'] as Map;
-      lastTxt = lm['content']?.toString() ?? lm['text']?.toString() ?? lm['body']?.toString();
-      lastTime = lm['createdAt']?.toString() ??
+      lastTxt =
+          lm['content']?.toString() ??
+          lm['text']?.toString() ??
+          lm['body']?.toString();
+      lastTime =
+          lm['createdAt']?.toString() ??
           lm['sentAt']?.toString() ??
           lm['createdOn']?.toString() ??
           lm['timestamp']?.toString();
     }
 
-    lastTxt ??= json['lastMessageText']?.toString() ??
+    lastTxt ??=
+        json['lastMessageText']?.toString() ??
         json['lastMessageContent']?.toString() ??
         json['lastMessage']?.toString();
 
-    lastTime ??= json['lastMessageTime']?.toString() ??
+    lastTime ??=
+        json['lastMessageTime']?.toString() ??
         json['lastMessageAt']?.toString() ??
         json['lastActivityAt']?.toString() ??
         json['updatedAt']?.toString() ??

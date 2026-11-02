@@ -31,11 +31,13 @@ class ApiConstants {
   static const String biometricDisable = '/api/Auth/biometric/disable';
   static const String biometricEnable = '/api/Auth/biometric/enable';
   static const String biometricDevices = '/api/Auth/devices';
-  static String biometricDeviceRevoke(String deviceId) => '/api/Auth/devices/$deviceId';
+  static String biometricDeviceRevoke(String deviceId) =>
+      '/api/Auth/devices/$deviceId';
 
   // Dashboard Endpoints
   static const String engineerDashboard = '/api/dashboard/engineer';
-  static const String technicalOfficeDashboard = '/api/dashboard/technical-office';
+  static const String technicalOfficeDashboard =
+      '/api/dashboard/technical-office';
 
   // Projects & Sites
   static const String projects = '/api/Projects';
@@ -46,7 +48,8 @@ class ApiConstants {
 
   // Daily Site Reports
   static const String dailySiteReports = '/api/daily-site-reports';
-  static String dailySiteReportPdf(String id) => '$baseUrl/api/daily-site-reports/$id/pdf';
+  static String dailySiteReportPdf(String id) =>
+      '$baseUrl/api/daily-site-reports/$id/pdf';
 
   // Work Sessions
   static const String workSessions = '/api/work-sessions';
@@ -59,11 +62,16 @@ class ApiConstants {
   static const String attendanceCheckOut = '/api/attendance/check-out';
   static const String attendanceRecords = '/api/attendance/records';
   static const String attendanceSheets = '/api/attendance/sheets';
-  static const String attendanceMonthlyCycle = '/api/attendance/sheets/monthly-cycle';
-  static String attendanceCloseSheet(String sheetId) => '/api/attendance/sheets/$sheetId/close-and-submit';
-  static String attendanceApproveSheet(String sheetId) => '/api/attendance/sheets/$sheetId/approve';
-  static String attendanceRejectSheet(String sheetId) => '/api/attendance/sheets/$sheetId/reject';
-  static String attendanceSheetPdf(String sheetId) => '$baseUrl/api/attendance/sheets/$sheetId/pdf';
+  static const String attendanceMonthlyCycle =
+      '/api/attendance/sheets/monthly-cycle';
+  static String attendanceCloseSheet(String sheetId) =>
+      '/api/attendance/sheets/$sheetId/close-and-submit';
+  static String attendanceApproveSheet(String sheetId) =>
+      '/api/attendance/sheets/$sheetId/approve';
+  static String attendanceRejectSheet(String sheetId) =>
+      '/api/attendance/sheets/$sheetId/reject';
+  static String attendanceSheetPdf(String sheetId) =>
+      '$baseUrl/api/attendance/sheets/$sheetId/pdf';
   static const String attendanceDailyLog = '/api/attendance/daily-log';
   static const String attendanceExport = '/api/attendance/export';
   static const String attendanceSheetsExport = '/api/attendance/sheets/export';
@@ -96,7 +104,8 @@ class ApiConstants {
   static const String chatContacts = '/api/Chat/contacts';
   static const String chatAllowedUsers = '/api/Chat/allowed-users';
   static const String chatDirectConversation = '/api/Chat/conversations/direct';
-  static const String chatProjectConversation = '/api/Chat/conversations/project';
+  static const String chatProjectConversation =
+      '/api/Chat/conversations/project';
   static const String chatSiteConversation = '/api/Chat/conversations/site';
   static const String chatMessages = '/api/Chat/messages';
 
@@ -115,7 +124,8 @@ class ApiConstants {
   static const String mediaUpload = '/api/Media/upload';
   static const String mediaAuthorize = '/api/Media/authorize-upload';
   static const String mediaFinalize = '/api/Media/finalize-upload';
-  static String mediaDownload(String mediaId) => '$baseUrl/api/Media/$mediaId/download';
+  static String mediaDownload(String mediaId) =>
+      '$baseUrl/api/Media/$mediaId/download';
 
   // Documents & Drawings
   static const String documents = '/api/documents';
@@ -124,23 +134,30 @@ class ApiConstants {
   static const String drawingsBoq = '/api/Drawings/boq';
 
   // Customer Documents & Publishing
-  static const String customerDocumentsPublish = '/api/customer-documents/publish';
-  static const String customerDocumentsUnpublish = '/api/customer-documents/unpublish';
-  static const String customerDocumentsBatchPublish = '/api/customer-documents/batch-publish';
-  static const String customerDocumentsPublished = '/api/customer-documents/published';
+  static const String customerDocumentsPublish =
+      '/api/customer-documents/publish';
+  static const String customerDocumentsUnpublish =
+      '/api/customer-documents/unpublish';
+  static const String customerDocumentsBatchPublish =
+      '/api/customer-documents/batch-publish';
+  static const String customerDocumentsPublished =
+      '/api/customer-documents/published';
 
   // MTI Intelligence & AI Assistant 2.0
   static const String aiMeQuota = '/api/ai/me/quota';
   static const String aiCapabilities = '/api/ai/capabilities';
   static const String aiConversations = '/api/ai/conversations';
   static String aiConversationById(String id) => '/api/ai/conversations/$id';
-  static String aiConversationMessages(String id) => '/api/ai/conversations/$id/messages';
+  static String aiConversationMessages(String id) =>
+      '/api/ai/conversations/$id/messages';
   static String aiMessageFeedback(String id) => '/api/ai/messages/$id/feedback';
   static const String aiSendMessage = '/api/ai/chat/message';
   static const String aiUsage = '/api/ai/me/quota';
   static const String aiFeedback = '/api/ai/feedback';
   static const String aiKnowledgeContribute = '/api/ai/knowledge/contribute';
-  static const String aiKnowledgeMySubmissions = '/api/ai/knowledge/my-submissions';
+  static const String aiKnowledgeMySubmissions =
+      '/api/ai/knowledge/my-submissions';
   static const String aiKnowledgeArticles = '/api/ai/knowledge/articles';
-  static String aiKnowledgeArticleById(String id) => '/api/ai/knowledge/articles/$id';
+  static String aiKnowledgeArticleById(String id) =>
+      '/api/ai/knowledge/articles/$id';
 }

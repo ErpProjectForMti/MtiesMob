@@ -72,78 +72,95 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
           ),
         ],
       ),
-      body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            )
-          : _error != null
+      body:
+          _isLoading
+              ? const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              )
+              : _error != null
               ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.error_outline_rounded, color: AppColors.rose, size: 48),
-                        const SizedBox(height: 12),
-                        Text(
-                          _error!,
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.cairo(color: AppColors.textSecondary),
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton.icon(
-                          onPressed: _fetchUsage,
-                          icon: const Icon(Icons.refresh_rounded),
-                          label: Text('إعادة المحاولة', style: GoogleFonts.cairo()),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.black,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : RefreshIndicator(
-                  color: AppColors.primary,
-                  onRefresh: _fetchUsage,
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      _buildHeaderBanner(),
-                      const SizedBox(height: 16),
-                      _buildUsageCard(
-                        title: 'الحصة اليومية (Daily Quota)',
-                        icon: Icons.today_rounded,
-                        accentColor: AppColors.primary,
-                        totalUsed: _usage?.dailyTokensUsed ?? _usage?.dailyTotalTokens ?? 0,
-                        limit: _usage?.dailyTokenLimit ?? 50000,
-                        remaining: _usage?.dailyTokensRemaining ?? 0,
-                        inputTokens: _usage?.dailyInputTokens ?? 0,
-                        outputTokens: _usage?.dailyOutputTokens ?? 0,
-                        resetTime: _usage?.dailyResetTime,
-                        resetHoursRemaining: _usage?.dailyResetHoursRemaining.toInt(),
-                        resetLabel: 'إعادة ضبط الحصة اليومية:',
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.rose,
+                        size: 48,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.cairo(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                       const SizedBox(height: 16),
-                      _buildUsageCard(
-                        title: 'الحصة الشهرية (Monthly Quota)',
-                        icon: Icons.calendar_month_rounded,
-                        accentColor: AppColors.secondary,
-                        totalUsed: _usage?.monthlyTokensUsed ?? _usage?.monthlyTotalTokens ?? 0,
-                        limit: _usage?.monthlyTokenLimit ?? 1000000,
-                        remaining: _usage?.monthlyTokensRemaining ?? 0,
-                        inputTokens: _usage?.monthlyInputTokens ?? 0,
-                        outputTokens: _usage?.monthlyOutputTokens ?? 0,
-                        resetTime: _usage?.monthlyResetTime,
-                        resetDaysRemaining: _usage?.monthlyResetDaysRemaining,
-                        resetLabel: 'بداية دورة الاستهلاك القادمة:',
+                      ElevatedButton.icon(
+                        onPressed: _fetchUsage,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: Text(
+                          'إعادة المحاولة',
+                          style: GoogleFonts.cairo(),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.black,
+                        ),
                       ),
-                      const SizedBox(height: 16),
-                      _buildGovernanceCard(),
                     ],
                   ),
                 ),
+              )
+              : RefreshIndicator(
+                color: AppColors.primary,
+                onRefresh: _fetchUsage,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    _buildHeaderBanner(),
+                    const SizedBox(height: 16),
+                    _buildUsageCard(
+                      title: 'الحصة اليومية (Daily Quota)',
+                      icon: Icons.today_rounded,
+                      accentColor: AppColors.primary,
+                      totalUsed:
+                          _usage?.dailyTokensUsed ??
+                          _usage?.dailyTotalTokens ??
+                          0,
+                      limit: _usage?.dailyTokenLimit ?? 50000,
+                      remaining: _usage?.dailyTokensRemaining ?? 0,
+                      inputTokens: _usage?.dailyInputTokens ?? 0,
+                      outputTokens: _usage?.dailyOutputTokens ?? 0,
+                      resetTime: _usage?.dailyResetTime,
+                      resetHoursRemaining:
+                          _usage?.dailyResetHoursRemaining.toInt(),
+                      resetLabel: 'إعادة ضبط الحصة اليومية:',
+                    ),
+                    const SizedBox(height: 16),
+                    _buildUsageCard(
+                      title: 'الحصة الشهرية (Monthly Quota)',
+                      icon: Icons.calendar_month_rounded,
+                      accentColor: AppColors.secondary,
+                      totalUsed:
+                          _usage?.monthlyTokensUsed ??
+                          _usage?.monthlyTotalTokens ??
+                          0,
+                      limit: _usage?.monthlyTokenLimit ?? 1000000,
+                      remaining: _usage?.monthlyTokensRemaining ?? 0,
+                      inputTokens: _usage?.monthlyInputTokens ?? 0,
+                      outputTokens: _usage?.monthlyOutputTokens ?? 0,
+                      resetTime: _usage?.monthlyResetTime,
+                      resetDaysRemaining: _usage?.monthlyResetDaysRemaining,
+                      resetLabel: 'بداية دورة الاستهلاك القادمة:',
+                    ),
+                    const SizedBox(height: 16),
+                    _buildGovernanceCard(),
+                  ],
+                ),
+              ),
     );
   }
 
@@ -260,7 +277,9 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                 decoration: BoxDecoration(
                   color: progressColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: progressColor.withValues(alpha: 0.4)),
+                  border: Border.all(
+                    color: progressColor.withValues(alpha: 0.4),
+                  ),
                 ),
                 child: Text(
                   '$percent% مستهلك',
@@ -347,7 +366,11 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.timer_outlined, color: AppColors.textMuted, size: 18),
+                const Icon(
+                  Icons.timer_outlined,
+                  color: AppColors.textMuted,
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -362,10 +385,10 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                   resetHoursRemaining != null
                       ? 'خلال $resetHoursRemaining ساعة'
                       : resetDaysRemaining != null
-                          ? 'خلال $resetDaysRemaining يوم'
-                          : resetTime != null
-                              ? DateFormat('yyyy/MM/dd - hh:mm a').format(resetTime)
-                              : 'قريباً',
+                      ? 'خلال $resetDaysRemaining يوم'
+                      : resetTime != null
+                      ? DateFormat('yyyy/MM/dd - hh:mm a').format(resetTime)
+                      : 'قريباً',
                   style: GoogleFonts.cairo(
                     color: AppColors.textPrimary,
                     fontSize: 12,
@@ -380,7 +403,12 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
     );
   }
 
-  Widget _buildTokenMiniStat(String label, String value, IconData icon, Color color) {
+  Widget _buildTokenMiniStat(
+    String label,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
@@ -433,7 +461,11 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.security_rounded, color: AppColors.emerald, size: 20),
+              const Icon(
+                Icons.security_rounded,
+                color: AppColors.emerald,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Text(
                 'حوكمة الحصص وسرية البيانات الهندسية',

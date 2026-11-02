@@ -66,8 +66,7 @@ class SignalRService {
       StreamController<Map<String, dynamic>>.broadcast();
   final _aiMessageStreamController =
       StreamController<Map<String, dynamic>>.broadcast();
-  final _aiQuotaController =
-      StreamController<Map<String, dynamic>>.broadcast();
+  final _aiQuotaController = StreamController<Map<String, dynamic>>.broadcast();
   final _aiKnowledgeController =
       StreamController<Map<String, dynamic>>.broadcast();
   final _realtimeSyncController =
@@ -102,8 +101,7 @@ class SignalRService {
       _profileUpdatedController.stream;
   Stream<Map<String, dynamic>> get onAiMessage =>
       _aiMessageStreamController.stream;
-  Stream<Map<String, dynamic>> get onAiQuota =>
-      _aiQuotaController.stream;
+  Stream<Map<String, dynamic>> get onAiQuota => _aiQuotaController.stream;
   Stream<Map<String, dynamic>> get onAiKnowledge =>
       _aiKnowledgeController.stream;
   Stream<Map<String, dynamic>> get onRealtimeSync =>
@@ -121,8 +119,7 @@ class SignalRService {
   Stream<Map<String, dynamic>> get notificationStream =>
       _notificationCreatedController.stream;
 
-  bool get isConnected =>
-      _hubConnection?.state == HubConnectionState.Connected;
+  bool get isConnected => _hubConnection?.state == HubConnectionState.Connected;
 
   Future<bool> _refreshToken() async {
     try {
@@ -148,7 +145,9 @@ class SignalRService {
 
       if (response.statusCode == 200 && response.data != null) {
         final data =
-            response.data is Map ? (response.data['data'] ?? response.data) : null;
+            response.data is Map
+                ? (response.data['data'] ?? response.data)
+                : null;
         final newAccessToken = data?['accessToken']?.toString();
         final newRefreshToken = data?['refreshToken']?.toString();
         if (newAccessToken != null && newAccessToken.isNotEmpty) {
@@ -196,9 +195,10 @@ class SignalRService {
     }
 
     try {
-      final token = _customTokenProvider != null
-          ? await _customTokenProvider!()
-          : await _storage.getAccessToken();
+      final token =
+          _customTokenProvider != null
+              ? await _customTokenProvider!()
+              : await _storage.getAccessToken();
       if (token == null || token.isEmpty) return;
 
       // Dispose stale disconnected instance
@@ -210,31 +210,33 @@ class SignalRService {
         _hubConnection = null;
       }
 
-      final headers = MessageHeaders()
-        ..setHeaderValue('Authorization', 'Bearer $token');
+      final headers =
+          MessageHeaders()..setHeaderValue('Authorization', 'Bearer $token');
 
-      final hubUrl = _customBaseUrl != null
-          ? '${_customBaseUrl!.replaceAll(RegExp(r"/+$"), "")}/hubs/project'
-          : ApiConstants.signalRHubUrl;
+      final hubUrl =
+          _customBaseUrl != null
+              ? '${_customBaseUrl!.replaceAll(RegExp(r"/+$"), "")}/hubs/project'
+              : ApiConstants.signalRHubUrl;
 
-      _hubConnection = HubConnectionBuilder()
-          .withUrl(
-            hubUrl,
-            options: HttpConnectionOptions(
-              accessTokenFactory: () async {
-                if (_customTokenProvider != null) {
-                  final t = await _customTokenProvider!();
-                  return t ?? '';
-                }
-                return (await _storage.getAccessToken()) ?? token;
-              },
-              headers: headers,
-              skipNegotiation: false,
-              requestTimeout: 15000,
-            ),
-          )
-          .withAutomaticReconnect(retryDelays: [2000, 5000, 10000, 20000])
-          .build();
+      _hubConnection =
+          HubConnectionBuilder()
+              .withUrl(
+                hubUrl,
+                options: HttpConnectionOptions(
+                  accessTokenFactory: () async {
+                    if (_customTokenProvider != null) {
+                      final t = await _customTokenProvider!();
+                      return t ?? '';
+                    }
+                    return (await _storage.getAccessToken()) ?? token;
+                  },
+                  headers: headers,
+                  skipNegotiation: false,
+                  requestTimeout: 15000,
+                ),
+              )
+              .withAutomaticReconnect(retryDelays: [2000, 5000, 10000, 20000])
+              .build();
 
       _setupHandlers();
 
@@ -298,7 +300,8 @@ class SignalRService {
       if (!isRetry &&
           (errStr.contains('401') || errStr.contains('unauthorized'))) {
         debugPrint(
-            '[SignalRService] 401 Unauthorized detected, refreshing token and retrying...');
+          '[SignalRService] 401 Unauthorized detected, refreshing token and retrying...',
+        );
         final refreshed = await _refreshToken();
         if (refreshed) {
           return connect(isRetry: true);
@@ -503,6 +506,7 @@ class SignalRService {
         }
       }
     }
+
     _hubConnection?.on('AttendancePunched', handleAttendancePunch);
     _hubConnection?.on('attendancePunched', handleAttendancePunch);
 
@@ -515,6 +519,7 @@ class SignalRService {
         }
       }
     }
+
     _hubConnection?.on('DailySheetSubmitted', handleAttendanceSheet);
     _hubConnection?.on('dailySheetSubmitted', handleAttendanceSheet);
     _hubConnection?.on('MonthlySheetClosed', handleAttendanceSheet);
@@ -565,7 +570,10 @@ class SignalRService {
         if (arguments[0] is Map) {
           final m = _safeMap(arguments[0]);
           userId = m['userId']?.toString() ?? m['id']?.toString();
-          newAvatarUrl = m['profileImageUrl']?.toString() ?? m['avatarUrl']?.toString() ?? m['profilePictureUrl']?.toString();
+          newAvatarUrl =
+              m['profileImageUrl']?.toString() ??
+              m['avatarUrl']?.toString() ??
+              m['profilePictureUrl']?.toString();
         } else {
           userId = arguments[0]?.toString();
           if (arguments.length > 1) {
@@ -590,7 +598,8 @@ class SignalRService {
         if (arguments[0] is Map) {
           final m = _safeMap(arguments[0]);
           userId = m['userId']?.toString() ?? m['id']?.toString();
-          newCoverUrl = m['coverImageUrl']?.toString() ?? m['coverUrl']?.toString();
+          newCoverUrl =
+              m['coverImageUrl']?.toString() ?? m['coverUrl']?.toString();
         } else {
           userId = arguments[0]?.toString();
           if (arguments.length > 1) {
@@ -634,6 +643,7 @@ class SignalRService {
         }
       }
     }
+
     _hubConnection?.on('AIMessageStarted', handleAiMessage);
     _hubConnection?.on('aiMessageStarted', handleAiMessage);
     _hubConnection?.on('AIMessageChunk', handleAiMessage);
@@ -652,6 +662,7 @@ class SignalRService {
         }
       }
     }
+
     _hubConnection?.on('AIQuotaWarning', handleAiQuota);
     _hubConnection?.on('aiQuotaWarning', handleAiQuota);
     _hubConnection?.on('AIQuotaExhausted', handleAiQuota);
@@ -666,6 +677,7 @@ class SignalRService {
         }
       }
     }
+
     _hubConnection?.on('AIKnowledgeSubmitted', handleAiKnowledge);
     _hubConnection?.on('aiKnowledgeSubmitted', handleAiKnowledge);
     _hubConnection?.on('AIKnowledgeApproved', handleAiKnowledge);
@@ -748,11 +760,15 @@ class SignalRService {
   }
 
   Future<void> acknowledgeDelivery(
-      String messageId, String conversationId) async {
+    String messageId,
+    String conversationId,
+  ) async {
     if (!isConnected) return;
     try {
-      await _hubConnection
-          ?.invoke('AcknowledgeDelivery', args: [messageId, conversationId]);
+      await _hubConnection?.invoke(
+        'AcknowledgeDelivery',
+        args: [messageId, conversationId],
+      );
     } catch (e) {
       debugPrint('invoke AcknowledgeDelivery error: $e');
     }

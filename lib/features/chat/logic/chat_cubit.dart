@@ -72,11 +72,13 @@ class ChatCubit extends Cubit<ChatState> {
           convId.toLowerCase() == _activeConversationId!.toLowerCase()) {
         final newMsg = MessageModel.fromJson(data, _currentUserId);
 
-        final existingIdx = _currentMessages.indexWhere((m) =>
-            (m.id.isNotEmpty && m.id == newMsg.id) ||
-            (m.clientMessageId != null &&
-                newMsg.clientMessageId != null &&
-                m.clientMessageId == newMsg.clientMessageId));
+        final existingIdx = _currentMessages.indexWhere(
+          (m) =>
+              (m.id.isNotEmpty && m.id == newMsg.id) ||
+              (m.clientMessageId != null &&
+                  newMsg.clientMessageId != null &&
+                  m.clientMessageId == newMsg.clientMessageId),
+        );
 
         if (existingIdx >= 0) {
           _currentMessages[existingIdx] = newMsg;
@@ -86,11 +88,13 @@ class ChatCubit extends Cubit<ChatState> {
 
         _sortMessages();
 
-        emit(MessagesLoaded(
-          conversationId: convId,
-          messages: List.from(_currentMessages),
-          isOtherTyping: false,
-        ));
+        emit(
+          MessagesLoaded(
+            conversationId: convId,
+            messages: List.from(_currentMessages),
+            isOtherTyping: false,
+          ),
+        );
 
         // Auto mark as read and acknowledge delivery for incoming messages
         if (!newMsg.isMine) {
@@ -121,11 +125,13 @@ class ChatCubit extends Cubit<ChatState> {
       if (convId != null &&
           _activeConversationId != null &&
           convId.toLowerCase() == _activeConversationId!.toLowerCase()) {
-        emit(MessagesLoaded(
-          conversationId: convId,
-          messages: List.from(_currentMessages),
-          isOtherTyping: true,
-        ));
+        emit(
+          MessagesLoaded(
+            conversationId: convId,
+            messages: List.from(_currentMessages),
+            isOtherTyping: true,
+          ),
+        );
       }
     });
 
@@ -134,11 +140,13 @@ class ChatCubit extends Cubit<ChatState> {
       if (convId != null &&
           _activeConversationId != null &&
           convId.toLowerCase() == _activeConversationId!.toLowerCase()) {
-        emit(MessagesLoaded(
-          conversationId: convId,
-          messages: List.from(_currentMessages),
-          isOtherTyping: false,
-        ));
+        emit(
+          MessagesLoaded(
+            conversationId: convId,
+            messages: List.from(_currentMessages),
+            isOtherTyping: false,
+          ),
+        );
       }
     });
   }
@@ -198,7 +206,9 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   Future<void> openConversation(
-      String conversationId, String? currentUserId) async {
+    String conversationId,
+    String? currentUserId,
+  ) async {
     _pollingTimer?.cancel();
     _activeConversationId = conversationId;
     _currentUserId = currentUserId;
@@ -209,15 +219,16 @@ class ChatCubit extends Cubit<ChatState> {
     await _repository.markAsRead(conversationId);
 
     try {
-      final msgs =
-          await _repository.getMessages(conversationId, currentUserId);
+      final msgs = await _repository.getMessages(conversationId, currentUserId);
       _currentMessages = msgs;
       _sortMessages();
 
-      emit(MessagesLoaded(
-        conversationId: conversationId,
-        messages: List.from(_currentMessages),
-      ));
+      emit(
+        MessagesLoaded(
+          conversationId: conversationId,
+          messages: List.from(_currentMessages),
+        ),
+      );
 
       _startPollingTimer();
     } catch (e) {
@@ -231,16 +242,20 @@ class ChatCubit extends Cubit<ChatState> {
       if (_activeConversationId == null || isClosed) return;
       try {
         final latest = await _repository.getMessages(
-            _activeConversationId!, _currentUserId);
+          _activeConversationId!,
+          _currentUserId,
+        );
         if (_activeConversationId == null || isClosed) return;
 
         bool changed = false;
         for (final msg in latest) {
-          final idx = _currentMessages.indexWhere((m) =>
-              (m.id.isNotEmpty && m.id == msg.id) ||
-              (m.clientMessageId != null &&
-                  msg.clientMessageId != null &&
-                  m.clientMessageId == msg.clientMessageId));
+          final idx = _currentMessages.indexWhere(
+            (m) =>
+                (m.id.isNotEmpty && m.id == msg.id) ||
+                (m.clientMessageId != null &&
+                    msg.clientMessageId != null &&
+                    m.clientMessageId == msg.clientMessageId),
+          );
           if (idx == -1) {
             _currentMessages.add(msg);
             changed = true;
@@ -249,14 +264,17 @@ class ChatCubit extends Cubit<ChatState> {
 
         if (changed) {
           _sortMessages();
-          final isTyping = state is MessagesLoaded
-              ? (state as MessagesLoaded).isOtherTyping
-              : false;
-          emit(MessagesLoaded(
-            conversationId: _activeConversationId!,
-            messages: List.from(_currentMessages),
-            isOtherTyping: isTyping,
-          ));
+          final isTyping =
+              state is MessagesLoaded
+                  ? (state as MessagesLoaded).isOtherTyping
+                  : false;
+          emit(
+            MessagesLoaded(
+              conversationId: _activeConversationId!,
+              messages: List.from(_currentMessages),
+              isOtherTyping: isTyping,
+            ),
+          );
         }
       } catch (_) {}
     });
@@ -298,10 +316,12 @@ class ChatCubit extends Cubit<ChatState> {
 
     _currentMessages.add(optimisticMsg);
     _sortMessages();
-    emit(MessagesLoaded(
-      conversationId: _activeConversationId!,
-      messages: List.from(_currentMessages),
-    ));
+    emit(
+      MessagesLoaded(
+        conversationId: _activeConversationId!,
+        messages: List.from(_currentMessages),
+      ),
+    );
 
     // 2. Transmit to backend
     final confirmed = await _repository.sendMessage(
@@ -314,9 +334,11 @@ class ChatCubit extends Cubit<ChatState> {
     );
 
     if (confirmed != null) {
-      final idx = _currentMessages.indexWhere((m) =>
-          m.clientMessageId == clientMsgId ||
-          (confirmed.id.isNotEmpty && m.id == confirmed.id));
+      final idx = _currentMessages.indexWhere(
+        (m) =>
+            m.clientMessageId == clientMsgId ||
+            (confirmed.id.isNotEmpty && m.id == confirmed.id),
+      );
 
       if (idx >= 0) {
         _currentMessages[idx] = confirmed;
@@ -325,10 +347,12 @@ class ChatCubit extends Cubit<ChatState> {
       }
 
       _sortMessages();
-      emit(MessagesLoaded(
-        conversationId: _activeConversationId!,
-        messages: List.from(_currentMessages),
-      ));
+      emit(
+        MessagesLoaded(
+          conversationId: _activeConversationId!,
+          messages: List.from(_currentMessages),
+        ),
+      );
     }
   }
 

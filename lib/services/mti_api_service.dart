@@ -18,11 +18,14 @@ class MtiApiService {
     String? status,
     String? date,
   }) async {
-    final response = await _dio.get(ApiConstants.dailySiteReports, queryParameters: {
-      if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
-      if (status != null && status.isNotEmpty) 'status': status,
-      if (date != null && date.isNotEmpty) 'date': date,
-    });
+    final response = await _dio.get(
+      ApiConstants.dailySiteReports,
+      queryParameters: {
+        if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
+        if (status != null && status.isNotEmpty) 'status': status,
+        if (date != null && date.isNotEmpty) 'date': date,
+      },
+    );
 
     if (response.statusCode == 200 && response.data != null) {
       dynamic data = response.data;
@@ -36,13 +39,17 @@ class MtiApiService {
           list = data['items'] as List<dynamic>;
         }
       }
-      return list.map((e) => DailySiteReportDto.fromJson(e as Map<String, dynamic>)).toList();
+      return list
+          .map((e) => DailySiteReportDto.fromJson(e as Map<String, dynamic>))
+          .toList();
     }
     throw Exception(response.data?['message'] ?? 'فشل جلب التقارير اليومية');
   }
 
   // 2. إنشاء تقرير يومي جديد
-  Future<DailySiteReportDto> createDailyReport(CreateDailyReportRequest request) async {
+  Future<DailySiteReportDto> createDailyReport(
+    CreateDailyReportRequest request,
+  ) async {
     try {
       final response = await _dio.post(
         ApiConstants.dailySiteReports,
@@ -73,12 +80,15 @@ class MtiApiService {
             'tomorrowPlan': request.tomorrowPlan,
             'workingHours': 8,
             'mediaFileIds': [],
-          }
+          },
         ],
         'attendanceRecords': [],
         'expenses': [],
       };
-      final syncRes = await _dio.post(ApiConstants.syncOfflineBatch, data: syncPayload);
+      final syncRes = await _dio.post(
+        ApiConstants.syncOfflineBatch,
+        data: syncPayload,
+      );
       if (syncRes.statusCode == 200) {
         return DailySiteReportDto(
           id: clientReportId,
@@ -119,7 +129,10 @@ class MtiApiService {
         'entityType': 'DailySiteReport',
         'entityId': reportId,
       });
-      final uploadRes = await _dio.post(ApiConstants.mediaUpload, data: formData);
+      final uploadRes = await _dio.post(
+        ApiConstants.mediaUpload,
+        data: formData,
+      );
       if (uploadRes.data != null && uploadRes.data['data'] != null) {
         mediaId = uploadRes.data['data']['id']?.toString();
       }
@@ -141,10 +154,7 @@ class MtiApiService {
     try {
       await _dio.post(
         '${ApiConstants.dailySiteReports}/$reportId/attachments',
-        data: {
-          'mediaFileId': mediaId,
-          'caption': caption,
-        },
+        data: {'mediaFileId': mediaId, 'caption': caption},
       );
     } catch (_) {
       // Ignore if already linked in offline sync
@@ -153,7 +163,9 @@ class MtiApiService {
 
   // 4. إرسال التقرير اليومي للاعتماد (Submit)
   Future<void> submitReport(String reportId) async {
-    final response = await _dio.post('${ApiConstants.dailySiteReports}/$reportId/submit');
+    final response = await _dio.post(
+      '${ApiConstants.dailySiteReports}/$reportId/submit',
+    );
     if (response.data != null && response.data['success'] == false) {
       throw Exception(response.data['message'] ?? 'فشل إرسال التقرير للاعتماد');
     }
@@ -168,13 +180,16 @@ class MtiApiService {
     required File documentFile,
   }) async {
     // 1. إنشاء سجل المستند
-    final createDocRes = await _dio.post(ApiConstants.documents, data: {
-      'projectId': projectId,
-      'title': title,
-      'description': description,
-      'documentTypeId': documentTypeId,
-      'category': 'GeneralEngineering',
-    });
+    final createDocRes = await _dio.post(
+      ApiConstants.documents,
+      data: {
+        'projectId': projectId,
+        'title': title,
+        'description': description,
+        'documentTypeId': documentTypeId,
+        'category': 'GeneralEngineering',
+      },
+    );
 
     if (createDocRes.data != null && createDocRes.data['success'] == false) {
       throw Exception('فشل إنشاء سجل المستند');
@@ -186,11 +201,17 @@ class MtiApiService {
     // 2. رفع إصدار الملف (File Version) للمستند
     String fileName = documentFile.path.split(Platform.pathSeparator).last;
     FormData formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(documentFile.path, filename: fileName),
+      'file': await MultipartFile.fromFile(
+        documentFile.path,
+        filename: fileName,
+      ),
       'versionNotes': 'النسخة الأصلية المرفوعة من التطبيق الميداني',
     });
 
-    final verRes = await _dio.post('${ApiConstants.documents}/$docId/versions', data: formData);
+    final verRes = await _dio.post(
+      '${ApiConstants.documents}/$docId/versions',
+      data: formData,
+    );
     if (verRes.data != null && verRes.data['success'] == false) {
       throw Exception('فشل رفع ملف النسخة');
     }
@@ -203,4 +224,3 @@ class MtiApiService {
     return '${_dio.options.baseUrl}/api/media/$mediaOrDocId/download?inline=true';
   }
 }
-

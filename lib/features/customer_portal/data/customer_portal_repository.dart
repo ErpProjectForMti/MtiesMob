@@ -9,9 +9,12 @@ class CustomerPortalRepository {
       final res = await _dio.dio.get('/api/customer-portal/dashboard');
       if (res.statusCode == 200 && res.data != null) {
         final d = res.data;
-        final map = d is Map<String, dynamic>
-            ? (d['data'] is Map<String, dynamic> ? d['data'] as Map<String, dynamic> : d)
-            : null;
+        final map =
+            d is Map<String, dynamic>
+                ? (d['data'] is Map<String, dynamic>
+                    ? d['data'] as Map<String, dynamic>
+                    : d)
+                : null;
         if (map != null) {
           return CustomerDashboardModel.fromJson(map);
         }
@@ -31,7 +34,11 @@ class CustomerPortalRepository {
         } else if (d is Map && d['data'] is List) {
           raw = d['data'];
         }
-        return raw.map((e) => CustomerProjectModel.fromJson(e as Map<String, dynamic>)).toList();
+        return raw
+            .map(
+              (e) => CustomerProjectModel.fromJson(e as Map<String, dynamic>),
+            )
+            .toList();
       }
     } catch (_) {}
     return [];
@@ -48,7 +55,9 @@ class CustomerPortalRepository {
         } else if (d is Map && d['data'] is List) {
           raw = d['data'];
         }
-        return raw.map((e) => CustomerSiteModel.fromJson(e as Map<String, dynamic>)).toList();
+        return raw
+            .map((e) => CustomerSiteModel.fromJson(e as Map<String, dynamic>))
+            .toList();
       }
     } catch (_) {}
     return [];
@@ -65,7 +74,11 @@ class CustomerPortalRepository {
         } else if (d is Map && d['data'] is List) {
           raw = d['data'];
         }
-        return raw.map((e) => CustomerDocumentModel.fromJson(e as Map<String, dynamic>)).toList();
+        return raw
+            .map(
+              (e) => CustomerDocumentModel.fromJson(e as Map<String, dynamic>),
+            )
+            .toList();
       }
     } catch (_) {}
     return [];
@@ -73,7 +86,9 @@ class CustomerPortalRepository {
 
   Future<String?> getDocumentDownloadUrl(String documentId) async {
     try {
-      final res = await _dio.dio.get('/api/customer-portal/documents/$documentId/download');
+      final res = await _dio.dio.get(
+        '/api/customer-portal/documents/$documentId/download',
+      );
       if (res.statusCode == 200 && res.data != null) {
         final d = res.data;
         if (d is Map && d['data'] != null) {
@@ -95,7 +110,13 @@ class CustomerPortalRepository {
         } else if (d is Map && d['data'] is List) {
           raw = d['data'];
         }
-        return raw.map((e) => CustomerTicketSummaryModel.fromJson(e as Map<String, dynamic>)).toList();
+        return raw
+            .map(
+              (e) => CustomerTicketSummaryModel.fromJson(
+                e as Map<String, dynamic>,
+              ),
+            )
+            .toList();
       }
     } catch (_) {}
     return [];
@@ -116,7 +137,8 @@ class CustomerPortalRepository {
         data: {
           'projectId': projectId,
           'siteId': siteId,
-          if (categoryId != null && categoryId.isNotEmpty) 'categoryId': categoryId,
+          if (categoryId != null && categoryId.isNotEmpty)
+            'categoryId': categoryId,
           'priority': priority,
           'subject': subject,
           'description': description ?? '',
@@ -137,10 +159,7 @@ class CustomerPortalRepository {
     try {
       final res = await _dio.dio.post(
         '/api/customer-portal/tickets/$ticketId/reply',
-        data: {
-          'message': message,
-          'attachmentIds': attachmentIds,
-        },
+        data: {'message': message, 'attachmentIds': attachmentIds},
       );
       return res.statusCode == 200 || res.statusCode == 201;
     } catch (_) {
@@ -148,4 +167,3 @@ class CustomerPortalRepository {
     }
   }
 }
-

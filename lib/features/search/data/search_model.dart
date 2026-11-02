@@ -13,8 +13,12 @@ class GlobalSearchResultModel {
     return GlobalSearchResultModel(
       query: json['query']?.toString() ?? '',
       totalResults: (json['totalResults'] as num?)?.toInt() ?? 0,
-      results: (json['results'] as List?)
-              ?.map((e) => SearchResultItemModel.fromJson(e as Map<String, dynamic>))
+      results:
+          (json['results'] as List?)
+              ?.map(
+                (e) =>
+                    SearchResultItemModel.fromJson(e as Map<String, dynamic>),
+              )
               .toList() ??
           [],
     );
@@ -47,9 +51,11 @@ class SearchResultItemModel {
       title: json['title']?.toString() ?? 'عنصر',
       subtitle: json['subtitle']?.toString(),
       status: json['status']?.toString(),
-      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
+      createdAt:
+          json['createdAt'] != null
+              ? DateTime.tryParse(json['createdAt'].toString())
+              : null,
       url: json['url']?.toString(),
     );
   }
 }
-

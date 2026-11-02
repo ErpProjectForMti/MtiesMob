@@ -7,11 +7,7 @@ class UpdateTaskDialog extends StatefulWidget {
   final TaskModel task;
   final Function(String status, int progress, String notes) onSave;
 
-  const UpdateTaskDialog({
-    super.key,
-    required this.task,
-    required this.onSave,
-  });
+  const UpdateTaskDialog({super.key, required this.task, required this.onSave});
 
   @override
   State<UpdateTaskDialog> createState() => _UpdateTaskDialogState();

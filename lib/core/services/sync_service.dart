@@ -19,9 +19,10 @@ class SyncResult {
   });
 
   factory SyncResult.fromJson(Map<String, dynamic> json) {
-    final map = (json['data'] is Map<String, dynamic>)
-        ? json['data'] as Map<String, dynamic>
-        : json;
+    final map =
+        (json['data'] is Map<String, dynamic>)
+            ? json['data'] as Map<String, dynamic>
+            : json;
     return SyncResult(
       serverTimestamp: map['serverTimestamp']?.toString(),
       newMessages: (map['newMessages'] as List<dynamic>?) ?? [],
@@ -62,7 +63,8 @@ class SyncService {
         }
 
         debugPrint(
-            'Sync completed: ${result.newMessages.length} msgs, ${result.newNotifications.length} notifs, ${result.updatedTasks.length} tasks');
+          'Sync completed: ${result.newMessages.length} msgs, ${result.newNotifications.length} notifs, ${result.updatedTasks.length} tasks',
+        );
         return result;
       }
     } catch (e) {

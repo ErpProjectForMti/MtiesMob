@@ -25,7 +25,11 @@ class CustomerProjectsScreen extends StatelessWidget {
         children: [
           Text(
             'المشاريع والمواقع الميدانية المصرح لك بمتابعتها (${projects.length}):',
-            style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+            style: GoogleFonts.cairo(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
           ),
           const SizedBox(height: 12),
 
@@ -33,12 +37,16 @@ class CustomerProjectsScreen extends StatelessWidget {
             Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 60),
-                child: Text('لا توجد مشاريع مخصصة لحسابك حالياً', style: GoogleFonts.cairo(color: AppColors.textMuted)),
+                child: Text(
+                  'لا توجد مشاريع مخصصة لحسابك حالياً',
+                  style: GoogleFonts.cairo(color: AppColors.textMuted),
+                ),
               ),
             )
           else
             ...projects.map((p) {
-              final projectSites = sites.where((s) => s.projectId == p.id).toList();
+              final projectSites =
+                  sites.where((s) => s.projectId == p.id).toList();
 
               return Card(
                 margin: const EdgeInsets.only(bottom: 14),
@@ -57,89 +65,135 @@ class CustomerProjectsScreen extends StatelessWidget {
                           Expanded(
                             child: Text(
                               p.name,
-                              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary),
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.primary.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               p.code ?? 'MTI-PRJ',
-                              style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                              style: GoogleFonts.outfit(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      if (p.description != null && p.description!.isNotEmpty) ...[
+                      if (p.description != null &&
+                          p.description!.isNotEmpty) ...[
                         const SizedBox(height: 6),
                         Text(
                           p.description!,
-                          style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ],
                       const Divider(height: 20, color: AppColors.cardBorder),
 
                       Row(
                         children: [
-                          const Icon(Icons.pin_drop_rounded, size: 14, color: AppColors.teal),
+                          const Icon(
+                            Icons.pin_drop_rounded,
+                            size: 14,
+                            color: AppColors.teal,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             'المواقع المسجلة للمشروع: ${projectSites.length}',
-                            style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.teal),
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.teal,
+                            ),
                           ),
                           const Spacer(),
-                          const Icon(Icons.support_agent_rounded, size: 14, color: AppColors.rose),
+                          const Icon(
+                            Icons.support_agent_rounded,
+                            size: 14,
+                            color: AppColors.rose,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             'التذاكر المفتوحة: ${p.openTicketsCount}',
-                            style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
                           ),
                         ],
                       ),
 
                       if (projectSites.isNotEmpty) ...[
                         const SizedBox(height: 12),
-                        ...projectSites.map((s) => Container(
-                              margin: const EdgeInsets.only(bottom: 6),
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: AppColors.cardBorder),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.location_on_outlined, size: 16, color: AppColors.primary),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          s.name,
-                                          style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
+                        ...projectSites.map(
+                          (s) => Container(
+                            margin: const EdgeInsets.only(bottom: 6),
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: AppColors.cardBorder),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.location_on_outlined,
+                                  size: 16,
+                                  color: AppColors.primary,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        s.name,
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
                                         ),
-                                        if (s.address != null)
-                                          Text(
-                                            s.address!,
-                                            style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                      ),
+                                      if (s.address != null)
+                                        Text(
+                                          s.address!,
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 10,
+                                            color: AppColors.textMuted,
                                           ),
-                                      ],
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                if (s.primaryEngineerName != null)
+                                  Text(
+                                    'م/ ${s.primaryEngineerName}',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 10,
+                                      color: AppColors.primary,
                                     ),
                                   ),
-                                  if (s.primaryEngineerName != null)
-                                    Text(
-                                      'م/ ${s.primaryEngineerName}',
-                                      style: GoogleFonts.cairo(fontSize: 10, color: AppColors.primary),
-                                    ),
-                                ],
-                              ),
-                            )),
+                              ],
+                            ),
+                          ),
+                        ),
                       ],
                     ],
                   ),
@@ -151,4 +205,3 @@ class CustomerProjectsScreen extends StatelessWidget {
     );
   }
 }
-

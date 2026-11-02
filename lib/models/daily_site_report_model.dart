@@ -9,7 +9,7 @@ class DailySiteReportDto {
   final String engineerUserId;
   final String engineerUserName;
   final String reportDate; // YYYY-MM-DD
-  final String status;     // Draft, Submitted, Reviewed, Approved, Rejected
+  final String status; // Draft, Submitted, Reviewed, Approved, Rejected
   final int revisionNumber;
   final bool isImmutable;
   final String? approvedByUserName;
@@ -43,14 +43,19 @@ class DailySiteReportDto {
       siteId: json['siteId'] ?? json['SiteId'] ?? '',
       siteName: json['siteName'] ?? json['SiteName'] ?? '',
       engineerUserId: json['engineerUserId'] ?? json['EngineerUserId'] ?? '',
-      engineerUserName: json['engineerUserName'] ?? json['EngineerUserName'] ?? 'مهندس الموقع',
+      engineerUserName:
+          json['engineerUserName'] ??
+          json['EngineerUserName'] ??
+          'مهندس الموقع',
       reportDate: json['reportDate'] ?? json['ReportDate'] ?? '',
       status: json['status'] ?? json['Status'] ?? 'Draft',
       revisionNumber: json['revisionNumber'] ?? json['RevisionNumber'] ?? 1,
       isImmutable: json['isImmutable'] ?? json['IsImmutable'] ?? false,
-      approvedByUserName: json['approvedByUserName'] ?? json['ApprovedByUserName'],
+      approvedByUserName:
+          json['approvedByUserName'] ?? json['ApprovedByUserName'],
       approvedAt: json['approvedAt'] ?? json['ApprovedAt'],
-      attachmentsCount: json['attachmentsCount'] ?? json['AttachmentsCount'] ?? 0,
+      attachmentsCount:
+          json['attachmentsCount'] ?? json['AttachmentsCount'] ?? 0,
       workCompleted: json['workCompleted'] ?? json['WorkCompleted'],
     );
   }
@@ -157,12 +162,19 @@ class ProjectDocumentDto {
       documentNumber: json['documentNumber'] ?? json['DocumentNumber'] ?? '',
       title: json['title'] ?? json['Title'] ?? '',
       description: json['description'] ?? json['Description'] ?? '',
-      documentTypeNameAr: json['documentTypeNameAr'] ?? json['DocumentTypeNameAr'],
-      documentTypeNameEn: json['documentTypeNameEn'] ?? json['DocumentTypeNameEn'],
+      documentTypeNameAr:
+          json['documentTypeNameAr'] ?? json['DocumentTypeNameAr'],
+      documentTypeNameEn:
+          json['documentTypeNameEn'] ?? json['DocumentTypeNameEn'],
       status: json['status'] ?? json['Status'] ?? 'Draft',
-      currentVersionNumber: json['currentVersionNumber'] ?? json['CurrentVersionNumber'] ?? 1,
-      ownerUserName: json['ownerUserName'] ?? json['uploadedByUserName'] ?? 'المهندس الرافع',
-      approvedByUserName: json['approvedByUserName'] ?? json['ApprovedByUserName'],
+      currentVersionNumber:
+          json['currentVersionNumber'] ?? json['CurrentVersionNumber'] ?? 1,
+      ownerUserName:
+          json['ownerUserName'] ??
+          json['uploadedByUserName'] ??
+          'المهندس الرافع',
+      approvedByUserName:
+          json['approvedByUserName'] ?? json['ApprovedByUserName'],
       approvedAt: json['approvedAt'] ?? json['ApprovedAt'],
       createdAt: json['createdAt'] ?? json['CreatedAt'] ?? '',
     );
@@ -185,4 +197,3 @@ class ProjectDocumentDto {
     'createdAt': createdAt,
   };
 }
-

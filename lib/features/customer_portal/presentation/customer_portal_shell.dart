@@ -32,29 +32,43 @@ class _CustomerPortalShellState extends State<CustomerPortalShell> {
           final cubit = context.read<CustomerPortalCubit>();
 
           Widget body;
-          if (state is CustomerPortalLoading && state is! CustomerPortalLoaded) {
-            body = const Center(child: CircularProgressIndicator(color: AppColors.primary));
-          } else if (state is CustomerPortalError && state is! CustomerPortalLoaded) {
+          if (state is CustomerPortalLoading &&
+              state is! CustomerPortalLoaded) {
+            body = const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            );
+          } else if (state is CustomerPortalError &&
+              state is! CustomerPortalLoaded) {
             body = Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.error_outline_rounded, color: AppColors.rose, size: 48),
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.rose,
+                      size: 48,
+                    ),
                     const SizedBox(height: 12),
                     Text(state.message, style: GoogleFonts.cairo(fontSize: 14)),
                     const SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: () => cubit.loadPortalData(),
-                      child: Text('إعادة المحاولة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                      child: Text(
+                        'إعادة المحاولة',
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),
               ),
             );
           } else {
-            final loaded = state is CustomerPortalLoaded ? state : const CustomerPortalLoaded();
+            final loaded =
+                state is CustomerPortalLoaded
+                    ? state
+                    : const CustomerPortalLoaded();
 
             switch (_currentIndex) {
               case 0:
@@ -97,11 +111,19 @@ class _CustomerPortalShellState extends State<CustomerPortalShell> {
                 children: [
                   Text(
                     'بوابة عملاء MTI الهندسية',
-                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
                   ),
                   Text(
-                    user != null ? '${user.fullName} • وصول عميل معتمد' : 'بوابة المتابعة المباشرة',
-                    style: GoogleFonts.cairo(fontSize: 10, color: AppColors.emerald),
+                    user != null
+                        ? '${user.fullName} • وصول عميل معتمد'
+                        : 'بوابة المتابعة المباشرة',
+                    style: GoogleFonts.cairo(
+                      fontSize: 10,
+                      color: AppColors.emerald,
+                    ),
                   ),
                 ],
               ),
@@ -112,7 +134,9 @@ class _CustomerPortalShellState extends State<CustomerPortalShell> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const GlobalSearchScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const GlobalSearchScreen(),
+                      ),
                     );
                   },
                 ),
@@ -136,28 +160,41 @@ class _CustomerPortalShellState extends State<CustomerPortalShell> {
             body: body,
             bottomNavigationBar: NavigationBar(
               selectedIndex: _currentIndex,
-              onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
+              onDestinationSelected:
+                  (idx) => setState(() => _currentIndex = idx),
               backgroundColor: AppColors.surface,
               indicatorColor: AppColors.primary.withValues(alpha: 0.2),
               destinations: const [
                 NavigationDestination(
                   icon: Icon(Icons.dashboard_outlined),
-                  selectedIcon: Icon(Icons.dashboard_rounded, color: AppColors.primary),
+                  selectedIcon: Icon(
+                    Icons.dashboard_rounded,
+                    color: AppColors.primary,
+                  ),
                   label: 'الرئيسية',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.apartment_outlined),
-                  selectedIcon: Icon(Icons.apartment_rounded, color: AppColors.primary),
+                  selectedIcon: Icon(
+                    Icons.apartment_rounded,
+                    color: AppColors.primary,
+                  ),
                   label: 'مشاريعي',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.description_outlined),
-                  selectedIcon: Icon(Icons.description_rounded, color: AppColors.primary),
+                  selectedIcon: Icon(
+                    Icons.description_rounded,
+                    color: AppColors.primary,
+                  ),
                   label: 'المستندات',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.support_agent_outlined),
-                  selectedIcon: Icon(Icons.support_agent_rounded, color: AppColors.primary),
+                  selectedIcon: Icon(
+                    Icons.support_agent_rounded,
+                    color: AppColors.primary,
+                  ),
                   label: 'التذاكر',
                 ),
               ],

@@ -5,14 +5,21 @@ abstract class AiChatState extends Equatable {
   const AiChatState();
 
   bool get isLoading => this is AiChatLoading;
-  bool get isGenerating => (this is AiChatLoaded) ? (this as AiChatLoaded).isGenerating : false;
-  bool get isStreaming => (this is AiChatLoaded)
-      ? ((this as AiChatLoaded).isGenerating || (this as AiChatLoaded).messages.any((m) => m.isStreaming))
-      : false;
+  bool get isGenerating =>
+      (this is AiChatLoaded) ? (this as AiChatLoaded).isGenerating : false;
+  bool get isStreaming =>
+      (this is AiChatLoaded)
+          ? ((this as AiChatLoaded).isGenerating ||
+              (this as AiChatLoaded).messages.any((m) => m.isStreaming))
+          : false;
   bool get isUploadingAttachment =>
-      (this is AiChatLoaded) ? (this as AiChatLoaded).isUploadingAttachment : false;
+      (this is AiChatLoaded)
+          ? (this as AiChatLoaded).isUploadingAttachment
+          : false;
   String? get attachmentUploadProgress =>
-      (this is AiChatLoaded) ? (this as AiChatLoaded).attachmentUploadProgress : null;
+      (this is AiChatLoaded)
+          ? (this as AiChatLoaded).attachmentUploadProgress
+          : null;
   List<AiConversationModel> get conversations =>
       (this is AiChatLoaded) ? (this as AiChatLoaded).conversations : const [];
   AiConversationModel? get activeConversation =>
@@ -21,19 +28,26 @@ abstract class AiChatState extends Equatable {
   List<AiMessageModel> get messages =>
       (this is AiChatLoaded) ? (this as AiChatLoaded).messages : const [];
   List<AiAttachmentModel> get pendingAttachments =>
-      (this is AiChatLoaded) ? (this as AiChatLoaded).pendingAttachments : const [];
+      (this is AiChatLoaded)
+          ? (this as AiChatLoaded).pendingAttachments
+          : const [];
   AiQuotaUsageModel? get quota =>
       (this is AiChatLoaded) ? (this as AiChatLoaded).quota : null;
-  String? get errorMessage => (this is AiChatError)
-      ? (this as AiChatError).message
-      : ((this is AiChatLoaded) ? (this as AiChatLoaded).errorMessage : null);
+  String? get errorMessage =>
+      (this is AiChatError)
+          ? (this as AiChatError).message
+          : ((this is AiChatLoaded)
+              ? (this as AiChatLoaded).errorMessage
+              : null);
   String? get quotaWarning => quota?.warningMessage;
   bool get isDailyQuotaExceeded =>
-      quota?.isDailyQuotaExceeded ?? (quota?.dailyTokensRemaining != null && quota!.dailyTokensRemaining <= 0);
+      quota?.isDailyQuotaExceeded ??
+      (quota?.dailyTokensRemaining != null && quota!.dailyTokensRemaining <= 0);
   int get dailyTokensRemaining => quota?.dailyTokensRemaining ?? 0;
   int get dailyTokenLimit => quota?.dailyTokenLimit ?? 50000;
   double get dailyPercentUsed => quota?.dailyPercentUsed ?? 0.0;
-  int get dailyResetHoursRemaining => quota?.dailyResetHoursRemaining.toInt() ?? 0;
+  int get dailyResetHoursRemaining =>
+      quota?.dailyResetHoursRemaining.toInt() ?? 0;
   String get selectedCategory =>
       (this is AiChatLoaded) ? (this as AiChatLoaded).selectedCategory : 'CCTV';
 
@@ -101,7 +115,8 @@ class AiChatLoaded extends AiChatState {
       activeConversation: activeConversation ?? this.activeConversation,
       messages: messages ?? this.messages,
       isGenerating: isGenerating ?? this.isGenerating,
-      isUploadingAttachment: isUploadingAttachment ?? this.isUploadingAttachment,
+      isUploadingAttachment:
+          isUploadingAttachment ?? this.isUploadingAttachment,
       attachmentUploadProgress: attachmentUploadProgress,
       pendingAttachments: pendingAttachments ?? this.pendingAttachments,
       quota: quota ?? this.quota,
@@ -112,18 +127,18 @@ class AiChatLoaded extends AiChatState {
 
   @override
   List<Object?> get props => [
-        capabilities,
-        conversations,
-        activeConversation,
-        messages,
-        isGenerating,
-        isUploadingAttachment,
-        attachmentUploadProgress,
-        pendingAttachments,
-        quota,
-        errorMessage,
-        selectedCategory,
-      ];
+    capabilities,
+    conversations,
+    activeConversation,
+    messages,
+    isGenerating,
+    isUploadingAttachment,
+    attachmentUploadProgress,
+    pendingAttachments,
+    quota,
+    errorMessage,
+    selectedCategory,
+  ];
 }
 
 class AiChatError extends AiChatState {

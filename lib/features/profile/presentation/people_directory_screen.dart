@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
 import '../data/profile_models.dart';
 import '../data/profile_repository.dart';
 import 'employee_profile_screen.dart';
@@ -67,11 +68,17 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
           children: [
             Text(
               'دليل الزملاء وفريق العمل',
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
             ),
             Text(
               'شبكة المهندسين والإداريين بشركة MTI Engineering Solutions',
-              style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+              style: GoogleFonts.cairo(
+                fontSize: 10,
+                color: AppColors.textMuted,
+              ),
             ),
           ],
         ),
@@ -81,6 +88,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
             icon: const Icon(Icons.refresh_rounded),
             onPressed: _loadEmployees,
           ),
+          const HelpAppBarAction(topicId: 'directory_overview'),
         ],
       ),
       body: Column(
@@ -94,19 +102,27 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
               style: GoogleFonts.cairo(fontSize: 13),
               decoration: InputDecoration(
                 hintText: 'ابحث بالاسم، كود الموظف، البريد، أو التخصص...',
-                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary, size: 20),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear_rounded, size: 18),
-                        onPressed: () {
-                          _searchController.clear();
-                          _loadEmployees();
-                        },
-                      )
-                    : null,
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
+                suffixIcon:
+                    _searchController.text.isNotEmpty
+                        ? IconButton(
+                          icon: const Icon(Icons.clear_rounded, size: 18),
+                          onPressed: () {
+                            _searchController.clear();
+                            _loadEmployees();
+                          },
+                        )
+                        : null,
                 filled: true,
                 fillColor: AppColors.card,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: const BorderSide(color: AppColors.cardBorder),
@@ -131,15 +147,18 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                     filter['label']!,
                     style: GoogleFonts.cairo(
                       fontSize: 11,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      color: isSelected ? Colors.black87 : AppColors.textSecondary,
+                      fontWeight:
+                          isSelected ? FontWeight.bold : FontWeight.normal,
+                      color:
+                          isSelected ? Colors.black87 : AppColors.textSecondary,
                     ),
                   ),
                   selected: isSelected,
                   selectedColor: AppColors.primary,
                   backgroundColor: AppColors.card,
                   side: BorderSide(
-                    color: isSelected ? AppColors.primary : AppColors.cardBorder,
+                    color:
+                        isSelected ? AppColors.primary : AppColors.cardBorder,
                   ),
                   onSelected: (selected) {
                     if (selected) {
@@ -161,11 +180,17 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
               children: [
                 Text(
                   'إجمالي الزملاء المتاحين: ${_employees.length}',
-                  style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                  style: GoogleFonts.cairo(
+                    fontSize: 11,
+                    color: AppColors.textMuted,
+                  ),
                 ),
                 Text(
                   'بيانات موثقة من قاعدة البيانات الرسمية',
-                  style: GoogleFonts.cairo(fontSize: 10, color: AppColors.emerald),
+                  style: GoogleFonts.cairo(
+                    fontSize: 10,
+                    color: AppColors.emerald,
+                  ),
                 ),
               ],
             ),
@@ -174,33 +199,48 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
 
           // Employee Cards List
           Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
-                : _employees.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.person_search_rounded, size: 54, color: AppColors.textMuted),
-                            const SizedBox(height: 12),
-                            Text(
-                              'لم يتم العثور على موظفين يطابقون معايير البحث.',
-                              style: GoogleFonts.cairo(fontSize: 13, color: AppColors.textSecondary),
-                            ),
-                          ],
-                        ),
-                      )
-                    : RefreshIndicator(
-                        onRefresh: _loadEmployees,
-                        child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          itemCount: _employees.length,
-                          itemBuilder: (context, index) {
-                            final emp = _employees[index];
-                            return _buildEmployeeCard(context, emp);
-                          },
-                        ),
+            child:
+                _isLoading
+                    ? const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
                       ),
+                    )
+                    : _employees.isEmpty
+                    ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.person_search_rounded,
+                            size: 54,
+                            color: AppColors.textMuted,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'لم يتم العثور على موظفين يطابقون معايير البحث.',
+                            style: GoogleFonts.cairo(
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                    : RefreshIndicator(
+                      onRefresh: _loadEmployees,
+                      child: ListView.builder(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        itemCount: _employees.length,
+                        itemBuilder: (context, index) {
+                          final emp = _employees[index];
+                          return _buildEmployeeCard(context, emp);
+                        },
+                      ),
+                    ),
           ),
         ],
       ),
@@ -241,16 +281,24 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                         height: 52,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.cardBorder, width: 1.5),
+                          border: Border.all(
+                            color: AppColors.cardBorder,
+                            width: 1.5,
+                          ),
                         ),
                         child: ClipOval(
-                          child: emp.profilePictureUrl != null && emp.profilePictureUrl!.isNotEmpty
-                              ? CachedNetworkImage(
-                                  imageUrl: emp.profilePictureUrl!,
-                                  fit: BoxFit.cover,
-                                  errorWidget: (_, __, ___) => _buildAvatarPlaceholder(emp.fullName),
-                                )
-                              : _buildAvatarPlaceholder(emp.fullName),
+                          child:
+                              emp.profilePictureUrl != null &&
+                                      emp.profilePictureUrl!.isNotEmpty
+                                  ? CachedNetworkImage(
+                                    imageUrl: emp.profilePictureUrl!,
+                                    fit: BoxFit.cover,
+                                    errorWidget:
+                                        (_, __, ___) => _buildAvatarPlaceholder(
+                                          emp.fullName,
+                                        ),
+                                  )
+                                  : _buildAvatarPlaceholder(emp.fullName),
                         ),
                       ),
                       Positioned(
@@ -260,9 +308,13 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                           width: 12,
                           height: 12,
                           decoration: BoxDecoration(
-                            color: emp.isActive ? AppColors.emerald : Colors.grey,
+                            color:
+                                emp.isActive ? AppColors.emerald : Colors.grey,
                             shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.surface, width: 2),
+                            border: Border.all(
+                              color: AppColors.surface,
+                              width: 2,
+                            ),
                           ),
                         ),
                       ),
@@ -291,9 +343,14 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                             ),
                             const SizedBox(width: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.15),
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.15,
+                                ),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -330,7 +387,11 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                     ),
                   ),
 
-                  const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textMuted),
+                  const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 14,
+                    color: AppColors.textMuted,
+                  ),
                 ],
               ),
               const Divider(height: 16, color: AppColors.cardBorder),
@@ -341,7 +402,11 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.history_rounded, size: 14, color: AppColors.primary),
+                      const Icon(
+                        Icons.history_rounded,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         'الخبرة بالشركة: ${emp.formattedEmploymentDurationArabic}',
@@ -376,10 +441,13 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
       child: Center(
         child: Text(
           name.isNotEmpty ? name.characters.first : 'M',
-          style: GoogleFonts.cairo(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primary),
+          style: GoogleFonts.cairo(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: AppColors.primary,
+          ),
         ),
       ),
     );
   }
 }
-

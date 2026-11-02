@@ -35,24 +35,35 @@ class AiRepository {
     try {
       final response = await _dioClient.dio.get(
         ApiConstants.aiConversations,
-        queryParameters: {
-          'page': page,
-          'pageSize': pageSize,
-        },
+        queryParameters: {'page': page, 'pageSize': pageSize},
       );
       if (response.statusCode == 200) {
         final dynamic raw = response.data['data'] ?? response.data;
         if (raw is List) {
-          final list = raw
-              .map((item) => AiConversationModel.fromJson(item as Map<String, dynamic>))
-              .toList();
-          await _storage.saveCachedAiConversations(list.map((c) => c.toJson()).toList());
+          final list =
+              raw
+                  .map(
+                    (item) => AiConversationModel.fromJson(
+                      item as Map<String, dynamic>,
+                    ),
+                  )
+                  .toList();
+          await _storage.saveCachedAiConversations(
+            list.map((c) => c.toJson()).toList(),
+          );
           return list;
         } else if (raw is Map<String, dynamic> && raw['items'] is List) {
-          final list = (raw['items'] as List)
-              .map((item) => AiConversationModel.fromJson(item as Map<String, dynamic>))
-              .toList();
-          await _storage.saveCachedAiConversations(list.map((c) => c.toJson()).toList());
+          final list =
+              (raw['items'] as List)
+                  .map(
+                    (item) => AiConversationModel.fromJson(
+                      item as Map<String, dynamic>,
+                    ),
+                  )
+                  .toList();
+          await _storage.saveCachedAiConversations(
+            list.map((c) => c.toJson()).toList(),
+          );
           return list;
         }
       }
@@ -112,7 +123,9 @@ class AiRepository {
   }
 
   /// Section 4: Fetch conversation message history
-  Future<List<AiMessageModel>> getConversationMessages(String conversationId) async {
+  Future<List<AiMessageModel>> getConversationMessages(
+    String conversationId,
+  ) async {
     try {
       // 1. First try conversation details (which contains messages list)
       final response = await _dioClient.dio.get(
@@ -122,7 +135,9 @@ class AiRepository {
         final data = response.data['data'] ?? response.data;
         if (data is Map<String, dynamic> && data['messages'] is List) {
           return (data['messages'] as List)
-              .map((item) => AiMessageModel.fromJson(item as Map<String, dynamic>))
+              .map(
+                (item) => AiMessageModel.fromJson(item as Map<String, dynamic>),
+              )
               .toList();
         }
       }
@@ -136,7 +151,11 @@ class AiRepository {
       if (response.statusCode == 200) {
         final dynamic raw = response.data['data'] ?? response.data;
         if (raw is List) {
-          return raw.map((item) => AiMessageModel.fromJson(item as Map<String, dynamic>)).toList();
+          return raw
+              .map(
+                (item) => AiMessageModel.fromJson(item as Map<String, dynamic>),
+              )
+              .toList();
         }
       }
     } catch (_) {}
@@ -191,11 +210,14 @@ class AiRepository {
         throw const AiQuotaExceededException(
           code: 'AI_DAILY_QUOTA_EXCEEDED',
           message: 'Daily Quota Exceeded',
-          messageAr: 'عفواً، لقد تجاوزت الحصة اليومية المخصصة لك من الذكاء الاصطناعي (50,000 توكن). سيتم تجديد رصيدك قريباً.',
+          messageAr:
+              'عفواً، لقد تجاوزت الحصة اليومية المخصصة لك من الذكاء الاصطناعي (50,000 توكن). سيتم تجديد رصيدك قريباً.',
           hoursUntilReset: 24,
         );
       }
-      debugPrint('[AiRepository] Send message dio error: $dioErr | data: ${dioErr.response?.data}');
+      debugPrint(
+        '[AiRepository] Send message dio error: $dioErr | data: ${dioErr.response?.data}',
+      );
     } catch (e) {
       if (e is AiQuotaExceededException) rethrow;
       debugPrint('[AiRepository] Send message error on remote server: $e');
@@ -210,7 +232,10 @@ class AiRepository {
   }
 
   /// Section 8: File Upload using existing B2 pipeline (`/api/Media/upload`)
-  Future<AiAttachmentModel?> uploadAttachment(File file, String conversationId) async {
+  Future<AiAttachmentModel?> uploadAttachment(
+    File file,
+    String conversationId,
+  ) async {
     final fileSize = await file.length();
     // Validate file size: maximum 25 MB
     if (fileSize > 25 * 1024 * 1024) {
@@ -221,9 +246,22 @@ class AiRepository {
     final extension = fileName.split('.').last.toLowerCase();
 
     // Section 8: Allowed file extensions
-    const allowed = {'pdf', 'docx', 'xlsx', 'csv', 'txt', 'png', 'jpg', 'jpeg', 'webp', 'log'};
+    const allowed = {
+      'pdf',
+      'docx',
+      'xlsx',
+      'csv',
+      'txt',
+      'png',
+      'jpg',
+      'jpeg',
+      'webp',
+      'log',
+    };
     if (!allowed.contains(extension)) {
-      throw Exception('نوع الملف ($extension) غير مدعوم في مرفقات المساعد الذكي.');
+      throw Exception(
+        'نوع الملف ($extension) غير مدعوم في مرفقات المساعد الذكي.',
+      );
     }
 
     try {
@@ -242,7 +280,9 @@ class AiRepository {
       if (response.statusCode == 200) {
         final data = response.data['data'] ?? response.data;
         final url = data['url']?.toString() ?? data['mediaUrl']?.toString();
-        final id = data['id']?.toString() ?? 'att-${DateTime.now().millisecondsSinceEpoch}';
+        final id =
+            data['id']?.toString() ??
+            'att-${DateTime.now().millisecondsSinceEpoch}';
 
         return AiAttachmentModel(
           id: id,
@@ -292,12 +332,20 @@ class AiRepository {
       monthlyInputTokens: 68400,
       monthlyOutputTokens: 142100,
       dailyResetAtUtc: DateTime.now().add(const Duration(hours: 6)),
-      monthlyResetAtUtc: DateTime(DateTime.now().year, DateTime.now().month + 1, 1),
+      monthlyResetAtUtc: DateTime(
+        DateTime.now().year,
+        DateTime.now().month + 1,
+        1,
+      ),
     );
   }
 
   /// Section 4: Rating feedback (Helpful / Not Helpful) - POST /api/ai/messages/{id}/feedback
-  Future<bool> submitFeedback(String messageId, bool isHelpful, {String? comment}) async {
+  Future<bool> submitFeedback(
+    String messageId,
+    bool isHelpful, {
+    String? comment,
+  }) async {
     try {
       final response = await _dioClient.dio.post(
         ApiConstants.aiMessageFeedback(messageId),
@@ -330,11 +378,19 @@ class AiRepository {
   /// Section 6: Fetch employee's submitted contributions
   Future<List<KnowledgeContributionModel>> getMySubmissions() async {
     try {
-      final response = await _dioClient.dio.get(ApiConstants.aiKnowledgeMySubmissions);
+      final response = await _dioClient.dio.get(
+        ApiConstants.aiKnowledgeMySubmissions,
+      );
       if (response.statusCode == 200) {
         final dynamic raw = response.data['data'] ?? response.data;
         if (raw is List) {
-          return raw.map((item) => KnowledgeContributionModel.fromJson(item as Map<String, dynamic>)).toList();
+          return raw
+              .map(
+                (item) => KnowledgeContributionModel.fromJson(
+                  item as Map<String, dynamic>,
+                ),
+              )
+              .toList();
         }
       }
     } catch (_) {}
@@ -355,20 +411,27 @@ class AiRepository {
     List<AiCitation> citations = [];
     List<AiSourceReferenceModel> references = [];
 
-    if (lower.contains('cctv') || lower.contains('كامير') || lower.contains('ip') || lower.contains('بث') || lower.contains('rtsp') || lower.contains('lpr')) {
+    if (lower.contains('cctv') ||
+        lower.contains('كامير') ||
+        lower.contains('ip') ||
+        lower.contains('بث') ||
+        lower.contains('rtsp') ||
+        lower.contains('lpr')) {
       rType = AiResponseType.approvedSolution;
       isHumanVerified = true;
       isKnowledgeGrounded = true;
       citations = [
         const AiCitation(
           articleId: 'MTI-KB-CCTV-042',
-          title: 'دليل الفحص القياسي لكاميرات المراقبة IP وسويتشات PoE الميدانية',
+          title:
+              'دليل الفحص القياسي لكاميرات المراقبة IP وسويتشات PoE الميدانية',
           categoryName: 'CCTV & Network',
           articleType: 'Field Manual',
           versionNumber: '4.2',
           isVerifiedSolution: true,
           relevanceScore: 0.96,
-          snippet: 'فحص إضاءة مؤشر Link/Act في سويتش PoE، قياس خرج الجهد والتأكد من مطابقة استهلاك الكاميرا لمواصفة 802.3at/af.',
+          snippet:
+              'فحص إضاءة مؤشر Link/Act في سويتش PoE، قياس خرج الجهد والتأكد من مطابقة استهلاك الكاميرا لمواصفة 802.3at/af.',
         ),
         const AiCitation(
           articleId: 'MTI-KB-ENC-018',
@@ -378,14 +441,21 @@ class AiRepository {
           versionNumber: '2.1',
           isVerifiedSolution: true,
           relevanceScore: 0.89,
-          snippet: 'خفض دقة البث الثانوي Sub-stream إلى D1 أو 720p وضبط Bitrate لضمان استقرار العرض المتعدد.',
+          snippet:
+              'خفض دقة البث الثانوي Sub-stream إلى D1 أو 720p وضبط Bitrate لضمان استقرار العرض المتعدد.',
         ),
       ];
-      references = citations.map((c) => AiSourceReferenceModel(
-        title: c.title,
-        sourceType: c.categoryName,
-        pageOrSection: 'مطابقة: ${((c.relevanceScore ?? 0.9) * 100).toInt()}% • إصدار ${c.versionNumber}',
-      )).toList();
+      references =
+          citations
+              .map(
+                (c) => AiSourceReferenceModel(
+                  title: c.title,
+                  sourceType: c.categoryName,
+                  pageOrSection:
+                      'مطابقة: ${((c.relevanceScore ?? 0.9) * 100).toInt()}% • إصدار ${c.versionNumber}',
+                ),
+              )
+              .toList();
 
       diagnosisMarkdown = '''
 ### 🔍 خطة التشخيص والمعالجة الميدانية المعتمدة لكاميرات المراقبة (CCTV)
@@ -406,27 +476,39 @@ class AiRepository {
 * الدخول لواجهة الكاميرا وتفعيل خيار **H.265+** لتقليل استهلاك الباندويث بمعدل 40%.
 * خفض دقة البث الثانوي (Sub-stream) إلى D1 أو 720p لضمان سلاسة العرض في شاشات المراقبة المتعددة (Live Matrix).
 ''';
-    } else if (lower.contains('nvr') || lower.contains('dvr') || lower.contains('تخزين') || lower.contains('raid') || lower.contains('هار')) {
+    } else if (lower.contains('nvr') ||
+        lower.contains('dvr') ||
+        lower.contains('تخزين') ||
+        lower.contains('raid') ||
+        lower.contains('هار')) {
       rType = AiResponseType.approvedSolution;
       isHumanVerified = true;
       isKnowledgeGrounded = true;
       citations = [
         const AiCitation(
           articleId: 'MTI-KB-STR-015',
-          title: 'بروتوكول معالجة أعطال مصفوفات التخزين RAID في أجهزة NVR المعتمدة',
+          title:
+              'بروتوكول معالجة أعطال مصفوفات التخزين RAID في أجهزة NVR المعتمدة',
           categoryName: 'Storage & NVR',
           articleType: 'Architecture Protocol',
           versionNumber: '3.0',
           isVerifiedSolution: true,
           relevanceScore: 0.94,
-          snippet: 'إجراءات استبدال الأقراص الساخنة Hot-Swap والتحقق من حالة المصفوفة ومراقبة إعادة البناء Rebuilding.',
+          snippet:
+              'إجراءات استبدال الأقراص الساخنة Hot-Swap والتحقق من حالة المصفوفة ومراقبة إعادة البناء Rebuilding.',
         ),
       ];
-      references = citations.map((c) => AiSourceReferenceModel(
-        title: c.title,
-        sourceType: c.categoryName,
-        pageOrSection: 'مطابقة: ${((c.relevanceScore ?? 0.9) * 100).toInt()}% • إصدار ${c.versionNumber}',
-      )).toList();
+      references =
+          citations
+              .map(
+                (c) => AiSourceReferenceModel(
+                  title: c.title,
+                  sourceType: c.categoryName,
+                  pageOrSection:
+                      'مطابقة: ${((c.relevanceScore ?? 0.9) * 100).toInt()}% • إصدار ${c.versionNumber}',
+                ),
+              )
+              .toList();
 
       diagnosisMarkdown = '''
 ### 🛠️ إجراءات فحص وإصلاح أجهزة التسجيل الشبكي (NVR / Storage)
@@ -457,14 +539,21 @@ class AiRepository {
           versionNumber: '1.0',
           isVerifiedSolution: false,
           relevanceScore: 0.75,
-          snippet: 'إرشادات الفحص العام والتشخيص المنهجي لأعطال الأنظمة المتكاملة وتوثيق المشكلات.',
+          snippet:
+              'إرشادات الفحص العام والتشخيص المنهجي لأعطال الأنظمة المتكاملة وتوثيق المشكلات.',
         ),
       ];
-      references = citations.map((c) => AiSourceReferenceModel(
-        title: c.title,
-        sourceType: c.categoryName,
-        pageOrSection: 'مطابقة: ${((c.relevanceScore ?? 0.75) * 100).toInt()}%',
-      )).toList();
+      references =
+          citations
+              .map(
+                (c) => AiSourceReferenceModel(
+                  title: c.title,
+                  sourceType: c.categoryName,
+                  pageOrSection:
+                      'مطابقة: ${((c.relevanceScore ?? 0.75) * 100).toInt()}%',
+                ),
+              )
+              .toList();
 
       diagnosisMarkdown = '''
 ### 💡 التوصيات الهندسية المبدئية لحل المشكلة

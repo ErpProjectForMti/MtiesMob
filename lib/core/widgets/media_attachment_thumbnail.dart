@@ -36,7 +36,8 @@ class MediaAttachmentThumbnail extends StatefulWidget {
   });
 
   @override
-  State<MediaAttachmentThumbnail> createState() => _MediaAttachmentThumbnailState();
+  State<MediaAttachmentThumbnail> createState() =>
+      _MediaAttachmentThumbnailState();
 }
 
 class _MediaAttachmentThumbnailState extends State<MediaAttachmentThumbnail> {
@@ -62,16 +63,18 @@ class _MediaAttachmentThumbnailState extends State<MediaAttachmentThumbnail> {
   @override
   Widget build(BuildContext context) {
     final lowerName = widget.fileName.toLowerCase();
-    final isImage = lowerName.endsWith('.png') ||
+    final isImage =
+        lowerName.endsWith('.png') ||
         lowerName.endsWith('.jpg') ||
         lowerName.endsWith('.jpeg') ||
         lowerName.endsWith('.webp');
 
     final service = widget.apiService ?? MtiApiService();
     final previewUrl = service.getSafePreviewUrl(widget.mediaId);
-    final headers = (_resolvedToken != null && _resolvedToken!.isNotEmpty)
-        ? {'Authorization': 'Bearer $_resolvedToken'}
-        : null;
+    final headers =
+        (_resolvedToken != null && _resolvedToken!.isNotEmpty)
+            ? {'Authorization': 'Bearer $_resolvedToken'}
+            : null;
 
     if (isImage) {
       return GestureDetector(
@@ -79,50 +82,70 @@ class _MediaAttachmentThumbnailState extends State<MediaAttachmentThumbnail> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => Scaffold(
-                backgroundColor: Colors.black,
-                appBar: AppBar(
-                  backgroundColor: Colors.black,
-                  title: Text(
-                    widget.fileName,
-                    style: GoogleFonts.cairo(fontSize: 14, color: Colors.white),
-                  ),
-                  actions: [
-                    IconButton(
-                      icon: const Icon(Icons.open_in_browser_rounded, color: Colors.white70),
-                      onPressed: () => launchUrlString(previewUrl, mode: LaunchMode.externalApplication),
-                    ),
-                  ],
-                ),
-                body: Center(
-                  child: InteractiveViewer(
-                    minScale: 0.5,
-                    maxScale: 4.0,
-                    child: Image.network(
-                      previewUrl,
-                      headers: headers,
-                      fit: BoxFit.contain,
-                      loadingBuilder: (ctx, child, progress) {
-                        if (progress == null) return child;
-                        return const Center(
-                          child: CircularProgressIndicator(color: AppColors.primary),
-                        );
-                      },
-                      errorBuilder: (ctx, err, stack) => Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.broken_image_rounded, size: 54, color: AppColors.rose),
-                          const SizedBox(height: 12),
-                          Text(
-                            'تعذر تحميل الصورة من السحابة',
-                            style: GoogleFonts.cairo(color: AppColors.textSecondary),
+              builder:
+                  (_) => Scaffold(
+                    backgroundColor: Colors.black,
+                    appBar: AppBar(
+                      backgroundColor: Colors.black,
+                      title: Text(
+                        widget.fileName,
+                        style: GoogleFonts.cairo(
+                          fontSize: 14,
+                          color: Colors.white,
+                        ),
+                      ),
+                      actions: [
+                        IconButton(
+                          icon: const Icon(
+                            Icons.open_in_browser_rounded,
+                            color: Colors.white70,
                           ),
-                        ],
+                          onPressed:
+                              () => launchUrlString(
+                                previewUrl,
+                                mode: LaunchMode.externalApplication,
+                              ),
+                        ),
+                      ],
+                    ),
+                    body: Center(
+                      child: InteractiveViewer(
+                        minScale: 0.5,
+                        maxScale: 4.0,
+                        child: Image.network(
+                          previewUrl,
+                          headers: headers,
+                          fit: BoxFit.contain,
+                          loadingBuilder: (ctx, child, progress) {
+                            if (progress == null) return child;
+                            return const Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.primary,
+                              ),
+                            );
+                          },
+                          errorBuilder:
+                              (ctx, err, stack) => Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(
+                                    Icons.broken_image_rounded,
+                                    size: 54,
+                                    color: AppColors.rose,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    'تعذر تحميل الصورة من السحابة',
+                                    style: GoogleFonts.cairo(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
             ),
           );
         },
@@ -148,13 +171,21 @@ class _MediaAttachmentThumbnailState extends State<MediaAttachmentThumbnail> {
                   child: SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primary,
+                    ),
                   ),
                 );
               },
-              errorBuilder: (ctx, err, stack) => const Center(
-                child: Icon(Icons.broken_image, size: 30, color: AppColors.textMuted),
-              ),
+              errorBuilder:
+                  (ctx, err, stack) => const Center(
+                    child: Icon(
+                      Icons.broken_image,
+                      size: 30,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
             ),
           ),
         ),
@@ -176,17 +207,22 @@ class _MediaAttachmentThumbnailState extends State<MediaAttachmentThumbnail> {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: (isPdf ? AppColors.rose : (isDwg ? AppColors.primary : AppColors.secondary))
+            color: (isPdf
+                    ? AppColors.rose
+                    : (isDwg ? AppColors.primary : AppColors.secondary))
                 .withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             isPdf
                 ? Icons.picture_as_pdf_rounded
-                : (isDwg ? Icons.architecture_rounded : Icons.insert_drive_file_rounded),
-            color: isPdf
-                ? AppColors.rose
-                : (isDwg ? AppColors.primary : AppColors.secondary),
+                : (isDwg
+                    ? Icons.architecture_rounded
+                    : Icons.insert_drive_file_rounded),
+            color:
+                isPdf
+                    ? AppColors.rose
+                    : (isDwg ? AppColors.primary : AppColors.secondary),
             size: 24,
           ),
         ),
@@ -201,7 +237,11 @@ class _MediaAttachmentThumbnailState extends State<MediaAttachmentThumbnail> {
           style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
         ),
         trailing: IconButton(
-          icon: const Icon(Icons.open_in_new_rounded, size: 20, color: AppColors.primary),
+          icon: const Icon(
+            Icons.open_in_new_rounded,
+            size: 20,
+            color: AppColors.primary,
+          ),
           onPressed: () async {
             try {
               final launched = await launchUrlString(
@@ -211,7 +251,10 @@ class _MediaAttachmentThumbnailState extends State<MediaAttachmentThumbnail> {
               if (!launched && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('تعذر فتح المستند تلقائياً', style: GoogleFonts.cairo()),
+                    content: Text(
+                      'تعذر فتح المستند تلقائياً',
+                      style: GoogleFonts.cairo(),
+                    ),
                     backgroundColor: AppColors.rose,
                   ),
                 );
@@ -220,7 +263,10 @@ class _MediaAttachmentThumbnailState extends State<MediaAttachmentThumbnail> {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('خطأ أثناء فتح الرابط: $e', style: GoogleFonts.cairo()),
+                    content: Text(
+                      'خطأ أثناء فتح الرابط: $e',
+                      style: GoogleFonts.cairo(),
+                    ),
                     backgroundColor: AppColors.rose,
                   ),
                 );
@@ -232,4 +278,3 @@ class _MediaAttachmentThumbnailState extends State<MediaAttachmentThumbnail> {
     );
   }
 }
-

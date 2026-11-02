@@ -70,7 +70,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         if (idx == 99) {
           _showAllModulesModal(context, user);
         } else {
-          _onSelectTab(_resolveTabIndex(idx), user);
+          _onSelectTab(idx.clamp(0, 19), user);
         }
       }
     };
@@ -94,35 +94,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       MainNavigationScreen.onSwitchTab = null;
     }
     super.dispose();
-  }
-
-  int _resolveTabIndex(int index) {
-    switch (index) {
-      case 1:
-        return 3; // Projects
-      case 2:
-        return 6; // Tasks
-      case 3:
-        return 5; // Reports
-      case 4:
-        return 11; // Chat
-      case 5:
-        return 8; // Documents
-      case 6:
-        return 12; // Notifications
-      case 7:
-        return 16; // Tickets
-      case 8:
-        return 17; // Attendance & Timesheets
-      case 9:
-        return 2; // Approvals Center
-      case 10:
-        return 18; // People Directory
-      case 19:
-        return 19; // MTI Intelligence Assistant
-      default:
-        return index.clamp(0, 19);
-    }
   }
 
   static const List<_NavItem> _allNavigationItems = [
@@ -167,7 +138,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         'ProjectManager',
         'Engineer',
         'Procurement',
-        'Maintenance'
+        'Maintenance',
       ],
     ),
     _NavItem(
@@ -181,7 +152,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         'Admin',
         'ProjectManager',
         'Engineer',
-        'TechnicalOffice'
+        'TechnicalOffice',
       ],
     ),
     _NavItem(
@@ -216,7 +187,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         'Admin',
         'ProjectManager',
         'TechnicalOffice',
-        'Engineer'
+        'Engineer',
       ],
     ),
     _NavItem(
@@ -237,7 +208,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         'ProjectManager',
         'Engineer',
         'Procurement',
-        'Maintenance'
+        'Maintenance',
       ],
     ),
     _NavItem(
@@ -259,7 +230,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         'Admin',
         'ProjectManager',
         'Accounting',
-        'Accountant'
+        'Accountant',
       ],
       requiredPermission: 'Accounting.View',
     ),
@@ -275,7 +246,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         'ProjectManager',
         'TechnicalOffice',
         'Accounting',
-        'GeneralManager'
+        'GeneralManager',
       ],
       requiredPermission: 'Analytics.View',
     ),
@@ -304,7 +275,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         'Admin',
         'ProjectManager',
         'HR',
-        'GeneralManager'
+        'GeneralManager',
       ],
       requiredPermission: 'Organization.View',
     ),
@@ -330,7 +301,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     return _allNavigationItems.where((item) {
       if (item.allowedRoles.isEmpty) return true;
       final hasRole = user.hasAnyRole(item.allowedRoles);
-      final hasPerm = item.requiredPermission != null &&
+      final hasPerm =
+          item.requiredPermission != null &&
           user.hasPermission(item.requiredPermission!);
       return hasRole || hasPerm;
     }).toList();
@@ -407,7 +379,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   const SizedBox(height: 14),
                   Row(
                     children: [
-                      const Icon(Icons.grid_view_rounded, color: AppColors.primary, size: 22),
+                      const Icon(
+                        Icons.grid_view_rounded,
+                        color: AppColors.primary,
+                        size: 22,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -439,7 +415,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     },
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -451,7 +430,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                           end: Alignment.bottomLeft,
                         ),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.4),
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -461,7 +442,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                               color: AppColors.primary.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Icon(Icons.menu_book_rounded, color: AppColors.primary, size: 20),
+                            child: const Icon(
+                              Icons.menu_book_rounded,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -492,7 +477,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                           ),
                           const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.primary,
                               borderRadius: BorderRadius.circular(6),
@@ -520,12 +508,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                       },
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
                         margin: const EdgeInsets.only(bottom: 12),
                         decoration: BoxDecoration(
                           color: AppColors.emerald.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.emerald.withValues(alpha: 0.35)),
+                          border: Border.all(
+                            color: AppColors.emerald.withValues(alpha: 0.35),
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -535,7 +528,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                 color: AppColors.emerald.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.fingerprint_rounded, color: AppColors.emerald, size: 20),
+                              child: const Icon(
+                                Icons.fingerprint_rounded,
+                                color: AppColors.emerald,
+                                size: 20,
+                              ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -564,7 +561,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                 ],
                               ),
                             ),
-                            const Icon(Icons.arrow_back_ios_new_rounded, size: 13, color: AppColors.emerald),
+                            const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 13,
+                              color: AppColors.emerald,
+                            ),
                           ],
                         ),
                       ),
@@ -574,14 +575,19 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                       controller: scrollController,
                       itemCount: groupedCategories.length,
                       itemBuilder: (context, catIdx) {
-                        final categoryName = groupedCategories.keys.elementAt(catIdx);
+                        final categoryName = groupedCategories.keys.elementAt(
+                          catIdx,
+                        );
                         final items = groupedCategories[categoryName]!;
 
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
-                              padding: const EdgeInsets.only(top: 10, bottom: 8),
+                              padding: const EdgeInsets.only(
+                                top: 10,
+                                bottom: 8,
+                              ),
                               child: Row(
                                 children: [
                                   Container(
@@ -603,9 +609,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                   ),
                                   const SizedBox(width: 6),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 1,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.cardBorder.withValues(alpha: 0.5),
+                                      color: AppColors.cardBorder.withValues(
+                                        alpha: 0.5,
+                                      ),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Text(
@@ -622,12 +633,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                             GridView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 3,
-                                crossAxisSpacing: 8,
-                                mainAxisSpacing: 8,
-                                childAspectRatio: 1.0,
-                              ),
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 3,
+                                    crossAxisSpacing: 8,
+                                    mainAxisSpacing: 8,
+                                    childAspectRatio: 1.0,
+                                  ),
                               itemCount: items.length,
                               itemBuilder: (context, idx) {
                                 final item = items[idx];
@@ -640,25 +652,34 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                   borderRadius: BorderRadius.circular(12),
                                   child: Container(
                                     decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? AppColors.primary.withValues(alpha: 0.15)
-                                          : AppColors.card,
+                                      color:
+                                          isSelected
+                                              ? AppColors.primary.withValues(
+                                                alpha: 0.15,
+                                              )
+                                              : AppColors.card,
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: isSelected
-                                            ? AppColors.primary
-                                            : AppColors.cardBorder,
+                                        color:
+                                            isSelected
+                                                ? AppColors.primary
+                                                : AppColors.cardBorder,
                                       ),
                                     ),
-                                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 6,
+                                    ),
                                     child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         Icon(
                                           item.icon,
-                                          color: isSelected
-                                              ? AppColors.primary
-                                              : AppColors.textSecondary,
+                                          color:
+                                              isSelected
+                                                  ? AppColors.primary
+                                                  : AppColors.textSecondary,
                                           size: 22,
                                         ),
                                         const SizedBox(height: 4),
@@ -670,12 +691,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                           style: GoogleFonts.cairo(
                                             fontSize: 9.5,
                                             height: 1.2,
-                                            fontWeight: isSelected
-                                                ? FontWeight.bold
-                                                : FontWeight.normal,
-                                            color: isSelected
-                                                ? AppColors.primary
-                                                : AppColors.textPrimary,
+                                            fontWeight:
+                                                isSelected
+                                                    ? FontWeight.bold
+                                                    : FontWeight.normal,
+                                            color:
+                                                isSelected
+                                                    ? AppColors.primary
+                                                    : AppColors.textPrimary,
                                           ),
                                         ),
                                       ],
@@ -701,38 +724,42 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   void _confirmLogout(BuildContext context) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.cardBorder),
-        ),
-        title: Text(
-          'تسجيل الخروج',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          'هل أنت متأكد من رغبتك في تسجيل الخروج من منظومة MTI؟',
-          style: GoogleFonts.cairo(fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('إلغاء', style: GoogleFonts.cairo()),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.rose,
-              foregroundColor: Colors.white,
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: AppColors.cardBorder),
             ),
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.read<AuthCubit>().logout();
-            },
-            child: Text('تسجيل الخروج', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+            title: Text(
+              'تسجيل الخروج',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+            ),
+            content: Text(
+              'هل أنت متأكد من رغبتك في تسجيل الخروج من منظومة MTI؟',
+              style: GoogleFonts.cairo(fontSize: 13),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text('إلغاء', style: GoogleFonts.cairo()),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.rose,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  context.read<AuthCubit>().logout();
+                },
+                child: Text(
+                  'تسجيل الخروج',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -749,7 +776,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 color: AppColors.rose.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.lock_person_rounded, size: 60, color: AppColors.rose),
+              child: const Icon(
+                Icons.lock_person_rounded,
+                size: 60,
+                color: AppColors.rose,
+              ),
             ),
             const SizedBox(height: 20),
             Text(
@@ -775,8 +806,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.black87,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               icon: const Icon(Icons.dashboard_rounded, size: 18),
               label: Text(
@@ -807,24 +843,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     }
 
     final screens = [
-      DashboardScreen(onNavigateTab: (tabIndex) {
-        if (tabIndex == 99) {
-          _showAllModulesModal(context, user);
-          return;
-        }
-        // Map dashboard quick actions:
-        // 0: Projects (3), 1: Tasks (6), 2: Reports (5), 3: Chat (11), 4: Notifications (12)
-        final targetIndex = tabIndex == 0
-            ? 3
-            : tabIndex == 1
-                ? 6
-                : tabIndex == 2
-                    ? 5
-                    : tabIndex == 3
-                        ? 11
-                        : 12;
-        _onSelectTab((tabIndex > 4 || tabIndex == 1) ? tabIndex : targetIndex, user);
-      }),
+      DashboardScreen(
+        onNavigateTab: (tabIndex) {
+          if (tabIndex == 99) {
+            _showAllModulesModal(context, user);
+            return;
+          }
+          _onSelectTab(tabIndex.clamp(0, 19), user);
+        },
+      ),
       const MyWorkspaceScreen(),
       _isModuleAllowed(2, user)
           ? const ApprovalsCenterScreen()
@@ -879,7 +906,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               child: Row(
                 children: [
                   _buildEnterpriseSidebar(user),
-                  const VerticalDivider(thickness: 1, width: 1, color: AppColors.cardBorder),
+                  const VerticalDivider(
+                    thickness: 1,
+                    width: 1,
+                    color: AppColors.cardBorder,
+                  ),
                   Expanded(
                     child: IndexedStack(
                       index: _currentIndex,
@@ -919,61 +950,64 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       },
       child: Scaffold(
         // Clean mobile layout without redundant nested AppBar!
-        body: IndexedStack(
-          index: _currentIndex,
-          children: screens,
-        ),
+        body: IndexedStack(index: _currentIndex, children: screens),
         bottomNavigationBar: BottomNavigationBar(
-        currentIndex: mobileBarIndex,
-        onTap: (navIdx) {
-          if (navIdx == 0) {
-            _onSelectTab(0, user);
-          } else if (navIdx == 1) {
-            _onSelectTab(3, user);
-          } else if (navIdx == 2) {
-            _onSelectTab(6, user);
-          } else if (navIdx == 3) {
-            _onSelectTab(11, user);
-          } else if (navIdx == 4) {
-            _showAllModulesModal(context, user);
-          }
-        },
-        selectedItemColor: AppColors.primary,
-        unselectedItemColor: AppColors.textSecondary,
-        backgroundColor: AppColors.surface,
-        type: BottomNavigationBarType.fixed,
-        selectedLabelStyle: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
-        unselectedLabelStyle: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard),
-            label: 'الرئيسية',
+          currentIndex: mobileBarIndex,
+          onTap: (navIdx) {
+            if (navIdx == 0) {
+              _onSelectTab(0, user);
+            } else if (navIdx == 1) {
+              _onSelectTab(3, user);
+            } else if (navIdx == 2) {
+              _onSelectTab(6, user);
+            } else if (navIdx == 3) {
+              _onSelectTab(11, user);
+            } else if (navIdx == 4) {
+              _showAllModulesModal(context, user);
+            }
+          },
+          selectedItemColor: AppColors.primary,
+          unselectedItemColor: AppColors.textSecondary,
+          backgroundColor: AppColors.surface,
+          type: BottomNavigationBarType.fixed,
+          selectedLabelStyle: GoogleFonts.cairo(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.apartment_outlined),
-            activeIcon: Icon(Icons.apartment),
-            label: 'المشاريع',
+          unselectedLabelStyle: GoogleFonts.cairo(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.assignment_outlined),
-            activeIcon: Icon(Icons.assignment),
-            label: 'المهام',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble_outline),
-            activeIcon: Icon(Icons.chat_bubble),
-            label: 'المحادثات',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.grid_view_outlined),
-            activeIcon: Icon(Icons.grid_view_rounded),
-            label: 'الأقسام',
-          ),
-        ],
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.dashboard_outlined),
+              activeIcon: Icon(Icons.dashboard),
+              label: 'الرئيسية',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.apartment_outlined),
+              activeIcon: Icon(Icons.apartment),
+              label: 'المشاريع',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.assignment_outlined),
+              activeIcon: Icon(Icons.assignment),
+              label: 'المهام',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.chat_bubble_outline),
+              activeIcon: Icon(Icons.chat_bubble),
+              label: 'المحادثات',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.grid_view_outlined),
+              activeIcon: Icon(Icons.grid_view_rounded),
+              label: 'الأقسام',
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
   }
 
   Widget _buildEnterpriseTopbar(dynamic user) {
@@ -991,7 +1025,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               color: AppColors.primary,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.engineering_rounded, color: Colors.black87, size: 24),
+            child: const Icon(
+              Icons.engineering_rounded,
+              color: Colors.black87,
+              size: 24,
+            ),
           ),
           const SizedBox(width: 12),
           Column(
@@ -1009,7 +1047,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               ),
               Text(
                 'منظومة إدارة المشاريع والمواقع الميدانية والمكتب الفني',
-                style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+                style: GoogleFonts.cairo(
+                  fontSize: 10,
+                  color: AppColors.textMuted,
+                ),
               ),
             ],
           ),
@@ -1023,7 +1064,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   .withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: (_isSignalRConnected ? AppColors.emerald : AppColors.rose)
+                color: (_isSignalRConnected
+                        ? AppColors.emerald
+                        : AppColors.rose)
                     .withValues(alpha: 0.3),
               ),
             ),
@@ -1035,16 +1078,24 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   height: 8,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: _isSignalRConnected ? AppColors.emerald : AppColors.rose,
+                    color:
+                        _isSignalRConnected
+                            ? AppColors.emerald
+                            : AppColors.rose,
                   ),
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  _isSignalRConnected ? 'متصل بالشبكة المباشرة' : 'جاري الاتصال...',
+                  _isSignalRConnected
+                      ? 'متصل بالشبكة المباشرة'
+                      : 'جاري الاتصال...',
                   style: GoogleFonts.cairo(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: _isSignalRConnected ? AppColors.emerald : AppColors.rose,
+                    color:
+                        _isSignalRConnected
+                            ? AppColors.emerald
+                            : AppColors.rose,
                   ),
                 ),
               ],
@@ -1058,7 +1109,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
               side: const BorderSide(color: AppColors.cardBorder),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             ),
             icon: const Icon(Icons.open_in_browser_rounded, size: 16),
@@ -1088,17 +1141,30 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               return Container(
                 margin: const EdgeInsets.only(left: 10),
                 child: ActionChip(
-                  avatar: const Icon(Icons.cloud_upload_outlined, size: 16, color: AppColors.secondary),
+                  avatar: const Icon(
+                    Icons.cloud_upload_outlined,
+                    size: 16,
+                    color: AppColors.secondary,
+                  ),
                   label: Text(
                     'مزامنة معلقة ($pendingCount)',
-                    style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondary),
+                    style: GoogleFonts.cairo(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.secondary,
+                    ),
                   ),
                   backgroundColor: AppColors.secondary.withValues(alpha: 0.12),
-                  side: BorderSide(color: AppColors.secondary.withValues(alpha: 0.3)),
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SyncCenterScreen()),
+                  side: BorderSide(
+                    color: AppColors.secondary.withValues(alpha: 0.3),
                   ),
+                  onPressed:
+                      () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SyncCenterScreen(),
+                        ),
+                      ),
                 ),
               );
             },
@@ -1109,10 +1175,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           IconButton(
             tooltip: 'البحث الشامل',
             icon: const Icon(Icons.search_rounded, size: 22),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const GlobalSearchScreen()),
-            ),
+            onPressed:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const GlobalSearchScreen()),
+                ),
           ),
           const SizedBox(width: 4),
 
@@ -1134,13 +1201,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           // User Profile Card & Role Pill
           if (user != null) ...[
             InkWell(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const MyProfileScreen()),
-              ),
+              onTap:
+                  () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const MyProfileScreen()),
+                  ),
               borderRadius: BorderRadius.circular(10),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.card,
                   borderRadius: BorderRadius.circular(10),
@@ -1152,7 +1223,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                       radius: 14,
                       backgroundColor: AppColors.primary,
                       child: Text(
-                        user.fullName.isNotEmpty ? user.fullName[0].toUpperCase() : 'U',
+                        user.fullName.isNotEmpty
+                            ? user.fullName[0].toUpperCase()
+                            : 'U',
                         style: GoogleFonts.outfit(
                           fontWeight: FontWeight.bold,
                           color: Colors.black87,
@@ -1174,8 +1247,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                           ),
                         ),
                         Text(
-                          user.jobTitle ?? (user.roles.isNotEmpty ? user.roles.first : 'عضو الفريق'),
-                          style: GoogleFonts.cairo(fontSize: 10, color: AppColors.primary),
+                          user.jobTitle ??
+                              (user.roles.isNotEmpty
+                                  ? user.roles.first
+                                  : 'عضو الفريق'),
+                          style: GoogleFonts.cairo(
+                            fontSize: 10,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ],
                     ),
@@ -1189,7 +1268,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           // Security & Biometric Devices Button
           IconButton(
             tooltip: 'الأمان وتسجيل الدخول الحيوي',
-            icon: const Icon(Icons.shield_outlined, color: AppColors.primary, size: 20),
+            icon: const Icon(
+              Icons.shield_outlined,
+              color: AppColors.primary,
+              size: 20,
+            ),
             onPressed: () {
               final u = context.read<AuthCubit>().currentUser;
               if (u != null) {
@@ -1200,7 +1283,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           // Logout Button
           IconButton(
             tooltip: 'تسجيل الخروج',
-            icon: const Icon(Icons.logout_rounded, color: AppColors.rose, size: 20),
+            icon: const Icon(
+              Icons.logout_rounded,
+              color: AppColors.rose,
+              size: 20,
+            ),
             onPressed: () => _confirmLogout(context),
           ),
         ],
@@ -1223,7 +1310,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               mainAxisAlignment:
-                  _isSidebarCollapsed ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
+                  _isSidebarCollapsed
+                      ? MainAxisAlignment.center
+                      : MainAxisAlignment.spaceBetween,
               children: [
                 if (!_isSidebarCollapsed)
                   Text(
@@ -1236,12 +1325,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   ),
                 IconButton(
                   icon: Icon(
-                    _isSidebarCollapsed ? Icons.menu_open_rounded : Icons.menu_rounded,
+                    _isSidebarCollapsed
+                        ? Icons.menu_open_rounded
+                        : Icons.menu_rounded,
                     size: 20,
                     color: AppColors.textSecondary,
                   ),
-                  onPressed: () =>
-                      setState(() => _isSidebarCollapsed = !_isSidebarCollapsed),
+                  onPressed:
+                      () => setState(
+                        () => _isSidebarCollapsed = !_isSidebarCollapsed,
+                      ),
                 ),
               ],
             ),
@@ -1291,23 +1384,33 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.primary.withValues(alpha: 0.15)
-                              : Colors.transparent,
+                          color:
+                              isSelected
+                                  ? AppColors.primary.withValues(alpha: 0.15)
+                                  : Colors.transparent,
                           borderRadius: BorderRadius.circular(10),
-                          border: isSelected
-                              ? Border.all(color: AppColors.primary.withValues(alpha: 0.4))
-                              : null,
+                          border:
+                              isSelected
+                                  ? Border.all(
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                  )
+                                  : null,
                         ),
                         child: Row(
-                          mainAxisAlignment: _isSidebarCollapsed
-                              ? MainAxisAlignment.center
-                              : MainAxisAlignment.start,
+                          mainAxisAlignment:
+                              _isSidebarCollapsed
+                                  ? MainAxisAlignment.center
+                                  : MainAxisAlignment.start,
                           children: [
                             Icon(
                               item.icon,
                               size: 20,
-                              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                              color:
+                                  isSelected
+                                      ? AppColors.primary
+                                      : AppColors.textSecondary,
                             ),
                             if (!_isSidebarCollapsed) ...[
                               const SizedBox(width: 12),
@@ -1318,8 +1421,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.cairo(
                                     fontSize: 12,
-                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                    color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                                    fontWeight:
+                                        isSelected
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                    color:
+                                        isSelected
+                                            ? AppColors.primary
+                                            : AppColors.textPrimary,
                                   ),
                                 ),
                               ),

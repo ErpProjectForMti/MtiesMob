@@ -36,9 +36,8 @@ class TasksCubit extends Cubit<TasksState> {
 
   TasksCubit() : super(TasksInitial()) {
     _taskSubscription = SignalRService().onTaskUpdated.listen((_) {
-      final currentFilter = (state is TasksLoaded)
-          ? (state as TasksLoaded).selectedFilter
-          : null;
+      final currentFilter =
+          (state is TasksLoaded) ? (state as TasksLoaded).selectedFilter : null;
       loadTasks(status: currentFilter, silent: true);
     });
   }
@@ -77,9 +76,10 @@ class TasksCubit extends Cubit<TasksState> {
         notes: notes,
       );
       if (ok) {
-        final currentFilter = (state is TasksLoaded)
-            ? (state as TasksLoaded).selectedFilter
-            : null;
+        final currentFilter =
+            (state is TasksLoaded)
+                ? (state as TasksLoaded).selectedFilter
+                : null;
         await loadTasks(status: currentFilter, silent: true);
         return true;
       }
@@ -107,9 +107,10 @@ class TasksCubit extends Cubit<TasksState> {
         assignedToUserId: assignedToUserId,
       );
       if (ok) {
-        final currentFilter = (state is TasksLoaded)
-            ? (state as TasksLoaded).selectedFilter
-            : null;
+        final currentFilter =
+            (state is TasksLoaded)
+                ? (state as TasksLoaded).selectedFilter
+                : null;
         await loadTasks(status: currentFilter, silent: true);
         return true;
       }
