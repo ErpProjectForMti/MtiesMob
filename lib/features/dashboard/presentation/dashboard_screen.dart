@@ -601,7 +601,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 6),
               Text(
                 label,
-                style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -662,9 +662,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.cairo(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: isWarning ? color : AppColors.textSecondary,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: isWarning ? color : AppColors.textPrimary,
               ),
             ),
           ],
@@ -828,14 +828,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Text(
                 value,
                 style: GoogleFonts.cairo(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: color,
                 ),
               ),
+              const SizedBox(height: 2),
               Text(
                 label,
-                style: GoogleFonts.cairo(fontSize: 9, color: AppColors.textMuted),
+                style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

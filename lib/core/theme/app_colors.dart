@@ -20,10 +20,10 @@ class AppColors {
   static const Color cardBorder = Color(0xFF263750);
   static const Color inputBackground = Color(0xFF0F172A);
 
-  // Text Colors
+  // Text Colors (Enhanced High-Contrast for Mobile / Outdoor Sunlight)
   static const Color textPrimary = Color(0xFFF8FAFC);
-  static const Color textSecondary = Color(0xFF94A3B8);
-  static const Color textMuted = Color(0xFF64748B);
+  static const Color textSecondary = Color(0xFFCBD5E1); // Bright clear silver
+  static const Color textMuted = Color(0xFF94A3B8); // Readable medium slate (never invisible)
 
   // Status Colors
   static const Color statusPending = Color(0xFFF59E0B);

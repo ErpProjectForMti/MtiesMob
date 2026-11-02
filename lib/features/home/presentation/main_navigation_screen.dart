@@ -488,6 +488,65 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                       ),
                     ),
                   ),
+
+                  // Biometric Security Management Card (Mobile Fast-Access)
+                  if (user != null)
+                    InkWell(
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        SecuritySettingsDialog.show(context, user);
+                      },
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.emerald.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.emerald.withValues(alpha: 0.35)),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppColors.emerald.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(Icons.fingerprint_rounded, color: AppColors.emerald, size: 20),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'إعدادات البصمة وأمان الجهاز',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    'تفعيل البصمة البيومترية وإدارة الأجهزة المعتمدة',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 10,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.arrow_back_ios_new_rounded, size: 13, color: AppColors.emerald),
+                          ],
+                        ),
+                      ),
+                    ),
                   Expanded(
                     child: ListView.builder(
                       controller: scrollController,
@@ -854,11 +913,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           }
         },
         selectedItemColor: AppColors.primary,
-        unselectedItemColor: AppColors.textMuted,
+        unselectedItemColor: AppColors.textSecondary,
         backgroundColor: AppColors.surface,
         type: BottomNavigationBarType.fixed,
-        selectedLabelStyle: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold),
-        unselectedLabelStyle: GoogleFonts.cairo(fontSize: 10),
+        selectedLabelStyle: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
+        unselectedLabelStyle: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600),
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.dashboard_outlined),

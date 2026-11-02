@@ -364,7 +364,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+            style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
           ),
         ],
       ),
