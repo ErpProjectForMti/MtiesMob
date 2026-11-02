@@ -675,6 +675,9 @@ class AiQuotaUsageModel {
       !isUnlimited &&
       (isQuotaExhausted || isOverQuota || dailyTokensRemaining <= 0);
 
+  /// فحص صلاحية استخدام الذكاء الاصطناعي بناءً على إعدادات لوحة التحكم
+  bool get hasAiAccess => isAiEnabled && canChat;
+
   AiQuotaUsageModel copyWith({
     String? userId,
     bool? isAiEnabled,
@@ -994,6 +997,37 @@ class AiProviderUnconfiguredException implements Exception {
 
   @override
   String toString() => messageAr.isNotEmpty ? messageAr : message;
+}
+
+/// استثناء تعطيل منظومة الذكاء الاصطناعي للمستخدم أو الشركة (HTTP 429 أو كود AI_DISABLED)
+class AiDisabledException implements Exception {
+  final String code;
+  final String message;
+  final String messageAr;
+
+  const AiDisabledException({
+    this.code = 'AI_DISABLED',
+    this.message = 'AI is disabled for this user or company',
+    this.messageAr = 'منظومة الذكاء الاصطناعي معطلة حالياً لحسابك أو على مستوى الشركة.',
+  });
+
+  factory AiDisabledException.fromJson(Map<String, dynamic> json) {
+    final data =
+        json['data'] is Map<String, dynamic>
+            ? json['data'] as Map<String, dynamic>
+            : json;
+    return AiDisabledException(
+      code: json['code']?.toString() ?? 'AI_DISABLED',
+      message: json['message']?.toString() ?? 'AI is disabled',
+      messageAr:
+          json['messageAr']?.toString() ??
+          data['messageAr']?.toString() ??
+          'منظومة الذكاء الاصطناعي معطلة حالياً لحسابك أو على مستوى الشركة.',
+    );
+  }
+
+  @override
+  String toString() => messageAr;
 }
 
 /// Section 6: Knowledge Contribution Model (Submit Problem & Solution)

@@ -5,6 +5,7 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/storage/storage_service.dart';
 import '../../auth/data/user_model.dart';
+import '../services/ai_access_manager.dart';
 import 'ai_models.dart';
 
 class AiRepository {
@@ -202,9 +203,18 @@ class AiRepository {
         }
       }
     } on DioException catch (dioErr) {
+      final errData = dioErr.response?.data;
+      if (errData is Map<String, dynamic> &&
+          errData['code'] == 'AI_DISABLED') {
+        AiAccessManager.isAiFeatureVisible = false;
+        throw AiDisabledException.fromJson(errData);
+      }
       if (dioErr.response?.statusCode == 429) {
-        final errData = dioErr.response?.data;
         if (errData is Map<String, dynamic>) {
+          if (errData['code'] == 'AI_DISABLED') {
+            AiAccessManager.isAiFeatureVisible = false;
+            throw AiDisabledException.fromJson(errData);
+          }
           throw AiQuotaExceededException.fromJson(errData);
         }
         throw const AiQuotaExceededException(
@@ -215,7 +225,6 @@ class AiRepository {
           hoursUntilReset: 24,
         );
       } else if (dioErr.response?.statusCode == 503) {
-        final errData = dioErr.response?.data;
         if (errData is Map<String, dynamic>) {
           throw AiProviderUnconfiguredException.fromJson(errData);
         }
@@ -226,7 +235,8 @@ class AiRepository {
       );
     } catch (e) {
       if (e is AiQuotaExceededException ||
-          e is AiProviderUnconfiguredException) {
+          e is AiProviderUnconfiguredException ||
+          e is AiDisabledException) {
         rethrow;
       }
       debugPrint('[AiRepository] Send message error on remote server: $e');
@@ -317,7 +327,9 @@ class AiRepository {
       if (response.statusCode == 200) {
         final data = response.data['data'] ?? response.data;
         if (data is Map<String, dynamic>) {
-          return AiQuotaUsageModel.fromJson(data);
+          final model = AiQuotaUsageModel.fromJson(data);
+          AiAccessManager.isAiFeatureVisible = model.hasAiAccess;
+          return model;
         }
       }
     } catch (e) {
@@ -326,6 +338,8 @@ class AiRepository {
 
     // Default safe baseline according to enterprise policy (50k daily, 1M monthly)
     return AiQuotaUsageModel(
+      isAiEnabled: AiAccessManager.isAiFeatureVisible,
+      canChat: AiAccessManager.isAiFeatureVisible,
       dailyTokensUsed: 10270,
       dailyTokenLimit: 50000,
       dailyTokensRemaining: 39730,

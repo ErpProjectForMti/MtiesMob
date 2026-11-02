@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/services/sync_service.dart';
+import '../../ai_assistant/services/ai_access_manager.dart';
 import '../data/auth_repository.dart';
 import '../data/user_model.dart';
 import 'auth_state.dart';
@@ -68,10 +69,12 @@ class AuthCubit extends Cubit<AuthState> {
     _signalRService.connect();
     _syncService.syncDelta();
     NotificationService().registerDeviceWithBackend();
+    AiAccessManager.checkUserAiAccess();
   }
 
   Future<void> logout() async {
     emit(AuthLoading());
+    AiAccessManager.isAiFeatureVisible = false;
     await NotificationService().unregisterDeviceFromBackend();
     await _signalRService.disconnect();
     await _authRepository.logout();

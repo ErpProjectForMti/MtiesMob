@@ -14,6 +14,8 @@ import '../logic/ai_chat_cubit.dart';
 import '../logic/ai_chat_state.dart';
 import 'ai_usage_screen.dart';
 import 'knowledge_contribution_screen.dart';
+import '../services/ai_access_manager.dart';
+import '../../home/presentation/main_navigation_screen.dart';
 
 class AiAssistantScreen extends StatefulWidget {
   const AiAssistantScreen({super.key});
@@ -229,12 +231,105 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               duration: const Duration(seconds: 4),
             ),
           );
+          if (!AiAccessManager.isAiFeatureVisible) {
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            } else {
+              MainNavigationScreen.onSwitchTab?.call(0);
+            }
+          }
         }
         if (state.isStreaming || state.isLoading) {
           _scrollToBottom();
         }
       },
       builder: (context, state) {
+        if (!AiAccessManager.isAiFeatureVisible) {
+          return Scaffold(
+            backgroundColor: AppColors.background,
+            appBar: AppBar(
+              backgroundColor: AppColors.surface,
+              elevation: 0,
+              title: Text(
+                'المساعد الذكي (MTI Intelligence)',
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                  fontSize: 16,
+                ),
+              ),
+              centerTitle: true,
+            ),
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: AppColors.rose.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.lock_person_rounded,
+                        color: AppColors.rose,
+                        size: 54,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      'الصلاحية غير مفعلة',
+                      style: GoogleFonts.cairo(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'منظومة الذكاء الاصطناعي معطلة حالياً لحسابك أو على مستوى الشركة.\nيرجى التواصل مع إدارة النظام في لوحة التحكم لتفعيل الصلاحية.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.cairo(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      label: Text(
+                        'العودة للرئيسية',
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                      ),
+                      onPressed: () {
+                        if (Navigator.canPop(context)) {
+                          Navigator.pop(context);
+                        } else {
+                          MainNavigationScreen.onSwitchTab?.call(0);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
         return Scaffold(
           key: _scaffoldKey,
           backgroundColor: AppColors.background,

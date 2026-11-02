@@ -32,6 +32,7 @@ import '../../tickets/presentation/tickets_screen.dart';
 import '../../auth/presentation/security_settings_dialog.dart';
 import '../../customer_portal/presentation/customer_portal_shell.dart';
 import '../../ai_assistant/presentation/ai_assistant_screen.dart';
+import '../../ai_assistant/services/ai_access_manager.dart';
 import '../../profile/presentation/my_profile_screen.dart';
 import '../../profile/presentation/people_directory_screen.dart';
 import '../../search/presentation/global_search_screen.dart';
@@ -64,6 +65,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       if (mounted) setState(() => _isSignalRConnected = connected);
     });
 
+    AiAccessManager.notifier.addListener(_onAiAccessChanged);
+
     MainNavigationScreen.onSwitchTab = (idx) {
       if (mounted) {
         final user = context.read<AuthCubit>().currentUser;
@@ -76,6 +79,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     };
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      AiAccessManager.checkUserAiAccess();
       OfflineSyncService().initialize();
       NotificationService().checkPendingNotification();
       context.read<NotificationsCubit>().loadNotifications();
@@ -87,8 +91,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     });
   }
 
+  void _onAiAccessChanged() {
+    if (!mounted) return;
+    if (_currentIndex == 19 && !AiAccessManager.isAiFeatureVisible) {
+      _currentIndex = 0;
+    }
+    setState(() {});
+  }
+
   @override
   void dispose() {
+    AiAccessManager.notifier.removeListener(_onAiAccessChanged);
     _signalRSub?.cancel();
     if (MainNavigationScreen.onSwitchTab != null) {
       MainNavigationScreen.onSwitchTab = null;
@@ -296,9 +309,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   List<_NavItem> _getFilteredNavItems(UserModel? user) {
-    if (user == null) return _allNavigationItems;
-    if (user.isAdmin) return _allNavigationItems;
-    return _allNavigationItems.where((item) {
+    var items = _allNavigationItems;
+    if (!AiAccessManager.isAiFeatureVisible) {
+      items = items.where((it) => it.index != 19).toList();
+    }
+    if (user == null || user.isAdmin) return items;
+    return items.where((item) {
       if (item.allowedRoles.isEmpty) return true;
       final hasRole = user.hasAnyRole(item.allowedRoles);
       final hasPerm =
@@ -309,6 +325,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   bool _isModuleAllowed(int moduleIndex, UserModel? user) {
+    if (moduleIndex == 19 && !AiAccessManager.isAiFeatureVisible) {
+      return false;
+    }
     if (user == null) return true;
     if (user.isAdmin) return true;
     final item = _allNavigationItems.firstWhere(
@@ -951,6 +970,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       child: Scaffold(
         // Clean mobile layout without redundant nested AppBar!
         body: IndexedStack(index: _currentIndex, children: screens),
+        floatingActionButton: AiAccessManager.isAiFeatureVisible && _currentIndex != 19
+            ? FloatingActionButton(
+                heroTag: 'mti_ai_fab',
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.black,
+                elevation: 4,
+                onPressed: () => _onSelectTab(19, user),
+                tooltip: 'المساعد الذكي (MTI Intelligence)',
+                child: const Icon(Icons.auto_awesome_rounded),
+              )
+            : null,
         bottomNavigationBar: BottomNavigationBar(
           currentIndex: mobileBarIndex,
           onTap: (navIdx) {

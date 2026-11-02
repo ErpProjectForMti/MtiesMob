@@ -6,6 +6,7 @@ import '../../../core/storage/storage_service.dart';
 import '../../auth/data/user_model.dart';
 import '../data/ai_models.dart';
 import '../data/ai_repository.dart';
+import '../services/ai_access_manager.dart';
 import 'ai_chat_state.dart';
 
 class AiChatCubit extends Cubit<AiChatState> {
@@ -140,8 +141,17 @@ class AiChatCubit extends Cubit<AiChatState> {
   Future<void> init(UserModel? user) async {
     try {
       emit(AiChatLoading());
-      final caps = await _repository.getCapabilities(user);
       final quota = await _repository.getQuotaUsage();
+      if (!quota.hasAiAccess) {
+        AiAccessManager.isAiFeatureVisible = false;
+        emit(
+          const AiChatError(
+            'منظومة الذكاء الاصطناعي معطلة حالياً لحسابك أو على مستوى الشركة.',
+          ),
+        );
+        return;
+      }
+      final caps = await _repository.getCapabilities(user);
       final convos = await _repository.getConversations();
 
       AiConversationModel? activeConvo;
@@ -283,6 +293,16 @@ class AiChatCubit extends Cubit<AiChatState> {
       final freshQuota = await _repository.getQuotaUsage();
       emit(current.copyWith(quota: freshQuota));
     } catch (e) {
+      if (e is AiDisabledException) {
+        AiAccessManager.isAiFeatureVisible = false;
+        emit(
+          current.copyWith(
+            isGenerating: false,
+            errorMessage: e.messageAr,
+          ),
+        );
+        return;
+      }
       if (e is AiQuotaExceededException) {
         final quotaExceededWarning = e.messageAr;
         emit(
