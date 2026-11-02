@@ -4,6 +4,10 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../../core/network/dio_client.dart';
 import '../data/attendance_models.dart';
+import 'package:uuid/uuid.dart';
+import '../../../core/storage/storage_service.dart';
+import '../../sync/data/offline_sync_models.dart';
+import '../../sync/data/offline_sync_service.dart';
 import 'attendance_state.dart';
 
 class AttendanceCubit extends Cubit<AttendanceState> {
@@ -181,7 +185,16 @@ class AttendanceCubit extends Cubit<AttendanceState> {
   // ==========================================
   // الطريقة الثالثة: التحضير اللحظي السريع (No GPS)
   // ==========================================
-  Future<bool> checkIn({String? projectId, String? siteId, String? notes}) async {
+  Future<bool> checkIn({
+    String? projectId,
+    String? siteId,
+    String? notes,
+    double? latitude,
+    double? longitude,
+  }) async {
+    final clientOpId = const Uuid().v4();
+    final deviceId = await StorageService().getOrCreateDeviceId();
+
     try {
       final res = await _dio.dio.post(
         ApiConstants.attendanceCheckIn,
@@ -189,6 +202,10 @@ class AttendanceCubit extends Cubit<AttendanceState> {
           if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
           if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
           if (notes != null && notes.isNotEmpty) 'notes': notes,
+          if (latitude != null) 'latitude': latitude,
+          if (longitude != null) 'longitude': longitude,
+          'deviceId': deviceId,
+          'clientOperationId': clientOpId,
         },
       );
 
@@ -212,11 +229,26 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       _emitLoaded();
       return true;
     } catch (e) {
-      // Local fallback execution
+      // Offline Queue Fallback
       final now = DateTime.now();
+      try {
+        await OfflineSyncService().queueAttendance(
+          OfflineAttendanceSyncItem(
+            clientPunchId: clientOpId,
+            punchTime: now.toIso8601String(),
+            punchType: 'CheckIn',
+            projectId: projectId,
+            siteId: siteId,
+            latitude: latitude,
+            longitude: longitude,
+            notes: notes,
+          ),
+        );
+      } catch (_) {}
+
       _isCheckedIn = true;
       _todayRecord = AttendanceRecordModel(
-        id: 'punch-${now.millisecondsSinceEpoch}',
+        id: clientOpId,
         userId: 'current',
         checkInTime: now,
         date: now,
@@ -232,12 +264,24 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     }
   }
 
-  Future<bool> checkOut({String? notes}) async {
+  Future<bool> checkOut({
+    String? notes,
+    double? latitude,
+    double? longitude,
+  }) async {
+    final clientOpId = const Uuid().v4();
+    final deviceId = await StorageService().getOrCreateDeviceId();
+
     try {
       await _dio.dio.post(
         ApiConstants.attendanceCheckOut,
         data: {
+          if (_todayRecord != null) 'attendanceId': _todayRecord!.id,
           if (notes != null && notes.isNotEmpty) 'notes': notes,
+          if (latitude != null) 'latitude': latitude,
+          if (longitude != null) 'longitude': longitude,
+          'deviceId': deviceId,
+          'clientOperationId': clientOpId,
         },
       );
 

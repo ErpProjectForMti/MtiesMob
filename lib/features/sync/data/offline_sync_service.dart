@@ -139,10 +139,22 @@ class OfflineSyncService {
       debugPrint('[OfflineSyncService] Sending batch sync: $batchId with '
           '${attItems.length} punches, ${repItems.length} reports, ${expItems.length} expenses');
 
-      final response = await _dioClient.dio.post(
-        ApiConstants.syncOfflineBatch,
-        data: payload,
-      );
+      dynamic response;
+      try {
+        response = await _dioClient.dio.post(
+          ApiConstants.syncOfflineBatch,
+          data: payload,
+        );
+      } catch (_) {
+        try {
+          response = await _dioClient.dio.post(
+            ApiConstants.syncPush,
+            data: payload,
+          );
+        } catch (e) {
+          rethrow;
+        }
+      }
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         final dynamic rawData = response.data['data'] ?? response.data;
@@ -201,10 +213,22 @@ class OfflineSyncService {
         queryParams['since'] = lastSync;
       }
 
-      final response = await _dioClient.dio.get(
-        ApiConstants.sync,
-        queryParameters: queryParams,
-      );
+      dynamic response;
+      try {
+        response = await _dioClient.dio.get(
+          ApiConstants.sync,
+          queryParameters: queryParams,
+        );
+      } catch (_) {
+        try {
+          response = await _dioClient.dio.get(
+            ApiConstants.syncPull,
+            queryParameters: queryParams,
+          );
+        } catch (e) {
+          rethrow;
+        }
+      }
 
       if (response.statusCode == 200) {
         final dynamic rawData = response.data['data'] ?? response.data;

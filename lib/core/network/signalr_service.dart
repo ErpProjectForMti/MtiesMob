@@ -15,6 +15,22 @@ class SignalRService {
   String? _currentJoinedConversationId;
   String? _currentJoinedProjectId;
   String? _currentJoinedSiteId;
+  String? _currentJoinedTicketId;
+
+  // Deduplication cache for unified event payloads
+  final Set<String> _processedEventIds = {};
+
+  bool _isDuplicateEvent(Map<String, dynamic> data) {
+    final eventId = data['eventId']?.toString();
+    if (eventId != null && eventId.isNotEmpty) {
+      if (_processedEventIds.contains(eventId)) return true;
+      if (_processedEventIds.length > 500) {
+        _processedEventIds.remove(_processedEventIds.first);
+      }
+      _processedEventIds.add(eventId);
+    }
+    return false;
+  }
 
   // Stream Controllers for UI
   final _messageReceivedController =
@@ -128,7 +144,17 @@ class SignalRService {
         final sId = _currentJoinedSiteId;
         if (sId != null && sId.isNotEmpty) {
           try {
-            await _hubConnection?.invoke('JoinSite', args: [sId]);
+            await _hubConnection?.invoke('JoinSiteGroup', args: [sId]);
+          } catch (_) {
+            try {
+              await _hubConnection?.invoke('JoinSite', args: [sId]);
+            } catch (_) {}
+          }
+        }
+        final tId = _currentJoinedTicketId;
+        if (tId != null && tId.isNotEmpty) {
+          try {
+            await _hubConnection?.invoke('JoinTicketGroup', args: [tId]);
           } catch (_) {}
         }
       });
@@ -301,6 +327,16 @@ class SignalRService {
     _hubConnection?.on('dailyReportCreated', handleReport);
     _hubConnection?.on('DailyReportApproved', handleReport);
     _hubConnection?.on('dailyReportApproved', handleReport);
+    _hubConnection?.on('DailyReportRejected', handleReport);
+    _hubConnection?.on('dailyReportRejected', handleReport);
+    _hubConnection?.on('DocumentPublished', (arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty && !_isDuplicateEvent(data)) {
+          _realtimeSyncController.add({'type': 'document_published', ...data});
+        }
+      }
+    });
 
     // 9. Real-time Attendance Events
     void handleAttendancePunch(List<dynamic>? arguments) {
@@ -345,6 +381,8 @@ class SignalRService {
     _hubConnection?.on('ticketAssigned', handleTicket);
     _hubConnection?.on('TicketCreated', handleTicket);
     _hubConnection?.on('ticketCreated', handleTicket);
+    _hubConnection?.on('TicketMessageCreated', handleTicket);
+    _hubConnection?.on('ticketMessageCreated', handleTicket);
   }
 
   /// Dispatches real-time events triggered from external notifications (e.g. FCM foreground)
@@ -431,9 +469,13 @@ class SignalRService {
     _currentJoinedProjectId = projectId;
     if (!isConnected) return;
     try {
-      await _hubConnection?.invoke('JoinProject', args: [projectId]);
-    } catch (e) {
-      debugPrint('invoke JoinProject error: $e');
+      await _hubConnection?.invoke('JoinProjectGroup', args: [projectId]);
+    } catch (_) {
+      try {
+        await _hubConnection?.invoke('JoinProject', args: [projectId]);
+      } catch (e) {
+        debugPrint('invoke JoinProject error: $e');
+      }
     }
   }
 
@@ -453,10 +495,34 @@ class SignalRService {
     _currentJoinedSiteId = siteId;
     if (!isConnected) return;
     try {
-      await _hubConnection?.invoke('JoinSite', args: [siteId]);
-    } catch (e) {
-      debugPrint('invoke JoinSite error: $e');
+      await _hubConnection?.invoke('JoinSiteGroup', args: [siteId]);
+    } catch (_) {
+      try {
+        await _hubConnection?.invoke('JoinSite', args: [siteId]);
+      } catch (e) {
+        debugPrint('invoke JoinSite error: $e');
+      }
     }
+  }
+
+  Future<void> joinTicketGroup(String ticketId) async {
+    _currentJoinedTicketId = ticketId;
+    if (!isConnected) return;
+    try {
+      await _hubConnection?.invoke('JoinTicketGroup', args: [ticketId]);
+    } catch (e) {
+      debugPrint('invoke JoinTicketGroup error: $e');
+    }
+  }
+
+  Future<void> leaveTicketGroup(String ticketId) async {
+    if (_currentJoinedTicketId == ticketId) {
+      _currentJoinedTicketId = null;
+    }
+    if (!isConnected) return;
+    try {
+      await _hubConnection?.invoke('LeaveTicketGroup', args: [ticketId]);
+    } catch (_) {}
   }
 
   Future<void> leaveSite(String siteId) async {
