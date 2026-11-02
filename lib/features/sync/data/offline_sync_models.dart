@@ -4,6 +4,7 @@ class OfflineAttendanceSyncItem {
   final String punchType;
   final String? projectId;
   final String? siteId;
+  final String? deviceId;
   final String? notes;
 
   OfflineAttendanceSyncItem({
@@ -12,15 +13,18 @@ class OfflineAttendanceSyncItem {
     required this.punchType,
     this.projectId,
     this.siteId,
+    this.deviceId,
     this.notes,
   });
 
-  Map<String, dynamic> toJson() => {
+  Map<String, dynamic> toJson({String? fallbackDeviceId}) => {
         'clientPunchId': clientPunchId,
         'punchTime': punchTime,
         'punchType': punchType,
         if (projectId != null) 'projectId': projectId,
         if (siteId != null) 'siteId': siteId,
+        if (deviceId != null || fallbackDeviceId != null)
+          'deviceId': deviceId ?? fallbackDeviceId,
         if (notes != null) 'notes': notes,
       };
 
@@ -31,6 +35,7 @@ class OfflineAttendanceSyncItem {
         punchType: json['punchType']?.toString() ?? 'CheckIn',
         projectId: json['projectId']?.toString(),
         siteId: json['siteId']?.toString(),
+        deviceId: json['deviceId']?.toString(),
         notes: json['notes']?.toString(),
       );
 }

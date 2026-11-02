@@ -235,6 +235,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
             punchType: 'CheckIn',
             projectId: projectId,
             siteId: siteId,
+            deviceId: deviceId,
             notes: notes,
           ),
         );
@@ -304,6 +305,17 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       return true;
     } catch (e) {
       final now = DateTime.now();
+      try {
+        await OfflineSyncService().queueAttendance(
+          OfflineAttendanceSyncItem(
+            clientPunchId: clientOpId,
+            punchTime: now.toIso8601String(),
+            punchType: 'CheckOut',
+            deviceId: deviceId,
+            notes: notes,
+          ),
+        );
+      } catch (_) {}
       _isCheckedIn = false;
       if (_todayRecord != null) {
         final hours = _todayRecord!.checkInTime != null

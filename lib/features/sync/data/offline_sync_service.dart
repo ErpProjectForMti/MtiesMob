@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
+import '../../../core/storage/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/constants/api_constants.dart';
@@ -127,11 +129,14 @@ class OfflineSyncService {
         return null;
       }
 
+      final deviceId = await StorageService().getOrCreateDeviceId();
       final batchId = 'batch_${_uuid.v4()}';
       final payload = {
         'batchId': batchId,
+        'deviceId': deviceId,
+        'platform': Platform.isAndroid ? 'Android' : (Platform.isIOS ? 'iOS' : 'Web'),
         'deviceTimestamp': DateTime.now().toIso8601String(),
-        'attendanceLogs': attItems.map((e) => e.toJson()).toList(),
+        'attendanceLogs': attItems.map((e) => e.toJson(fallbackDeviceId: deviceId)).toList(),
         'dailyReports': repItems.map((e) => e.toJson()).toList(),
         'expenses': expItems.map((e) => e.toJson()).toList(),
       };
