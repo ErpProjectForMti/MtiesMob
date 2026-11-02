@@ -280,7 +280,19 @@ class NotificationService {
       final rawType = (data['type']?.toString() ?? '').toLowerCase();
       final entityType = (data['entityType']?.toString() ?? '').toLowerCase();
 
-      if (rawType.contains('project') || entityType.contains('project')) {
+      if (rawType.contains('ticket') || entityType.contains('ticket')) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        MainNavigationScreen.onSwitchTab?.call(7);
+      } else if (rawType.contains('doc') || entityType.contains('doc') || rawType.contains('drawing')) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        MainNavigationScreen.onSwitchTab?.call(5);
+      } else if (rawType.contains('attend') || rawType.contains('overtime') || entityType.contains('attendance')) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        MainNavigationScreen.onSwitchTab?.call(8);
+      } else if (rawType.contains('approval') || entityType.contains('approval')) {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        MainNavigationScreen.onSwitchTab?.call(9);
+      } else if (rawType.contains('project') || entityType.contains('project')) {
         Navigator.popUntil(context, (route) => route.isFirst);
         MainNavigationScreen.onSwitchTab?.call(1);
       } else if (rawType.contains('task') || entityType.contains('task')) {

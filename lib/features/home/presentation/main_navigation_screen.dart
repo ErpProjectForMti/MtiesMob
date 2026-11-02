@@ -33,6 +33,7 @@ import '../../auth/presentation/security_settings_dialog.dart';
 import '../../customer_portal/presentation/customer_portal_shell.dart';
 import '../../search/presentation/global_search_screen.dart';
 import '../../sync/data/offline_sync_service.dart';
+import '../../sync/presentation/sync_center_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -103,6 +104,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         return 8; // Documents
       case 6:
         return 12; // Notifications
+      case 7:
+        return 16; // Tickets
+      case 8:
+        return 17; // Attendance & Timesheets
+      case 9:
+        return 2; // Approvals Center
       default:
         return index.clamp(0, 17);
     }
@@ -1003,28 +1010,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   ),
                   backgroundColor: AppColors.secondary.withValues(alpha: 0.12),
                   side: BorderSide(color: AppColors.secondary.withValues(alpha: 0.3)),
-                  onPressed: () async {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('جاري مزامنة الدفعة المعلقة...', style: GoogleFonts.cairo()),
-                        backgroundColor: AppColors.card,
-                      ),
-                    );
-                    final res = await OfflineSyncService().syncOfflineBatch();
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            res != null && res.success
-                                ? 'تمت المزامنة بنجاح! (${res.syncedItemIds.length} عنصر)'
-                                : 'فشلت المزامنة أو لا يوجد اتصال بالإنترنت.',
-                            style: GoogleFonts.cairo(),
-                          ),
-                          backgroundColor: res != null && res.success ? AppColors.emerald : AppColors.rose,
-                        ),
-                      );
-                    }
-                  },
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SyncCenterScreen()),
+                  ),
                 ),
               );
             },

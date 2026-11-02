@@ -39,3 +39,4 @@ class SearchRepository {
     return GlobalSearchResultModel(query: query);
   }
 }
+

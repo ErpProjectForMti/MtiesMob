@@ -151,3 +151,4 @@ class CustomerProjectsScreen extends StatelessWidget {
     );
   }
 }
+

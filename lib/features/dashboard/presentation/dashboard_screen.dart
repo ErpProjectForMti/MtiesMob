@@ -10,6 +10,7 @@ import '../../home/presentation/main_navigation_screen.dart';
 import '../logic/dashboard_cubit.dart';
 import '../../search/presentation/global_search_screen.dart';
 import '../../sync/data/offline_sync_service.dart';
+import '../../sync/presentation/sync_center_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final Function(int)? onNavigateTab;
@@ -132,28 +133,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   backgroundColor: AppColors.secondary.withValues(alpha: 0.15),
                   side: BorderSide(color: AppColors.secondary.withValues(alpha: 0.3)),
-                  onPressed: () async {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('جاري مزامنة الدفعة المعلقة...', style: GoogleFonts.cairo()),
-                        backgroundColor: AppColors.card,
-                      ),
-                    );
-                    final res = await OfflineSyncService().syncOfflineBatch();
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            res != null && res.success
-                                ? 'تمت المزامنة بنجاح! (${res.syncedItemIds.length} عنصر)'
-                                : 'فشلت المزامنة أو لا يوجد اتصال بالإنترنت.',
-                            style: GoogleFonts.cairo(),
-                          ),
-                          backgroundColor: res != null && res.success ? AppColors.emerald : AppColors.rose,
-                        ),
-                      );
-                    }
-                  },
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SyncCenterScreen()),
+                  ),
                 ),
               );
             },
@@ -234,6 +217,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (user != null && user.isEngineer)
+                      _buildEngineerMyDayCard(user, stats),
                     // Quick Action Hero Banner with Official MTI Backdrop
                     ClipRRect(
                       borderRadius: BorderRadius.circular(16),
@@ -678,6 +663,179 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEngineerMyDayCard(dynamic user, dynamic stats) {
+    final firstName = user?.fullName.split(' ').first ?? 'يا بشمهندس';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.4), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.1),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.wb_sunny_rounded, color: AppColors.primary, size: 22),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'صباح الخير، $firstName ☀️',
+                      style: GoogleFonts.cairo(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      'موقع اليوم الميداني: ${stats.siteName ?? "الموقع التشغيلي المخصص"}',
+                      style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.emerald.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.emerald.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.timer_outlined, size: 12, color: AppColors.emerald),
+                    const SizedBox(width: 4),
+                    Text(
+                      '08:00 → ...',
+                      style: GoogleFonts.outfit(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.emerald,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: AppColors.cardBorder),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _buildMyDayMetricPill(
+                label: 'المهام المطلوبة',
+                value: '${stats.activeTasksCount}',
+                color: AppColors.primary,
+                icon: Icons.assignment_outlined,
+                onTap: () => _switchTab(6),
+              ),
+              const SizedBox(width: 8),
+              _buildMyDayMetricPill(
+                label: 'التقارير الميدانية',
+                value: 'مسودة: 1',
+                color: AppColors.secondary,
+                icon: Icons.description_outlined,
+                onTap: () => _switchTab(5),
+              ),
+              const SizedBox(width: 8),
+              _buildMyDayMetricPill(
+                label: 'تذاكر CCTV',
+                value: 'عاجل: 0',
+                color: AppColors.rose,
+                icon: Icons.confirmation_number_outlined,
+                onTap: () => _switchTab(16),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.emerald,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              onPressed: () => _switchTab(1),
+              icon: const Icon(Icons.play_circle_fill_rounded, size: 20),
+              label: Text(
+                'بدء العمل الميداني الآن (Start Work)',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMyDayMetricPill({
+    required String label,
+    required String value,
+    required Color color,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: color.withValues(alpha: 0.25)),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, size: 16, color: color),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: GoogleFonts.cairo(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+              Text(
+                label,
+                style: GoogleFonts.cairo(fontSize: 9, color: AppColors.textMuted),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
       ),
     );

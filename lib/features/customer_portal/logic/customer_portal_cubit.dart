@@ -124,3 +124,4 @@ class CustomerPortalCubit extends Cubit<CustomerPortalState> {
     return false;
   }
 }
+

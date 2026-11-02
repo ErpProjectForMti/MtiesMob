@@ -10,6 +10,8 @@ import '../../auth/logic/auth_cubit.dart';
 import '../../projects/data/project_model.dart';
 import '../../projects/data/projects_repository.dart';
 import '../logic/daily_reports_cubit.dart';
+import '../../sync/data/offline_sync_models.dart';
+import '../../sync/data/offline_sync_service.dart';
 
 class CreateReportScreen extends StatefulWidget {
   final String? initialProjectId;
@@ -55,6 +57,8 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     {'key': 'Network Configuration', 'label': 'شبكات وسويتشات', 'icon': Icons.hub_rounded},
     {'key': 'Access Control', 'label': 'تحكم بالدخول', 'icon': Icons.lock_clock_rounded},
     {'key': 'Maintenance', 'label': 'صيانة دورية', 'icon': Icons.build_rounded},
+    {'key': 'Troubleshooting', 'label': 'استكشاف وحل الأعطال', 'icon': Icons.troubleshoot_rounded},
+    {'key': 'Testing', 'label': 'فحص واختبار الأنظمة', 'icon': Icons.biotech_rounded},
     {'key': 'Commissioning', 'label': 'تشغيل وتسليم', 'icon': Icons.verified_rounded},
     {'key': 'Other', 'label': 'أعمال أخرى', 'icon': Icons.more_horiz_rounded},
   ];
@@ -130,6 +134,21 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       }
     } catch (e) {
       _showError('تعذر التقاط الصورة: $e');
+    }
+  }
+
+  Future<void> _recordVideo() async {
+    final picker = ImagePicker();
+    try {
+      final video = await picker.pickVideo(
+        source: ImageSource.camera,
+        maxDuration: const Duration(minutes: 3),
+      );
+      if (video != null) {
+        await _uploadFileBytes(await video.readAsBytes(), video.name);
+      }
+    } catch (e) {
+      _showError('تعذر تسجيل الفيديو: $e');
     }
   }
 
@@ -241,6 +260,36 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
         Navigator.pop(context);
       }
     } catch (e) {
+      try {
+        await OfflineSyncService().queueDailyReport(
+          OfflineDailyReportSyncItem(
+            clientReportId: clientReportId,
+            projectId: _selectedProjectId ?? '',
+            siteId: _selectedSiteId ?? '',
+            reportDate: DateTime.now().toIso8601String(),
+            workType: _selectedWorkType,
+            workStatus: _workStatus,
+            workingHours: _workingHours,
+            shortNote: _shortNoteController.text.trim().isEmpty ? null : _shortNoteController.text.trim(),
+            problems: _problemsController.text.trim().isEmpty ? null : _problemsController.text.trim(),
+            workersCount: 1,
+            mediaFileIds: _uploadedMediaIds,
+          ),
+        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'تم حفظ التقرير في طابور الأوفلاين المحلي وسيتم رفعه تلقائياً فور توفر الإنترنت 📡',
+                style: GoogleFonts.cairo(),
+              ),
+              backgroundColor: AppColors.secondary,
+            ),
+          );
+          Navigator.pop(context);
+          return;
+        }
+      } catch (_) {}
       _showError('حدث خطأ أثناء حفظ التقرير: $e');
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -534,6 +583,13 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                                 label: 'الاستوديو',
                                 color: AppColors.secondary,
                                 onTap: _isUploadingMedia ? null : () => _pickPhotos(ImageSource.gallery),
+                              ),
+                              const SizedBox(width: 8),
+                              _buildMediaActionTile(
+                                icon: Icons.videocam_rounded,
+                                label: 'فيديو',
+                                color: AppColors.rose,
+                                onTap: _isUploadingMedia ? null : _recordVideo,
                               ),
                               const SizedBox(width: 8),
                               _buildMediaActionTile(
