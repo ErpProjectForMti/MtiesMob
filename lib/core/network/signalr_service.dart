@@ -57,6 +57,8 @@ class SignalRService {
       StreamController<Map<String, dynamic>>.broadcast();
   final _ticketUpdatedController =
       StreamController<Map<String, dynamic>>.broadcast();
+  final _profileUpdatedController =
+      StreamController<Map<String, dynamic>>.broadcast();
   final _realtimeSyncController =
       StreamController<Map<String, dynamic>>.broadcast();
   final _connectionStateController = StreamController<bool>.broadcast();
@@ -85,6 +87,8 @@ class SignalRService {
       _attendanceSheetController.stream;
   Stream<Map<String, dynamic>> get onTicketUpdated =>
       _ticketUpdatedController.stream;
+  Stream<Map<String, dynamic>> get onProfileUpdated =>
+      _profileUpdatedController.stream;
   Stream<Map<String, dynamic>> get onRealtimeSync =>
       _realtimeSyncController.stream;
   Stream<bool> get onConnectionStateChanged =>
@@ -383,6 +387,33 @@ class SignalRService {
     _hubConnection?.on('ticketCreated', handleTicket);
     _hubConnection?.on('TicketMessageCreated', handleTicket);
     _hubConnection?.on('ticketMessageCreated', handleTicket);
+
+    // 11. Real-time Profile & Authorization Events (Web <-> Flutter synchronization)
+    void handleProfile(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _profileUpdatedController.add(data);
+          _realtimeSyncController.add({'type': 'profile', ...data});
+        }
+      }
+    }
+    _hubConnection?.on('ProfileUpdated', handleProfile);
+    _hubConnection?.on('profileUpdated', handleProfile);
+    _hubConnection?.on('ProfileImageChanged', handleProfile);
+    _hubConnection?.on('profileImageChanged', handleProfile);
+    _hubConnection?.on('CoverImageChanged', handleProfile);
+    _hubConnection?.on('coverImageChanged', handleProfile);
+    _hubConnection?.on('JobTitleChanged', handleProfile);
+    _hubConnection?.on('jobTitleChanged', handleProfile);
+    _hubConnection?.on('DepartmentChanged', handleProfile);
+    _hubConnection?.on('departmentChanged', handleProfile);
+    _hubConnection?.on('RoleChanged', handleProfile);
+    _hubConnection?.on('roleChanged', handleProfile);
+    _hubConnection?.on('ProjectAccessChanged', handleProfile);
+    _hubConnection?.on('projectAccessChanged', handleProfile);
+    _hubConnection?.on('SiteAccessChanged', handleProfile);
+    _hubConnection?.on('siteAccessChanged', handleProfile);
   }
 
   /// Dispatches real-time events triggered from external notifications (e.g. FCM foreground)
@@ -405,6 +436,8 @@ class SignalRService {
       _attendancePunchedController.add(enrichedData);
     } else if (lower.contains('ticket')) {
       _ticketUpdatedController.add(enrichedData);
+    } else if (lower.contains('profile') || lower.contains('user')) {
+      _profileUpdatedController.add(enrichedData);
     }
   }
 

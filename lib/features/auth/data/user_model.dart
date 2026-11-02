@@ -11,6 +11,14 @@ class UserModel {
   final List<String> permissions;
   final List<String> assignedProjectIds;
   final List<String> assignedSiteIds;
+  final bool isCustomerUser;
+  final String? customerId;
+  final String? departmentId;
+  final String? departmentName;
+  final String? profilePictureUrl;
+  final String? employeeCode;
+  final DateTime? createdAt;
+  final DateTime? hireDate;
 
   UserModel({
     required this.id,
@@ -25,6 +33,14 @@ class UserModel {
     this.permissions = const [],
     this.assignedProjectIds = const [],
     this.assignedSiteIds = const [],
+    this.isCustomerUser = false,
+    this.customerId,
+    this.departmentId,
+    this.departmentName,
+    this.profilePictureUrl,
+    this.employeeCode,
+    this.createdAt,
+    this.hireDate,
   });
 
   bool get isEngineer => roles.any((r) =>
@@ -41,8 +57,8 @@ class UserModel {
       ['hr', 'generalmanager', 'gm'].contains(r.toLowerCase()));
   bool get isProcurement => roles.any((r) =>
       ['procurement', 'warehouse', 'materials'].contains(r.toLowerCase()));
-  bool get isCustomer => roles.any((r) =>
-      ['customer', 'client'].contains(r.toLowerCase()));
+  bool get isCustomer => isCustomerUser || roles.any((r) =>
+      ['customer', 'client', 'customeradmin', 'customeruser'].contains(r.toLowerCase()));
 
   bool hasAnyRole(List<String> targetRoles) {
     if (isAdmin) return true;
@@ -64,7 +80,7 @@ class UserModel {
       firstName: json['firstName']?.toString(),
       lastName: json['lastName']?.toString(),
       fullName: json['fullName']?.toString() ??
-          '${json['firstName'] ?? ''} ${json['lastName'] ?? ''}'.trim(),
+          (' ').trim(),
       phoneNumber: json['phoneNumber']?.toString(),
       jobTitle: json['jobTitle']?.toString(),
       isActive: json['isActive'] == true,
@@ -87,6 +103,14 @@ class UserModel {
                       ?.map((e) => e.toString())
                       .toList() ??
                   [],
+      isCustomerUser: json['isCustomerUser'] == true,
+      customerId: json['customerId']?.toString(),
+      departmentId: json['departmentId']?.toString(),
+      departmentName: json['departmentName']?.toString(),
+      profilePictureUrl: json['profilePictureUrl']?.toString(),
+      employeeCode: json['employeeCode']?.toString(),
+      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
+      hireDate: json['hireDate'] != null ? DateTime.tryParse(json['hireDate'].toString()) : null,
     );
   }
 
@@ -104,6 +128,14 @@ class UserModel {
       'permissions': permissions,
       'assignedProjectIds': assignedProjectIds,
       'assignedSiteIds': assignedSiteIds,
+      'isCustomerUser': isCustomerUser,
+      'customerId': customerId,
+      'departmentId': departmentId,
+      'departmentName': departmentName,
+      'profilePictureUrl': profilePictureUrl,
+      'employeeCode': employeeCode,
+      'createdAt': createdAt?.toIso8601String(),
+      'hireDate': hireDate?.toIso8601String(),
     };
   }
 }

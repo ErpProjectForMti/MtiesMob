@@ -23,6 +23,8 @@ class StorageService {
   static const String _keyAccessToken = 'mti_access_token';
   static const String _keyRefreshToken = 'mti_refresh_token';
   static const String _keyUser = 'mti_user_data';
+  static const String _keyCachedProfile = 'mti_cached_user_profile';
+  static const String _keyProfileLastUpdated = 'mti_profile_last_updated';
   static const String _keyLastSync = 'mti_last_sync_timestamp';
 
   // Biometric & Device Keys
@@ -95,6 +97,30 @@ class StorageService {
     } catch (_) {
       return null;
     }
+  }
+
+  // Cached User Profile & Offline Resilience
+  Future<void> saveCachedProfile(Map<String, dynamic> profileData) async {
+    await init();
+    await _prefs?.setString(_keyCachedProfile, jsonEncode(profileData));
+    await _prefs?.setString(_keyProfileLastUpdated, DateTime.now().toIso8601String());
+  }
+
+  Future<Map<String, dynamic>?> getCachedProfile() async {
+    await init();
+    final data = _prefs?.getString(_keyCachedProfile);
+    if (data == null) return null;
+    try {
+      return jsonDecode(data) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<DateTime?> getProfileLastUpdated() async {
+    await init();
+    final str = _prefs?.getString(_keyProfileLastUpdated);
+    return str != null ? DateTime.tryParse(str) : null;
   }
 
   // Last Sync Timestamp

@@ -31,6 +31,8 @@ import '../../attendance/presentation/attendance_screen.dart';
 import '../../tickets/presentation/tickets_screen.dart';
 import '../../auth/presentation/security_settings_dialog.dart';
 import '../../customer_portal/presentation/customer_portal_shell.dart';
+import '../../profile/presentation/my_profile_screen.dart';
+import '../../profile/presentation/people_directory_screen.dart';
 import '../../search/presentation/global_search_screen.dart';
 import '../../sync/data/offline_sync_service.dart';
 import '../../sync/presentation/sync_center_screen.dart';
@@ -110,8 +112,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         return 17; // Attendance & Timesheets
       case 9:
         return 2; // Approvals Center
+      case 10:
+        return 18; // People Directory
       default:
-        return index.clamp(0, 17);
+        return index.clamp(0, 18);
     }
   }
 
@@ -299,6 +303,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       'الاتصال والتنظيم الإداري',
       allowedRoles: ['SuperAdmin', 'SystemAdmin', 'Admin'],
       requiredPermission: 'Administration.View',
+    ),
+    _NavItem(
+      18,
+      'دليل الزملاء وفريق العمل',
+      Icons.people_alt_rounded,
+      'الاتصال والتنظيم الإداري',
     ),
   ];
 
@@ -838,6 +848,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           : _buildAccessDeniedView('التقارير والتحليلات المتقدمة'),
       const TicketsScreen(),
       const AttendanceScreen(),
+      const PeopleDirectoryScreen(),
     ];
 
     if (isWide) {
@@ -1107,47 +1118,54 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
           // User Profile Card & Role Pill
           if (user != null) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.card,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.cardBorder),
+            InkWell(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const MyProfileScreen()),
               ),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 14,
-                    backgroundColor: AppColors.primary,
-                    child: Text(
-                      user.fullName.isNotEmpty ? user.fullName[0].toUpperCase() : 'U',
-                      style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        user.fullName,
-                        style: GoogleFonts.cairo(
-                          fontSize: 12,
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.card,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 14,
+                      backgroundColor: AppColors.primary,
+                      child: Text(
+                        user.fullName.isNotEmpty ? user.fullName[0].toUpperCase() : 'U',
+                        style: GoogleFonts.outfit(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: Colors.black87,
+                          fontSize: 13,
                         ),
                       ),
-                      Text(
-                        user.jobTitle ?? (user.roles.isNotEmpty ? user.roles.first : 'عضو الفريق'),
-                        style: GoogleFonts.cairo(fontSize: 10, color: AppColors.primary),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                    const SizedBox(width: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          user.fullName,
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          user.jobTitle ?? (user.roles.isNotEmpty ? user.roles.first : 'عضو الفريق'),
+                          style: GoogleFonts.cairo(fontSize: 10, color: AppColors.primary),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(width: 8),

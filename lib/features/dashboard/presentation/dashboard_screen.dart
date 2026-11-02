@@ -8,6 +8,8 @@ import '../../../core/help/field_guide_screen.dart';
 import '../../auth/presentation/security_settings_dialog.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../auth/data/user_model.dart';
+import '../../profile/presentation/my_profile_screen.dart';
+import '../../profile/presentation/people_directory_screen.dart';
 import '../data/engineer_stats_model.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 import '../logic/dashboard_cubit.dart';
@@ -121,10 +123,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 16,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+        title: InkWell(
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const MyProfileScreen()),
+          ),
+          borderRadius: BorderRadius.circular(8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
             Text(
               'مرحباً، ${user?.fullName ?? "مهندس MTI"}',
               style: GoogleFonts.cairo(
@@ -198,7 +206,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ],
         ),
-        actions: [
+      ),
+      actions: [
           ValueListenableBuilder<int>(
             valueListenable: OfflineSyncService().pendingCountNotifier,
             builder: (context, pendingCount, _) {
@@ -244,7 +253,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
               side: const BorderSide(color: AppColors.cardBorder),
             ),
             onSelected: (value) {
-              if (value == 'security') {
+              if (value == 'profile') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const MyProfileScreen()),
+                );
+              } else if (value == 'people') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const PeopleDirectoryScreen()),
+                );
+              } else if (value == 'security') {
                 if (user != null) {
                   SecuritySettingsDialog.show(context, user);
                 }
@@ -260,6 +279,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
               }
             },
             itemBuilder: (ctx) => [
+              PopupMenuItem(
+                value: 'profile',
+                child: Row(
+                  children: [
+                    const Icon(Icons.account_circle_outlined, color: AppColors.primary, size: 20),
+                    const SizedBox(width: 10),
+                    Text('ملفي المهني والشخصي', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.textPrimary)),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'people',
+                child: Row(
+                  children: [
+                    const Icon(Icons.people_alt_outlined, color: AppColors.secondary, size: 20),
+                    const SizedBox(width: 10),
+                    Text('دليل الزملاء وفريق العمل', style: GoogleFonts.cairo(fontSize: 13, color: AppColors.textPrimary)),
+                  ],
+                ),
+              ),
               PopupMenuItem(
                 value: 'security',
                 child: Row(

@@ -14,6 +14,7 @@ import 'features/dashboard/logic/dashboard_cubit.dart';
 import 'features/documents/logic/documents_cubit.dart';
 import 'features/home/presentation/main_navigation_screen.dart';
 import 'features/notifications/logic/notifications_cubit.dart';
+import 'features/profile/logic/profile_cubit.dart';
 import 'features/projects/logic/projects_cubit.dart';
 import 'features/tasks/logic/tasks_cubit.dart';
 
@@ -59,6 +60,9 @@ class MtiEngineeringApp extends StatelessWidget {
         ),
         BlocProvider<AttendanceCubit>(
           create: (_) => AttendanceCubit(),
+        ),
+        BlocProvider<ProfileCubit>(
+          create: (_) => ProfileCubit(),
         ),
       ],
       child: MaterialApp(
