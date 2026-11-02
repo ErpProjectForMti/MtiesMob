@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../auth/data/user_model.dart';
+import '../data/profile_models.dart';
 import '../data/profile_repository.dart';
 import 'profile_state.dart';
 
@@ -11,9 +12,9 @@ class ProfileCubit extends Cubit<ProfileState> {
   StreamSubscription? _signalRSub;
 
   ProfileCubit() : super(ProfileInitial()) {
-    // Listen to real-time profile updates from Web and Backend
+    // Section 4: Listen to real-time SignalR profile updates from Web and Backend
     _signalRSub = SignalRService().onProfileUpdated.listen((data) {
-      loadProfile();
+      _handleRealtimeProfileEvent(data);
     });
   }
 
@@ -21,6 +22,46 @@ class ProfileCubit extends Cubit<ProfileState> {
   Future<void> close() {
     _signalRSub?.cancel();
     return super.close();
+  }
+
+  void _handleRealtimeProfileEvent(Map<String, dynamic> data) {
+    final current = state;
+    if (current is! ProfileLoaded) {
+      loadProfile();
+      return;
+    }
+
+    final eventType = data['eventType']?.toString();
+    if (eventType == 'ProfileImageChanged') {
+      final newUrl = data['profileImageUrl']?.toString() ?? data['profilePictureUrl']?.toString();
+      final updated = current.profile.copyWith(
+        profilePictureUrl: newUrl,
+        lastCachedAt: DateTime.now(),
+      );
+      emit(current.copyWith(profile: updated, actionMessage: 'تم تحديث الصورة الشخصية حياً ⚡'));
+    } else if (eventType == 'CoverImageChanged') {
+      final newUrl = data['coverImageUrl']?.toString();
+      final updated = current.profile.copyWith(
+        coverImageUrl: newUrl,
+        lastCachedAt: DateTime.now(),
+      );
+      emit(current.copyWith(profile: updated, actionMessage: 'تم تحديث صورة الغلاف حياً ⚡'));
+    } else if (data.containsKey('employeeCode') || data.containsKey('fullName') || data.containsKey('employmentDuration')) {
+      // Received complete DetailedUserProfileDto object
+      try {
+        final profile = UserProfileModel.fromJson(data);
+        emit(ProfileLoaded(
+          profile: profile,
+          isOffline: false,
+          lastCachedAt: DateTime.now(),
+          actionMessage: 'تمت مزامنة الملف الوظيفي حياً ⚡',
+        ));
+      } catch (_) {
+        loadProfile();
+      }
+    } else {
+      loadProfile();
+    }
   }
 
   Future<void> loadProfile({UserModel? fallbackUser}) async {
@@ -39,84 +80,92 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
-  Future<bool> updateBioAndSkills({
-    required String bio,
-    required List<String> skills,
+  /// Section 2: Update Allowed Self-Service Profile Fields (PUT /api/profile)
+  Future<bool> updateSelfProfile({
+    String? phoneNumber,
+    String? bio,
+    List<String>? skills,
+    List<String>? specializations,
+    String? phoneNumber2,
+    String? address,
+    String? emergencyContact,
   }) async {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    emit(current.copyWith(isSaving: true));
+    emit(current.copyWith(isSaving: true, actionMessage: 'جاري حفظ التعديلات...'));
     final success = await _repository.updateProfile(
       userId: current.profile.userId,
+      phoneNumber: phoneNumber,
       bio: bio,
       skills: skills,
-    );
-
-    if (success) {
-      final updated = current.profile.copyWith(
-        bio: bio,
-        skills: skills,
-        lastCachedAt: DateTime.now(),
-      );
-      emit(ProfileLoaded(
-        profile: updated,
-        isSaving: false,
-        actionMessage: 'تم تحديث النبذة التعريفية والمهارات بنجاح ✅',
-      ));
-      return true;
-    } else {
-      emit(current.copyWith(
-        isSaving: false,
-        actionMessage: 'فشل حفظ التعديلات، يرجى المحاولة لاحقاً ❌',
-      ));
-      return false;
-    }
-  }
-
-  Future<bool> updateContactDetails({
-    required String phoneNumber2,
-    required String address,
-    required String emergencyContact,
-  }) async {
-    final current = state;
-    if (current is! ProfileLoaded) return false;
-
-    emit(current.copyWith(isSaving: true));
-    final success = await _repository.updateProfile(
-      userId: current.profile.userId,
+      specializations: specializations,
       phoneNumber2: phoneNumber2,
       address: address,
       emergencyContact: emergencyContact,
     );
 
+    final updated = current.profile.copyWith(
+      phoneNumber: phoneNumber ?? current.profile.phoneNumber,
+      bio: bio ?? current.profile.bio,
+      skills: skills ?? current.profile.skills,
+      specializations: specializations ?? current.profile.specializations,
+      phoneNumber2: phoneNumber2 ?? current.profile.phoneNumber2,
+      address: address ?? current.profile.address,
+      emergencyContact: emergencyContact ?? current.profile.emergencyContact,
+      lastCachedAt: DateTime.now(),
+    );
+
     if (success) {
-      final updated = current.profile.copyWith(
-        phoneNumber2: phoneNumber2,
-        address: address,
-        emergencyContact: emergencyContact,
-        lastCachedAt: DateTime.now(),
-      );
       emit(ProfileLoaded(
         profile: updated,
         isSaving: false,
-        actionMessage: 'تم تحديث بيانات الاتصال والعنوان بنجاح ✅',
+        actionMessage: 'تم تحديث الملف الشخصي بنجاح ✅',
       ));
       return true;
     } else {
-      emit(current.copyWith(
+      // Saved to local offline cache
+      emit(ProfileLoaded(
+        profile: updated.copyWith(isOffline: true),
         isSaving: false,
-        actionMessage: 'فشل حفظ بيانات الاتصال ❌',
+        actionMessage: 'تم حفظ التعديلات محلياً وسيتم مزامنتها فور توفر الاتصال 📡',
       ));
-      return false;
+      return true;
     }
   }
 
+  Future<bool> updateBioAndSkills({
+    required String bio,
+    required List<String> skills,
+    List<String>? specializations,
+  }) async {
+    return updateSelfProfile(
+      bio: bio,
+      skills: skills,
+      specializations: specializations,
+    );
+  }
+
+  Future<bool> updateContactDetails({
+    String? phoneNumber,
+    required String phoneNumber2,
+    required String address,
+    required String emergencyContact,
+  }) async {
+    return updateSelfProfile(
+      phoneNumber: phoneNumber,
+      phoneNumber2: phoneNumber2,
+      address: address,
+      emergencyContact: emergencyContact,
+    );
+  }
+
+  /// Section 3: Upload Profile Photo via Backblaze B2 (POST /api/profile/avatar)
   Future<bool> uploadProfilePhoto(File imageFile) async {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    emit(current.copyWith(isSaving: true, actionMessage: 'جاري رفع الصورة الشخصية إلى السحابة...'));
+    emit(current.copyWith(isSaving: true, actionMessage: 'جاري رفع الصورة الشخصية إلى Backblaze B2...'));
     final newUrl = await _repository.uploadProfilePhoto(
       file: imageFile,
       userId: current.profile.userId,
@@ -142,11 +191,40 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
+  /// Section 3: Delete Profile Photo (DELETE /api/profile/avatar)
+  Future<bool> deleteProfilePhoto() async {
+    final current = state;
+    if (current is! ProfileLoaded) return false;
+
+    emit(current.copyWith(isSaving: true, actionMessage: 'جاري حذف الصورة الشخصية...'));
+    final success = await _repository.deleteProfilePhoto(userId: current.profile.userId);
+
+    if (success) {
+      final updated = current.profile.copyWith(
+        profilePictureUrl: '',
+        lastCachedAt: DateTime.now(),
+      );
+      emit(ProfileLoaded(
+        profile: updated,
+        isSaving: false,
+        actionMessage: 'تم حذف الصورة الشخصية بنجاح 🗑️',
+      ));
+      return true;
+    } else {
+      emit(current.copyWith(
+        isSaving: false,
+        actionMessage: 'فشل حذف الصورة ❌',
+      ));
+      return false;
+    }
+  }
+
+  /// Section 3: Upload Cover Photo via Backblaze B2 (POST /api/profile/cover)
   Future<bool> uploadCoverPhoto(File imageFile) async {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    emit(current.copyWith(isSaving: true, actionMessage: 'جاري رفع صورة الغلاف...'));
+    emit(current.copyWith(isSaving: true, actionMessage: 'جاري رفع صورة الغلاف إلى Backblaze B2...'));
     final newUrl = await _repository.uploadCoverImage(
       file: imageFile,
       userId: current.profile.userId,
@@ -172,31 +250,29 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
-  Future<bool> deleteProfilePhoto() async {
+  /// Section 3: Delete Cover Photo (DELETE /api/profile/cover)
+  Future<bool> deleteCoverPhoto() async {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    emit(current.copyWith(isSaving: true));
-    final success = await _repository.updateProfile(
-      userId: current.profile.userId,
-      profilePictureUrl: '',
-    );
+    emit(current.copyWith(isSaving: true, actionMessage: 'جاري حذف صورة الغلاف...'));
+    final success = await _repository.deleteCoverImage(userId: current.profile.userId);
 
     if (success) {
       final updated = current.profile.copyWith(
-        profilePictureUrl: null,
+        coverImageUrl: '',
         lastCachedAt: DateTime.now(),
       );
       emit(ProfileLoaded(
         profile: updated,
         isSaving: false,
-        actionMessage: 'تم حذف الصورة الشخصية بنجاح 🗑️',
+        actionMessage: 'تم حذف صورة الغلاف بنجاح 🗑️',
       ));
       return true;
     } else {
       emit(current.copyWith(
         isSaving: false,
-        actionMessage: 'فشل حذف الصورة ❌',
+        actionMessage: 'فشل حذف صورة الغلاف ❌',
       ));
       return false;
     }

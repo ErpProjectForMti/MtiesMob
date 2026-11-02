@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -12,13 +11,28 @@ class ProfileRepository {
   final DioClient _dioClient = DioClient();
   final StorageService _storage = StorageService();
 
-  /// Section 5, 6, 11: Get current user profile with offline caching resilience
+  /// Section 1, 5, 6, 11: Get current user profile with offline caching resilience
   Future<UserProfileModel> getMyProfile({UserModel? fallbackUser}) async {
     final cachedData = await _storage.getCachedProfile();
     final lastUpdated = await _storage.getProfileLastUpdated();
 
+    // 1. Primary Strategy: Call GET /api/profile directly
     try {
-      // 1. Fetch from Auth/me
+      final response = await _dioClient.dio.get(ApiConstants.profile);
+      if (response.statusCode == 200 && response.data != null) {
+        final data = response.data['data'] ?? response.data;
+        if (data is Map<String, dynamic>) {
+          final profile = UserProfileModel.fromJson(data);
+          await _storage.saveCachedProfile(profile.toJson());
+          return profile;
+        }
+      }
+    } catch (e) {
+      debugPrint('[ProfileRepository] GET /api/profile error: $e -> falling back to Auth/me & cache');
+    }
+
+    // 2. Secondary Strategy: Fetch from Auth/me + details
+    try {
       Map<String, dynamic>? authMeUser;
       List<dynamic>? assignedProjects;
       List<dynamic>? assignedSites;
@@ -39,85 +53,65 @@ class ProfileRepository {
           ? UserModel.fromJson(authMeUser, assignedProjects: assignedProjects, assignedSites: assignedSites)
           : (fallbackUser ?? (localUser != null ? UserModel.fromJson(localUser) : null));
 
-      if (effectiveUser == null && cachedData != null) {
-        return UserProfileModel.fromJson(cachedData).copyWith(
-          isOffline: true,
-          lastCachedAt: lastUpdated,
+      if (effectiveUser != null) {
+        Map<String, dynamic>? userDetailsData;
+        try {
+          final detResp = await _dioClient.dio.get(ApiConstants.userProfileById(effectiveUser.id));
+          if (detResp.statusCode == 200 && detResp.data['data'] != null) {
+            userDetailsData = detResp.data['data'] as Map<String, dynamic>?;
+          }
+        } catch (_) {}
+
+        final profile = UserProfileModel.fromCombined(
+          user: effectiveUser,
+          userDetailsData: userDetailsData,
+          isOffline: false,
+          lastCachedAt: DateTime.now(),
         );
+
+        await _storage.saveCachedProfile(profile.toJson());
+        return profile;
       }
-
-      if (effectiveUser == null) {
-        throw Exception('لا توجد بيانات جلسة مستخدم مسجلة.');
-      }
-
-      // 2. Fetch User Profile
-      Map<String, dynamic>? profileData;
-      try {
-        final profResp = await _dioClient.dio.get(ApiConstants.userProfile);
-        if (profResp.statusCode == 200 && profResp.data['data'] != null) {
-          profileData = profResp.data['data'] as Map<String, dynamic>?;
-        }
-      } catch (e) {
-        debugPrint('[ProfileRepository] userProfile API error: $e');
-      }
-
-      // 3. Fetch User Detail (hireDate, employeeCode, counts)
-      Map<String, dynamic>? userDetailsData;
-      try {
-        final detResp = await _dioClient.dio.get(ApiConstants.userProfileById(effectiveUser.id));
-        if (detResp.statusCode == 200 && detResp.data['data'] != null) {
-          userDetailsData = detResp.data['data'] as Map<String, dynamic>?;
-        }
-      } catch (e) {
-        debugPrint('[ProfileRepository] userProfileById error: $e');
-      }
-
-      // Combine into unified model
-      final profile = UserProfileModel.fromCombined(
-        user: effectiveUser,
-        profileData: profileData,
-        userDetailsData: userDetailsData,
-        isOffline: false,
-        lastCachedAt: DateTime.now(),
-      );
-
-      // Cache locally for offline access
-      await _storage.saveCachedProfile(profile.toJson());
-      return profile;
     } catch (e) {
-      debugPrint('[ProfileRepository] getMyProfile failed, checking offline cache: $e');
-      if (cachedData != null) {
-        return UserProfileModel.fromJson(cachedData).copyWith(
-          isOffline: true,
-          lastCachedAt: lastUpdated,
-        );
-      }
-      rethrow;
+      debugPrint('[ProfileRepository] Auth/me fallback failed: $e');
     }
+
+    // 3. Offline Strategy: Return cached profile
+    if (cachedData != null) {
+      return UserProfileModel.fromJson(cachedData).copyWith(
+        isOffline: true,
+        lastCachedAt: lastUpdated,
+      );
+    }
+
+    throw Exception('لا توجد بيانات جلسة مستخدم مسجلة ولا اتصال بالشبكة.');
   }
 
-  /// Section 8: Update allowed profile fields on backend
+  /// Section 2, 8: Update allowed profile fields on backend (PUT /api/profile)
   Future<bool> updateProfile({
-    required String userId,
+    String? userId,
+    String? phoneNumber,
     String? bio,
-    String? profilePictureUrl,
+    List<String>? skills,
+    List<String>? specializations,
     String? phoneNumber2,
     String? address,
     String? emergencyContact,
-    List<String>? skills,
+    String? profilePictureUrl,
+    String? coverImageUrl,
   }) async {
-    try {
-      final payload = <String, dynamic>{
-        'bio': bio,
-        'profilePictureUrl': profilePictureUrl,
-        'phoneNumber2': phoneNumber2,
-        'address': address,
-        'emergencyContact': emergencyContact,
-        'skillsJson': skills != null ? jsonEncode(skills) : null,
-      };
+    final payload = <String, dynamic>{};
+    if (phoneNumber != null) payload['phoneNumber'] = phoneNumber;
+    if (bio != null) payload['bio'] = bio;
+    if (skills != null) payload['skills'] = skills;
+    if (specializations != null) payload['specializations'] = specializations;
+    if (phoneNumber2 != null) payload['phoneNumber2'] = phoneNumber2;
+    if (address != null) payload['address'] = address;
+    if (emergencyContact != null) payload['emergencyContact'] = emergencyContact;
 
+    try {
       final response = await _dioClient.dio.put(
-        ApiConstants.userProfile,
+        ApiConstants.profile,
         data: payload,
       );
 
@@ -126,12 +120,15 @@ class ProfileRepository {
         final cached = await _storage.getCachedProfile();
         if (cached != null) {
           final updated = UserProfileModel.fromJson(cached).copyWith(
+            phoneNumber: phoneNumber,
             bio: bio,
-            profilePictureUrl: profilePictureUrl,
+            skills: skills,
+            specializations: specializations,
             phoneNumber2: phoneNumber2,
             address: address,
             emergencyContact: emergencyContact,
-            skills: skills,
+            profilePictureUrl: profilePictureUrl,
+            coverImageUrl: coverImageUrl,
             lastCachedAt: DateTime.now(),
           );
           await _storage.saveCachedProfile(updated.toJson());
@@ -140,18 +137,74 @@ class ProfileRepository {
       }
       return false;
     } catch (e) {
-      debugPrint('[ProfileRepository] updateProfile error: $e');
+      debugPrint('[ProfileRepository] updateProfile PUT /api/profile error: $e');
+
+      // Update local cache anyway so the user sees immediate feedback offline
+      final cached = await _storage.getCachedProfile();
+      if (cached != null) {
+        final updated = UserProfileModel.fromJson(cached).copyWith(
+          phoneNumber: phoneNumber,
+          bio: bio,
+          skills: skills,
+          specializations: specializations,
+          phoneNumber2: phoneNumber2,
+          address: address,
+          emergencyContact: emergencyContact,
+          isOffline: true,
+          lastCachedAt: DateTime.now(),
+        );
+        await _storage.saveCachedProfile(updated.toJson());
+      }
       return false;
     }
   }
 
-  /// Section 9: Profile Photo upload via Backblaze B2/Media pipeline
+  /// Section 3, 9: Profile Photo upload via Backblaze B2 (POST /api/profile/avatar)
   Future<String?> uploadProfilePhoto({
     required File file,
     required String userId,
   }) async {
+    final fileName = file.path.split(Platform.pathSeparator).last;
+
+    // 1. Try dedicated avatar endpoint: POST /api/profile/avatar
     try {
-      final fileName = file.path.split(Platform.pathSeparator).last;
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(file.path, filename: fileName),
+      });
+
+      final response = await _dioClient.dio.post(
+        ApiConstants.profileAvatar,
+        data: formData,
+        options: Options(contentType: 'multipart/form-data'),
+      );
+
+      if (response.statusCode == 200) {
+        final dynamic rawData = response.data['data'] ?? response.data;
+        String? uploadedUrl;
+        if (rawData is String && rawData.isNotEmpty) {
+          uploadedUrl = rawData;
+        } else if (rawData is Map) {
+          uploadedUrl = rawData['url']?.toString() ?? rawData['mediaUrl']?.toString() ?? rawData['profileImageUrl']?.toString();
+        }
+
+        if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
+          final cached = await _storage.getCachedProfile();
+          if (cached != null) {
+            final updated = UserProfileModel.fromJson(cached).copyWith(
+              profilePictureUrl: uploadedUrl,
+              lastCachedAt: DateTime.now(),
+            );
+            await _storage.saveCachedProfile(updated.toJson());
+          }
+          return uploadedUrl;
+        }
+      }
+    } catch (e) {
+      debugPrint('[ProfileRepository] POST /api/profile/avatar error: $e -> trying fallback Media upload');
+    }
+
+    // 2. Fallback to /api/Media/upload
+    try {
       final formData = FormData.fromMap({
         'File': await MultipartFile.fromFile(file.path, filename: fileName),
         'EntityType': 'UserProfile',
@@ -172,7 +225,6 @@ class ProfileRepository {
             (data['id'] != null ? '${ApiConstants.baseUrl}/api/Media/${data["id"]}/view' : null);
 
         if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
-          // Persist URL in user profile on backend
           await updateProfile(
             userId: userId,
             profilePictureUrl: uploadedUrl,
@@ -180,20 +232,79 @@ class ProfileRepository {
           return uploadedUrl;
         }
       }
-      return null;
     } catch (e) {
-      debugPrint('[ProfileRepository] uploadProfilePhoto error: $e');
-      return null;
+      debugPrint('[ProfileRepository] Fallback media upload error: $e');
     }
+    return null;
   }
 
-  /// Section 10: Cover Photo upload via Backblaze B2/Media pipeline
+  /// Section 3: Delete Profile Photo (DELETE /api/profile/avatar)
+  Future<bool> deleteProfilePhoto({String? userId}) async {
+    try {
+      final response = await _dioClient.dio.delete(ApiConstants.profileAvatar);
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        final cached = await _storage.getCachedProfile();
+        if (cached != null) {
+          final updated = UserProfileModel.fromJson(cached).copyWith(
+            profilePictureUrl: '',
+            lastCachedAt: DateTime.now(),
+          );
+          await _storage.saveCachedProfile(updated.toJson());
+        }
+        return true;
+      }
+    } catch (e) {
+      debugPrint('[ProfileRepository] DELETE /api/profile/avatar error: $e');
+    }
+    return false;
+  }
+
+  /// Section 3, 10: Cover Photo upload via Backblaze B2 (POST /api/profile/cover)
   Future<String?> uploadCoverImage({
     required File file,
     required String userId,
   }) async {
+    final fileName = file.path.split(Platform.pathSeparator).last;
+
+    // 1. Try dedicated cover endpoint: POST /api/profile/cover
     try {
-      final fileName = file.path.split(Platform.pathSeparator).last;
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(file.path, filename: fileName),
+      });
+
+      final response = await _dioClient.dio.post(
+        ApiConstants.profileCover,
+        data: formData,
+        options: Options(contentType: 'multipart/form-data'),
+      );
+
+      if (response.statusCode == 200) {
+        final dynamic rawData = response.data['data'] ?? response.data;
+        String? uploadedUrl;
+        if (rawData is String && rawData.isNotEmpty) {
+          uploadedUrl = rawData;
+        } else if (rawData is Map) {
+          uploadedUrl = rawData['url']?.toString() ?? rawData['mediaUrl']?.toString() ?? rawData['coverImageUrl']?.toString();
+        }
+
+        if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
+          final cached = await _storage.getCachedProfile();
+          if (cached != null) {
+            final updated = UserProfileModel.fromJson(cached).copyWith(
+              coverImageUrl: uploadedUrl,
+              lastCachedAt: DateTime.now(),
+            );
+            await _storage.saveCachedProfile(updated.toJson());
+          }
+          return uploadedUrl;
+        }
+      }
+    } catch (e) {
+      debugPrint('[ProfileRepository] POST /api/profile/cover error: $e -> trying fallback Media upload');
+    }
+
+    // 2. Fallback to /api/Media/upload
+    try {
       final formData = FormData.fromMap({
         'File': await MultipartFile.fromFile(file.path, filename: fileName),
         'EntityType': 'UserProfileCover',
@@ -225,11 +336,31 @@ class ProfileRepository {
           return uploadedUrl;
         }
       }
-      return null;
     } catch (e) {
-      debugPrint('[ProfileRepository] uploadCoverImage error: $e');
-      return null;
+      debugPrint('[ProfileRepository] uploadCoverImage fallback error: $e');
     }
+    return null;
+  }
+
+  /// Section 3: Delete Cover Photo (DELETE /api/profile/cover)
+  Future<bool> deleteCoverImage({String? userId}) async {
+    try {
+      final response = await _dioClient.dio.delete(ApiConstants.profileCover);
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        final cached = await _storage.getCachedProfile();
+        if (cached != null) {
+          final updated = UserProfileModel.fromJson(cached).copyWith(
+            coverImageUrl: '',
+            lastCachedAt: DateTime.now(),
+          );
+          await _storage.saveCachedProfile(updated.toJson());
+        }
+        return true;
+      }
+    } catch (e) {
+      debugPrint('[ProfileRepository] DELETE /api/profile/cover error: $e');
+    }
+    return false;
   }
 
   /// Section 12, 14: People Directory / Employees with search and filters
@@ -273,11 +404,7 @@ class ProfileRepository {
       if (response.statusCode == 200) {
         final data = response.data['data'] ?? response.data;
         if (data is Map<String, dynamic>) {
-          final user = UserModel.fromJson(data);
-          return UserProfileModel.fromCombined(
-            user: user,
-            userDetailsData: data,
-          );
+          return UserProfileModel.fromJson(data);
         }
       }
       return null;

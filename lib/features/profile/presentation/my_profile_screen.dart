@@ -124,6 +124,15 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                       Navigator.pop(ctx);
                       context.read<ProfileCubit>().deleteProfilePhoto();
                     },
+                  )
+                else
+                  ListTile(
+                    leading: const Icon(Icons.delete_outline_rounded, color: AppColors.rose),
+                    title: Text('حذف صورة الغلاف الحالية', style: GoogleFonts.cairo(fontSize: 14, color: AppColors.rose)),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      context.read<ProfileCubit>().deleteCoverPhoto();
+                    },
                   ),
               ],
             ),
@@ -134,6 +143,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
   }
 
   void _showEditProfileModal(BuildContext context, UserProfileModel profile, UserModel? user) {
+    final phoneCtrl = TextEditingController(text: profile.phoneNumber ?? '');
     final bioCtrl = TextEditingController(text: profile.bio ?? '');
     final phone2Ctrl = TextEditingController(text: profile.phoneNumber2 ?? '');
     final addressCtrl = TextEditingController(text: profile.address ?? '');
@@ -222,6 +232,17 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                       style: GoogleFonts.cairo(fontSize: 12),
                       decoration: const InputDecoration(
                         hintText: 'اكتب نبذة مختصرة عن مسؤولياتك وخبراتك الهندسية...',
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Phone Numbers
+                    TextField(
+                      controller: phoneCtrl,
+                      style: GoogleFonts.cairo(fontSize: 12),
+                      decoration: const InputDecoration(
+                        labelText: 'رقم الهاتف الأساسي',
+                        prefixIcon: Icon(Icons.phone_outlined, size: 18),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -325,12 +346,11 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                         final messenger = ScaffoldMessenger.of(context);
                         final cubit = context.read<ProfileCubit>();
 
-                        await cubit.updateBioAndSkills(
+                        await cubit.updateSelfProfile(
+                          phoneNumber: phoneCtrl.text.trim(),
+                          phoneNumber2: phone2Ctrl.text.trim(),
                           bio: bioCtrl.text.trim(),
                           skills: skills,
-                        );
-                        await cubit.updateContactDetails(
-                          phoneNumber2: phone2Ctrl.text.trim(),
                           address: addressCtrl.text.trim(),
                           emergencyContact: emergencyCtrl.text.trim(),
                         );
@@ -795,9 +815,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
               ),
               const SizedBox(height: 10),
               Text(
-                profile.formattedEmploymentDurationArabic,
+                '⏳ مدة الخدمة: ',
                 style: GoogleFonts.cairo(
-                  fontSize: 18,
+                  fontSize: 17,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
@@ -827,6 +847,74 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
         _buildInfoTile(Icons.domain_rounded, 'الإدارة / القسم', profile.departmentName),
         _buildInfoTile(Icons.work_outline_rounded, 'المسمى الوظيفي', profile.jobTitle ?? 'مهندس أنظمة'),
         _buildInfoTile(Icons.admin_panel_settings_outlined, 'الأدوار والصلاحيات', '${profile.roles.join(", ")} • (${profile.permissions.length} صلاحية مسندة)'),
+        if (profile.employmentHistories.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            'سجل التدرج الوظيفي والتاريخ المهني بالشركة:',
+            style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+          ),
+          const SizedBox(height: 8),
+          ...profile.employmentHistories.map((hist) {
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: (hist.isCurrent ? AppColors.emerald : AppColors.secondary).withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      hist.isCurrent ? Icons.work_rounded : Icons.history_rounded,
+                      color: hist.isCurrent ? AppColors.emerald : AppColors.secondary,
+                      size: 18,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          hist.roleTitle,
+                          style: GoogleFonts.cairo(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          ' • ',
+                          style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (hist.period.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Text(
+                        hist.period,
+                        style: GoogleFonts.outfit(fontSize: 10, color: AppColors.textMuted),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          }),
+        ],
       ],
     );
   }

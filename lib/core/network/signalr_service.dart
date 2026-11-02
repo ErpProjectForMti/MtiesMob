@@ -410,12 +410,62 @@ class SignalRService {
         }
       }
     }
+
+    void handleProfileImageChanged(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        String? userId;
+        String? newAvatarUrl;
+        if (arguments[0] is Map) {
+          final m = _safeMap(arguments[0]);
+          userId = m['userId']?.toString() ?? m['id']?.toString();
+          newAvatarUrl = m['profileImageUrl']?.toString() ?? m['avatarUrl']?.toString() ?? m['profilePictureUrl']?.toString();
+        } else {
+          userId = arguments[0]?.toString();
+          if (arguments.length > 1) {
+            newAvatarUrl = arguments[1]?.toString();
+          }
+        }
+        final map = {
+          'eventType': 'ProfileImageChanged',
+          'userId': userId,
+          'profileImageUrl': newAvatarUrl,
+          'profilePictureUrl': newAvatarUrl,
+        };
+        _profileUpdatedController.add(map);
+        _realtimeSyncController.add({'type': 'profile_image', ...map});
+      }
+    }
+
+    void handleCoverImageChanged(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        String? userId;
+        String? newCoverUrl;
+        if (arguments[0] is Map) {
+          final m = _safeMap(arguments[0]);
+          userId = m['userId']?.toString() ?? m['id']?.toString();
+          newCoverUrl = m['coverImageUrl']?.toString() ?? m['coverUrl']?.toString();
+        } else {
+          userId = arguments[0]?.toString();
+          if (arguments.length > 1) {
+            newCoverUrl = arguments[1]?.toString();
+          }
+        }
+        final map = {
+          'eventType': 'CoverImageChanged',
+          'userId': userId,
+          'coverImageUrl': newCoverUrl,
+        };
+        _profileUpdatedController.add(map);
+        _realtimeSyncController.add({'type': 'cover_image', ...map});
+      }
+    }
+
     _hubConnection?.on('ProfileUpdated', handleProfile);
     _hubConnection?.on('profileUpdated', handleProfile);
-    _hubConnection?.on('ProfileImageChanged', handleProfile);
-    _hubConnection?.on('profileImageChanged', handleProfile);
-    _hubConnection?.on('CoverImageChanged', handleProfile);
-    _hubConnection?.on('coverImageChanged', handleProfile);
+    _hubConnection?.on('ProfileImageChanged', handleProfileImageChanged);
+    _hubConnection?.on('profileImageChanged', handleProfileImageChanged);
+    _hubConnection?.on('CoverImageChanged', handleCoverImageChanged);
+    _hubConnection?.on('coverImageChanged', handleCoverImageChanged);
     _hubConnection?.on('JobTitleChanged', handleProfile);
     _hubConnection?.on('jobTitleChanged', handleProfile);
     _hubConnection?.on('DepartmentChanged', handleProfile);

@@ -10,7 +10,10 @@ class ApiConstants {
   static const String logout = '/api/Auth/logout';
   static const String me = '/api/Auth/me';
   static const String users = '/api/Users';
-  static const String userProfile = '/api/user/profile';
+  static const String profile = '/api/profile';
+  static const String profileAvatar = '/api/profile/avatar';
+  static const String profileCover = '/api/profile/cover';
+  static const String userProfile = '/api/profile';
   static const String userPreferences = '/api/user/preferences';
   static const String userSessions = '/api/user/sessions';
   static String userProfileById(String id) => '/api/Users//profile';
