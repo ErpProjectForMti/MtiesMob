@@ -189,8 +189,6 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     String? projectId,
     String? siteId,
     String? notes,
-    double? latitude,
-    double? longitude,
   }) async {
     final clientOpId = const Uuid().v4();
     final deviceId = await StorageService().getOrCreateDeviceId();
@@ -202,8 +200,6 @@ class AttendanceCubit extends Cubit<AttendanceState> {
           if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
           if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
           if (notes != null && notes.isNotEmpty) 'notes': notes,
-          if (latitude != null) 'latitude': latitude,
-          if (longitude != null) 'longitude': longitude,
           'deviceId': deviceId,
           'clientOperationId': clientOpId,
         },
@@ -239,8 +235,6 @@ class AttendanceCubit extends Cubit<AttendanceState> {
             punchType: 'CheckIn',
             projectId: projectId,
             siteId: siteId,
-            latitude: latitude,
-            longitude: longitude,
             notes: notes,
           ),
         );
@@ -266,8 +260,6 @@ class AttendanceCubit extends Cubit<AttendanceState> {
 
   Future<bool> checkOut({
     String? notes,
-    double? latitude,
-    double? longitude,
   }) async {
     final clientOpId = const Uuid().v4();
     final deviceId = await StorageService().getOrCreateDeviceId();
@@ -278,8 +270,6 @@ class AttendanceCubit extends Cubit<AttendanceState> {
         data: {
           if (_todayRecord != null) 'attendanceId': _todayRecord!.id,
           if (notes != null && notes.isNotEmpty) 'notes': notes,
-          if (latitude != null) 'latitude': latitude,
-          if (longitude != null) 'longitude': longitude,
           'deviceId': deviceId,
           'clientOperationId': clientOpId,
         },

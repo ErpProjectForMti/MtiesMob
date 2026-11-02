@@ -331,7 +331,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      'تسجيل مباشر وفوري لمهندسي المواقع الميدانية',
+                      'تسجيل حضور وانصراف فوري بدون قيود الموقع الجغرافي (No GPS)',
                       style: GoogleFonts.cairo(fontSize: 11, color: AppColors.teal),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -421,7 +421,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('سيتم حساب فارق ساعات العمل الفعلي المنقضية تلقائياً وإضافتها للشيت.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+                Text('تسجيل انصراف فوري وحساب ساعات العمل المنقضية تلقائياً بدون اشتراط أي موقع جغرافي.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
                 const SizedBox(height: 12),
                 TextField(
                   controller: notesCtrl,
@@ -490,7 +490,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('سجل حضورك الآن بنقرة واحدة بدون اشتراط تواجد GPS.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
+                    Text('سجل حضورك الآن بنقرة واحدة مباشرة بدون الحاجة لإرسال الموقع أو صلاحيات GPS.', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary)),
                     const SizedBox(height: 12),
                     if (projects.isNotEmpty) ...[
                       DropdownButtonFormField<String>(

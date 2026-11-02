@@ -4,8 +4,6 @@ class OfflineAttendanceSyncItem {
   final String punchType;
   final String? projectId;
   final String? siteId;
-  final double? latitude;
-  final double? longitude;
   final String? notes;
 
   OfflineAttendanceSyncItem({
@@ -14,8 +12,6 @@ class OfflineAttendanceSyncItem {
     required this.punchType,
     this.projectId,
     this.siteId,
-    this.latitude,
-    this.longitude,
     this.notes,
   });
 
@@ -25,8 +21,6 @@ class OfflineAttendanceSyncItem {
         'punchType': punchType,
         if (projectId != null) 'projectId': projectId,
         if (siteId != null) 'siteId': siteId,
-        if (latitude != null) 'latitude': latitude,
-        if (longitude != null) 'longitude': longitude,
         if (notes != null) 'notes': notes,
       };
 
@@ -37,8 +31,6 @@ class OfflineAttendanceSyncItem {
         punchType: json['punchType']?.toString() ?? 'CheckIn',
         projectId: json['projectId']?.toString(),
         siteId: json['siteId']?.toString(),
-        latitude: (json['latitude'] as num?)?.toDouble(),
-        longitude: (json['longitude'] as num?)?.toDouble(),
         notes: json['notes']?.toString(),
       );
 }
