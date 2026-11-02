@@ -73,16 +73,20 @@ class UserModel {
           (json['permissions'] as List<dynamic>?)?.cast<String>() ?? [],
       assignedProjectIds: assignedProjects != null
           ? assignedProjects.map((e) => e.toString()).toList()
-          : (json['assignedProjectIds'] as List<dynamic>?)
-                  ?.map((e) => e.toString())
-                  .toList() ??
-              [],
+          : (json['scopes'] != null && json['scopes']['projects'] is List)
+              ? (json['scopes']['projects'] as List).map((e) => e.toString()).toList()
+              : (json['assignedProjectIds'] as List<dynamic>?)
+                      ?.map((e) => e.toString())
+                      .toList() ??
+                  [],
       assignedSiteIds: assignedSites != null
           ? assignedSites.map((e) => e.toString()).toList()
-          : (json['assignedSiteIds'] as List<dynamic>?)
-                  ?.map((e) => e.toString())
-                  .toList() ??
-              [],
+          : (json['scopes'] != null && json['scopes']['sites'] is List)
+              ? (json['scopes']['sites'] as List).map((e) => e.toString()).toList()
+              : (json['assignedSiteIds'] as List<dynamic>?)
+                      ?.map((e) => e.toString())
+                      .toList() ??
+                  [],
     );
   }
 

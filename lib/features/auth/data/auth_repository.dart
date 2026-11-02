@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:dio/dio.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
@@ -15,11 +16,21 @@ class AuthRepository {
     required String password,
   }) async {
     try {
+      final deviceId = await _storage.getOrCreateDeviceId();
+      final deviceInfo = Platform.isAndroid
+          ? 'Android Mobile (${Platform.operatingSystemVersion})'
+          : (Platform.isIOS
+              ? 'iOS Device (${Platform.operatingSystemVersion})'
+              : 'Flutter Mobile Client');
+
       final response = await _dioClient.dio.post(
         ApiConstants.login,
         data: {
+          'identifier': email.trim(),
           'email': email.trim(),
           'password': password,
+          'deviceId': deviceId,
+          'deviceInfo': deviceInfo,
         },
       );
 

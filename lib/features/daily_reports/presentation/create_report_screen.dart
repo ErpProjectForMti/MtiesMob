@@ -223,17 +223,25 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
 
     final clientReportId = const Uuid().v4();
 
+    final summary = _shortNoteController.text.trim().isNotEmpty
+        ? _shortNoteController.text.trim()
+        : _selectedWorkType;
+
     final reportPayload = {
       'projectId': _selectedProjectId,
       'siteId': _selectedSiteId,
       'reportDate': DateTime.now().toIso8601String(),
       'workType': _selectedWorkType,
+      'workSummary': summary,
       'workStatus': _workStatus,
       'workingHours': _workingHours,
       'shortNote': _shortNoteController.text.trim().isEmpty ? null : _shortNoteController.text.trim(),
       'problems': _problemsController.text.trim().isEmpty ? null : _problemsController.text.trim(),
       'mediaFileIds': _uploadedMediaIds,
+      'manpowerCount': 1,
+      'equipmentUsed': 'أجهزة الفحص وأدوات التركيب الميداني',
       'clientReportId': clientReportId,
+      'clientOperationId': clientReportId,
       'status': andSubmitForReview ? 'Submitted' : 'Draft',
     };
 
