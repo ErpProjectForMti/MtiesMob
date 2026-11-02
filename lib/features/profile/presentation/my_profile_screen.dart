@@ -626,7 +626,8 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                                         ),
                                         Row(
                                           children: [
-                                            Text(
+                                            Expanded(
+                                              child: Text(
                                               '${profile.departmentName} • ${profile.companyName}',
                                               style: GoogleFonts.cairo(
                                                 fontSize: 11,
@@ -634,6 +635,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                                               ),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -803,13 +805,15 @@ class _MyProfileScreenState extends State<MyProfileScreen> with SingleTickerProv
                 children: [
                   const Icon(Icons.access_time_rounded, color: AppColors.primary, size: 20),
                   const SizedBox(width: 8),
-                  Text(
+                  Expanded(
+                    child: Text(
                     'مدة الخدمة والخبرة بالشركة (محسوبة حياً)',
                     style: GoogleFonts.cairo(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
                     ),
+                  ),
                   ),
                 ],
               ),
