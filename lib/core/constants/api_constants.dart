@@ -64,7 +64,7 @@ class ApiConstants {
 
   // Overtime Management
   static const String overtime = '/api/overtime';
-  static const String overtimeSubmit = '/api/overtime/submit';
+  static const String overtimeSubmit = '/api/overtime';
 
   // Expenses & Accounting
   static const String expenses = '/api/expenses';
