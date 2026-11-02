@@ -12,7 +12,14 @@ import '../../projects/data/projects_repository.dart';
 import '../logic/daily_reports_cubit.dart';
 
 class CreateReportScreen extends StatefulWidget {
-  const CreateReportScreen({super.key});
+  final String? initialProjectId;
+  final String? initialSiteId;
+
+  const CreateReportScreen({
+    super.key,
+    this.initialProjectId,
+    this.initialSiteId,
+  });
 
   @override
   State<CreateReportScreen> createState() => _CreateReportScreenState();
@@ -76,7 +83,10 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
           _availableProjects = projects;
           _availableSites = sites;
 
-          if (projects.isNotEmpty) {
+          if (widget.initialProjectId != null &&
+              projects.any((p) => p.id == widget.initialProjectId)) {
+            _selectedProjectId = widget.initialProjectId;
+          } else if (projects.isNotEmpty) {
             final matched = projects.firstWhere(
               (p) => user?.assignedProjectIds.contains(p.id) ?? false,
               orElse: () => projects.first,
@@ -84,9 +94,14 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
             _selectedProjectId = matched.id;
           }
 
-          if (sites.isNotEmpty) {
-            final matchingSites = sites.where((s) => s.projectId == _selectedProjectId).toList();
-            _selectedSiteId = matchingSites.isNotEmpty ? matchingSites.first.id : sites.first.id;
+          final matchingSites = sites.where((s) => s.projectId == _selectedProjectId).toList();
+          if (widget.initialSiteId != null &&
+              matchingSites.any((s) => s.id == widget.initialSiteId)) {
+            _selectedSiteId = widget.initialSiteId;
+          } else if (matchingSites.isNotEmpty) {
+            _selectedSiteId = matchingSites.first.id;
+          } else if (sites.isNotEmpty) {
+            _selectedSiteId = sites.first.id;
           }
 
           _isLoadingProjects = false;

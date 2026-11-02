@@ -5,7 +5,10 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../data/project_model.dart';
+import '../../attendance/logic/attendance_cubit.dart';
+import '../../daily_reports/presentation/create_report_screen.dart';
 import '../logic/projects_cubit.dart';
+import 'project_details_screen.dart';
 
 class ProjectsScreen extends StatefulWidget {
   final Function(int)? onNavigateTab;
@@ -414,7 +417,16 @@ class _ProjectsScreenState extends State<ProjectsScreen>
         borderRadius: BorderRadius.circular(16),
         side: const BorderSide(color: AppColors.cardBorder),
       ),
-      child: Column(
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ProjectDetailsScreen(project: project),
+            ),
+          );
+        },
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Project Cover Image with gradient overlay
@@ -647,10 +659,37 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                     ],
                   ),
                 ],
+
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.dashboard_customize_rounded, size: 16, color: AppColors.primary),
+                      const SizedBox(width: 8),
+                      Text(
+                        'دخول لوحة تحكم وإدارة المشروع ➔',
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -723,7 +762,10 @@ class _ProjectsScreenState extends State<ProjectsScreen>
             borderRadius: BorderRadius.circular(14),
             side: const BorderSide(color: AppColors.cardBorder),
           ),
-          child: Padding(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => _showSiteQuickActions(context, site),
+            child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
@@ -801,6 +843,125 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                 ),
               ],
             ),
+          ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showSiteQuickActions(BuildContext context, SiteModel site) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: AppColors.teal.withValues(alpha: 0.15),
+                    child: const Icon(Icons.location_on_rounded, color: AppColors.teal, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          site.name,
+                          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+                        ),
+                        if (site.location != null)
+                          Text(
+                            site.location!,
+                            style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              ListTile(
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.emerald.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.how_to_reg_rounded, color: AppColors.emerald, size: 22),
+                ),
+                title: Text('تسجيل حضور فوري بهذا الموقع', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+                subtitle: Text('إثبات الحضور الميداني بنقرة زر', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  final success = await context.read<AttendanceCubit>().checkIn(
+                    projectId: site.projectId,
+                    siteId: site.id,
+                    notes: 'تسجيل حضور من قائمة المواقع: ',
+                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          success
+                              ? 'تم تسجيل حضورك بموقع  بنجاح ⏱'
+                              : 'أنت مسجل حضورك بالفعل اليوم',
+                          style: GoogleFonts.cairo(),
+                        ),
+                        backgroundColor: success ? AppColors.emerald : AppColors.primary,
+                      ),
+                    );
+                  }
+                },
+              ),
+              const Divider(height: 10, color: AppColors.cardBorder),
+              ListTile(
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.post_add_rounded, color: AppColors.primary, size: 22),
+                ),
+                title: Text('رفع تقرير ميداني لهذا الموقع', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+                subtitle: Text('توثيق الأعمال بالصور لهذا الموقع تحديداً', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CreateReportScreen(
+                        initialProjectId: site.projectId,
+                        initialSiteId: site.id,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+            ],
           ),
         );
       },

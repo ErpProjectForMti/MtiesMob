@@ -32,6 +32,29 @@ class ProjectsRepository {
     return [];
   }
 
+  Future<ProjectModel?> getProjectDetails(String projectId) async {
+    try {
+      final response = await _dioClient.dio.get('${ApiConstants.projects}/$projectId');
+      if (response.statusCode == 200 && response.data != null) {
+        final resData = response.data['data'] ?? response.data;
+        return ProjectModel.fromJson(resData as Map<String, dynamic>);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<bool> updateProject(String projectId, Map<String, dynamic> data) async {
+    try {
+      final response = await _dioClient.dio.put(
+        '${ApiConstants.projects}/$projectId',
+        data: data,
+      );
+      return response.statusCode == 200 || response.statusCode == 204;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<List<SiteModel>> getSites({String? projectId}) async {
     try {
       final url = projectId != null
@@ -60,5 +83,29 @@ class ProjectsRepository {
       }
     } catch (_) {}
     return [];
+  }
+
+  Future<bool> createProject(Map<String, dynamic> data) async {
+    try {
+      final response = await _dioClient.dio.post(
+        ApiConstants.projects,
+        data: data,
+      );
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> createSite(Map<String, dynamic> data) async {
+    try {
+      final response = await _dioClient.dio.post(
+        ApiConstants.sites,
+        data: data,
+      );
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (_) {
+      return false;
+    }
   }
 }

@@ -232,3 +232,4 @@ class _MediaAttachmentThumbnailState extends State<MediaAttachmentThumbnail> {
     );
   }
 }
+
