@@ -122,6 +122,7 @@ class ApiConstants {
 
   // Media & Storage
   static const String mediaUpload = '/api/Media/upload';
+  static const String mediaUploadUrl = '/api/Media/upload-url';
   static const String mediaAuthorize = '/api/Media/authorize-upload';
   static const String mediaFinalize = '/api/Media/finalize-upload';
   static String mediaDownload(String mediaId) =>

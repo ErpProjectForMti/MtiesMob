@@ -119,7 +119,6 @@ class MediaService {
           MultipartFile.fromBytes(fileBytes, filename: fileName);
       final formData = FormData.fromMap({
         'File': multipart,
-        'file': multipart,
         'entityType': entityType,
         if (projectId != null) 'projectId': projectId,
         if (siteId != null) 'siteId': siteId,
