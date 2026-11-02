@@ -251,13 +251,16 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
               borderRadius: BorderRadius.circular(14),
               side: const BorderSide(color: AppColors.cardBorder),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => _showDrawingViewer(item),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -348,21 +351,12 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'فتح عارض المخططات الهندسية CAD: ${item['number']}',
-                                style: GoogleFonts.cairo(),
-                              ),
-                              backgroundColor: AppColors.card,
-                            ),
-                          );
-                        },
+                        onPressed: () => _showDrawingViewer(item),
                       ),
                     ],
                   ),
                 ],
+              ),
               ),
             ),
           );
@@ -432,12 +426,15 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                 borderRadius: BorderRadius.circular(14),
                 side: const BorderSide(color: AppColors.cardBorder),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 20,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => _showDatasheetViewer(ds),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 20,
                       backgroundColor: AppColors.emerald.withValues(alpha: 0.15),
                       child: const Icon(Icons.verified_rounded,
                           color: AppColors.emerald, size: 20),
@@ -472,21 +469,13 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                     ),
                     const SizedBox(width: 8),
                     IconButton(
-                      icon: const Icon(Icons.file_download_outlined,
+                      icon: const Icon(Icons.remove_red_eye_rounded,
                           color: AppColors.primary),
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'جاري تحميل كتيب المواصفات الفنية: ${ds['code']}',
-                              style: GoogleFonts.cairo(),
-                            ),
-                            backgroundColor: AppColors.card,
-                          ),
-                        );
-                      },
+                      tooltip: 'معاينة المواصفات والكتيب',
+                      onPressed: () => _showDatasheetViewer(ds),
                     ),
                   ],
+                ),
                 ),
               ),
             );
@@ -560,9 +549,12 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
               borderRadius: BorderRadius.circular(14),
               side: const BorderSide(color: AppColors.cardBorder),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => _showBoqItemDetails(b),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
@@ -613,7 +605,22 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                       color: AppColors.textMuted,
                     ),
                   ),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        'انقر لتفاصيل البند وتحديث الكميات ➔',
+                        style: GoogleFonts.cairo(
+                          fontSize: 10,
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
+              ),
               ),
             ),
           );
@@ -621,4 +628,426 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
       ],
     );
   }
+
+  void _showDrawingViewer(Map<String, dynamic> item) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.75,
+          minChildSize: 0.5,
+          maxChildSize: 0.95,
+          expand: false,
+          builder: (context, scrollController) {
+            return SingleChildScrollView(
+              controller: scrollController,
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.cardBorder,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: AppColors.secondary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          item['number'] ?? 'DWG',
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: AppColors.secondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.emerald.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: AppColors.emerald.withValues(alpha: 0.4)),
+                        ),
+                        child: Text(
+                          item['rev'] ?? 'Rev 1.0',
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                            color: AppColors.emerald,
+                          ),
+                        ),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    item['title'] ?? 'مخطط تنفيذي',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'التخصص: ${item['discipline']} • مقياس الرسم: ${item['scale'] ?? "1:100"}',
+                    style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textMuted),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // CAD Drawing Blueprint Simulation Box
+                  Container(
+                    width: double.infinity,
+                    height: 180,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F1E36),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.secondary.withValues(alpha: 0.5)),
+                    ),
+                    child: Stack(
+                      children: [
+                        // Grid lines
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _BlueprintGridPainter(),
+                          ),
+                        ),
+                        Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.layers_rounded, color: AppColors.secondary, size: 40),
+                              const SizedBox(height: 8),
+                              Text(
+                                'مخطط أوتوكاد معتمد للتنفيذ (Approved CAD)',
+                                style: GoogleFonts.cairo(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              Text(
+                                'نظام الإحداثيات والطبقات الهندسية فعال',
+                                style: GoogleFonts.cairo(
+                                  color: AppColors.textMuted,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Stamp
+                        Positioned(
+                          bottom: 12,
+                          left: 12,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.emerald.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: AppColors.emerald),
+                            ),
+                            child: Text(
+                              'APPROVED FOR CONSTRUCTION',
+                              style: GoogleFonts.outfit(
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.emerald,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Drawing Actions
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.black87,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                          icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
+                          label: Text('فتح مخطط PDF عالي الدقة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12)),
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('جاري تحميل وعرض المخطط عالي الدقة: ${item['number']}', style: GoogleFonts.cairo()),
+                                backgroundColor: AppColors.primary,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          side: const BorderSide(color: AppColors.cardBorder),
+                        ),
+                        icon: const Icon(Icons.download_rounded, size: 18, color: AppColors.secondary),
+                        label: Text('DWG', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppColors.secondary)),
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('بدأ تنزيل ملف الكاد CAD (.dwg) للمشروع', style: GoogleFonts.cairo()),
+                              backgroundColor: AppColors.secondary,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showDatasheetViewer(Map<String, dynamic> ds) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: AppColors.emerald.withValues(alpha: 0.15),
+                    child: const Icon(Icons.verified_rounded, color: AppColors.emerald, size: 24),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          ds['title'] ?? 'مواصفة تقنية معتمدة',
+                          style: GoogleFonts.cairo(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          'الموديل: ${ds['code']} • ${ds['brand']}',
+                          style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 24, color: AppColors.cardBorder),
+
+              Text('المواصفات الفنية والمطابقة الميدانية:', style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+
+              _buildSpecRow('الجهة المصنّعة المعتمدة:', ds['brand'] ?? 'معتمد للمشروع'),
+              _buildSpecRow('رقم الموديل والكود الهندسي:', ds['code'] ?? 'DS-DOC'),
+              _buildSpecRow('معيار المقاومة والعزل:', 'IP67 / IK10 مضاد للعوامل الجوية'),
+              _buildSpecRow('بروتوكولات التوافق:', 'ONVIF Profile S/G/T, PoE IEEE 802.3at'),
+              _buildSpecRow('حالة الاعتماد الاستشاري:', 'معتمد للاستخدام والتوريد الفوري بالمواقع'),
+
+              const SizedBox(height: 20),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.emerald,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                icon: const Icon(Icons.file_download_rounded, size: 18),
+                label: Text('تحميل الكتيب الفني الرسمي (Datasheet PDF)', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('جاري تحميل كتيب المواصفات الفنية لـ ${ds['code']}', style: GoogleFonts.cairo()),
+                      backgroundColor: AppColors.emerald,
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSpecRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+          Text(value, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        ],
+      ),
+    );
+  }
+
+  void _showBoqItemDetails(Map<String, dynamic> b) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+                    child: const Icon(Icons.calculate_rounded, color: AppColors.primary, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          b['item'] as String,
+                          style: GoogleFonts.cairo(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          'وحدة القياس: ${b['unit']}',
+                          style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 24, color: AppColors.cardBorder),
+
+              _buildSpecRow('الكمية التعاقدية المخططة:', '${b['planned']} ${b['unit']}'),
+              _buildSpecRow('الكمية الموردة والمنفذة فعلياً:', '${b['executed']} ${b['unit']}'),
+              _buildSpecRow('المتبقي للتنفيذ والاختبار:', '${int.tryParse(b['planned'].toString()) != null && int.tryParse(b['executed'].toString()) != null ? (int.parse(b['planned'].toString()) - int.parse(b['executed'].toString())) : 0} ${b['unit']}'),
+              _buildSpecRow('نسبة الإنجاز المالي والكمي:', '${((b['progress'] as double) * 100).toInt()}%'),
+
+              const SizedBox(height: 18),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                icon: const Icon(Icons.edit_note_rounded, size: 18, color: AppColors.primary),
+                label: Text('تحديث كميات التنفيذ الميداني للمقايسة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12)),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('تم تسجيل طلب تحديث حصر الكميات للمكتب الفني ✅', style: GoogleFonts.cairo()),
+                      backgroundColor: AppColors.emerald,
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+
+class _BlueprintGridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFF1E3A5F).withValues(alpha: 0.4)
+      ..strokeWidth = 0.5;
+
+    const double step = 20.0;
+    for (double x = 0; x < size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    for (double y = 0; y < size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -86,4 +86,34 @@ class TasksCubit extends Cubit<TasksState> {
     } catch (_) {}
     return false;
   }
+
+  Future<bool> createTask({
+    required String title,
+    String? description,
+    required String projectId,
+    String? siteId,
+    required String priority,
+    DateTime? dueDate,
+    String? assignedToUserId,
+  }) async {
+    try {
+      final ok = await _repository.createTask(
+        title: title,
+        description: description,
+        projectId: projectId,
+        siteId: siteId,
+        priority: priority,
+        dueDate: dueDate,
+        assignedToUserId: assignedToUserId,
+      );
+      if (ok) {
+        final currentFilter = (state is TasksLoaded)
+            ? (state as TasksLoaded).selectedFilter
+            : null;
+        await loadTasks(status: currentFilter, silent: true);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
 }

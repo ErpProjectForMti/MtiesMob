@@ -61,4 +61,33 @@ class TasksRepository {
 
     return response.statusCode == 200;
   }
+
+  Future<bool> createTask({
+    required String title,
+    String? description,
+    required String projectId,
+    String? siteId,
+    required String priority,
+    DateTime? dueDate,
+    String? assignedToUserId,
+  }) async {
+    try {
+      final response = await _dioClient.dio.post(
+        ApiConstants.tasks,
+        data: {
+          'title': title,
+          'description': description ?? '',
+          'projectId': projectId,
+          if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
+          'priority': priority,
+          if (dueDate != null) 'dueDate': dueDate.toIso8601String(),
+          if (assignedToUserId != null && assignedToUserId.isNotEmpty)
+            'assignedToUserId': assignedToUserId,
+        },
+      );
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (_) {
+      return false;
+    }
+  }
 }

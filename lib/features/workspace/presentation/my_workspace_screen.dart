@@ -15,6 +15,9 @@ import '../../projects/data/project_model.dart';
 import '../../projects/logic/projects_cubit.dart';
 import '../../tasks/data/task_model.dart';
 import '../../tasks/logic/tasks_cubit.dart';
+import '../../tasks/presentation/widgets/update_task_dialog.dart';
+import '../../projects/presentation/project_details_screen.dart';
+import '../../../core/widgets/media_attachment_thumbnail.dart';
 
 class MyWorkspaceScreen extends StatefulWidget {
   const MyWorkspaceScreen({super.key});
@@ -629,88 +632,121 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
         borderRadius: BorderRadius.circular(14),
         side: const BorderSide(color: AppColors.cardBorder),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    task.title,
-                    style: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: AppColors.textPrimary,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () {
+          showDialog(
+            context: context,
+            builder: (ctx) => UpdateTaskDialog(
+              task: task,
+              onSave: (newStatus, newProgress, notes) {
+                context.read<TasksCubit>().updateStatus(
+                      id: task.id,
+                      status: newStatus,
+                      progress: newProgress,
+                      notes: notes,
+                    );
+              },
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      task.title,
+                      style: GoogleFonts.cairo(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    '${task.progressPercentage.toInt()}%',
-                    style: GoogleFonts.outfit(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                      color: AppColors.primary,
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
                     ),
+                    child: Text(
+                      '${task.progressPercentage.toInt()}%',
+                      style: GoogleFonts.outfit(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (task.description != null && task.description!.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  task.description!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.cairo(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
-            ),
-            if (task.description != null && task.description!.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                task.description!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.cairo(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: progress / 100.0,
-                backgroundColor: AppColors.cardBorder,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  progress >= 100 ? AppColors.emerald : AppColors.primary,
-                ),
-                minHeight: 6,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'المشروع: ${task.projectName ?? "عام"}',
-                  style: GoogleFonts.cairo(
-                    fontSize: 11,
-                    color: AppColors.textMuted,
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: progress / 100.0,
+                  backgroundColor: AppColors.cardBorder,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    progress >= 100 ? AppColors.emerald : AppColors.primary,
                   ),
+                  minHeight: 6,
                 ),
-                if (task.dueAt != null)
+              ),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
                   Text(
-                    'التسليم: ${DateHelper.formatArabic(task.dueAt)}',
+                    'المشروع: ${task.projectName ?? "عام"}',
                     style: GoogleFonts.cairo(
                       fontSize: 11,
-                      color: task.isOverdue ? AppColors.rose : AppColors.textMuted,
+                      color: AppColors.textMuted,
                     ),
                   ),
-              ],
-            ),
-          ],
+                  if (task.dueAt != null)
+                    Text(
+                      'التسليم: ${DateHelper.formatArabic(task.dueAt)}',
+                      style: GoogleFonts.cairo(
+                        fontSize: 11,
+                        color: task.isOverdue ? AppColors.rose : AppColors.textMuted,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    'انقر للتحديث والتحكم ✎',
+                    style: GoogleFonts.cairo(
+                      fontSize: 10,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -758,7 +794,15 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         'كود: ${p.code} | نسبة الإنجاز: ${p.completionPercentage.toInt()}%',
                         style: GoogleFonts.cairo(fontSize: 12),
                       ),
-                      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.primary),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (ctx) => ProjectDetailsScreen(project: p),
+                          ),
+                        );
+                      },
                     ),
                   )),
             ],
@@ -808,6 +852,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         'التاريخ: ${DateHelper.formatArabic(r.reportDate)} | الحالة: ${r.statusText}',
                         style: GoogleFonts.cairo(fontSize: 12),
                       ),
+                      onTap: () => _showReportDetailsDialog(r),
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
@@ -907,6 +952,212 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
         ),
       ],
+    );
+  }
+
+  void _showReportDetailsDialog(DailyReportModel r) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.65,
+          minChildSize: 0.45,
+          maxChildSize: 0.92,
+          expand: false,
+          builder: (context, scrollController) {
+            return SingleChildScrollView(
+              controller: scrollController,
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.cardBorder,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(Icons.assignment_rounded, color: AppColors.primary, size: 24),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              r.projectName ?? 'تقرير موقع ميداني',
+                              style: GoogleFonts.cairo(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            Text(
+                              'التاريخ: ${DateHelper.formatArabic(r.reportDate)}',
+                              style: GoogleFonts.cairo(
+                                fontSize: 12,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: (r.isApproved ? AppColors.emerald : AppColors.primary).withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: (r.isApproved ? AppColors.emerald : AppColors.primary).withValues(alpha: 0.4)),
+                        ),
+                        child: Text(
+                          r.statusText,
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: r.isApproved ? AppColors.emerald : AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 24, color: AppColors.cardBorder),
+
+                  // Metadata Badges
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (r.workingHours > 0)
+                        _buildMetaBadge(Icons.timer_outlined, '${r.workingHours} ساعة عمل', AppColors.primary),
+                      if (r.workersCount > 0)
+                        _buildMetaBadge(Icons.group_outlined, '${r.workersCount} عمال وفنيين', AppColors.secondary),
+                      if (r.manpower != null && r.manpower!.isNotEmpty)
+                        _buildMetaBadge(Icons.engineering_outlined, r.manpower!, AppColors.teal),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  if (r.workCompleted != null && r.workCompleted!.isNotEmpty) ...[
+                    Text(
+                      'الأعمال المكتملة والمنجزة:',
+                      style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.emerald),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.card,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Text(
+                        r.workCompleted!,
+                        style: GoogleFonts.cairo(fontSize: 12, height: 1.5),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+
+                  if (r.workInProgress != null && r.workInProgress!.isNotEmpty) ...[
+                    Text(
+                      'الأعمال الجارية:',
+                      style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.secondary),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.card,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Text(
+                        r.workInProgress!,
+                        style: GoogleFonts.cairo(fontSize: 12, height: 1.5),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+
+                  if (r.mediaFileIds.isNotEmpty) ...[
+                    Text(
+                      'المرفقات والأدلة الميدانية (${r.mediaFileIds.length}):',
+                      style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 85,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: r.mediaFileIds.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        itemBuilder: (ctx, idx) => buildMediaAttachmentThumbnail(
+                          context,
+                          r.mediaFileIds[idx],
+                          'دليل_ميداني_${idx + 1}.jpg',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        side: const BorderSide(color: AppColors.cardBorder),
+                      ),
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                      label: Text('إغلاق', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildMetaBadge(IconData icon, String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 6),
+          Text(text, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: color)),
+        ],
+      ),
     );
   }
 }

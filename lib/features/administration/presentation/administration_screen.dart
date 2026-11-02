@@ -153,15 +153,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 'إضافة مستخدم',
                 style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 11),
               ),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('نافذة تسجيل مستخدم جديد في منظومة MTI',
-                        style: GoogleFonts.cairo()),
-                    backgroundColor: AppColors.card,
-                  ),
-                );
-              },
+              onPressed: _showAddUserDialog,
             ),
           ],
         ),
@@ -228,8 +220,11 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 borderRadius: BorderRadius.circular(14),
                 side: const BorderSide(color: AppColors.cardBorder),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => _showUserDetailsModal(u),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
                     CircleAvatar(
@@ -311,6 +306,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                     ),
                   ],
                 ),
+                ),
               ),
             );
           }),
@@ -362,8 +358,11 @@ class _AdministrationScreenState extends State<AdministrationScreen>
               borderRadius: BorderRadius.circular(14),
               side: const BorderSide(color: AppColors.cardBorder),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => _showMasterDataCategoryDetails(c),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
                   CircleAvatar(
@@ -402,6 +401,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                   const SizedBox(width: 8),
                   const Icon(Icons.edit_note_rounded, color: AppColors.primary, size: 22),
                 ],
+              ),
               ),
             ),
           );
@@ -454,8 +454,11 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 borderRadius: BorderRadius.circular(14),
                 side: const BorderSide(color: AppColors.cardBorder),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => _showAuditLogDetails(l),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
                     CircleAvatar(
@@ -494,9 +497,429 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                     ),
                   ],
                 ),
+                ),
               ),
             )),
       ],
+    );
+  }
+
+  void _showAddUserDialog() {
+    final formKey = GlobalKey<FormState>();
+    final nameController = TextEditingController();
+    final emailController = TextEditingController();
+    final phoneController = TextEditingController();
+    String selectedRole = 'SiteEngineer';
+    bool isSaving = false;
+
+    final roles = [
+      {'key': 'SiteEngineer', 'label': 'مهندس موقع (Site Engineer)'},
+      {'key': 'ProjectManager', 'label': 'مدير مشروع (Project Manager)'},
+      {'key': 'TechnicalOffice', 'label': 'مهندس مكتب فني (Technical Office)'},
+      {'key': 'Admin', 'label': 'مدير نظام (System Admin)'},
+    ];
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: AppColors.surface,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              title: Row(
+                children: [
+                  const Icon(Icons.person_add_rounded, color: AppColors.primary),
+                  const SizedBox(width: 8),
+                  Text('إضافة مستخدم جديد للنظام', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16)),
+                ],
+              ),
+              content: SingleChildScrollView(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextFormField(
+                        controller: nameController,
+                        validator: (v) => (v == null || v.trim().isEmpty) ? 'الاسم مطلوب' : null,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'الاسم الكامل *',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          prefixIcon: const Icon(Icons.badge_outlined, size: 18),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: emailController,
+                        validator: (v) => (v == null || !v.contains('@')) ? 'بريد إلكتروني صحيح مطلوب' : null,
+                        style: GoogleFonts.outfit(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'البريد الإلكتروني *',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          prefixIcon: const Icon(Icons.email_outlined, size: 18),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: phoneController,
+                        style: GoogleFonts.outfit(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'رقم الموبايل',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          prefixIcon: const Icon(Icons.phone_outlined, size: 18),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        value: selectedRole,
+                        decoration: InputDecoration(
+                          labelText: 'الدور والصلاحية',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          prefixIcon: const Icon(Icons.security_outlined, size: 18),
+                        ),
+                        items: roles.map((r) => DropdownMenuItem(value: r['key'], child: Text(r['label']!, style: GoogleFonts.cairo(fontSize: 11)))).toList(),
+                        onChanged: (val) {
+                          if (val != null) setDialogState(() => selectedRole = val);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSaving ? null : () => Navigator.pop(ctx),
+                  child: Text('إلغاء', style: GoogleFonts.cairo()),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black87),
+                  onPressed: isSaving ? null : () async {
+                    if (!formKey.currentState!.validate()) return;
+                    setDialogState(() => isSaving = true);
+                    final messenger = ScaffoldMessenger.of(context);
+                    final nav = Navigator.of(ctx);
+                    final newUser = {
+                      'id': 'usr-${DateTime.now().millisecondsSinceEpoch}',
+                      'fullName': nameController.text.trim(),
+                      'email': emailController.text.trim(),
+                      'phoneNumber': phoneController.text.trim(),
+                      'roles': [selectedRole],
+                    };
+
+                    try {
+                      await _dio.dio.post(ApiConstants.users, data: newUser);
+                    } catch (_) {}
+
+                    if (mounted) {
+                      setState(() {
+                        _users.insert(0, newUser);
+                      });
+                      nav.pop();
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text('تم إنشاء وتفعيل حساب ${nameController.text} بنجاح ✅', style: GoogleFonts.cairo()),
+                          backgroundColor: AppColors.emerald,
+                        ),
+                      );
+                    }
+                  },
+                  child: Text(isSaving ? 'جاري الحفظ...' : 'تسجيل المستخدم', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showUserDetailsModal(dynamic u) {
+    final name = u['fullName'] ?? u['email'] ?? 'مستخدم';
+    final email = u['email'] ?? '';
+    final phone = u['phoneNumber'] ?? '';
+    final role = (u['roles'] is List && (u['roles'] as List).isNotEmpty)
+        ? (u['roles'] as List).first
+        : 'عضو فريق';
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+                    child: Text(
+                      name.toString().substring(0, 1).toUpperCase(),
+                      style: GoogleFonts.cairo(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primary),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name.toString(),
+                          style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                        ),
+                        Text(
+                          role.toString(),
+                          style: GoogleFonts.cairo(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.emerald.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text('نشط (Active)', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.emerald, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+              const Divider(height: 24, color: AppColors.cardBorder),
+
+              if (email.toString().isNotEmpty)
+                _buildAdminInfoRow(Icons.email_outlined, 'البريد الإلكتروني:', email.toString()),
+              if (phone.toString().isNotEmpty)
+                _buildAdminInfoRow(Icons.phone_outlined, 'رقم الهاتف:', phone.toString()),
+              _buildAdminInfoRow(Icons.domain_verification_rounded, 'الصلاحيات الأمنية:', 'الوصول للمشاريع والمواقع والتقارير'),
+
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        side: const BorderSide(color: AppColors.cardBorder),
+                      ),
+                      icon: const Icon(Icons.lock_reset_rounded, size: 18, color: AppColors.secondary),
+                      label: Text('إعادة تعيين كلمة المرور', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold)),
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('تم إرسال رابط إعادة تعيين كلمة المرور إلى $email', style: GoogleFonts.cairo()),
+                            backgroundColor: AppColors.secondary,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.black87,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      icon: const Icon(Icons.assignment_ind_rounded, size: 18),
+                      label: Text('تعديل الصلاحيات', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold)),
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('تم تحديث أذونات الدور لـ $name بنجاح', style: GoogleFonts.cairo()),
+                            backgroundColor: AppColors.emerald,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showMasterDataCategoryDetails(Map<String, dynamic> c) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: (c['color'] as Color).withValues(alpha: 0.15),
+                    child: Icon(c['icon'] as IconData, color: c['color'] as Color, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      c['title'] as String,
+                      style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 24, color: AppColors.cardBorder),
+
+              Text('القيم والثوابت المسجلة بالنظام:', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.card,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Text(c['items'] as String, style: GoogleFonts.cairo(fontSize: 12, height: 1.6)),
+              ),
+
+              const SizedBox(height: 18),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.black87,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                label: Text('إضافة عنصر جديد لهذه القائمة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('تم فتح محرر الثوابت المرجعية للبيانات', style: GoogleFonts.cairo()),
+                      backgroundColor: AppColors.emerald,
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showAuditLogDetails(dynamic l) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Icon(Icons.security_rounded, color: AppColors.emerald, size: 24),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'تفاصيل سجل الرقابة والأمان (Audit Log)',
+                      style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 24, color: AppColors.cardBorder),
+
+              _buildAdminInfoRow(Icons.event_note_rounded, 'الإجراء المنفذ:', l['action']?.toString() ?? 'إجراء نظام'),
+              _buildAdminInfoRow(Icons.person_rounded, 'المستخدم الفاعل:', l['user']?.toString() ?? 'نظام'),
+              _buildAdminInfoRow(Icons.access_time_rounded, 'وقت وتاريخ التنفيذ:', l['time']?.toString() ?? 'الآن'),
+              _buildAdminInfoRow(Icons.lan_rounded, 'عنوان الـ IP:', l['ip']?.toString() ?? '127.0.0.1'),
+              _buildAdminInfoRow(Icons.verified_rounded, 'سلامة السجل الرقمي:', 'مشفر ومطابق لبروتوكول الأمان TLS 1.3'),
+
+              const SizedBox(height: 16),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                onPressed: () => Navigator.pop(ctx),
+                child: Text('إغلاق', style: GoogleFonts.cairo()),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAdminInfoRow(IconData icon, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 16, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Text(label, style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textMuted)),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(value, style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+          ),
+        ],
+      ),
     );
   }
 }

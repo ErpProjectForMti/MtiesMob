@@ -702,8 +702,11 @@ class _AccountingScreenState extends State<AccountingScreen>
                 borderRadius: BorderRadius.circular(12),
                 side: const BorderSide(color: AppColors.cardBorder),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _showInvoiceDetails(inv),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -748,7 +751,18 @@ class _AccountingScreenState extends State<AccountingScreen>
                         ),
                       ],
                     ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          'انقر للاطلاع على تفاصيل المستخلص والمطابقة ➔',
+                          style: GoogleFonts.cairo(fontSize: 10, color: AppColors.primary, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
                   ],
+                ),
                 ),
               ),
             )),
@@ -799,7 +813,12 @@ class _AccountingScreenState extends State<AccountingScreen>
         const SizedBox(height: 12),
         ...offers.map((of) => Card(
               margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
               child: ListTile(
+                onTap: () => _showOfferDetails(of),
                 leading: const CircleAvatar(
                   backgroundColor: AppColors.cardBorder,
                   child: Icon(Icons.business_center_rounded, color: AppColors.primary, size: 20),
@@ -882,8 +901,11 @@ class _AccountingScreenState extends State<AccountingScreen>
               borderRadius: BorderRadius.circular(12),
               side: const BorderSide(color: AppColors.cardBorder),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => _showExpenseDetails(exp),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -945,7 +967,18 @@ class _AccountingScreenState extends State<AccountingScreen>
                       ),
                     ],
                   ),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        'انقر للاطلاع على الإيصال والاعتماد ➔',
+                        style: GoogleFonts.cairo(fontSize: 10, color: AppColors.primary, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
                 ],
+              ),
               ),
             ),
           );
@@ -972,6 +1005,346 @@ class _AccountingScreenState extends State<AccountingScreen>
           valueColor: const AlwaysStoppedAnimation(AppColors.primary),
         ),
       ],
+    );
+  }
+
+  void _showInvoiceDetails(Map<String, dynamic> inv) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    inv['code'] ?? 'المستخلص',
+                    style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: (inv['status']?.toString().contains('تم التحصيل') ?? false)
+                          ? AppColors.emerald.withValues(alpha: 0.15)
+                          : AppColors.secondary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      inv['status'] ?? 'معتمد ومحول للصرف',
+                      style: GoogleFonts.cairo(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: (inv['status']?.toString().contains('تم التحصيل') ?? false) ? AppColors.emerald : AppColors.secondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                inv['project'] ?? 'المشروع',
+                style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              ),
+              Text(
+                'الجهة المالكة: ${inv['client']}',
+                style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+              ),
+              const Divider(height: 24, color: AppColors.cardBorder),
+
+              _buildAccRow('قيمة الأعمال المنفذة والمطابقة:', inv['amount'] ?? '0 ج.م'),
+              _buildAccRow('ضريبة القيمة المضافة (14%):', 'محتسبة ومفصلة بالفاتورة الإلكترونية'),
+              _buildAccRow('استقطاع تأمين الأعمال (5%):', 'يسترد بعد التسليم الابتدائي والنهائي'),
+              _buildAccRow('تاريخ استحقاق الصرف:', inv['date'] ?? '2026-11-01'),
+
+              const SizedBox(height: 14),
+              // Approval timeline indicator
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.card,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.verified_user_rounded, color: AppColors.emerald, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'تم التدقيق الهندسي من إدارة المشروعات والمطابقة المالية من الحسابات.',
+                        style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 18),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.black87,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
+                label: Text('تصدير كشف حساب المستخلص المالي (PDF)', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('جاري إعداد وتحميل ملف المستخلص: ${inv['code']}', style: GoogleFonts.cairo()),
+                      backgroundColor: AppColors.primary,
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showOfferDetails(Map<String, dynamic> of) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+                    child: const Icon(Icons.business_center_rounded, color: AppColors.primary, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      of['title'] ?? 'عرض أسعار ومناقصة',
+                      style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 24, color: AppColors.cardBorder),
+
+              _buildAccRow('الجهة الطالبة / العميل:', of['client'] ?? 'جهة الإسناد'),
+              _buildAccRow('القيمة التقديرية للعطاء:', of['value'] ?? '0 ج.م'),
+              _buildAccRow('حالة المناقصة والعرض:', of['status'] ?? 'مقدم'),
+              _buildAccRow('مدة الضمان والدعم الفني:', 'سنتان شاملة قطع الغيار والصيانة الوقائية'),
+              _buildAccRow('صلاحية الأسعار:', 'سارية لمدة 90 يوماً من تاريخ التقديم'),
+
+              const SizedBox(height: 18),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                icon: const Icon(Icons.visibility_rounded, size: 18, color: AppColors.primary),
+                label: Text('عرض كراسة الشروط والمواصفات الفنية', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12)),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('جاري فتح كراسة الشروط والمواصفات الفنية للعطاء', style: GoogleFonts.cairo()),
+                      backgroundColor: AppColors.card,
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showExpenseDetails(Map<String, dynamic> exp) {
+    final Color sColor = exp['statusColor'] as Color;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    exp['id'] ?? 'EXP',
+                    style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.primary),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: sColor.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: sColor.withValues(alpha: 0.3)),
+                    ),
+                    child: Text(
+                      exp['status'] as String,
+                      style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: sColor),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                exp['title'] as String,
+                style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              ),
+              Text(
+                'التصنيف: ${exp['category']}',
+                style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+              ),
+              const Divider(height: 24, color: AppColors.cardBorder),
+
+              _buildAccRow('المشروع الإنشائي:', exp['project'] as String),
+              if (exp['site'] != null) _buildAccRow('الموقع الميداني المحدد:', exp['site'] as String),
+              _buildAccRow('تاريخ التسجيل والصرف:', exp['date'] as String),
+              _buildAccRow('المبلغ الإجمالي للمصروف:', exp['amount'] as String),
+
+              const SizedBox(height: 14),
+              // Receipt proof container
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.card,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.receipt_long_rounded, color: AppColors.emerald, size: 22),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('الفاتورة وإيصال الدفع مرفق وموثق', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12)),
+                          Text('مرفوع بنظام ERP ومعتمد من مهندس الموقع', style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted)),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.check_circle_rounded, color: AppColors.emerald, size: 18),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        side: const BorderSide(color: AppColors.cardBorder),
+                      ),
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text('إغلاق', style: GoogleFonts.cairo()),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.emerald,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      icon: const Icon(Icons.print_rounded, size: 18),
+                      label: Text('طباعة سند الصرف', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('جاري إرسال سند الصرف ${exp['id']} للطباعة', style: GoogleFonts.cairo()),
+                            backgroundColor: AppColors.emerald,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAccRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+          Text(value, style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        ],
+      ),
     );
   }
 }

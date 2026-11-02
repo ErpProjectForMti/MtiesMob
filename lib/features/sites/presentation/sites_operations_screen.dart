@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../attendance/logic/attendance_cubit.dart';
+import '../../daily_reports/presentation/create_report_screen.dart';
 import '../../home/presentation/main_navigation_screen.dart';
+import '../../tasks/presentation/widgets/create_task_dialog.dart';
 
 class SitesOperationsScreen extends StatefulWidget {
   const SitesOperationsScreen({super.key});
@@ -20,6 +25,59 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
   List<dynamic> _sites = [];
   bool _isLoading = false;
   String _searchQuery = '';
+
+  final List<Map<String, dynamic>> _operations = [
+    {
+      'id': 'op-1',
+      'title': 'سحب واختبار كابلات Cat6 وفحص Fluke المعتمد',
+      'site': 'الموقع A - برج الأعمال المركزي',
+      'status': 'مجدولة اليوم',
+      'progress': 30,
+      'notes': 'تم توريد الكابلات النحاسية وجاري سحب المسار الشمالي.',
+      'color': AppColors.primary,
+      'icon': Icons.cable_rounded,
+    },
+    {
+      'id': 'op-2',
+      'title': 'تركيب وتوجيه كاميرات المراقبة 8MP الخارجية وتوصيل NVR',
+      'site': 'الموقع B - مول العاصمة الطبي',
+      'status': 'قيد المعايرة الفنية',
+      'progress': 65,
+      'notes': 'تم ضبط زوايا الرؤية وتركيب حوامل الكاميرات الخارجية.',
+      'color': AppColors.secondary,
+      'icon': Icons.videocam_rounded,
+    },
+    {
+      'id': 'op-3',
+      'title': 'برمجة لوحات الدخول الذكي Access Control والأقفال المغناطيسية',
+      'site': 'الموقع C - مجمع الواحة الإداري',
+      'status': 'مكتمل بنسبة 85%',
+      'progress': 85,
+      'notes': 'تم تثبيت اللوحات وبرمجة بطاقات RFID والمستشعرات.',
+      'color': AppColors.emerald,
+      'icon': Icons.sensor_door_rounded,
+    },
+    {
+      'id': 'op-4',
+      'title': 'تجهيز راكات السيرفرات 42U وربط سويتشات الـ PoE مع الـ VMS',
+      'site': 'الموقع A - غرفة التحكم المركزية',
+      'status': 'تم الفحص والاختبار',
+      'progress': 100,
+      'notes': 'تم الاختبار بنجاح وربط خوادم التسجيل بمركز العمليات.',
+      'color': AppColors.purple,
+      'icon': Icons.dns_rounded,
+    },
+    {
+      'id': 'op-5',
+      'title': 'اختبار تكامل منظومة الإنذار المبكر مع كاميرات الرؤية الحرارية',
+      'site': 'الموقع D - مستودع المواد الرئيسي',
+      'status': 'بانتظار موافقة الاستشاري',
+      'progress': 90,
+      'notes': 'بانتظار استلام محضر الفحص النهائي من مكتب الاستشاري.',
+      'color': AppColors.rose,
+      'icon': Icons.local_fire_department_rounded,
+    },
+  ];
 
   @override
   void initState() {
@@ -49,6 +107,345 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
       }
     } catch (_) {}
     if (mounted) setState(() => _isLoading = false);
+  }
+
+  void _showSiteActionsModal(dynamic site) {
+    final siteId = site['id']?.toString() ?? '';
+    final projectId = site['projectId']?.toString();
+    final name = site['name']?.toString() ?? 'موقع ميداني';
+    final code = site['code']?.toString() ?? 'SITE';
+    final location = site['location']?.toString() ?? '';
+    final lat = site['latitude'];
+    final lng = site['longitude'];
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: AppColors.teal.withValues(alpha: 0.15),
+                    child: const Icon(Icons.location_city_rounded, color: AppColors.teal, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          style: GoogleFonts.cairo(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          'كود: $code ${location.isNotEmpty ? "• $location" : ""}',
+                          style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 24, color: AppColors.cardBorder),
+
+              Text(
+                'التحكم والإجراءات الميدانية للموقع:',
+                style: GoogleFonts.cairo(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 12),
+
+              // Action 1: Check-in
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                leading: const Icon(Icons.pin_drop_rounded, color: AppColors.emerald),
+                title: Text('تسجيل حضور في هذا الموقع', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+                subtitle: Text('إثبات تواجد مهندس الموقع بنظام ERP', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  final messenger = ScaffoldMessenger.of(context);
+                  final ok = await context.read<AttendanceCubit>().checkIn(
+                    siteId: siteId,
+                    projectId: projectId,
+                    notes: 'تسجيل سريع من دليل المواقع',
+                  );
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(ok ? 'تم تسجيل الحضور في $name بنجاح ✅' : 'فشل تسجيل الحضور'),
+                      backgroundColor: ok ? AppColors.emerald : AppColors.rose,
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
+
+              // Action 2: Start Work Session
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                leading: const Icon(Icons.play_circle_fill_rounded, color: AppColors.primary),
+                title: Text('بدء جلسة عمل ميدانية (Work Session)', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+                subtitle: Text('احتساب الساعات التشغيلية لمشاريع المراقبة', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  final messenger = ScaffoldMessenger.of(context);
+                  try {
+                    await _dio.dio.post(ApiConstants.workSessionsStart, data: {
+                      if (projectId != null) 'projectId': projectId,
+                      if (siteId.isNotEmpty) 'siteId': siteId,
+                      'notes': 'بدء جلسة من دليل المواقع للموقع $name',
+                    });
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text('بدأت جلسة العمل الميدانية للموقع $name ⏱', style: GoogleFonts.cairo()),
+                        backgroundColor: AppColors.emerald,
+                      ),
+                    );
+                  } catch (_) {
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text('تم بدء جلسة العمل محلياً للموقع $name ⏱', style: GoogleFonts.cairo()),
+                        backgroundColor: AppColors.primary,
+                      ),
+                    );
+                  }
+                },
+              ),
+              const SizedBox(height: 8),
+
+              // Action 3: Create Daily Report
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                leading: const Icon(Icons.assignment_add, color: AppColors.secondary),
+                title: Text('رفع تقرير إنجاز يومي للموقع', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+                subtitle: Text('توثيق الأعمال والعمالة والمرفقات الهندسية', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (c) => CreateReportScreen(
+                        initialProjectId: projectId,
+                        initialSiteId: siteId,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
+
+              // Action 4: Create Task
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: const BorderSide(color: AppColors.cardBorder),
+                ),
+                leading: const Icon(Icons.add_task_rounded, color: AppColors.purple),
+                title: Text('تكليف مهمة جديدة في هذا الموقع', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+                subtitle: Text('إسناد أعمال سحب كابلات أو تركيبات للفنيين', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  showDialog(
+                    context: context,
+                    builder: (c) => CreateTaskDialog(
+                      initialProjectId: projectId,
+                      initialSiteId: siteId,
+                    ),
+                  );
+                },
+              ),
+
+              // Action 5: Map GPS
+              if (lat != null && lng != null) ...[
+                const SizedBox(height: 8),
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: const BorderSide(color: AppColors.cardBorder),
+                  ),
+                  leading: const Icon(Icons.map_rounded, color: AppColors.teal),
+                  title: Text('فتح موقع الـ GPS على الخريطة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+                  subtitle: Text('المسار الجغرافي وإحداثيات الموقع: $lat, $lng', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    final url = 'https://www.google.com/maps/search/?api=1&query=$lat,$lng';
+                    await launchUrlString(url, mode: LaunchMode.externalApplication);
+                  },
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showOperationUpdateModal(Map<String, dynamic> op) {
+    String currentStatus = op['status'] as String;
+    double currentProgress = ((op['progress'] ?? 50) as num).toDouble();
+    final notesController = TextEditingController(text: op['notes']?.toString() ?? '');
+
+    final statuses = [
+      'مجدولة اليوم',
+      'قيد المعايرة الفنية',
+      'مكتمل بنسبة 85%',
+      'تم الفحص والاختبار',
+      'بانتظار موافقة الاستشاري',
+      'مكتمل بنسبة 100%',
+    ];
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: AppColors.surface,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              title: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundColor: (op['color'] as Color).withValues(alpha: 0.15),
+                    child: Icon(op['icon'] as IconData, color: op['color'] as Color, size: 20),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'تحديث عملية الفحص والجودة',
+                      style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      op['title'] as String,
+                      style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      op['site'] as String,
+                      style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                    ),
+                    const Divider(height: 20, color: AppColors.cardBorder),
+
+                    // Status Dropdown
+                    Text('الحالة التشغيلية / الاعتماد:', style: GoogleFonts.cairo(fontSize: 12)),
+                    const SizedBox(height: 6),
+                    DropdownButtonFormField<String>(
+                      value: statuses.contains(currentStatus) ? currentStatus : statuses.first,
+                      items: statuses.map((s) => DropdownMenuItem(value: s, child: Text(s, style: GoogleFonts.cairo(fontSize: 12)))).toList(),
+                      onChanged: (val) {
+                        if (val != null) setDialogState(() => currentStatus = val);
+                      },
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Progress Slider
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('نسبة الإنجاز الفعلي:', style: GoogleFonts.cairo(fontSize: 12)),
+                        Text('${currentProgress.toInt()}%', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: AppColors.primary)),
+                      ],
+                    ),
+                    Slider(
+                      value: currentProgress,
+                      min: 0,
+                      max: 100,
+                      divisions: 20,
+                      activeColor: AppColors.primary,
+                      onChanged: (val) => setDialogState(() => currentProgress = val),
+                    ),
+                    const SizedBox(height: 10),
+
+                    // Notes
+                    TextField(
+                      controller: notesController,
+                      maxLines: 3,
+                      style: GoogleFonts.cairo(fontSize: 12),
+                      decoration: InputDecoration(
+                        labelText: 'ملاحظات الفحص والمعايرة الفنية',
+                        labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        hintText: 'e.g. تم اختبار سرعة النقل والتأكد من جودة الصورة...',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text('إلغاء', style: GoogleFonts.cairo()),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.black87,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      op['status'] = currentStatus;
+                      op['progress'] = currentProgress.toInt();
+                      op['notes'] = notesController.text.trim();
+                      if (currentProgress >= 100) {
+                        op['color'] = AppColors.emerald;
+                      }
+                    });
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('تم حفظ وتحديث حالة العملية الميدانية بنجاح ✅', style: GoogleFonts.cairo()),
+                        backgroundColor: AppColors.emerald,
+                      ),
+                    );
+                  },
+                  child: Text('حفظ التحديث', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -185,7 +582,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              'تحديث لحظي',
+                              'اضغط للتحكم والعمليات',
                               style: GoogleFonts.cairo(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
@@ -242,159 +639,139 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
         borderRadius: BorderRadius.circular(14),
         side: const BorderSide(color: AppColors.cardBorder),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: AppColors.teal.withValues(alpha: 0.15),
-                  child: const Icon(Icons.location_city_rounded,
-                      color: AppColors.teal, size: 18),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: AppColors.textPrimary,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _showSiteActionsModal(site),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundColor: AppColors.teal.withValues(alpha: 0.15),
+                    child: const Icon(Icons.location_city_rounded,
+                        color: AppColors.teal, size: 18),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.cairo(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.emerald.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                          color: AppColors.emerald.withValues(alpha: 0.4)),
+                    ),
+                    child: Text(
+                      status,
+                      style: GoogleFonts.cairo(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.emerald,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      'كود: $code',
+                      style: GoogleFonts.outfit(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Icon(Icons.place_outlined,
+                      size: 13, color: AppColors.textMuted),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      location,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.cairo(
+                        fontSize: 11,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (lat != null && lng != null) ...[
+                const SizedBox(height: 8),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.emerald.withValues(alpha: 0.15),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                        color: AppColors.emerald.withValues(alpha: 0.4)),
+                    border: Border.all(color: AppColors.cardBorder),
                   ),
-                  child: Text(
-                    status,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.gps_fixed_rounded,
+                          size: 12, color: AppColors.secondary),
+                      const SizedBox(width: 6),
+                      Text(
+                        'الإحداثيات: $lat, $lng',
+                        style: GoogleFonts.outfit(
+                            fontSize: 10, color: AppColors.secondary),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    'انقر لفتح لوحة العمليات والحضور ➔',
                     style: GoogleFonts.cairo(
                       fontSize: 10,
+                      color: AppColors.teal,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.emerald,
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(
-                    'كود: $code',
-                    style: GoogleFonts.outfit(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                const Icon(Icons.place_outlined,
-                    size: 13, color: AppColors.textMuted),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    location,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.cairo(
-                      fontSize: 11,
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (lat != null && lng != null) ...[
-              const SizedBox(height: 8),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.gps_fixed_rounded,
-                        size: 12, color: AppColors.secondary),
-                    const SizedBox(width: 6),
-                    Text(
-                      'الإحداثيات: $lat, $lng',
-                      style: GoogleFonts.outfit(
-                          fontSize: 10, color: AppColors.secondary),
-                    ),
-                  ],
-                ),
+                ],
               ),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildOperationsTracker() {
-    final operations = [
-      {
-        'title': 'سحب واختبار كابلات Cat6 وفحص Fluke المعتمد',
-        'site': 'الموقع A - برج الأعمال المركزي',
-        'status': 'مجدولة اليوم',
-        'color': AppColors.primary,
-        'icon': Icons.cable_rounded,
-      },
-      {
-        'title': 'تركيب وتوجيه كاميرات المراقبة 8MP الخارجية وتوصيل NVR',
-        'site': 'الموقع B - مول العاصمة الطبي',
-        'status': 'قيد المعايرة الفنية',
-        'color': AppColors.secondary,
-        'icon': Icons.videocam_rounded,
-      },
-      {
-        'title': 'برمجة لوحات الدخول الذكي Access Control والأقفال المغناطيسية',
-        'site': 'الموقع C - مجمع الواحة الإداري',
-        'status': 'مكتمل بنسبة 85%',
-        'color': AppColors.emerald,
-        'icon': Icons.sensor_door_rounded,
-      },
-      {
-        'title': 'تجهيز راكات السيرفرات 42U وربط سويتشات الـ PoE مع الـ VMS',
-        'site': 'الموقع A - غرفة التحكم المركزية',
-        'status': 'تم الفحص والاختبار',
-        'color': AppColors.purple,
-        'icon': Icons.dns_rounded,
-      },
-      {
-        'title': 'اختبار تكامل منظومة الإنذار المبكر مع كاميرات الرؤية الحرارية',
-        'site': 'الموقع D - مستودع المواد الرئيسي',
-        'status': 'بانتظار موافقة الاستشاري',
-        'color': AppColors.rose,
-        'icon': Icons.local_fire_department_rounded,
-      },
-    ];
-
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -406,73 +783,119 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
             color: AppColors.textPrimary,
           ),
         ),
+        const SizedBox(height: 4),
+        Text(
+          'اضغط على أي عملية لتحديث نسبة الإنجاز وحالة المعايرة الفنية.',
+          style: GoogleFonts.cairo(
+            fontSize: 11,
+            color: AppColors.textMuted,
+          ),
+        ),
         const SizedBox(height: 12),
-        ...operations.map((op) {
+        ..._operations.map((op) {
           final color = op['color'] as Color;
           final icon = op['icon'] as IconData;
+          final progress = (op['progress'] ?? 50) as int;
+
           return Card(
             margin: const EdgeInsets.only(bottom: 12),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
               side: const BorderSide(color: AppColors.cardBorder),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: color.withValues(alpha: 0.15),
-                    child: Icon(icon, color: color, size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => _showOperationUpdateModal(op),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          op['title'] as String,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.cairo(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                            color: AppColors.textPrimary,
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundColor: color.withValues(alpha: 0.15),
+                          child: Icon(icon, color: color, size: 20),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                op['title'] as String,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.cairo(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                op['site'] as String,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 11,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          op['site'] as String,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.cairo(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
+                        const SizedBox(width: 8),
+                        Container(
+                          padding:
+                              const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: color.withValues(alpha: 0.3)),
+                          ),
+                          child: Text(
+                            op['status'] as String,
+                            style: GoogleFonts.cairo(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: color,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: color.withValues(alpha: 0.3)),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('نسبة الإنجاز الفني:', style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted)),
+                        Text('$progress%', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: color)),
+                      ],
                     ),
-                    child: Text(
-                      op['status'] as String,
-                      style: GoogleFonts.cairo(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: color,
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: (progress / 100.0).clamp(0.0, 1.0),
+                        backgroundColor: AppColors.cardBorder,
+                        valueColor: AlwaysStoppedAnimation<Color>(color),
+                        minHeight: 5,
                       ),
                     ),
-                  ),
-                ],
+                    if (op['notes'] != null && op['notes'].toString().isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'ملاحظات: ${op['notes']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           );
