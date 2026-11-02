@@ -1,0 +1,226 @@
+class CustomerDashboardModel {
+  final List<CustomerProjectModel> myProjects;
+  final List<CustomerSiteModel> mySites;
+  final List<ProjectStatusSummaryModel> projectStatus;
+  final List<CustomerDocumentModel> recentDocuments;
+  final List<CustomerTicketSummaryModel> openTickets;
+  final List<CustomerTicketSummaryModel> closedTickets;
+
+  CustomerDashboardModel({
+    this.myProjects = const [],
+    this.mySites = const [],
+    this.projectStatus = const [],
+    this.recentDocuments = const [],
+    this.openTickets = const [],
+    this.closedTickets = const [],
+  });
+
+  factory CustomerDashboardModel.fromJson(Map<String, dynamic> json) {
+    return CustomerDashboardModel(
+      myProjects: (json['myProjects'] as List?)
+              ?.map((e) => CustomerProjectModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+      mySites: (json['mySites'] as List?)
+              ?.map((e) => CustomerSiteModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+      projectStatus: (json['projectStatus'] as List?)
+              ?.map((e) => ProjectStatusSummaryModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+      recentDocuments: (json['recentDocuments'] as List?)
+              ?.map((e) => CustomerDocumentModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+      openTickets: (json['openTickets'] as List?)
+              ?.map((e) => CustomerTicketSummaryModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+      closedTickets: (json['closedTickets'] as List?)
+              ?.map((e) => CustomerTicketSummaryModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
+    );
+  }
+}
+
+class CustomerProjectModel {
+  final String id;
+  final String? code;
+  final String name;
+  final String? description;
+  final String? status;
+  final int sitesCount;
+  final int openTicketsCount;
+  final DateTime? createdAt;
+
+  CustomerProjectModel({
+    required this.id,
+    this.code,
+    required this.name,
+    this.description,
+    this.status,
+    this.sitesCount = 0,
+    this.openTicketsCount = 0,
+    this.createdAt,
+  });
+
+  factory CustomerProjectModel.fromJson(Map<String, dynamic> json) {
+    return CustomerProjectModel(
+      id: json['id']?.toString() ?? '',
+      code: json['code']?.toString(),
+      name: json['name']?.toString() ?? 'مشروع إنشائي',
+      description: json['description']?.toString(),
+      status: json['status']?.toString() ?? 'Active',
+      sitesCount: (json['sitesCount'] as num?)?.toInt() ?? 0,
+      openTicketsCount: (json['openTicketsCount'] as num?)?.toInt() ?? 0,
+      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
+    );
+  }
+}
+
+class CustomerSiteModel {
+  final String id;
+  final String projectId;
+  final String? projectName;
+  final String? code;
+  final String name;
+  final String? address;
+  final String? status;
+  final String? primaryEngineerName;
+  final String? siteManagerName;
+
+  CustomerSiteModel({
+    required this.id,
+    required this.projectId,
+    this.projectName,
+    this.code,
+    required this.name,
+    this.address,
+    this.status,
+    this.primaryEngineerName,
+    this.siteManagerName,
+  });
+
+  factory CustomerSiteModel.fromJson(Map<String, dynamic> json) {
+    return CustomerSiteModel(
+      id: json['id']?.toString() ?? '',
+      projectId: json['projectId']?.toString() ?? '',
+      projectName: json['projectName']?.toString(),
+      code: json['code']?.toString(),
+      name: json['name']?.toString() ?? 'موقع ميداني',
+      address: json['address']?.toString(),
+      status: json['status']?.toString() ?? 'Active',
+      primaryEngineerName: json['primaryEngineerName']?.toString(),
+      siteManagerName: json['siteManagerName']?.toString(),
+    );
+  }
+}
+
+class ProjectStatusSummaryModel {
+  final String? status;
+  final int count;
+
+  ProjectStatusSummaryModel({this.status, this.count = 0});
+
+  factory ProjectStatusSummaryModel.fromJson(Map<String, dynamic> json) {
+    return ProjectStatusSummaryModel(
+      status: json['status']?.toString(),
+      count: (json['count'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+class CustomerDocumentModel {
+  final String id;
+  final String projectId;
+  final String? projectName;
+  final String title;
+  final String? documentType;
+  final String? fileName;
+  final String? downloadUrl;
+  final DateTime? createdAt;
+
+  CustomerDocumentModel({
+    required this.id,
+    required this.projectId,
+    this.projectName,
+    required this.title,
+    this.documentType,
+    this.fileName,
+    this.downloadUrl,
+    this.createdAt,
+  });
+
+  factory CustomerDocumentModel.fromJson(Map<String, dynamic> json) {
+    return CustomerDocumentModel(
+      id: json['id']?.toString() ?? '',
+      projectId: json['projectId']?.toString() ?? '',
+      projectName: json['projectName']?.toString(),
+      title: json['title']?.toString() ?? 'مستند معتمد',
+      documentType: json['documentType']?.toString(),
+      fileName: json['fileName']?.toString(),
+      downloadUrl: json['downloadUrl']?.toString(),
+      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
+    );
+  }
+}
+
+class CustomerTicketSummaryModel {
+  final String id;
+  final String? ticketNumber;
+  final String subject;
+  final String? categoryName;
+  final dynamic priority;
+  final dynamic status;
+  final String? projectName;
+  final String? siteName;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+
+  CustomerTicketSummaryModel({
+    required this.id,
+    this.ticketNumber,
+    required this.subject,
+    this.categoryName,
+    this.priority,
+    this.status,
+    this.projectName,
+    this.siteName,
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  String get statusText {
+    if (status == 0 || status == 'Open' || status == '0') return 'مفتوحة';
+    if (status == 1 || status == 'InProgress' || status == '1') return 'قيد المعالجة';
+    if (status == 2 || status == 'WaitingForCustomer' || status == '2') return 'بانتظار العميل';
+    if (status == 3 || status == 'Resolved' || status == '3') return 'تم الحل';
+    if (status == 4 || status == 'Closed' || status == '4') return 'مغلقة';
+    return status?.toString() ?? 'مفتوحة';
+  }
+
+  String get priorityText {
+    if (priority == 0 || priority == 'Low' || priority == '0') return 'منخفض';
+    if (priority == 1 || priority == 'Medium' || priority == '1') return 'متوسط';
+    if (priority == 2 || priority == 'High' || priority == '2') return 'مرتفع';
+    if (priority == 3 || priority == 'Urgent' || priority == '3') return 'عاجل طارئ';
+    return priority?.toString() ?? 'متوسط';
+  }
+
+  factory CustomerTicketSummaryModel.fromJson(Map<String, dynamic> json) {
+    return CustomerTicketSummaryModel(
+      id: json['id']?.toString() ?? '',
+      ticketNumber: json['ticketNumber']?.toString(),
+      subject: json['subject']?.toString() ?? 'تذكرة دعم فني',
+      categoryName: json['categoryName']?.toString(),
+      priority: json['priority'],
+      status: json['status'],
+      projectName: json['projectName']?.toString(),
+      siteName: json['siteName']?.toString(),
+      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
+      updatedAt: json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'].toString()) : null,
+    );
+  }
+}

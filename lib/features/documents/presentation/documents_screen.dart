@@ -9,6 +9,7 @@ import '../../../services/mti_api_service.dart';
 import '../../projects/data/project_model.dart';
 import '../../projects/data/projects_repository.dart';
 import '../data/document_model.dart';
+import '../data/documents_repository.dart';
 import '../logic/documents_cubit.dart';
 
 class DocumentsScreen extends StatefulWidget {
@@ -349,31 +350,338 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     ],
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: () async {
-                    final targetUrl = (doc.fileUrl != null && doc.fileUrl!.isNotEmpty)
-                        ? doc.fileUrl!
-                        : MtiApiService().getSafePreviewUrl(doc.id);
-                    try {
-                      await launchUrlString(targetUrl, mode: LaunchMode.externalApplication);
-                    } catch (_) {
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'جاري فتح ومعاينة المستند الهندسي: ${doc.title}',
-                              style: GoogleFonts.cairo(),
-                            ),
-                            backgroundColor: AppColors.primary,
-                          ),
-                        );
-                      }
-                    }
-                  },
-                  icon: const Icon(Icons.visibility_outlined, size: 14),
-                  label: Text('معاينة', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold)),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'نشر لبوابة العميل',
+                      icon: const Icon(Icons.share_outlined, size: 18, color: AppColors.primary),
+                      onPressed: () => _showPublishToCustomerDialog(doc),
+                    ),
+                    IconButton(
+                      tooltip: 'إلغاء النشر من العميل',
+                      icon: const Icon(Icons.unpublished_outlined, size: 18, color: AppColors.rose),
+                      onPressed: () => _showUnpublishDialog(doc),
+                    ),
+                    TextButton.icon(
+                      onPressed: () async {
+                        final targetUrl = (doc.fileUrl != null && doc.fileUrl!.isNotEmpty)
+                            ? doc.fileUrl!
+                            : MtiApiService().getSafePreviewUrl(doc.id);
+                        try {
+                          await launchUrlString(targetUrl, mode: LaunchMode.externalApplication);
+                        } catch (_) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'جاري فتح ومعاينة المستند الهندسي: ${doc.title}',
+                                  style: GoogleFonts.cairo(),
+                                ),
+                                backgroundColor: AppColors.primary,
+                              ),
+                            );
+                          }
+                        }
+                      },
+                      icon: const Icon(Icons.visibility_outlined, size: 14),
+                      label: Text('معاينة', style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold)),
+                    ),
+                  ],
                 ),
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showPublishToCustomerDialog(DocumentModel doc) {
+    final customerIdController = TextEditingController();
+    final notesController = TextEditingController();
+    bool isSubmitting = false;
+
+    showDialog(
+      context: context,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: AppColors.cardBorder),
+          ),
+          title: Row(
+            children: [
+              const Icon(Icons.share_outlined, color: AppColors.primary, size: 22),
+              const SizedBox(width: 8),
+              Text(
+                'نشر المستند لبوابة العميل',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'المستند: ${doc.title}',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textPrimary),
+                ),
+                if (doc.projectName != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'المشروع: ${doc.projectName}',
+                    style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                Text(
+                  'معرّف العميل (Customer ID / GUID):',
+                  style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: customerIdController,
+                  style: GoogleFonts.cairo(fontSize: 13),
+                  decoration: InputDecoration(
+                    hintText: 'أدخل GUID الخاص بالعميل...',
+                    hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                    filled: true,
+                    fillColor: AppColors.card,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: AppColors.cardBorder),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'ملاحظات النشر للعميل (اختياري):',
+                  style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: notesController,
+                  maxLines: 2,
+                  style: GoogleFonts.cairo(fontSize: 13),
+                  decoration: InputDecoration(
+                    hintText: 'ملاحظات أو توجيهات للعميل حول هذا المستند...',
+                    hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                    filled: true,
+                    fillColor: AppColors.card,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: AppColors.cardBorder),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogCtx),
+              child: Text('إلغاء', style: GoogleFonts.cairo()),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.black87,
+              ),
+              onPressed: isSubmitting
+                  ? null
+                  : () async {
+                      final customerId = customerIdController.text.trim();
+                      if (customerId.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('يرجى إدخال معرّف العميل.', style: GoogleFonts.cairo()),
+                            backgroundColor: AppColors.rose,
+                          ),
+                        );
+                        return;
+                      }
+
+                      setDialogState(() => isSubmitting = true);
+                      final messenger = ScaffoldMessenger.of(context);
+                      final nav = Navigator.of(dialogCtx);
+
+                      final ok = await DocumentsRepository().publishToCustomer(
+                        customerId: customerId,
+                        projectId: doc.projectId ?? '',
+                        documentId: doc.id,
+                        notes: notesController.text.trim().isEmpty ? null : notesController.text.trim(),
+                      );
+
+                      setDialogState(() => isSubmitting = false);
+                      nav.pop();
+
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ok
+                                ? 'تم نشر المستند بنجاح لبوابة العميل!'
+                                : 'فشل في نشر المستند للعميل. تأكد من صحة معرف العميل والصلاحيات.',
+                            style: GoogleFonts.cairo(),
+                          ),
+                          backgroundColor: ok ? AppColors.emerald : AppColors.rose,
+                        ),
+                      );
+                    },
+              child: isSubmitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black87),
+                    )
+                  : Text('نشر للعميل', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showUnpublishDialog(DocumentModel doc) {
+    final customerIdController = TextEditingController();
+    final reasonController = TextEditingController();
+    bool isSubmitting = false;
+
+    showDialog(
+      context: context,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: AppColors.cardBorder),
+          ),
+          title: Row(
+            children: [
+              const Icon(Icons.unpublished_outlined, color: AppColors.rose, size: 22),
+              const SizedBox(width: 8),
+              Text(
+                'إلغاء نشر المستند',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'سيتم حجب هذا المستند فوراً عن بوابة العميل المحدد.',
+                  style: GoogleFonts.cairo(fontSize: 12, color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'معرّف العميل (Customer ID):',
+                  style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: customerIdController,
+                  style: GoogleFonts.cairo(fontSize: 13),
+                  decoration: InputDecoration(
+                    hintText: 'أدخل GUID الخاص بالعميل...',
+                    hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                    filled: true,
+                    fillColor: AppColors.card,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: AppColors.cardBorder),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'سبب إلغاء النشر:',
+                  style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: reasonController,
+                  maxLines: 2,
+                  style: GoogleFonts.cairo(fontSize: 13),
+                  decoration: InputDecoration(
+                    hintText: 'سبب الحجب أو إلغاء الإتاحة...',
+                    hintStyle: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+                    filled: true,
+                    fillColor: AppColors.card,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: AppColors.cardBorder),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogCtx),
+              child: Text('إلغاء', style: GoogleFonts.cairo()),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.rose,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: isSubmitting
+                  ? null
+                  : () async {
+                      final customerId = customerIdController.text.trim();
+                      if (customerId.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('يرجى إدخال معرّف العميل.', style: GoogleFonts.cairo()),
+                            backgroundColor: AppColors.rose,
+                          ),
+                        );
+                        return;
+                      }
+
+                      setDialogState(() => isSubmitting = true);
+                      final messenger = ScaffoldMessenger.of(context);
+                      final nav = Navigator.of(dialogCtx);
+
+                      final ok = await DocumentsRepository().unpublishFromCustomer(
+                        customerId: customerId,
+                        documentId: doc.id,
+                        reason: reasonController.text.trim().isEmpty ? null : reasonController.text.trim(),
+                      );
+
+                      setDialogState(() => isSubmitting = false);
+                      nav.pop();
+
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ok
+                                ? 'تم إلغاء نشر المستند عن العميل بنجاح!'
+                                : 'فشل إلغاء النشر. تأكد من صحة المعطيات.',
+                            style: GoogleFonts.cairo(),
+                          ),
+                          backgroundColor: ok ? AppColors.emerald : AppColors.rose,
+                        ),
+                      );
+                    },
+              child: isSubmitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : Text('إلغاء النشر', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
             ),
           ],
         ),

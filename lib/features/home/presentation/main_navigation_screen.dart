@@ -30,6 +30,9 @@ import '../../workspace/presentation/my_workspace_screen.dart';
 import '../../attendance/presentation/attendance_screen.dart';
 import '../../tickets/presentation/tickets_screen.dart';
 import '../../auth/presentation/security_settings_dialog.dart';
+import '../../customer_portal/presentation/customer_portal_shell.dart';
+import '../../search/presentation/global_search_screen.dart';
+import '../../sync/data/offline_sync_service.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -66,6 +69,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     };
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      OfflineSyncService().initialize();
       NotificationService().checkPendingNotification();
       context.read<NotificationsCubit>().loadNotifications();
       context.read<ChatCubit>().loadConversations();
@@ -702,6 +706,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthCubit>().currentUser;
+    if (user != null && user.isCustomer) {
+      return const CustomerPortalShell();
+    }
     final isWide = MediaQuery.of(context).size.width >= 850;
 
     // Safety check: if current index is restricted for this user, fallback to Dashboard (0)
@@ -980,6 +987,60 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             },
           ),
           const SizedBox(width: 12),
+
+          // Offline Sync Badge
+          ValueListenableBuilder<int>(
+            valueListenable: OfflineSyncService().pendingCountNotifier,
+            builder: (context, pendingCount, _) {
+              if (pendingCount == 0) return const SizedBox.shrink();
+              return Container(
+                margin: const EdgeInsets.only(left: 10),
+                child: ActionChip(
+                  avatar: const Icon(Icons.cloud_upload_outlined, size: 16, color: AppColors.secondary),
+                  label: Text(
+                    'مزامنة معلقة ($pendingCount)',
+                    style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondary),
+                  ),
+                  backgroundColor: AppColors.secondary.withValues(alpha: 0.12),
+                  side: BorderSide(color: AppColors.secondary.withValues(alpha: 0.3)),
+                  onPressed: () async {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('جاري مزامنة الدفعة المعلقة...', style: GoogleFonts.cairo()),
+                        backgroundColor: AppColors.card,
+                      ),
+                    );
+                    final res = await OfflineSyncService().syncOfflineBatch();
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            res != null && res.success
+                                ? 'تمت المزامنة بنجاح! (${res.syncedItemIds.length} عنصر)'
+                                : 'فشلت المزامنة أو لا يوجد اتصال بالإنترنت.',
+                            style: GoogleFonts.cairo(),
+                          ),
+                          backgroundColor: res != null && res.success ? AppColors.emerald : AppColors.rose,
+                        ),
+                      );
+                    }
+                  },
+                ),
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+
+          // Global Search Icon
+          IconButton(
+            tooltip: 'البحث الشامل',
+            icon: const Icon(Icons.search_rounded, size: 22),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const GlobalSearchScreen()),
+            ),
+          ),
+          const SizedBox(width: 4),
 
           // Direct Chat Icon
           IconButton(

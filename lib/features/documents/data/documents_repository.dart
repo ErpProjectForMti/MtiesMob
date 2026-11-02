@@ -57,4 +57,50 @@ class DocumentsRepository {
       documentFile: documentFile,
     );
   }
+
+  /// Publish a project document to customer portal: POST /api/customer-documents/publish
+  Future<bool> publishToCustomer({
+    required String customerId,
+    required String projectId,
+    required String documentId,
+    String? siteId,
+    String? notes,
+  }) async {
+    try {
+      final response = await _dioClient.dio.post(
+        ApiConstants.customerDocumentsPublish,
+        data: {
+          'customerId': customerId,
+          'projectId': projectId,
+          'documentId': documentId,
+          if (siteId != null) 'siteId': siteId,
+          if (notes != null) 'notes': notes,
+        },
+      );
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Unpublish a project document from customer portal: POST /api/customer-documents/unpublish
+  Future<bool> unpublishFromCustomer({
+    required String customerId,
+    required String documentId,
+    String? reason,
+  }) async {
+    try {
+      final response = await _dioClient.dio.post(
+        ApiConstants.customerDocumentsUnpublish,
+        data: {
+          'customerId': customerId,
+          'documentId': documentId,
+          if (reason != null) 'reason': reason,
+        },
+      );
+      return response.statusCode == 200 || response.statusCode == 204;
+    } catch (_) {
+      return false;
+    }
+  }
 }

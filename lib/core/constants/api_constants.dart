@@ -108,4 +108,10 @@ class ApiConstants {
   static const String drawings = '/api/Drawings';
   static const String drawingsDatasheets = '/api/Drawings/datasheets';
   static const String drawingsBoq = '/api/Drawings/boq';
+
+  // Customer Documents & Publishing
+  static const String customerDocumentsPublish = '/api/customer-documents/publish';
+  static const String customerDocumentsUnpublish = '/api/customer-documents/unpublish';
+  static const String customerDocumentsBatchPublish = '/api/customer-documents/batch-publish';
+  static const String customerDocumentsPublished = '/api/customer-documents/published';
 }

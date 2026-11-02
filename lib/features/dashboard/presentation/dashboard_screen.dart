@@ -8,6 +8,8 @@ import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 import '../logic/dashboard_cubit.dart';
+import '../../search/presentation/global_search_screen.dart';
+import '../../sync/data/offline_sync_service.dart';
 
 class DashboardScreen extends StatefulWidget {
   final Function(int)? onNavigateTab;
@@ -115,6 +117,55 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
         actions: [
+          ValueListenableBuilder<int>(
+            valueListenable: OfflineSyncService().pendingCountNotifier,
+            builder: (context, pendingCount, _) {
+              if (pendingCount == 0) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: ActionChip(
+                  visualDensity: VisualDensity.compact,
+                  avatar: const Icon(Icons.cloud_upload_outlined, size: 14, color: AppColors.secondary),
+                  label: Text(
+                    '',
+                    style: GoogleFonts.cairo(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.secondary),
+                  ),
+                  backgroundColor: AppColors.secondary.withValues(alpha: 0.15),
+                  side: BorderSide(color: AppColors.secondary.withValues(alpha: 0.3)),
+                  onPressed: () async {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('جاري مزامنة الدفعة المعلقة...', style: GoogleFonts.cairo()),
+                        backgroundColor: AppColors.card,
+                      ),
+                    );
+                    final res = await OfflineSyncService().syncOfflineBatch();
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            res != null && res.success
+                                ? 'تمت المزامنة بنجاح! (${res.syncedItemIds.length} عنصر)'
+                                : 'فشلت المزامنة أو لا يوجد اتصال بالإنترنت.',
+                            style: GoogleFonts.cairo(),
+                          ),
+                          backgroundColor: res != null && res.success ? AppColors.emerald : AppColors.rose,
+                        ),
+                      );
+                    }
+                  },
+                ),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'البحث الشامل',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const GlobalSearchScreen()),
+            ),
+          ),
           const HelpAppBarAction(topicId: 'dashboard_overview'),
           IconButton(
             tooltip: 'مركز الإشعارات',

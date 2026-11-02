@@ -41,6 +41,8 @@ class UserModel {
       ['hr', 'generalmanager', 'gm'].contains(r.toLowerCase()));
   bool get isProcurement => roles.any((r) =>
       ['procurement', 'warehouse', 'materials'].contains(r.toLowerCase()));
+  bool get isCustomer => roles.any((r) =>
+      ['customer', 'client'].contains(r.toLowerCase()));
 
   bool hasAnyRole(List<String> targetRoles) {
     if (isAdmin) return true;
