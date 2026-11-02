@@ -21,7 +21,6 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> checkAuth() async {
-    emit(AuthLoading());
     try {
       final user = await _authRepository.checkAuth();
       if (user != null) {

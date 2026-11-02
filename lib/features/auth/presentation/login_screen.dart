@@ -49,11 +49,22 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _fillCredentials(String email, String password) {
+  void _fillCredentials(String email, String password, [String? roleLabel]) {
     setState(() {
       _emailController.text = email;
       _passwordController.text = password;
     });
+    if (roleLabel != null && mounted) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('تم إدراج بيانات حساب: $roleLabel ($email)'),
+          backgroundColor: AppColors.secondary,
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   @override
@@ -223,6 +234,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         onPressed: () => _fillCredentials(
                                           'engineer@mti.com',
                                           'Engineer@MTI2026!',
+                                          'مهندس موقع',
                                         ),
                                       ),
                                       ActionChip(
@@ -244,6 +256,29 @@ class _LoginScreenState extends State<LoginScreen> {
                                         onPressed: () => _fillCredentials(
                                           'pm@mti.com',
                                           'Pm@MTI2026!',
+                                          'مدير مشروع',
+                                        ),
+                                      ),
+                                      ActionChip(
+                                        avatar: const Icon(
+                                            Icons.admin_panel_settings_rounded,
+                                            size: 16,
+                                            color: AppColors.emerald),
+                                        label: Text(
+                                          'إدارة النظام',
+                                          style: GoogleFonts.cairo(fontSize: 12),
+                                        ),
+                                        backgroundColor: AppColors.card,
+                                        side: BorderSide(
+                                          color: _emailController.text ==
+                                                  'admin@mti.com'
+                                              ? AppColors.emerald
+                                              : AppColors.cardBorder,
+                                        ),
+                                        onPressed: () => _fillCredentials(
+                                          'admin@mti.com',
+                                          'Admin@MTI2026!',
+                                          'إدارة النظام',
                                         ),
                                       ),
                                     ],
@@ -338,12 +373,51 @@ class _LoginScreenState extends State<LoginScreen> {
                                             _emailController.text.trim();
                                         final password =
                                             _passwordController.text.trim();
-                                        if (email.isNotEmpty &&
-                                            password.isNotEmpty) {
-                                          context
-                                              .read<AuthCubit>()
-                                              .login(email, password);
+                                        if (email.isEmpty) {
+                                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Row(
+                                                children: [
+                                                  const Icon(Icons.warning_amber_rounded, color: Colors.white),
+                                                  const SizedBox(width: 10),
+                                                  Text(
+                                                    'يرجى إدخال اسم المستخدم أو البريد الإلكتروني',
+                                                    style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+                                                  ),
+                                                ],
+                                              ),
+                                              backgroundColor: AppColors.rose,
+                                              behavior: SnackBarBehavior.floating,
+                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                            ),
+                                          );
+                                          return;
                                         }
+                                        if (password.isEmpty) {
+                                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Row(
+                                                children: [
+                                                  const Icon(Icons.warning_amber_rounded, color: Colors.white),
+                                                  const SizedBox(width: 10),
+                                                  Text(
+                                                    'يرجى إدخال كلمة المرور',
+                                                    style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+                                                  ),
+                                                ],
+                                              ),
+                                              backgroundColor: AppColors.rose,
+                                              behavior: SnackBarBehavior.floating,
+                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                            ),
+                                          );
+                                          return;
+                                        }
+                                        context
+                                            .read<AuthCubit>()
+                                            .login(email, password);
                                       },
                                 child: isLoading
                                     ? const SizedBox(

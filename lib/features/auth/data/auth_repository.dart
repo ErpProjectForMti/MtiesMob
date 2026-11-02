@@ -64,7 +64,15 @@ class AuthRepository {
     } on DioException catch (e) {
       final serverMsg = e.response?.data?['message'];
       if (serverMsg != null) {
-        throw Exception(serverMsg);
+        if (serverMsg.toString().toLowerCase().contains('invalid credentials')) {
+          throw Exception('اسم المستخدم أو كلمة المرور غير صحيحة');
+        }
+        throw Exception(serverMsg.toString());
+      }
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw Exception('تعذر الاتصال بخادم MTI، يرجى التأكد من اتصال الإنترنت.');
       }
       throw Exception('تعذر الاتصال بالخادم. يرجى التحقق من الشبكة.');
     } catch (e) {

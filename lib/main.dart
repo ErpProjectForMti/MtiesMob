@@ -81,8 +81,9 @@ class MtiEngineeringApp extends StatelessWidget {
             if (state is Authenticated) {
               return const MainNavigationScreen();
             }
-            if (state is AuthLoading) {
+            if (state is AuthInitial) {
               return const Scaffold(
+                backgroundColor: AppColors.background,
                 body: Center(
                   child: CircularProgressIndicator(color: AppColors.primary),
                 ),
