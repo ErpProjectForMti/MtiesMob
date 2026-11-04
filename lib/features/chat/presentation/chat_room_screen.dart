@@ -1,16 +1,22 @@
-import '../../../core/widgets/corporate_glass_background.dart';
-import '../../../core/theme/app_theme.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../core/constants/api_constants.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:record/record.dart';
 import '../../../core/services/media_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_helper.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../data/chat_model.dart';
 import '../logic/chat_cubit.dart';
+import 'widgets/chat_attachment_preview.dart';
+import 'widgets/chat_profile_navigation.dart';
+import 'widgets/voice_note_player.dart';
 
 class ChatRoomScreen extends StatefulWidget {
   final ConversationModel conversation;
@@ -23,11 +29,18 @@ class ChatRoomScreen extends StatefulWidget {
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
   final _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  late final AudioRecorder _audioRecorder;
+
   bool _isUploading = false;
+  bool _isRecordingAudio = false;
+  int _recordingSeconds = 0;
+  Timer? _recordTimer;
+  MessageModel? _editingMessage;
 
   @override
   void initState() {
     super.initState();
+    _audioRecorder = AudioRecorder();
     final user = context.read<AuthCubit>().currentUser;
     context.read<ChatCubit>().openConversation(
       widget.conversation.id,
@@ -37,6 +50,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   @override
   void dispose() {
+    _recordTimer?.cancel();
+    _audioRecorder.dispose();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -71,24 +86,34 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         margin: const EdgeInsets.symmetric(vertical: 10),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
         decoration: BoxDecoration(
-          color: AppColors.card.withValues(alpha: 0.9),
+          color: Colors.white.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x06000000),
+              blurRadius: 4,
+              offset: Offset(0, 2),
+            ),
+          ],
         ),
         child: Text(
           DateHelper.formatDateHeader(date),
           style: GoogleFonts.cairo(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: const Color(0xFF475569),
           ),
         ),
       ),
     );
   }
 
-  void _sendMessage({List<String> mediaIds = const []}) {
-    final text = _messageController.text.trim();
+  void _sendMessage({
+    String? customContent,
+    List<String> mediaIds = const [],
+  }) {
+    final text = customContent ?? _messageController.text.trim();
     if (text.isEmpty && mediaIds.isEmpty) return;
 
     final user = context.read<AuthCubit>().currentUser;
@@ -99,70 +124,303 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       senderName: user?.fullName,
     );
 
-    _messageController.clear();
-    context.read<ChatCubit>().stopTyping();
+    if (customContent == null) {
+      _messageController.clear();
+      context.read<ChatCubit>().stopTyping();
+    }
     _scrollToBottom();
+  }
+
+  void _submitMessage() {
+    final text = _messageController.text.trim();
+    if (text.isEmpty) return;
+
+    if (_editingMessage != null) {
+      final msgId = _editingMessage!.id;
+      _cancelEditing();
+      context.read<ChatCubit>().editMessage(
+        messageId: msgId,
+        newContent: text,
+      );
+    } else {
+      _sendMessage();
+    }
+  }
+
+  void _startEditing(MessageModel msg) {
+    setState(() {
+      _editingMessage = msg;
+      _messageController.text = msg.content;
+    });
+  }
+
+  void _cancelEditing() {
+    setState(() {
+      _editingMessage = null;
+      _messageController.clear();
+    });
+  }
+
+  void _confirmDelete(MessageModel msg) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          'حذف الرسالة',
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          'هل تريد حذف هذه الرسالة لدى الجميع؟',
+          style: GoogleFonts.cairo(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('إلغاء', style: GoogleFonts.cairo()),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.rose),
+            onPressed: () {
+              Navigator.pop(ctx);
+              context.read<ChatCubit>().deleteMessage(msg.id);
+            },
+            child: Text(
+              'حذف',
+              style: GoogleFonts.cairo(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showMessageMenu(MessageModel msg) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (msg.content.isNotEmpty)
+                ListTile(
+                  leading: const Icon(
+                    Icons.copy_rounded,
+                    color: AppColors.royalBlue,
+                  ),
+                  title: Text(
+                    'نسخ النص',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: msg.content));
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'تم نسخ النص إلى الحافظة',
+                          style: GoogleFonts.cairo(),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              if (msg.isMine) ...[
+                ListTile(
+                  leading: const Icon(
+                    Icons.edit_rounded,
+                    color: AppColors.secondary,
+                  ),
+                  title: Text(
+                    'تعديل الرسالة',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _startEditing(msg);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(
+                    Icons.delete_forever_rounded,
+                    color: AppColors.rose,
+                  ),
+                  title: Text(
+                    'حذف الرسالة',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.rose,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _confirmDelete(msg);
+                  },
+                ),
+              ] else if (widget.conversation.isGroup &&
+                  msg.senderUserId.isNotEmpty) ...[
+                ListTile(
+                  leading: const Icon(
+                    Icons.person_outline_rounded,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    'عرض الملف الشخصي للمرسل',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    ChatProfileNavigation.openProfile(
+                      context,
+                      userId: msg.senderUserId,
+                      fullName: msg.senderName,
+                    );
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Voice recording
+  Future<void> _startRecording() async {
+    try {
+      if (await _audioRecorder.hasPermission()) {
+        final tempDir = await getTemporaryDirectory();
+        final path =
+            '${tempDir.path}/voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+        await _audioRecorder.start(
+          const RecordConfig(encoder: AudioEncoder.aacLc),
+          path: path,
+        );
+        setState(() {
+          _isRecordingAudio = true;
+          _recordingSeconds = 0;
+        });
+        _recordTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+          if (mounted) setState(() => _recordingSeconds++);
+        });
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'يرجى منح إذن استخدام الميكروفون لتسجيل الصوت',
+                style: GoogleFonts.cairo(),
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('[ChatRoomScreen] Error starting voice record: $e');
+    }
+  }
+
+  Future<void> _stopAndSendRecording() async {
+    _recordTimer?.cancel();
+    try {
+      final path = await _audioRecorder.stop();
+      setState(() => _isRecordingAudio = false);
+      if (path != null && _recordingSeconds >= 1) {
+        setState(() => _isUploading = true);
+        final mediaId = await MediaService().uploadAudioFile(filePath: path);
+        if (mediaId != null) {
+          _sendMessage(
+            customContent: '[VOICE_NOTE:$mediaId]',
+            mediaIds: [mediaId],
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('[ChatRoomScreen] Error stopping voice record: $e');
+    } finally {
+      if (mounted) setState(() => _isUploading = false);
+    }
+  }
+
+  Future<void> _cancelRecording() async {
+    _recordTimer?.cancel();
+    try {
+      await _audioRecorder.stop();
+    } catch (_) {}
+    if (mounted) {
+      setState(() {
+        _isRecordingAudio = false;
+        _recordingSeconds = 0;
+      });
+    }
   }
 
   Future<void> _pickAndSendPhoto() async {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder:
-          (ctx) => SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'إرفاق وسائط أو مخططات هندسية',
+                style: GoogleFonts.cairo(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF0F172A),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Text(
-                    'إرفاق وسائط أو مخططات هندسية',
-                    style: GoogleFonts.cairo(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
+                  _buildPickerOption(
+                    icon: Icons.camera_alt_rounded,
+                    label: 'الكاميرا',
+                    color: AppColors.royalBlue,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _uploadAndSend(ImageSource.camera);
+                    },
                   ),
-                  const SizedBox(height: 18),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _buildPickerOption(
-                        icon: Icons.camera_alt_rounded,
-                        label: 'الكاميرا',
-                        color: AppColors.primary,
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          _uploadAndSend(ImageSource.camera);
-                        },
-                      ),
-                      _buildPickerOption(
-                        icon: Icons.photo_library_rounded,
-                        label: 'المعرض',
-                        color: AppColors.secondary,
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          _uploadAndSend(ImageSource.gallery);
-                        },
-                      ),
-                      _buildPickerOption(
-                        icon: Icons.description_rounded,
-                        label: 'مستند / CAD',
-                        color: AppColors.emerald,
-                        onTap: () {
-                          Navigator.pop(ctx);
-                          _uploadAndSendDocument();
-                        },
-                      ),
-                    ],
+                  _buildPickerOption(
+                    icon: Icons.photo_library_rounded,
+                    label: 'المعرض',
+                    color: AppColors.secondary,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _uploadAndSend(ImageSource.gallery);
+                    },
+                  ),
+                  _buildPickerOption(
+                    icon: Icons.description_rounded,
+                    label: 'مستند / CAD',
+                    color: AppColors.emerald,
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _uploadAndSendDocument();
+                    },
                   ),
                 ],
               ),
-            ),
+            ],
           ),
+        ),
+      ),
     );
   }
 
@@ -179,9 +437,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         width: 95,
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.card,
+          color: const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -200,7 +458,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               style: GoogleFonts.cairo(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+                color: const Color(0xFF0F172A),
               ),
             ),
           ],
@@ -242,6 +500,12 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     }
   }
 
+  String _formatRecordTime(int seconds) {
+    final m = (seconds ~/ 60).toString().padLeft(2, '0');
+    final s = (seconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -256,241 +520,573 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            backgroundColor: Colors.white.withValues(alpha: 0.72),
+            backgroundColor: Colors.white.withValues(alpha: 0.88),
             surfaceTintColor: Colors.transparent,
             elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () {
-              context.read<ChatCubit>().closeConversation();
-              Navigator.of(context).maybePop();
-            },
-          ),
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.conversation.title,
-                style: GoogleFonts.cairo(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              BlocBuilder<ChatCubit, ChatState>(
-                builder: (context, state) {
-                  if (state is MessagesLoaded && state.isOtherTyping) {
-                    return Text(
-                      'يكتب الآن...',
-                      style: GoogleFonts.cairo(
-                        fontSize: 11,
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    );
-                  }
-                  return Text(
-                    widget.conversation.isGroup
-                        ? 'قناة ميدانية مشتركة'
-                        : 'محادثة مشفرة مع الإدارة',
-                    style: GoogleFonts.cairo(
-                      fontSize: 11,
-                      color: AppColors.textMuted,
-                    ),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
+              onPressed: () {
+                context.read<ChatCubit>().closeConversation();
+                Navigator.of(context).maybePop();
+              },
+            ),
+            title: InkWell(
+              onTap: () {
+                if (!widget.conversation.isGroup &&
+                    widget.conversation.otherUserId != null) {
+                  ChatProfileNavigation.openProfile(
+                    context,
+                    userId: widget.conversation.otherUserId!,
+                    fullName: widget.conversation.otherUserName ??
+                        widget.conversation.title,
+                    role: widget.conversation.otherUserRole,
+                    profilePictureUrl: widget.conversation.otherUserAvatar,
                   );
-                },
-              ),
-            ],
-          ),
-        ),
-        body: CorporateGlassBackground(
-          child: Column(
-            children: [
-            // Messages List
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: () async {
-                  final user = context.read<AuthCubit>().currentUser;
-                  await context.read<ChatCubit>().openConversation(
-                    widget.conversation.id,
-                    user?.id,
-                  );
-                },
-                color: AppColors.primary,
-                backgroundColor: AppColors.surface,
-                child: BlocConsumer<ChatCubit, ChatState>(
-                  listener: (context, state) {
-                    if (state is MessagesLoaded) {
-                      _scrollToBottom();
-                    }
-                  },
-                  builder: (context, state) {
-                    if (state is ChatLoading) {
-                      return const Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
+                } else if (widget.conversation.isGroup) {
+                  _showGroupMembersSheet();
+                }
+              },
+              child: Row(
+                children: [
+                  Stack(
+                    children: [
+                      CircleAvatar(
+                        radius: 19,
+                        backgroundColor: widget.conversation.isGroup
+                            ? AppColors.secondary.withValues(alpha: 0.15)
+                            : AppColors.royalBlue.withValues(alpha: 0.12),
+                        child: Icon(
+                          widget.conversation.isGroup
+                              ? Icons.groups_rounded
+                              : Icons.person_rounded,
+                          color: widget.conversation.isGroup
+                              ? AppColors.secondary
+                              : AppColors.royalBlue,
+                          size: 20,
                         ),
+                      ),
+                      if (widget.conversation.isOnline)
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: AppColors.emerald,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 2),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.conversation.title,
+                          style: GoogleFonts.cairo(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF0F172A),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        BlocBuilder<ChatCubit, ChatState>(
+                          builder: (context, state) {
+                            if (state is MessagesLoaded && state.isOtherTyping) {
+                              final typer = state.typingUserName != null
+                                  ? '${state.typingUserName} يكتب الآن...'
+                                  : 'يكتب الآن...';
+                              return Text(
+                                typer,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 11,
+                                  color: AppColors.royalBlue,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              );
+                            }
+
+                            if (!widget.conversation.isGroup) {
+                              if (widget.conversation.isOnline) {
+                                return Row(
+                                  children: [
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: AppColors.emerald,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'متصل الآن',
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.emerald,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              } else if (widget.conversation.lastSeenAt != null) {
+                                return Text(
+                                  'آخر ظهور: ${DateHelper.formatConversationTime(widget.conversation.lastSeenAt)}',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 10.5,
+                                    color: const Color(0xFF64748B),
+                                  ),
+                                );
+                              }
+                            }
+
+                            return Text(
+                              widget.conversation.isGroup
+                                  ? 'مجموعة عمل ميدانية • اضغط للتفاصيل'
+                                  : 'محادثة مباشرة • اضغط للبروفايل',
+                              style: GoogleFonts.cairo(
+                                fontSize: 10.5,
+                                color: const Color(0xFF64748B),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          body: CorporateGlassBackground(
+            child: Column(
+              children: [
+                // Messages List
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      final user = context.read<AuthCubit>().currentUser;
+                      await context.read<ChatCubit>().openConversation(
+                        widget.conversation.id,
+                        user?.id,
                       );
-                    }
+                    },
+                    color: AppColors.royalBlue,
+                    backgroundColor: Colors.white,
+                    child: BlocConsumer<ChatCubit, ChatState>(
+                      listener: (context, state) {
+                        if (state is MessagesLoaded) {
+                          _scrollToBottom();
+                        }
+                      },
+                      builder: (context, state) {
+                        if (state is ChatLoading) {
+                          return const Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.royalBlue,
+                            ),
+                          );
+                        }
 
-                    if (state is MessagesLoaded) {
-                      final messages = state.messages;
+                        if (state is MessagesLoaded) {
+                          final messages = state.messages;
 
-                      if (messages.isEmpty) {
-                        return LayoutBuilder(
-                          builder:
-                              (context, constraints) => SingleChildScrollView(
+                          if (messages.isEmpty) {
+                            return LayoutBuilder(
+                              builder: (context, constraints) =>
+                                  SingleChildScrollView(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 child: ConstrainedBox(
                                   constraints: BoxConstraints(
                                     minHeight: constraints.maxHeight,
                                   ),
                                   child: Center(
-                                    child: Text(
-                                      'لا توجد رسائل سابقة. ابدأ المحادثة الميدانية الآن!',
-                                      style: GoogleFonts.cairo(
-                                        color: AppColors.textMuted,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(24),
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.all(18),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.85),
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: const Color(0xFFE2E8F0),
+                                              ),
+                                            ),
+                                            child: const Icon(
+                                              Icons.chat_bubble_outline_rounded,
+                                              size: 40,
+                                              color: AppColors.royalBlue,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 14),
+                                          Text(
+                                            'لا توجد رسائل سابقة',
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.bold,
+                                              color: const Color(0xFF0F172A),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            'ابدأ المحادثة الميدانية الآن بإرسال رسالة أو صورة أو فويس!',
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 12,
+                                              color: const Color(0xFF64748B),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
-                        );
-                      }
-
-                      return ListView.builder(
-                        controller: _scrollController,
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        itemCount: messages.length,
-                        itemBuilder: (context, index) {
-                          final msg = messages[index];
-                          final showDateHeader = _shouldShowDateHeader(
-                            messages,
-                            index,
-                          );
-                          final date = DateHelper.parseSafeDateTime(
-                            msg.createdAt,
-                          );
-
-                          if (showDateHeader && date != null) {
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _buildDateHeader(date),
-                                _buildMessageBubble(msg),
-                              ],
                             );
                           }
-                          return _buildMessageBubble(msg);
-                        },
-                      );
-                    }
 
-                    return const SizedBox.shrink();
-                  },
-                ),
-              ),
-            ),
+                          return ListView.builder(
+                            controller: _scrollController,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            itemCount: messages.length +
+                                (state.isOtherTyping ? 1 : 0),
+                            itemBuilder: (context, index) {
+                              if (index == messages.length) {
+                                return _buildTypingBubble(
+                                  state.typingUserName,
+                                );
+                              }
 
-            if (_isUploading)
-              Container(
-                color: AppColors.card,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: Row(
-                  children: [
-                    const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      'جاري رفع الصورة الميدانية...',
-                      style: GoogleFonts.cairo(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                              final msg = messages[index];
+                              final showDateHeader = _shouldShowDateHeader(
+                                messages,
+                                index,
+                              );
+                              final date = DateHelper.parseSafeDateTime(
+                                msg.createdAt,
+                              );
 
-            // Message Input Bar
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.78),
-                border: const Border(top: BorderSide(color: Color(0xFFCBD5E1), width: 1)),
-              ),
-              child: SafeArea(
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(
-                        Icons.attach_file_rounded,
-                        color: AppColors.primary,
-                      ),
-                      onPressed: _isUploading ? null : _pickAndSendPhoto,
+                              if (showDateHeader && date != null) {
+                                return Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    _buildDateHeader(date),
+                                    _buildMessageBubble(msg),
+                                  ],
+                                );
+                              }
+                              return _buildMessageBubble(msg);
+                            },
+                          );
+                        }
+
+                        return const SizedBox.shrink();
+                      },
                     ),
-                    Expanded(
-                      child: TextField(
-                        controller: _messageController,
-                        onChanged: (val) {
-                          if (val.isNotEmpty) {
-                            context.read<ChatCubit>().startTyping();
-                          } else {
-                            context.read<ChatCubit>().stopTyping();
-                          }
-                        },
-                        decoration: InputDecoration(
-                          hintText: 'اكتب رسالتك الميدانية...',
-                          hintStyle: GoogleFonts.cairo(
-                            color: AppColors.textMuted,
-                            fontSize: 13,
+                  ),
+                ),
+
+                if (_isUploading)
+                  Container(
+                    color: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.royalBlue,
                           ),
-                          fillColor: AppColors.card,
-                          filled: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 10,
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'جاري رفع ومعالجة الوسائط الميدانية...',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            color: const Color(0xFF475569),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // Editing banner if active
+                if (_editingMessage != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
+                    color: const Color(0xFFEFF6FF),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.edit_rounded,
+                          size: 16,
+                          color: AppColors.royalBlue,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'تعديل الرسالة: ${_editingMessage!.content}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              color: AppColors.royalBlue,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            size: 16,
+                            color: AppColors.royalBlue,
+                          ),
+                          onPressed: _cancelEditing,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // Message Input Bar
+                _buildInputBar(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInputBar() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.94),
+        border: const Border(
+          top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x06000000),
+            blurRadius: 6,
+            offset: Offset(0, -2),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        child: _isRecordingAudio
+            ? Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: AppColors.rose,
+                    ),
+                    onPressed: _cancelRecording,
+                  ),
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: const BoxDecoration(
+                      color: AppColors.rose,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'تسجيل صوتي: ${_formatRecordTime(_recordingSeconds)}',
+                    style: GoogleFonts.outfit(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.rose,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.emerald,
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.arrow_upward_rounded),
+                    onPressed: _stopAndSendRecording,
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(
+                      Icons.attach_file_rounded,
+                      color: AppColors.royalBlue,
+                      size: 22,
+                    ),
+                    onPressed: _isUploading ? null : _pickAndSendPhoto,
+                  ),
+                  Expanded(
+                    child: TextField(
+                      controller: _messageController,
+                      onChanged: (val) {
+                        if (val.isNotEmpty) {
+                          context.read<ChatCubit>().startTyping();
+                        } else {
+                          context.read<ChatCubit>().stopTyping();
+                        }
+                      },
+                      decoration: InputDecoration(
+                        hintText: _editingMessage != null
+                            ? 'اكتب التعديل الجديد...'
+                            : 'اكتب رسالتك الميدانية...',
+                        hintStyle: GoogleFonts.cairo(
+                          color: const Color(0xFF94A3B8),
+                          fontSize: 13,
+                        ),
+                        fillColor: const Color(0xFFF8FAFC),
+                        filled: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFCBD5E1),
+                            width: 1,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFCBD5E1),
+                            width: 1,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: const BorderSide(
+                            color: AppColors.royalBlue,
+                            width: 1.5,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                  ),
+                  const SizedBox(width: 6),
+                  // Mic button or Send button
+                  if (_messageController.text.trim().isEmpty &&
+                      _editingMessage == null)
+                    IconButton(
+                      icon: const Icon(
+                        Icons.mic_rounded,
+                        color: AppColors.royalBlue,
+                        size: 24,
+                      ),
+                      onPressed: _startRecording,
+                    )
+                  else
                     Container(
                       decoration: const BoxDecoration(
                         color: AppColors.royalBlue,
                         shape: BoxShape.circle,
                       ),
                       child: IconButton(
-                        icon: const Icon(
-                          Icons.send_rounded,
+                        icon: Icon(
+                          _editingMessage != null
+                              ? Icons.check_rounded
+                              : Icons.send_rounded,
                           color: Colors.white,
-                          size: 20,
+                          size: 19,
                         ),
-                        onPressed: () => _sendMessage(),
+                        onPressed: _submitMessage,
                       ),
                     ),
-                  ],
-                ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _buildTypingBubble(String? userName) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(
+              width: 12,
+              height: 12,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.royalBlue,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              userName != null
+                  ? '$userName يكتب الآن...'
+                  : 'جاري الكتابة...',
+              style: GoogleFonts.cairo(
+                fontSize: 11,
+                fontStyle: FontStyle.italic,
+                color: const Color(0xFF64748B),
               ),
             ),
           ],
         ),
       ),
-    ),
-  ),
-);
+    );
+  }
+
+  Widget _buildMessageTicks(MessageModel msg) {
+    if (msg.isRead) {
+      return const Icon(
+        Icons.done_all_rounded,
+        size: 15,
+        color: Color(0xFF38BDF8), // Blue double check (Read)
+      );
+    }
+    if (msg.isDelivered) {
+      return const Icon(
+        Icons.done_all_rounded,
+        size: 15,
+        color: Colors.white70, // White/Gray double check (Delivered)
+      );
+    }
+    return const Icon(
+      Icons.done_rounded,
+      size: 15,
+      color: Colors.white70, // Single check (Sent)
+    );
   }
 
   Widget _buildMessageBubble(MessageModel msg) {
@@ -498,121 +1094,262 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
     return Align(
       alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.78,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: isMine ? AppColors.royalBlue : Colors.white.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: Radius.circular(isMine ? 16 : 4),
-            bottomRight: Radius.circular(isMine ? 4 : 16),
+      child: GestureDetector(
+        onLongPress: () => _showMessageMenu(msg),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.80,
           ),
-          border: isMine
-              ? null
-              : Border.all(color: Colors.white.withValues(alpha: 0.95), width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: isMine
-                  ? AppColors.royalBlue.withValues(alpha: 0.25)
-                  : const Color(0x080F172A),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            gradient: isMine
+                ? const LinearGradient(
+                    colors: [Color(0xFF1E3A8A), Color(0xFF2563EB)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : null,
+            color: isMine ? null : Colors.white.withValues(alpha: 0.94),
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(18),
+              topRight: const Radius.circular(18),
+              bottomLeft: Radius.circular(isMine ? 18 : 4),
+              bottomRight: Radius.circular(isMine ? 4 : 18),
             ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment:
-              isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-          children: [
-            if (!isMine) ...[
-              Text(
-                msg.senderName,
-                style: GoogleFonts.cairo(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.secondary,
-                ),
+            border: isMine
+                ? null
+                : Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: isMine
+                    ? const Color(0x221E3A8A)
+                    : const Color(0x080F172A),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
               ),
-              const SizedBox(height: 2),
             ],
-            if (msg.content.isNotEmpty)
-              Text(
-                msg.content,
-                style: GoogleFonts.cairo(
-                  fontSize: 14,
-                  color: isMine ? Colors.white : const Color(0xFF0F172A),
-                ),
-              ),
-            if (msg.attachmentMediaIds.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              ...msg.attachmentMediaIds.map(
-                (mediaId) => Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      ApiConstants.mediaDownload(mediaId),
-                      height: 140,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder:
-                          (_, __, ___) => Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.image,
-                                  size: 14,
-                                  color: Colors.white70,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'مرفق صورة موقع',
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 11,
-                                    color: Colors.white70,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+          ),
+          child: Column(
+            crossAxisAlignment:
+                isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+            children: [
+              // Sender name in group chats
+              if (!isMine && widget.conversation.isGroup) ...[
+                GestureDetector(
+                  onTap: () {
+                    ChatProfileNavigation.openProfile(
+                      context,
+                      userId: msg.senderUserId,
+                      fullName: msg.senderName,
+                    );
+                  },
+                  child: Text(
+                    msg.senderName,
+                    style: GoogleFonts.cairo(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.secondary,
                     ),
                   ),
                 ),
-              ),
-            ],
-            const SizedBox(height: 4),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
+                const SizedBox(height: 3),
+              ],
+
+              // Voice Note Player if audio message
+              if (msg.hasAudio) ...[
+                VoiceNotePlayer(
+                  audioUrl: msg.audioUrl,
+                  isMine: isMine,
+                ),
+                const SizedBox(height: 4),
+              ],
+              if (msg.displayContent.isNotEmpty) ...[
                 Text(
-                  DateHelper.formatTime12h(msg.createdAt),
+                  msg.displayContent,
                   style: GoogleFonts.cairo(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    color: isMine ? Colors.black54 : AppColors.textMuted,
+                    fontSize: 14,
+                    height: 1.4,
+                    color: isMine ? Colors.white : const Color(0xFF0F172A),
                   ),
                 ),
-                if (isMine) ...[
-                  const SizedBox(width: 4),
-                  const Icon(Icons.done_all, size: 14, color: Colors.black54),
-                ],
               ],
-            ),
-          ],
+
+              // Attachments rendering (Images, Audio, or Documents)
+              if (msg.attachmentMediaIds.isNotEmpty && !msg.hasAudio) ...[
+                const SizedBox(height: 6),
+                ...msg.attachmentMediaIds.map((mediaId) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: ChatAttachmentPreview(
+                      mediaIdOrUrl: mediaId,
+                      isMine: isMine,
+                    ),
+                  );
+                }),
+              ],
+
+              const SizedBox(height: 4),
+
+              // Timestamp & Status Ticks & Edited indicator
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (msg.isEdited) ...[
+                    Text(
+                      'معدلة ',
+                      style: GoogleFonts.cairo(
+                        fontSize: 9.5,
+                        fontStyle: FontStyle.italic,
+                        color: isMine ? Colors.white70 : const Color(0xFF64748B),
+                      ),
+                    ),
+                  ],
+                  Text(
+                    DateHelper.formatTime12h(msg.createdAt),
+                    style: GoogleFonts.cairo(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: isMine ? Colors.white70 : const Color(0xFF64748B),
+                    ),
+                  ),
+                  if (isMine) ...[
+                    const SizedBox(width: 4),
+                    _buildMessageTicks(msg),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showGroupMembersSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.groups_rounded, color: AppColors.secondary),
+                  const SizedBox(width: 8),
+                  Text(
+                    'أعضاء المجموعة (${widget.conversation.members.length})',
+                    style: GoogleFonts.cairo(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF0F172A),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Expanded(
+                child: widget.conversation.members.isEmpty
+                    ? Center(
+                        child: Text(
+                          'قائمة الأعضاء مسجلة بالمشروع تلقائياً',
+                          style: GoogleFonts.cairo(
+                            color: const Color(0xFF64748B),
+                          ),
+                        ),
+                      )
+                    : ListView.separated(
+                        itemCount: widget.conversation.members.length,
+                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        itemBuilder: (context, index) {
+                          final m = widget.conversation.members[index];
+                          final uId = m['userId']?.toString() ??
+                              m['id']?.toString() ??
+                              '';
+                          final uName = m['userName']?.toString() ??
+                              m['fullName']?.toString() ??
+                              'عضو';
+                          final uRole = m['role']?.toString() ?? 'مهندس ميداني';
+                          final isOnline = m['isOnline'] == true;
+
+                          return ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Stack(
+                              children: [
+                                CircleAvatar(
+                                  backgroundColor: AppColors.secondary
+                                      .withValues(alpha: 0.15),
+                                  child: Text(
+                                    uName.isNotEmpty
+                                        ? uName.substring(0, 1).toUpperCase()
+                                        : 'M',
+                                    style: GoogleFonts.cairo(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.secondary,
+                                    ),
+                                  ),
+                                ),
+                                if (isOnline)
+                                  Positioned(
+                                    right: 0,
+                                    bottom: 0,
+                                    child: Container(
+                                      width: 10,
+                                      height: 10,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.emerald,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            title: Text(
+                              uName,
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
+                            subtitle: Text(
+                              uRole,
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color: const Color(0xFF64748B),
+                              ),
+                            ),
+                            trailing: TextButton.icon(
+                              icon: const Icon(Icons.person_rounded, size: 16),
+                              label: Text(
+                                'البروفايل',
+                                style: GoogleFonts.cairo(fontSize: 11),
+                              ),
+                              onPressed: () {
+                                Navigator.pop(ctx);
+                                ChatProfileNavigation.openProfile(
+                                  context,
+                                  userId: uId,
+                                  fullName: uName,
+                                  role: uRole,
+                                );
+                              },
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );

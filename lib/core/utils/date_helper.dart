@@ -10,19 +10,46 @@ class DateHelper {
       if (raw.year < 2000) return null;
       return raw.toLocal();
     }
-    final str = raw.toString().trim();
+    if (raw is num) {
+      try {
+        final val = raw.toInt();
+        final ms = val < 10000000000 ? val * 1000 : val;
+        return DateTime.fromMillisecondsSinceEpoch(ms).toLocal();
+      } catch (_) {
+        return null;
+      }
+    }
+    var str = raw.toString().trim();
     if (str.isEmpty ||
         str == '0' ||
         str.startsWith('0001-01-01') ||
         str.startsWith('0000-00-00')) {
       return null;
     }
+
+    final numeric = int.tryParse(str);
+    if (numeric != null && str.length >= 10) {
+      final ms = str.length == 10 ? numeric * 1000 : numeric;
+      return DateTime.fromMillisecondsSinceEpoch(ms).toLocal();
+    }
+
+    str = str.replaceAllMapped(
+      RegExp(r'\.(\d{6})\d+'),
+      (m) => '.${m[1]}',
+    );
+
     try {
       final dt = DateTime.parse(str).toLocal();
       if (dt.year < 2000) return null;
       return dt;
     } catch (_) {
-      return null;
+      try {
+        final dt = DateTime.parse(str.replaceFirst(' ', 'T')).toLocal();
+        if (dt.year < 2000) return null;
+        return dt;
+      } catch (_) {
+        return null;
+      }
     }
   }
 
@@ -100,6 +127,7 @@ class DateHelper {
       'نوفمبر',
       'ديسمبر',
     ];
+
     final monthName = months[dt.month - 1];
     return '${dt.day} $monthName ${dt.year}';
   }

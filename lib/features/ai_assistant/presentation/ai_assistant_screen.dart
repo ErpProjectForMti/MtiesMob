@@ -1380,9 +1380,18 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     Divider(height: 20, color: Colors.white.withValues(alpha: 0.8)),
                     _buildSourceReferencesSection(msg.references),
                   ],
-                  if (isAssistant && msg.hasAction) ...[
+                  if (isAssistant && (msg.hasAction || _detectInferredAction(msg) != null)) ...[
                     const SizedBox(height: 10),
-                    _buildAiActionCard(msg),
+                    _buildAiActionCard(
+                      msg.hasAction
+                          ? msg
+                          : msg.copyWith(
+                              actionPayload: {
+                                'action': _detectInferredAction(msg)!,
+                                'data': <String, dynamic>{},
+                              },
+                            ),
+                    ),
                   ],
                 ],
               ),
@@ -1639,35 +1648,65 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     );
   }
 
+  String? _detectInferredAction(AiMessageModel msg) {
+    if (msg.hasAction) return msg.action;
+    final text = msg.content;
+    if (text.contains('تسجيل الانصراف') ||
+        text.contains('تسجيل انصراف') ||
+        text.contains('حساب ساعات العمل') ||
+        text.contains('ساعات عملك اليوم') ||
+        text.contains('تأكيد الانصراف')) {
+      return 'ATTENDANCE_CHECKOUT';
+    }
+    if (text.contains('تسجيل الحضور') ||
+        text.contains('تسجيل حضور') ||
+        text.contains('حضورك اليوم') ||
+        text.contains('بدء الدوام')) {
+      return 'ATTENDANCE_CHECKIN';
+    }
+    if (text.contains('إنشاء تقرير يومي') || text.contains('رفع تقرير')) {
+      return 'CREATE_DAILY_REPORT';
+    }
+    return null;
+  }
+
   Widget _buildAiActionCard(AiMessageModel msg) {
-    final action = msg.action?.toUpperCase() ?? '';
+    final rawAction = msg.action ?? '';
+    final action = rawAction.toUpperCase().replaceAll('_', '').replaceAll(' ', '');
     final data = msg.actionData ?? const {};
 
     String actionTitle = 'إجراء نظامي تفاعلي';
     IconData actionIcon = Icons.bolt_rounded;
     Color actionColor = AppColors.royalBlue;
 
-    if (action == 'ATTENDANCE_CHECKIN') {
+    final isCheckIn = action.contains('CHECKIN') || action.contains('PUNCHIN') || action == 'ATTENDANCE';
+    final isCheckOut = action.contains('CHECKOUT') || action.contains('PUNCHOUT') || action.contains('LEAVE') || action.contains('DEPARTURE');
+    final isDailyReport = action.contains('REPORT');
+    final isTasks = action.contains('TASK');
+    final isTicket = action.contains('TICKET');
+    final isSync = action.contains('SYNC');
+
+    if (isCheckIn) {
       actionTitle = 'تسجيل حضور ميداني';
       actionIcon = Icons.login_rounded;
       actionColor = AppColors.emerald;
-    } else if (action == 'ATTENDANCE_CHECKOUT') {
-      actionTitle = 'تسجيل انصراف ميداني';
+    } else if (isCheckOut) {
+      actionTitle = 'تسجيل انصراف وحساب الساعات';
       actionIcon = Icons.logout_rounded;
       actionColor = Colors.orangeAccent;
-    } else if (action == 'NAVIGATE_TO_REPORT' || action == 'CREATE_DAILY_REPORT') {
+    } else if (isDailyReport) {
       actionTitle = 'إنشاء ورفع تقرير يومي';
       actionIcon = Icons.post_add_rounded;
       actionColor = AppColors.royalBlue;
-    } else if (action == 'VIEW_MY_TASKS' || action == 'NAVIGATE_TO_TASKS') {
+    } else if (isTasks) {
       actionTitle = 'عرض قائمة المهام الميدانية';
       actionIcon = Icons.task_alt_rounded;
       actionColor = AppColors.teal;
-    } else if (action == 'CREATE_TICKET' || action == 'NAVIGATE_TO_TICKETS') {
+    } else if (isTicket) {
       actionTitle = 'فتح تذكرة دعم فني جديدة';
       actionIcon = Icons.confirmation_number_outlined;
       actionColor = Colors.purpleAccent;
-    } else if (action == 'SYNC_DATA') {
+    } else if (isSync) {
       actionTitle = 'مزامنة البيانات والسجلات';
       actionIcon = Icons.sync_rounded;
       actionColor = AppColors.teal;
@@ -1783,17 +1822,22 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   }
 
   Future<void> _executeInAppAction(AiMessageModel msg) async {
-    final action = msg.action?.toUpperCase() ?? '';
+    final rawAction = msg.action ?? '';
+    final action = rawAction.toUpperCase().replaceAll('_', '').replaceAll(' ', '');
     final data = msg.actionData ?? const {};
     final user = context.read<AuthCubit>().currentUser;
 
+    final isCheckIn = action.contains('CHECKIN') || action.contains('PUNCHIN') || action == 'ATTENDANCE';
+    final isCheckOut = action.contains('CHECKOUT') || action.contains('PUNCHOUT') || action.contains('LEAVE') || action.contains('DEPARTURE');
+    final isDailyReport = action.contains('REPORT');
+
     // 1. Role-based Security Guard Check
-    if (action == 'ATTENDANCE_CHECKIN' || action == 'ATTENDANCE_CHECKOUT') {
+    if (isCheckIn || isCheckOut) {
       if (user != null && user.isCustomer) {
         _showRoleRejectionDialog('تسجيل الحضور والانصراف مقتصر على الموظفين والمهندسين فقط.');
         return;
       }
-    } else if (action == 'NAVIGATE_TO_REPORT' || action == 'CREATE_DAILY_REPORT') {
+    } else if (isDailyReport) {
       final canReport = user?.isAdmin == true ||
           user?.isProjectManager == true ||
           user?.isEngineer == true ||
@@ -1806,7 +1850,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
     // 2. Execution
     try {
-      if (action == 'ATTENDANCE_CHECKIN') {
+      if (isCheckIn) {
         final success = await context.read<AttendanceCubit>().checkIn(
           projectId: data['projectId']?.toString(),
           siteId: data['siteId']?.toString(),
@@ -1841,7 +1885,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             ),
           );
         }
-      } else if (action == 'ATTENDANCE_CHECKOUT') {
+      } else if (isCheckOut) {
         final success = await context.read<AttendanceCubit>().checkOut(
           notes: data['notes']?.toString() ?? 'تسجيل انصراف تلقائي عبر المساعد الذكي MTI AI',
         );
@@ -1849,14 +1893,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                success ? 'تم تسجيل الانصراف بنجاح 🔴' : 'فشل تسجيل الانصراف',
+                success ? 'تم تسجيل الانصراف وحساب الساعات بنجاح 🔴' : 'فشل تسجيل الانصراف',
                 style: GoogleFonts.cairo(),
               ),
               backgroundColor: success ? Colors.orangeAccent : Colors.redAccent,
             ),
           );
         }
-      } else if (action == 'NAVIGATE_TO_REPORT' || action == 'CREATE_DAILY_REPORT') {
+      } else if (isDailyReport) {
         Navigator.push(
           context,
           MaterialPageRoute(

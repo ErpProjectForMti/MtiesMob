@@ -11,13 +11,16 @@ import '../services/ai_access_manager.dart';
 import 'ai_chat_state.dart';
 
 class AiChatCubit extends Cubit<AiChatState> {
+  static AiChatCubit? instance;
   final AiRepository _repository = AiRepository();
   final StorageService _storage = StorageService();
 
   StreamSubscription? _msgSub;
   StreamSubscription? _quotaSub;
+  String? _currentUserId;
 
   AiChatCubit() : super(AiChatInitial()) {
+    instance = this;
     // Section 10: Realtime SignalR event integration
     _msgSub = SignalRService().onAiMessage.listen((data) {
       _handleRealtimeAiMessage(data);
@@ -30,9 +33,16 @@ class AiChatCubit extends Cubit<AiChatState> {
 
   @override
   Future<void> close() {
+    if (instance == this) instance = null;
     _msgSub?.cancel();
     _quotaSub?.cancel();
     return super.close();
+  }
+
+  /// Reset in-memory state on Logout (Point 1 from Backend)
+  void resetState() {
+    _currentUserId = null;
+    emit(AiChatInitial());
   }
 
   void _handleRealtimeAiMessage(Map<String, dynamic> data) {
@@ -141,7 +151,16 @@ class AiChatCubit extends Cubit<AiChatState> {
 
   Future<void> init(UserModel? user) async {
     try {
+      final newUserId = user?.id;
+      // If user switched accounts or logged in afresh, clear previous state
+      if (_currentUserId != null &&
+          newUserId != null &&
+          _currentUserId != newUserId) {
+        emit(AiChatInitial());
+      }
+      _currentUserId = newUserId;
       emit(AiChatLoading());
+
       final quota = await _repository.getQuotaUsage();
       if (!quota.hasAiAccess) {
         AiAccessManager.isAiFeatureVisible = false;
@@ -153,7 +172,11 @@ class AiChatCubit extends Cubit<AiChatState> {
         return;
       }
       final caps = await _repository.getCapabilities(user);
-      final convos = await _repository.getConversations();
+      final convos = await _repository.getConversations(
+        userId: newUserId,
+        all: true,
+        pageSize: 100,
+      );
 
       AiConversationModel? activeConvo;
       List<AiMessageModel> messages = [];
@@ -211,7 +234,10 @@ class AiChatCubit extends Cubit<AiChatState> {
       category: category ?? 'CCTV',
     );
 
-    final updatedConvos = [newConvo, ...current.conversations];
+    final updatedConvos = [
+      newConvo,
+      ...current.conversations.where((c) => c.id != newConvo.id),
+    ];
     emit(
       current.copyWith(
         conversations: updatedConvos,
@@ -246,14 +272,21 @@ class AiChatCubit extends Cubit<AiChatState> {
     }
 
     final selectedCat = category ?? current.selectedCategory;
-    final convo =
-        current.activeConversation ??
-        await _repository.createConversation(
-          title: text.length > 30 ? '${text.substring(0, 30)}...' : text,
-          category: selectedCat,
-          projectId: projectId,
-          siteId: siteId,
-        );
+    AiConversationModel convo;
+
+    // Point 4: If activeConversation is null or invalid placeholder, create on server first!
+    if (current.activeConversation == null ||
+        current.activeConversation!.id.isEmpty ||
+        current.activeConversation!.id.startsWith('convo-')) {
+      convo = await _repository.createConversation(
+        title: text.length > 30 ? '${text.substring(0, 30)}...' : text,
+        category: selectedCat,
+        projectId: projectId,
+        siteId: siteId,
+      );
+    } else {
+      convo = current.activeConversation!;
+    }
 
     final replying = current.replyingToMessage;
     final userMsg = AiMessageModel(

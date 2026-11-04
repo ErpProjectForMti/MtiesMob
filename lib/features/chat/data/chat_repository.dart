@@ -1,8 +1,8 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
-import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'chat_contact_model.dart';
 import 'chat_model.dart';
 
@@ -10,31 +10,62 @@ class ChatRepository {
   final DioClient _dioClient = DioClient();
   final Uuid _uuid = const Uuid();
 
-  Future<List<ConversationModel>> getConversations() async {
+  List<dynamic> _extractList(dynamic data) {
+    if (data == null) return [];
+    if (data is List) return data;
+    if (data is Map) {
+      final nestedData =
+          data['data'] ?? data['Data'] ?? data['result'] ?? data['Result'];
+      if (nestedData is List) return nestedData;
+      if (nestedData is Map) {
+        final innerItems =
+            nestedData['items'] ??
+            nestedData['Items'] ??
+            nestedData['data'] ??
+            nestedData['Data'] ??
+            nestedData['values'] ??
+            nestedData['Values'];
+        if (innerItems is List) return innerItems;
+      }
+      final directItems =
+          data['items'] ??
+          data['Items'] ??
+          data['values'] ??
+          data['Values'] ??
+          data['records'] ??
+          data['Records'];
+      if (directItems is List) return directItems;
+    }
+    return [];
+  }
+
+  Future<List<ConversationModel>> getConversations({
+    String? currentUserId,
+  }) async {
     try {
       final response = await _dioClient.dio.get(ApiConstants.chatConversations);
       if (response.statusCode == 200 && response.data != null) {
-        final data = response.data;
-        List<dynamic> items = [];
-        if (data is List) {
-          items = data;
-        } else if (data is Map<String, dynamic>) {
-          if (data['data'] is List) {
-            items = data['data'] as List<dynamic>;
-          } else if (data['data'] is Map<String, dynamic> &&
-              data['data']['items'] is List) {
-            items = data['data']['items'] as List<dynamic>;
-          } else if (data['items'] is List) {
-            items = data['items'] as List<dynamic>;
+        final items = _extractList(response.data);
+        final List<ConversationModel> convs = [];
+        for (final item in items) {
+          try {
+            if (item is Map) {
+              convs.add(
+                ConversationModel.fromJson(
+                  Map<String, dynamic>.from(item),
+                  currentUserId: currentUserId,
+                ),
+              );
+            }
+          } catch (e) {
+            debugPrint('[ChatRepository] Error parsing conversation item: $e');
           }
         }
-
-        return items
-            .whereType<Map<String, dynamic>>()
-            .map((e) => ConversationModel.fromJson(e))
-            .toList();
+        return convs;
       }
-    } catch (_) {}
+    } catch (e, stack) {
+      debugPrint('[ChatRepository] getConversations error: $e\n$stack');
+    }
     return [];
   }
 
@@ -45,31 +76,31 @@ class ChatRepository {
     try {
       final response = await _dioClient.dio.get(
         '${ApiConstants.chatConversations}/$conversationId/messages',
-        queryParameters: {'pageSize': 50},
+        queryParameters: {'pageSize': 100},
       );
 
       if (response.statusCode == 200 && response.data != null) {
-        final data = response.data;
-        List<dynamic> items = [];
-        if (data is List) {
-          items = data;
-        } else if (data is Map<String, dynamic>) {
-          if (data['data'] is List) {
-            items = data['data'] as List<dynamic>;
-          } else if (data['data'] is Map<String, dynamic> &&
-              data['data']['items'] is List) {
-            items = data['data']['items'] as List<dynamic>;
-          } else if (data['items'] is List) {
-            items = data['items'] as List<dynamic>;
+        final items = _extractList(response.data);
+        final List<MessageModel> messages = [];
+        for (final item in items) {
+          try {
+            if (item is Map) {
+              messages.add(
+                MessageModel.fromJson(
+                  Map<String, dynamic>.from(item),
+                  currentUserId,
+                ),
+              );
+            }
+          } catch (e) {
+            debugPrint('[ChatRepository] Error parsing message item: $e');
           }
         }
-
-        return items
-            .whereType<Map<String, dynamic>>()
-            .map((e) => MessageModel.fromJson(e, currentUserId))
-            .toList();
+        return messages;
       }
-    } catch (_) {}
+    } catch (e, stack) {
+      debugPrint('[ChatRepository] getMessages error: $e\n$stack');
+    }
     return [];
   }
 
@@ -95,17 +126,20 @@ class ChatRepository {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final resData =
-            response.data is Map<String, dynamic>
-                ? (response.data['data'] ?? response.data)
-                : response.data;
-        if (resData is Map<String, dynamic>) {
-          return MessageModel.fromJson(resData, currentUserId);
+        final raw = response.data;
+        final resData = (raw is Map) ? (raw['data'] ?? raw['Data'] ?? raw) : raw;
+        if (resData is Map) {
+          return MessageModel.fromJson(
+            Map<String, dynamic>.from(resData),
+            currentUserId,
+          );
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[ChatRepository] sendMessage error: $e');
+    }
 
-    // Fallback local echo if network error
+    // Fallback local echo if offline / network error
     return MessageModel(
       id: clientMsgId,
       conversationId: conversationId,
@@ -119,10 +153,38 @@ class ChatRepository {
     );
   }
 
+  Future<bool> editMessage({
+    required String messageId,
+    required String newContent,
+  }) async {
+    try {
+      final response = await _dioClient.dio.put(
+        ApiConstants.chatMessageById(messageId),
+        data: {'content': newContent},
+      );
+      return response.statusCode == 200 || response.statusCode == 204;
+    } catch (e) {
+      debugPrint('[ChatRepository] editMessage error: $e');
+      return false;
+    }
+  }
+
+  Future<bool> deleteMessage(String messageId) async {
+    try {
+      final response = await _dioClient.dio.delete(
+        ApiConstants.chatMessageById(messageId),
+      );
+      return response.statusCode == 200 || response.statusCode == 204;
+    } catch (e) {
+      debugPrint('[ChatRepository] deleteMessage error: $e');
+      return false;
+    }
+  }
+
   Future<void> markAsRead(String conversationId) async {
     try {
       await _dioClient.dio.post(
-        '${ApiConstants.chatConversations}/$conversationId/read',
+        ApiConstants.chatConversationRead(conversationId),
       );
     } catch (_) {}
   }
@@ -130,29 +192,24 @@ class ChatRepository {
   Future<void> markAsDelivered(String messageId) async {
     try {
       await _dioClient.dio.post(
-        '${ApiConstants.baseUrl}/api/chat/messages/$messageId/delivered',
+        ApiConstants.chatMessageDelivered(messageId),
       );
     } catch (_) {}
   }
 
-  /// Fetches all users from database and chat contacts, merging phone numbers and online status
   Future<List<ChatContactModel>> getContacts() async {
     final Map<String, ChatContactModel> contactsMap = {};
 
-    // 1. Fetch /api/Users to obtain all registered database users with phone numbers
+    // 1. Fetch /api/Users to obtain registered users
     try {
       final userRes = await _dioClient.dio.get(ApiConstants.users);
       if (userRes.statusCode == 200 && userRes.data != null) {
-        final d = userRes.data;
-        List<dynamic> userList = [];
-        if (d is List) {
-          userList = d;
-        } else if (d is Map && d['data'] is List) {
-          userList = d['data'];
-        }
+        final userList = _extractList(userRes.data);
         for (final item in userList) {
-          if (item is Map<String, dynamic>) {
-            final model = ChatContactModel.fromJson(item);
+          if (item is Map) {
+            final model = ChatContactModel.fromJson(
+              Map<String, dynamic>.from(item),
+            );
             if (model.id.isNotEmpty) {
               contactsMap[model.id] = model;
             }
@@ -167,16 +224,12 @@ class ChatRepository {
     try {
       final contactRes = await _dioClient.dio.get(ApiConstants.chatContacts);
       if (contactRes.statusCode == 200 && contactRes.data != null) {
-        final d = contactRes.data;
-        List<dynamic> contactList = [];
-        if (d is List) {
-          contactList = d;
-        } else if (d is Map && d['data'] is List) {
-          contactList = d['data'];
-        }
+        final contactList = _extractList(contactRes.data);
         for (final item in contactList) {
-          if (item is Map<String, dynamic>) {
-            final model = ChatContactModel.fromJson(item);
+          if (item is Map) {
+            final model = ChatContactModel.fromJson(
+              Map<String, dynamic>.from(item),
+            );
             if (model.id.isNotEmpty) {
               if (contactsMap.containsKey(model.id)) {
                 final existing = contactsMap[model.id]!;
@@ -202,7 +255,6 @@ class ChatRepository {
     }
 
     final result = contactsMap.values.toList();
-    // Sort online users first, then alphabetically by name
     result.sort((a, b) {
       if (a.isOnline && !b.isOnline) return -1;
       if (!a.isOnline && b.isOnline) return 1;
@@ -211,10 +263,10 @@ class ChatRepository {
     return result;
   }
 
-  /// Starts or gets an existing direct conversation with another user
   Future<ConversationModel> getOrCreateDirectConversation(
     String otherUserId, {
     String? defaultTitle,
+    String? currentUserId,
   }) async {
     try {
       final response = await _dioClient.dio.post(
@@ -223,24 +275,16 @@ class ChatRepository {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final resData =
-            response.data is Map<String, dynamic>
-                ? (response.data['data'] ?? response.data)
-                : response.data;
-        if (resData is Map<String, dynamic>) {
-          var conv = ConversationModel.fromJson(resData);
+        final raw = response.data;
+        final resData = (raw is Map) ? (raw['data'] ?? raw['Data'] ?? raw) : raw;
+        if (resData is Map) {
+          var conv = ConversationModel.fromJson(
+            Map<String, dynamic>.from(resData),
+            currentUserId: currentUserId,
+          );
           if (conv.title.isEmpty || conv.title == 'محادثة هندسية') {
             if (defaultTitle != null && defaultTitle.isNotEmpty) {
-              conv = ConversationModel(
-                id: conv.id,
-                title: defaultTitle,
-                isGroup: conv.isGroup,
-                projectId: conv.projectId,
-                projectName: conv.projectName,
-                unreadCount: conv.unreadCount,
-                lastMessageText: conv.lastMessageText,
-                lastMessageTime: conv.lastMessageTime,
-              );
+              conv = conv.copyWith(title: defaultTitle);
             }
           }
           return conv;
@@ -256,6 +300,69 @@ class ChatRepository {
       throw Exception(backendMsg ?? 'تعذر بدء المحادثة مع هذا المستخدم.');
     } catch (e) {
       throw Exception('تعذر فتح المحادثة: $e');
+    }
+  }
+
+  Future<ConversationModel> createGroupConversation({
+    required String title,
+    required List<String> memberUserIds,
+    String? projectId,
+    String? siteId,
+    String? currentUserId,
+  }) async {
+    try {
+      Response response;
+      if (projectId != null && projectId.isNotEmpty) {
+        response = await _dioClient.dio.post(
+          ApiConstants.chatProjectConversation,
+          data: {'projectId': projectId},
+        );
+      } else if (siteId != null && siteId.isNotEmpty) {
+        response = await _dioClient.dio.post(
+          ApiConstants.chatSiteConversation,
+          data: {'siteId': siteId},
+        );
+      } else {
+        // Generic group conversation
+        try {
+          response = await _dioClient.dio.post(
+            ApiConstants.chatGroupConversation,
+            data: {
+              'title': title,
+              'memberUserIds': memberUserIds,
+            },
+          );
+        } on DioException catch (e) {
+          // If 404/not implemented on backend yet, create a local / direct conversation or report clear error
+          if (e.response?.statusCode == 404 || e.response?.statusCode == 405) {
+            throw Exception(
+              'خاصية إنشاء المجموعات العامة (Custom Groups) تتطلب تفعيل الـ Endpoint من الباك أند: POST /api/Chat/conversations/group',
+            );
+          }
+          rethrow;
+        }
+      }
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final raw = response.data;
+        final resData = (raw is Map) ? (raw['data'] ?? raw['Data'] ?? raw) : raw;
+        if (resData is Map) {
+          var conv = ConversationModel.fromJson(
+            Map<String, dynamic>.from(resData),
+            currentUserId: currentUserId,
+          );
+          if (conv.title.isEmpty || conv.title == 'محادثة هندسية') {
+            conv = conv.copyWith(title: title);
+          }
+          return conv;
+        }
+      }
+      throw Exception('تعذر إنشاء المجموعة الهندسية.');
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      String? msg;
+      if (data is Map) msg = data['message']?.toString();
+      throw Exception(msg ?? 'فشل طلب إنشاء المجموعة من السيرفر.');
     }
   }
 }

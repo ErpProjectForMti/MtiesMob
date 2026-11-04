@@ -2,7 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/services/sync_service.dart';
+import '../../ai_assistant/logic/ai_chat_cubit.dart';
 import '../../ai_assistant/services/ai_access_manager.dart';
+import '../../chat/logic/chat_cubit.dart';
 import '../data/auth_repository.dart';
 import '../data/user_model.dart';
 import '../services/app_lock_manager.dart';
@@ -79,6 +81,8 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> logout() async {
     emit(AuthLoading());
     AiAccessManager.isAiFeatureVisible = false;
+    AiChatCubit.instance?.resetState();
+    ChatCubit.instance?.resetState();
     await NotificationService().unregisterDeviceFromBackend();
     await _signalRService.disconnect();
     await _authRepository.logout();

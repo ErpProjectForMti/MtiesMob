@@ -49,7 +49,8 @@ class MainNavigationScreen extends StatefulWidget {
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
-class _MainNavigationScreenState extends State<MainNavigationScreen> {
+class _MainNavigationScreenState extends State<MainNavigationScreen>
+    with WidgetsBindingObserver {
   int _currentIndex = 0;
   bool _isSidebarCollapsed = false;
   bool _isSignalRConnected = false;
@@ -58,6 +59,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _isSignalRConnected = SignalRService().isConnected;
     if (!_isSignalRConnected) {
       SignalRService().connect();
@@ -101,7 +103,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      debugPrint('[MainNavigationScreen] App resumed. Refreshing unread notifications and badge...');
+      context.read<NotificationsCubit>().loadNotifications(silent: true);
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     AiAccessManager.notifier.removeListener(_onAiAccessChanged);
     _signalRSub?.cancel();
     if (MainNavigationScreen.onSwitchTab != null) {
@@ -1224,11 +1235,31 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             onPressed: () => _onSelectTab(11, user is UserModel ? user : null),
           ),
 
-          // Notifications Icon
-          IconButton(
-            tooltip: 'مركز الإشعارات',
-            icon: const Icon(Icons.notifications_outlined, size: 22),
-            onPressed: () => _onSelectTab(12, user is UserModel ? user : null),
+          // Notifications Icon with live unread badge
+          BlocBuilder<NotificationsCubit, NotificationsState>(
+            builder: (context, notifState) {
+              int unreadCount = 0;
+              if (notifState is NotificationsLoaded) {
+                unreadCount = notifState.unreadCount;
+              }
+              return IconButton(
+                tooltip: 'مركز الإشعارات',
+                icon: Badge(
+                  isLabelVisible: unreadCount > 0,
+                  label: Text(
+                    unreadCount > 99 ? '99+' : unreadCount.toString(),
+                    style: GoogleFonts.cairo(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  backgroundColor: AppColors.rose,
+                  child: const Icon(Icons.notifications_outlined, size: 22),
+                ),
+                onPressed: () => _onSelectTab(12, user is UserModel ? user : null),
+              );
+            },
           ),
           const SizedBox(width: 14),
 

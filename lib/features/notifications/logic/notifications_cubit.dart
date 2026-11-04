@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/signalr_service.dart';
+import '../../../core/services/notification_service.dart';
 import '../data/notification_model.dart';
 import '../data/notifications_repository.dart';
 
@@ -18,6 +19,9 @@ class NotificationsLoading extends NotificationsState {}
 class NotificationsLoaded extends NotificationsState {
   final List<AppNotificationModel> notifications;
   const NotificationsLoaded(this.notifications);
+
+  int get unreadCount => notifications.where((n) => !n.isRead).length;
+
   @override
   List<Object?> get props => [notifications];
 }
@@ -52,6 +56,8 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     try {
       final notifs = await _repository.getNotifications();
       emit(NotificationsLoaded(notifs));
+      final unread = notifs.where((n) => !n.isRead).length;
+      NotificationService().updateAppBadge(unread);
     } catch (e) {
       if (state is! NotificationsLoaded) {
         emit(NotificationsError(e.toString().replaceAll('Exception: ', '')));
@@ -60,12 +66,56 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   }
 
   Future<void> markAsRead(String id) async {
-    await _repository.markAsRead(id);
-    await loadNotifications(silent: true);
+    if (state is NotificationsLoaded) {
+      final currentNotifs = (state as NotificationsLoaded).notifications;
+      final updated = currentNotifs.map((n) {
+        if (n.id == id) {
+          return AppNotificationModel(
+            id: n.id,
+            type: n.type,
+            title: n.title,
+            body: n.body,
+            entityType: n.entityType,
+            entityId: n.entityId,
+            isRead: true,
+            createdAt: n.createdAt,
+          );
+        }
+        return n;
+      }).toList();
+      emit(NotificationsLoaded(updated));
+      final unread = updated.where((n) => !n.isRead).length;
+      NotificationService().updateAppBadge(unread);
+    }
+
+    try {
+      await _repository.markAsRead(id);
+      await loadNotifications(silent: true);
+    } catch (_) {}
   }
 
   Future<void> markAllAsRead() async {
-    await _repository.markAllAsRead();
-    await loadNotifications(silent: true);
+    if (state is NotificationsLoaded) {
+      final currentNotifs = (state as NotificationsLoaded).notifications;
+      final updated = currentNotifs.map((n) {
+        return AppNotificationModel(
+          id: n.id,
+          type: n.type,
+          title: n.title,
+          body: n.body,
+          entityType: n.entityType,
+          entityId: n.entityId,
+          isRead: true,
+          createdAt: n.createdAt,
+        );
+      }).toList();
+      emit(NotificationsLoaded(updated));
+      NotificationService().clearAppBadge();
+    }
+
+    try {
+      await _repository.markAllAsRead();
+      await loadNotifications(silent: true);
+    } catch (_) {}
   }
 }

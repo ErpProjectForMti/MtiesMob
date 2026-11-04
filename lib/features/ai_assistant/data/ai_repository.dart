@@ -31,40 +31,50 @@ class AiRepository {
 
   /// Section 9: Fetch user's own conversations with pagination and offline caching
   Future<List<AiConversationModel>> getConversations({
+    String? userId,
+    bool all = true,
     int page = 1,
-    int pageSize = 20,
+    int pageSize = 100,
   }) async {
     try {
       final response = await _dioClient.dio.get(
         ApiConstants.aiConversations,
-        queryParameters: {'page': page, 'pageSize': pageSize},
+        queryParameters: {
+          if (all) 'all': 'true',
+          'page': page,
+          'pageSize': pageSize,
+        },
       );
-      if (response.statusCode == 200) {
-        final dynamic raw = response.data['data'] ?? response.data;
-        if (raw is List) {
+      if (response.statusCode == 200 && response.data != null) {
+        final dynamic body = response.data;
+        List<dynamic>? rawList;
+
+        if (body is Map<String, dynamic>) {
+          // Backend format: { "total": 24, "page": 1, "pageSize": 100, "items": [...] }
+          if (body['items'] is List) {
+            rawList = body['items'] as List;
+          } else if (body['data'] is Map && (body['data']['items'] is List)) {
+            rawList = body['data']['items'] as List;
+          } else if (body['data'] is List) {
+            rawList = body['data'] as List;
+          }
+        } else if (body is List) {
+          rawList = body;
+        }
+
+        if (rawList != null) {
           final list =
-              raw
+              rawList
+                  .whereType<Map>()
                   .map(
                     (item) => AiConversationModel.fromJson(
-                      item as Map<String, dynamic>,
+                      Map<String, dynamic>.from(item),
                     ),
                   )
                   .toList();
           await _storage.saveCachedAiConversations(
             list.map((c) => c.toJson()).toList(),
-          );
-          return list;
-        } else if (raw is Map<String, dynamic> && raw['items'] is List) {
-          final list =
-              (raw['items'] as List)
-                  .map(
-                    (item) => AiConversationModel.fromJson(
-                      item as Map<String, dynamic>,
-                    ),
-                  )
-                  .toList();
-          await _storage.saveCachedAiConversations(
-            list.map((c) => c.toJson()).toList(),
+            userId: userId,
           );
           return list;
         }
@@ -73,8 +83,8 @@ class AiRepository {
       debugPrint('[AiRepository] getConversations error: $e');
     }
 
-    // Fallback to local offline cache (Section 11)
-    final cached = await _storage.getCachedAiConversations();
+    // Fallback to local offline cache namespaced by user ID (Section 11)
+    final cached = await _storage.getCachedAiConversations(userId: userId);
     if (cached != null) {
       return cached.map((c) => AiConversationModel.fromJson(c)).toList();
     }
@@ -101,7 +111,8 @@ class AiRepository {
         data: payload,
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = response.data['data'] ?? response.data;
+        final dynamic raw = response.data;
+        final data = raw is Map ? (raw['data'] ?? raw) : null;
         if (data is Map<String, dynamic>) {
           return AiConversationModel.fromJson(data);
         }

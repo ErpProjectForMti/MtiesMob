@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import 'project_model.dart';
@@ -5,30 +6,60 @@ import 'project_model.dart';
 class ProjectsRepository {
   final DioClient _dioClient = DioClient();
 
-  Future<List<ProjectModel>> getProjects() async {
+  List<dynamic> _extractList(dynamic data) {
+    if (data == null) return [];
+    if (data is List) return data;
+    if (data is Map) {
+      final nestedData =
+          data['data'] ?? data['Data'] ?? data['result'] ?? data['Result'];
+      if (nestedData is List) return nestedData;
+      if (nestedData is Map) {
+        final innerItems =
+            nestedData['items'] ??
+            nestedData['Items'] ??
+            nestedData['data'] ??
+            nestedData['Data'] ??
+            nestedData['values'] ??
+            nestedData['Values'];
+        if (innerItems is List) return innerItems;
+      }
+      final directItems =
+          data['items'] ??
+          data['Items'] ??
+          data['values'] ??
+          data['Values'] ??
+          data['records'] ??
+          data['Records'];
+      if (directItems is List) return directItems;
+    }
+    return [];
+  }
+
+  Future<List<ProjectModel>> getProjects({bool allActive = true}) async {
     try {
-      final response = await _dioClient.dio.get(ApiConstants.projects);
+      final response = await _dioClient.dio.get(
+        ApiConstants.projects,
+        queryParameters: allActive ? {'allActive': 'true'} : null,
+      );
       if (response.statusCode == 200 && response.data != null) {
-        final data = response.data;
-        List<dynamic> items = [];
-        if (data is List) {
-          items = data;
-        } else if (data is Map<String, dynamic>) {
-          if (data['data'] is List) {
-            items = data['data'] as List<dynamic>;
-          } else if (data['data'] is Map<String, dynamic> &&
-              data['data']['items'] is List) {
-            items = data['data']['items'] as List<dynamic>;
-          } else if (data['items'] is List) {
-            items = data['items'] as List<dynamic>;
+        final list = _extractList(response.data);
+        final List<ProjectModel> projects = [];
+        for (final raw in list) {
+          try {
+            if (raw is Map) {
+              projects.add(
+                ProjectModel.fromJson(Map<String, dynamic>.from(raw)),
+              );
+            }
+          } catch (e) {
+            debugPrint('[ProjectsRepository] Error parsing project item: $e');
           }
         }
-
-        return items
-            .map((e) => ProjectModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+        return projects;
       }
-    } catch (_) {}
+    } catch (e, stack) {
+      debugPrint('[ProjectsRepository] getProjects error: $e\n$stack');
+    }
     return [];
   }
 
@@ -38,10 +69,15 @@ class ProjectsRepository {
         '${ApiConstants.projects}/$projectId',
       );
       if (response.statusCode == 200 && response.data != null) {
-        final resData = response.data['data'] ?? response.data;
-        return ProjectModel.fromJson(resData as Map<String, dynamic>);
+        final raw = response.data;
+        final resData = (raw is Map) ? (raw['data'] ?? raw['Data'] ?? raw) : raw;
+        if (resData is Map) {
+          return ProjectModel.fromJson(Map<String, dynamic>.from(resData));
+        }
       }
-    } catch (_) {}
+    } catch (e, stack) {
+      debugPrint('[ProjectsRepository] getProjectDetails error: $e\n$stack');
+    }
     return null;
   }
 
@@ -55,39 +91,42 @@ class ProjectsRepository {
         data: data,
       );
       return response.statusCode == 200 || response.statusCode == 204;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[ProjectsRepository] updateProject error: $e');
       return false;
     }
   }
 
-  Future<List<SiteModel>> getSites({String? projectId}) async {
+  Future<List<SiteModel>> getSites({
+    String? projectId,
+    bool allActive = true,
+  }) async {
     try {
       final url =
           projectId != null
               ? '${ApiConstants.projects}/$projectId/sites'
               : ApiConstants.sites;
-      final response = await _dioClient.dio.get(url);
+      final response = await _dioClient.dio.get(
+        url,
+        queryParameters: allActive ? {'allActive': 'true'} : null,
+      );
       if (response.statusCode == 200 && response.data != null) {
-        final data = response.data;
-        List<dynamic> items = [];
-        if (data is List) {
-          items = data;
-        } else if (data is Map<String, dynamic>) {
-          if (data['data'] is List) {
-            items = data['data'] as List<dynamic>;
-          } else if (data['data'] is Map<String, dynamic> &&
-              data['data']['items'] is List) {
-            items = data['data']['items'] as List<dynamic>;
-          } else if (data['items'] is List) {
-            items = data['items'] as List<dynamic>;
+        final list = _extractList(response.data);
+        final List<SiteModel> sites = [];
+        for (final raw in list) {
+          try {
+            if (raw is Map) {
+              sites.add(SiteModel.fromJson(Map<String, dynamic>.from(raw)));
+            }
+          } catch (e) {
+            debugPrint('[ProjectsRepository] Error parsing site item: $e');
           }
         }
-
-        return items
-            .map((e) => SiteModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+        return sites;
       }
-    } catch (_) {}
+    } catch (e, stack) {
+      debugPrint('[ProjectsRepository] getSites error: $e\n$stack');
+    }
     return [];
   }
 
@@ -98,7 +137,8 @@ class ProjectsRepository {
         data: data,
       );
       return response.statusCode == 200 || response.statusCode == 201;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[ProjectsRepository] createProject error: $e');
       return false;
     }
   }
@@ -110,7 +150,8 @@ class ProjectsRepository {
         data: data,
       );
       return response.statusCode == 200 || response.statusCode == 201;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[ProjectsRepository] createSite error: $e');
       return false;
     }
   }

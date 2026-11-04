@@ -1,8 +1,10 @@
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import '../constants/api_constants.dart';
 import '../network/dio_client.dart';
 import '../theme/app_colors.dart';
@@ -42,6 +44,20 @@ class MediaService {
         return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       case 'mp4':
         return 'video/mp4';
+      case 'm4a':
+        return 'audio/m4a';
+      case 'aac':
+        return 'audio/aac';
+      case 'mp3':
+        return 'audio/mpeg';
+      case 'wav':
+        return 'audio/wav';
+      case 'opus':
+        return 'audio/opus';
+      case 'amr':
+        return 'audio/amr';
+      case 'weba':
+        return 'audio/webm';
       default:
         return 'application/octet-stream';
     }
@@ -203,6 +219,149 @@ class MediaService {
   }
 
   /// Displays bottom sheet to choose between Camera, Gallery, or Document
+    /// Upload an audio recording (Voice Note) to Backblaze B2
+  Future<String?> uploadAudioFile({
+    required String filePath,
+    String entityType = 'ChatMessage',
+    String? projectId,
+    String? siteId,
+  }) async {
+    try {
+      final file = File(filePath);
+      if (!await file.exists()) return null;
+      final bytes = await file.readAsBytes();
+      final fileName = filePath.split(Platform.pathSeparator).last;
+      return await uploadFile(
+        fileBytes: bytes,
+        fileName: fileName,
+        entityType: entityType,
+        projectId: projectId,
+        siteId: siteId,
+      );
+    } catch (e) {
+      debugPrint('[MediaService] uploadAudioFile error: $e');
+      return null;
+    }
+  }
+
+  /// Download media file (image/audio/document) to local cache using authenticated DioClient
+  Future<String?> downloadMediaToCache(String mediaIdOrUrl) async {
+    try {
+      var rawInput = mediaIdOrUrl.trim();
+      if (rawInput.isEmpty) return null;
+
+      // Unpack [VOICE_NOTE:xxx] tag if present
+      if (rawInput.contains('[VOICE_NOTE:')) {
+        final match = RegExp(r'\[VOICE_NOTE:([^\]]+)\]').firstMatch(rawInput);
+        if (match != null) {
+          rawInput = match.group(1)!.trim();
+        }
+      }
+
+      // If it's already an existing local file
+      if (File(rawInput).existsSync()) {
+        return rawInput;
+      }
+
+      final tempDir = await getTemporaryDirectory();
+
+      // Extract UUID or compute deterministic identifier
+      final guidMatch = RegExp(
+        r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}',
+      ).firstMatch(rawInput);
+      final cleanId = guidMatch != null
+          ? guidMatch.group(0)!.toLowerCase()
+          : rawInput.replaceAll(RegExp(r'[^a-zA-Z0-9_\-]'), '_');
+
+      // Look for any existing cached file with this ID
+      try {
+        final candidateFiles = tempDir
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.contains('cached_$cleanId'));
+        if (candidateFiles.isNotEmpty && candidateFiles.first.lengthSync() > 0) {
+          return candidateFiles.first.path;
+        }
+      } catch (_) {}
+
+      final downloadUrl = rawInput.startsWith('http')
+          ? rawInput
+          : ApiConstants.mediaDownload(cleanId);
+
+      final response = await _dioClient.dio.get<List<int>>(
+        downloadUrl,
+        options: Options(
+          responseType: ResponseType.bytes,
+          followRedirects: true,
+          validateStatus: (s) => s != null && s < 400,
+        ),
+      );
+
+      if (response.statusCode == 200 &&
+          response.data != null &&
+          response.data!.isNotEmpty) {
+        final disposition =
+            response.headers.value('content-disposition')?.toLowerCase() ?? '';
+        final contentType =
+            response.headers.value('content-type')?.toLowerCase() ?? '';
+        final lowerInput = rawInput.toLowerCase();
+
+        String ext = '.bin';
+        if (disposition.contains('.jpg') ||
+            disposition.contains('.jpeg') ||
+            contentType.contains('image/jpeg') ||
+            contentType.contains('image/jpg') ||
+            lowerInput.endsWith('.jpg') ||
+            lowerInput.endsWith('.jpeg')) {
+          ext = '.jpg';
+        } else if (disposition.contains('.png') ||
+            contentType.contains('image/png') ||
+            lowerInput.endsWith('.png')) {
+          ext = '.png';
+        } else if (disposition.contains('.webp') ||
+            contentType.contains('image/webp') ||
+            lowerInput.endsWith('.webp')) {
+          ext = '.webp';
+        } else if (disposition.contains('.m4a') ||
+            contentType.contains('audio/m4a') ||
+            contentType.contains('audio/mp4') ||
+            contentType.contains('audio/x-m4a') ||
+            lowerInput.endsWith('.m4a')) {
+          ext = '.m4a';
+        } else if (disposition.contains('.aac') ||
+            contentType.contains('audio/aac') ||
+            lowerInput.endsWith('.aac')) {
+          ext = '.aac';
+        } else if (disposition.contains('.mp3') ||
+            contentType.contains('audio/mpeg') ||
+            contentType.contains('audio/mp3') ||
+            lowerInput.endsWith('.mp3')) {
+          ext = '.mp3';
+        } else if (disposition.contains('.pdf') ||
+            contentType.contains('pdf') ||
+            lowerInput.endsWith('.pdf')) {
+          ext = '.pdf';
+        } else if (disposition.contains('.dwg') ||
+            contentType.contains('acad') ||
+            contentType.contains('dwg') ||
+            lowerInput.endsWith('.dwg')) {
+          ext = '.dwg';
+        } else if (contentType.startsWith('image/')) {
+          ext = '.jpg';
+        } else if (contentType.startsWith('audio/')) {
+          ext = '.m4a';
+        }
+
+        final targetFile = File('${tempDir.path}/cached_$cleanId$ext');
+        await targetFile.writeAsBytes(response.data!);
+        return targetFile.path;
+      }
+    } catch (e) {
+      debugPrint('[MediaService] downloadMediaToCache error: $e');
+    }
+    return null;
+  }
+
   Future<String?> showMediaPickerSheet(
     BuildContext context, {
     String entityType = 'ChatMessage',

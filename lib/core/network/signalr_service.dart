@@ -40,6 +40,12 @@ class SignalRService {
   // Stream Controllers for UI
   final _messageReceivedController =
       StreamController<Map<String, dynamic>>.broadcast();
+  final _messageUpdatedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _messageDeletedController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _messageDeliveredController =
+      StreamController<Map<String, dynamic>>.broadcast();
   final _typingStartedController =
       StreamController<Map<String, dynamic>>.broadcast();
   final _typingStoppedController =
@@ -71,11 +77,21 @@ class SignalRService {
       StreamController<Map<String, dynamic>>.broadcast();
   final _realtimeSyncController =
       StreamController<Map<String, dynamic>>.broadcast();
+  final _conversationCreatedController =
+      StreamController<Map<String, dynamic>>.broadcast();
   final _connectionStateController = StreamController<bool>.broadcast();
 
   // Streams exposed to UI & Cubits
   Stream<Map<String, dynamic>> get onMessageReceived =>
       _messageReceivedController.stream;
+  Stream<Map<String, dynamic>> get onConversationCreated =>
+      _conversationCreatedController.stream;
+  Stream<Map<String, dynamic>> get onMessageUpdated =>
+      _messageUpdatedController.stream;
+  Stream<Map<String, dynamic>> get onMessageDeleted =>
+      _messageDeletedController.stream;
+  Stream<Map<String, dynamic>> get onMessageDelivered =>
+      _messageDeliveredController.stream;
   Stream<Map<String, dynamic>> get onTypingStarted =>
       _typingStartedController.stream;
   Stream<Map<String, dynamic>> get onTypingStopped =>
@@ -364,11 +380,116 @@ class SignalRService {
       }
     }
 
+    void handleUserTyping(List<dynamic>? arguments) {
+      if (arguments == null || arguments.isEmpty) return;
+      if (arguments[0] is Map) {
+        final data = _safeMap(arguments[0]);
+        final isTyping = data['isTyping'] == true;
+        if (isTyping) {
+          _typingStartedController.add(data);
+        } else {
+          _typingStoppedController.add(data);
+        }
+      } else if (arguments.length >= 3) {
+        final convId = arguments[0]?.toString() ?? '';
+        final userId = arguments[1]?.toString() ?? '';
+        final isTyping =
+            arguments[2] == true || arguments[2]?.toString() == 'true';
+        final payload = {
+          'conversationId': convId,
+          'userId': userId,
+          'isTyping': isTyping,
+        };
+        if (isTyping) {
+          _typingStartedController.add(payload);
+        } else {
+          _typingStoppedController.add(payload);
+        }
+      }
+    }
+
     void handleMessageRead(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        if (arguments[0] is Map) {
+          final data = _safeMap(arguments[0]);
+          if (data.isNotEmpty) {
+            _messageReadController.add(data);
+          }
+        } else {
+          // Positional: (Guid conversationId, Guid userId, DateTime readAt)
+          final convId = arguments[0]?.toString() ?? '';
+          final userId = arguments.length > 1 ? arguments[1]?.toString() : null;
+          final readAt = arguments.length > 2 ? arguments[2]?.toString() : null;
+          _messageReadController.add({
+            'conversationId': convId,
+            'userId': userId,
+            'readAt': readAt,
+          });
+        }
+      }
+    }
+
+    void handleMessageUpdated(List<dynamic>? arguments) {
       if (arguments != null && arguments.isNotEmpty) {
         final data = _safeMap(arguments[0]);
         if (data.isNotEmpty) {
-          _messageReadController.add(data);
+          _messageUpdatedController.add(data);
+          _realtimeSyncController.add({'type': 'message_updated', ...data});
+        }
+      }
+    }
+
+    void handleMessageDeleted(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        if (arguments[0] is Map) {
+          final data = _safeMap(arguments[0]);
+          if (data.isNotEmpty) {
+            _messageDeletedController.add(data);
+            _realtimeSyncController.add({'type': 'message_deleted', ...data});
+          }
+        } else {
+          // Positional: (Guid conversationId, Guid messageId)
+          final convId = arguments[0]?.toString() ?? '';
+          final msgId = arguments.length > 1 ? arguments[1]?.toString() : '';
+          final payload = {
+            'conversationId': convId,
+            'messageId': msgId,
+            'id': msgId,
+          };
+          _messageDeletedController.add(payload);
+          _realtimeSyncController.add({'type': 'message_deleted', ...payload});
+        }
+      }
+    }
+
+    void handleMessageDelivered(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        if (arguments[0] is Map) {
+          final data = _safeMap(arguments[0]);
+          if (data.isNotEmpty) {
+            _messageDeliveredController.add(data);
+          }
+        } else {
+          // Positional: (Guid messageId, Guid userId, DateTime deliveredAt)
+          final msgId = arguments[0]?.toString() ?? '';
+          final userId = arguments.length > 1 ? arguments[1]?.toString() : null;
+          final deliveredAt = arguments.length > 2 ? arguments[2]?.toString() : null;
+          _messageDeliveredController.add({
+            'messageId': msgId,
+            'id': msgId,
+            'userId': userId,
+            'deliveredAt': deliveredAt,
+          });
+        }
+      }
+    }
+
+    void handleConversationCreated(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _conversationCreatedController.add(data);
+          _realtimeSyncController.add({'type': 'conversation_created', ...data});
         }
       }
     }
@@ -382,8 +503,18 @@ class SignalRService {
     _hubConnection?.on('receiveMessage', handleMessage);
     _hubConnection?.on('NewMessage', handleMessage);
     _hubConnection?.on('newMessage', handleMessage);
+    _hubConnection?.on('MessageUpdated', handleMessageUpdated);
+    _hubConnection?.on('messageUpdated', handleMessageUpdated);
+    _hubConnection?.on('MessageDeleted', handleMessageDeleted);
+    _hubConnection?.on('messageDeleted', handleMessageDeleted);
+    _hubConnection?.on('MessageDelivered', handleMessageDelivered);
+    _hubConnection?.on('messageDelivered', handleMessageDelivered);
+    _hubConnection?.on('ConversationCreated', handleConversationCreated);
+    _hubConnection?.on('conversationCreated', handleConversationCreated);
 
     // 2. Typing Indicators
+    _hubConnection?.on('UserTyping', handleUserTyping);
+    _hubConnection?.on('userTyping', handleUserTyping);
     _hubConnection?.on('TypingStarted', handleTypingStart);
     _hubConnection?.on('typingStarted', handleTypingStart);
     _hubConnection?.on('TypingStopped', handleTypingStop);
@@ -396,15 +527,37 @@ class SignalRService {
     // 4. Online / Offline Presence
     _hubConnection?.on('UserOnline', (arguments) {
       if (arguments != null && arguments.isNotEmpty) {
-        final data = _safeMap(arguments[0]);
-        _userStatusController.add({...data, 'isOnline': true});
+        if (arguments[0] is Map) {
+          final data = _safeMap(arguments[0]);
+          _userStatusController.add({...data, 'isOnline': true});
+        } else {
+          // Positional: (Guid userId)
+          final userId = arguments[0]?.toString();
+          _userStatusController.add({
+            'userId': userId,
+            'id': userId,
+            'isOnline': true,
+          });
+        }
       }
     });
 
     _hubConnection?.on('UserOffline', (arguments) {
       if (arguments != null && arguments.isNotEmpty) {
-        final data = _safeMap(arguments[0]);
-        _userStatusController.add({...data, 'isOnline': false});
+        if (arguments[0] is Map) {
+          final data = _safeMap(arguments[0]);
+          _userStatusController.add({...data, 'isOnline': false});
+        } else {
+          // Positional: (Guid userId, DateTime lastSeenAt)
+          final userId = arguments[0]?.toString();
+          final lastSeen = arguments.length > 1 ? arguments[1]?.toString() : null;
+          _userStatusController.add({
+            'userId': userId,
+            'id': userId,
+            'isOnline': false,
+            'lastSeenAt': lastSeen,
+          });
+        }
       }
     });
 
@@ -699,7 +852,17 @@ class SignalRService {
     } else if (lower.contains('report')) {
       _reportUpdatedController.add(enrichedData);
     } else if (lower.contains('message') || lower.contains('chat')) {
-      _messageReceivedController.add(enrichedData);
+      if (lower.contains('update') || lower.contains('edit')) {
+        _messageUpdatedController.add(enrichedData);
+      } else if (lower.contains('delete') || lower.contains('remove')) {
+        _messageDeletedController.add(enrichedData);
+      } else if (lower.contains('deliver')) {
+        _messageDeliveredController.add(enrichedData);
+      } else if (lower.contains('read')) {
+        _messageReadController.add(enrichedData);
+      } else {
+        _messageReceivedController.add(enrichedData);
+      }
     } else if (lower.contains('notification')) {
       _notificationCreatedController.add(enrichedData);
     } else if (lower.contains('attendance')) {

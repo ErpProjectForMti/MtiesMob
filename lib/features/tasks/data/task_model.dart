@@ -31,9 +31,11 @@ class TaskModel {
     this.assignedToName,
   });
 
-  bool get isPending => status.toLowerCase() == 'pending';
-  bool get isInProgress => status.toLowerCase() == 'inprogress';
-  bool get isCompleted => status.toLowerCase() == 'completed';
+  bool get isPending => status.toLowerCase() == 'pending' || status == '0';
+  bool get isInProgress =>
+      status.toLowerCase() == 'inprogress' || status == '1';
+  bool get isCompleted =>
+      status.toLowerCase() == 'completed' || status == '2';
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {
     return TaskModel(
@@ -47,9 +49,17 @@ class TaskModel {
       dueAt: json['dueAt']?.toString() ?? json['dueDate']?.toString(),
       isOverdue: json['isOverdue'] == true,
       projectId: json['projectId']?.toString(),
-      projectName: json['projectName']?.toString(),
+      projectName:
+          json['projectName']?.toString() ??
+          (json['project'] is Map
+              ? (json['project'] as Map)['name']?.toString()
+              : null),
       siteId: json['siteId']?.toString(),
-      siteName: json['siteName']?.toString(),
+      siteName:
+          json['siteName']?.toString() ??
+          (json['site'] is Map
+              ? (json['site'] as Map)['name']?.toString()
+              : null),
       assignedToUserId:
           json['assignedToUserId']?.toString() ??
           json['assignedTo']?.toString(),

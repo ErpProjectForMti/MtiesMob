@@ -69,10 +69,15 @@ class ProjectModel {
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
     List<SiteModel> parsedSites = [];
     if (json['sites'] is List) {
-      parsedSites =
-          (json['sites'] as List)
-              .map((s) => SiteModel.fromJson(s as Map<String, dynamic>))
-              .toList();
+      for (final s in json['sites'] as List) {
+        if (s is Map) {
+          try {
+            parsedSites.add(
+              SiteModel.fromJson(Map<String, dynamic>.from(s)),
+            );
+          } catch (_) {}
+        }
+      }
     }
 
     final rawSitesCount = json['totalSitesCount'] ?? json['sitesCount'];

@@ -96,19 +96,53 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
     super.dispose();
   }
 
+  List<dynamic> _extractList(dynamic data) {
+    if (data == null) return [];
+    if (data is List) return data;
+    if (data is Map) {
+      final nestedData =
+          data['data'] ?? data['Data'] ?? data['result'] ?? data['Result'];
+      if (nestedData is List) return nestedData;
+      if (nestedData is Map) {
+        final innerItems =
+            nestedData['items'] ??
+            nestedData['Items'] ??
+            nestedData['data'] ??
+            nestedData['Data'] ??
+            nestedData['values'] ??
+            nestedData['Values'];
+        if (innerItems is List) return innerItems;
+      }
+      final directItems =
+          data['items'] ??
+          data['Items'] ??
+          data['values'] ??
+          data['Values'] ??
+          data['records'] ??
+          data['Records'];
+      if (directItems is List) return directItems;
+    }
+    return [];
+  }
+
   Future<void> _loadSites() async {
     setState(() => _isLoading = true);
     try {
-      final res = await _dio.dio.get(ApiConstants.sites);
+      final res = await _dio.dio.get(
+        ApiConstants.sites,
+        queryParameters: {'allActive': 'true'},
+      );
       if (res.statusCode == 200 && res.data != null) {
-        final d = res.data;
-        if (d is List) {
-          _sites = d;
-        } else if (d is Map && d['data'] is List) {
-          _sites = d['data'];
+        final list = _extractList(res.data);
+        if (mounted) {
+          setState(() {
+            _sites = list;
+          });
         }
       }
-    } catch (_) {}
+    } catch (e, stack) {
+      debugPrint('[SitesOperationsScreen] loadSites error: $e\n$stack');
+    }
     if (mounted) setState(() => _isLoading = false);
   }
 
@@ -764,14 +798,18 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'المواقع المسجلة بالمشاريع (${filtered.length}):',
-                              style: GoogleFonts.cairo(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                                color: const Color(0xFF0F172A),
+                            Expanded(
+                              child: Text(
+                                'المواقع المسجلة بالمشاريع (${filtered.length}):',
+                                style: GoogleFonts.cairo(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  color: const Color(0xFF0F172A),
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,

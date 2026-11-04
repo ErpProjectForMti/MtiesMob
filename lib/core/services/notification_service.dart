@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:app_badge_plus/app_badge_plus.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../features/notifications/logic/notifications_cubit.dart';
 import '../../features/chat/data/chat_model.dart';
 import '../../features/chat/presentation/chat_room_screen.dart';
 import '../../firebase_options.dart';
@@ -21,6 +24,21 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     'Background Notification: ${message.notification?.title} - ${message.notification?.body}',
   );
   debugPrint('Background Data: ${message.data}');
+
+  final rawBadge = message.data['badge'] ?? message.data['unreadCount'];
+  if (rawBadge != null) {
+    final count = int.tryParse(rawBadge.toString());
+    if (count != null) {
+      try {
+        if (!kIsWeb && await AppBadgePlus.isSupported()) {
+          await AppBadgePlus.updateBadge(count < 0 ? 0 : count);
+          debugPrint('[BackgroundHandler] App badge updated to: $count');
+        }
+      } catch (e) {
+        debugPrint('[BackgroundHandler] Error updating badge: $e');
+      }
+    }
+  }
 }
 
 class NotificationService {
@@ -40,8 +58,45 @@ class NotificationService {
   Timer? _retryTimer;
   int _retryCount = 0;
 
+  // Deduplication cache for preventing duplicate notification alerts
+  final Set<String> _recentNotificationKeys = {};
+  String? _lastRegisteredFcmToken;
+  DateTime? _lastRegistrationTime;
+
   String? get fcmToken => _fcmToken;
   bool get isFirebaseInitialized => _isFirebaseInitialized;
+
+  /// Check if an incoming FCM notification was already handled recently (within 8 seconds)
+  bool _isDuplicateNotification(RemoteMessage message) {
+    final messageId = message.messageId;
+    final title =
+        message.notification?.title ??
+        message.data['title']?.toString() ??
+        '';
+    final body =
+        message.notification?.body ??
+        message.data['body']?.toString() ??
+        '';
+    final entityId =
+        message.data['entityId']?.toString() ??
+        message.data['id']?.toString() ??
+        '';
+
+    final key = (messageId != null && messageId.isNotEmpty)
+        ? messageId
+        : '${title}_${body}_$entityId';
+
+    if (_recentNotificationKeys.contains(key)) {
+      debugPrint('[NotificationService] Suppressing duplicate notification: $key');
+      return true;
+    }
+
+    _recentNotificationKeys.add(key);
+    Timer(const Duration(seconds: 8), () {
+      _recentNotificationKeys.remove(key);
+    });
+    return false;
+  }
 
   // Channel IDs matching backend specification
   static const String channelId = 'mti_notifications';
@@ -173,21 +228,42 @@ class NotificationService {
 
         // Listen for foreground FCM messages
         FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+          if (_isDuplicateNotification(message)) return;
+
           debugPrint('Foreground FCM message: ${message.notification?.title}');
           final entityType =
               message.data['entityType']?.toString() ??
               message.data['type']?.toString() ??
               '';
           SignalRService().notifyLocalRealtimeEvent(entityType, message.data);
-          showNotification(
-            id: message.hashCode,
-            title:
-                message.notification?.title ??
-                message.data['title'] ??
-                'إشعار MTI',
-            body: message.notification?.body ?? message.data['body'] ?? '',
-            payload: jsonEncode(message.data),
-          );
+
+          // Update app launcher badge directly from the payload without extra HTTP calls
+          final rawBadge = message.data['badge'] ?? message.data['unreadCount'];
+          if (rawBadge != null) {
+            final count = int.tryParse(rawBadge.toString());
+            if (count != null) {
+              updateAppBadge(count);
+            }
+          }
+
+          // On iOS, when setForegroundNotificationPresentationOptions(alert: true) is enabled,
+          // Apple's UNNotificationCenter ALREADY presents the remote alert banner natively.
+          // Calling showNotification() here on iOS produces a duplicate (or triplicate) alert!
+          // We only call showNotification() on iOS if message.notification is null (data payload only).
+          final isIos = defaultTargetPlatform == TargetPlatform.iOS;
+          final alreadyPresentedByIos = isIos && message.notification != null;
+
+          if (!alreadyPresentedByIos) {
+            showNotification(
+              id: message.hashCode,
+              title:
+                  message.notification?.title ??
+                  message.data['title'] ??
+                  'إشعار MTI',
+              body: message.notification?.body ?? message.data['body'] ?? '',
+              payload: jsonEncode(message.data),
+            );
+          }
         });
 
         // Listen for token refresh and register with backend automatically
@@ -283,6 +359,10 @@ class NotificationService {
       _scheduleContextRetry();
       return;
     }
+
+    try {
+      context.read<NotificationsCubit>().loadNotifications(silent: true);
+    } catch (_) {}
 
     final conversationId =
         data['conversationId']?.toString() ??
@@ -476,8 +556,28 @@ class NotificationService {
     };
   }
 
+  /// Update application icon badge on the device home screen (iOS & supported Android launchers)
+  Future<void> updateAppBadge(int count) async {
+    try {
+      if (kIsWeb) return;
+      final supported = await AppBadgePlus.isSupported();
+      if (supported) {
+        final badgeNumber = count < 0 ? 0 : count;
+        await AppBadgePlus.updateBadge(badgeNumber);
+        debugPrint('[NotificationService] App badge successfully updated to: $badgeNumber');
+      }
+    } catch (e) {
+      debugPrint('[NotificationService] Failed to update app badge: $e');
+    }
+  }
+
+  /// Remove launcher icon badge completely
+  Future<void> clearAppBadge() async {
+    await updateAppBadge(0);
+  }
+
   /// Register device FCM token with backend: POST /api/notifications/devices
-  Future<void> registerDeviceWithBackend() async {
+  Future<void> registerDeviceWithBackend({bool force = false}) async {
     try {
       if ((_fcmToken == null || _fcmToken!.isEmpty) && _isFirebaseInitialized) {
         _fcmToken = await _obtainFcmToken(FirebaseMessaging.instance);
@@ -494,6 +594,17 @@ class NotificationService {
       if (accessToken == null || accessToken.isEmpty) {
         debugPrint(
           'Device token obtained, but user not logged in yet. Registration deferred until login.',
+        );
+        return;
+      }
+
+      // Avoid duplicate registrations with identical token within 10 minutes unless forced
+      if (!force &&
+          _lastRegisteredFcmToken == token &&
+          _lastRegistrationTime != null &&
+          DateTime.now().difference(_lastRegistrationTime!).inMinutes < 10) {
+        debugPrint(
+          '[NotificationService] Device token already registered recently. Skipping duplicate request.',
         );
         return;
       }
@@ -517,9 +628,13 @@ class NotificationService {
         },
       );
 
-      debugPrint(
-        'Device token registered with backend successfully: ${response.statusCode}',
-      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        _lastRegisteredFcmToken = token;
+        _lastRegistrationTime = DateTime.now();
+        debugPrint(
+          'Device token registered with backend successfully: ${response.statusCode}',
+        );
+      }
     } catch (e) {
       debugPrint('Failed to register device token with backend: $e');
     }

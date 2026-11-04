@@ -1,3 +1,4 @@
+import 'dart:convert';
 import '../../auth/data/user_model.dart';
 
 enum AiResponseType {
@@ -471,19 +472,30 @@ class AiMessageModel {
           (json['replyToMessage'] is Map
               ? json['replyToMessage']['content']?.toString()
               : null),
-      actionPayload: json['actionPayload'] is Map
-          ? Map<String, dynamic>.from(json['actionPayload'] as Map)
-          : (json['action'] != null
-              ? {
-                  'action': json['action'].toString(),
-                  'data': json['data'] is Map ? Map<String, dynamic>.from(json['data'] as Map) : <String, dynamic>{},
-                }
-              : (json['data'] is Map && json['data']['action'] != null
-                  ? {
-                      'action': json['data']['action'].toString(),
-                      'data': json['data']['data'] is Map ? Map<String, dynamic>.from(json['data']['data'] as Map) : <String, dynamic>{},
-                    }
-                  : null)),
+      actionPayload: () {
+        final rawAction = json['actionPayload'] ?? json['action_payload'];
+        if (rawAction is Map) {
+          return Map<String, dynamic>.from(rawAction);
+        } else if (rawAction is String && rawAction.trim().startsWith('{')) {
+          try {
+            final decoded = jsonDecode(rawAction);
+            if (decoded is Map) return Map<String, dynamic>.from(decoded);
+          } catch (_) {}
+        }
+        if (json['action'] != null) {
+          return {
+            'action': json['action'].toString(),
+            'data': json['data'] is Map ? Map<String, dynamic>.from(json['data'] as Map) : <String, dynamic>{},
+          };
+        }
+        if (json['data'] is Map && json['data']['action'] != null) {
+          return {
+            'action': json['data']['action'].toString(),
+            'data': json['data']['data'] is Map ? Map<String, dynamic>.from(json['data']['data'] as Map) : <String, dynamic>{},
+          };
+        }
+        return null;
+      }(),
     );
   }
 

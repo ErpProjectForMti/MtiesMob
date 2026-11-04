@@ -103,6 +103,11 @@ class StorageService {
     }
   }
 
+  Future<String?> getCurrentUserId() async {
+    final user = await getUser();
+    return user?['id']?.toString() ?? user?['userId']?.toString();
+  }
+
   // Cached User Profile & Offline Resilience
   Future<void> saveCachedProfile(Map<String, dynamic> profileData) async {
     await init();
@@ -130,17 +135,28 @@ class StorageService {
     return str != null ? DateTime.tryParse(str) : null;
   }
 
-  // AI Assistant Cache & Local Drafts
+  // AI Assistant Cache & Local Drafts (Namespaced per User)
   Future<void> saveCachedAiConversations(
-    List<Map<String, dynamic>> convos,
-  ) async {
+    List<Map<String, dynamic>> convos, {
+    String? userId,
+  }) async {
     await init();
-    await _prefs?.setString(_keyAiConversations, jsonEncode(convos));
+    final uid = userId ?? await getCurrentUserId();
+    final key = (uid != null && uid.trim().isNotEmpty)
+        ? 'ai_conversations_${uid.trim().toLowerCase()}'
+        : _keyAiConversations;
+    await _prefs?.setString(key, jsonEncode(convos));
   }
 
-  Future<List<Map<String, dynamic>>?> getCachedAiConversations() async {
+  Future<List<Map<String, dynamic>>?> getCachedAiConversations({
+    String? userId,
+  }) async {
     await init();
-    final data = _prefs?.getString(_keyAiConversations);
+    final uid = userId ?? await getCurrentUserId();
+    final key = (uid != null && uid.trim().isNotEmpty)
+        ? 'ai_conversations_${uid.trim().toLowerCase()}'
+        : _keyAiConversations;
+    final data = _prefs?.getString(key);
     if (data == null) return null;
     try {
       final decoded = jsonDecode(data);
@@ -166,12 +182,16 @@ class StorageService {
     await _prefs?.remove('$_keyAiDraftPrefix$convoId');
   }
 
-  Future<void> clearAiData() async {
+  Future<void> clearAiData({String? userId}) async {
     await init();
     await _prefs?.remove(_keyAiConversations);
+    final uid = userId ?? await getCurrentUserId();
+    if (uid != null && uid.trim().isNotEmpty) {
+      await _prefs?.remove('ai_conversations_${uid.trim().toLowerCase()}');
+    }
     final keys = _prefs?.getKeys() ?? {};
     for (final k in keys) {
-      if (k.startsWith(_keyAiDraftPrefix)) {
+      if (k.startsWith(_keyAiDraftPrefix) || k.startsWith('ai_conversations_')) {
         await _prefs?.remove(k);
       }
     }

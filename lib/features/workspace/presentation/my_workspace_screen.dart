@@ -206,16 +206,17 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           },
                         );
                       } catch (_) {}
+                      String projectName = 'الموقع العام';
+                      if (projects.isNotEmpty) {
+                        final matched = projects.where((p) => p.id == selectedProject);
+                        projectName = matched.isNotEmpty
+                            ? matched.first.name
+                            : projects.first.name;
+                      }
                       _activeWorkSession = {
                         'id': 'sess_${DateTime.now().millisecondsSinceEpoch}',
                         'startTime': DateTime.now().toIso8601String(),
-                        'projectName':
-                            projects
-                                .firstWhere(
-                                  (p) => p.id == selectedProject,
-                                  orElse: () => projects.first,
-                                )
-                                .name,
+                        'projectName': projectName,
                       };
                       _sessionElapsedSeconds = 0;
                       _startSessionTimer();

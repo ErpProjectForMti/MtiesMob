@@ -752,7 +752,7 @@ class ProfileRepository {
   Future<UserProfileModel?> getEmployeeProfile(String userId) async {
     try {
       final response = await _dioClient.dio.get(
-        ApiConstants.userProfileById(userId),
+        ApiConstants.profileById(userId),
       );
 
       if (response.statusCode == 200) {
@@ -768,7 +768,22 @@ class ProfileRepository {
 
       return null;
     } catch (e) {
-      debugPrint('[ProfileRepository] getEmployeeProfile error: $e');
+      debugPrint('[ProfileRepository] GET /api/Profile/$userId error: $e, trying fallback...');
+      try {
+        final fallbackResponse = await _dioClient.dio.get(
+          ApiConstants.userProfileById(userId),
+        );
+        if (fallbackResponse.statusCode == 200 && fallbackResponse.data != null) {
+          final data = fallbackResponse.data is Map
+              ? (fallbackResponse.data['data'] ?? fallbackResponse.data)
+              : null;
+          if (data is Map<String, dynamic>) {
+            return UserProfileModel.fromJson(data);
+          }
+        }
+      } catch (e2) {
+        debugPrint('[ProfileRepository] Fallback getEmployeeProfile error: $e2');
+      }
 
       return null;
     }

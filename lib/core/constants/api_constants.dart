@@ -16,6 +16,7 @@ class ApiConstants {
   static const String userProfile = '/api/profile';
   static const String userPreferences = '/api/user/preferences';
   static const String userSessions = '/api/user/sessions';
+  static String profileById(String id) => '/api/Profile/$id';
   static String userProfileById(String id) => '/api/Users/$id/profile';
   static String userAssignmentsById(String id) => '/api/Users/$id/assignments';
 
@@ -108,7 +109,13 @@ class ApiConstants {
   static const String chatProjectConversation =
       '/api/Chat/conversations/project';
   static const String chatSiteConversation = '/api/Chat/conversations/site';
+  static const String chatGroupConversation = '/api/Chat/conversations/group';
   static const String chatMessages = '/api/Chat/messages';
+  static String chatMessageById(String id) => '/api/Chat/messages/$id';
+  static String chatMessageDelivered(String id) =>
+      '/api/Chat/messages/$id/delivered';
+  static String chatConversationRead(String id) =>
+      '/api/Chat/conversations/$id/read';
 
   // Notifications & Sync & Devices
   static const String notifications = '/api/Notifications';
@@ -126,8 +133,22 @@ class ApiConstants {
   static const String mediaUploadUrl = '/api/Media/upload-url';
   static const String mediaAuthorize = '/api/Media/authorize-upload';
   static const String mediaFinalize = '/api/Media/finalize-upload';
-  static String mediaDownload(String mediaId) =>
-      '$baseUrl/api/Media/$mediaId/download';
+  static String mediaDownload(
+    String mediaId, {
+    String? token,
+    bool inline = true,
+  }) {
+    final query = <String>[];
+    if (inline) query.add('inline=true');
+    if (token != null && token.isNotEmpty) query.add('token=$token');
+    final qStr = query.isNotEmpty ? '?${query.join('&')}' : '';
+    return '$baseUrl/api/Media/$mediaId/download$qStr';
+  }
+
+  static String mediaStream(String mediaId, {String? token}) {
+    final qStr = (token != null && token.isNotEmpty) ? '?token=$token' : '';
+    return '$baseUrl/api/Media/$mediaId/stream$qStr';
+  }
 
   // Documents & Drawings
   static const String documents = '/api/documents';

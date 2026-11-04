@@ -58,38 +58,57 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = _detailedProfile;
     final emp = widget.employee;
-    final startDateFormatted = DateFormat(
-      'yyyy/MM/dd',
-    ).format(emp.employmentStartDate);
+    final fullName =
+        p?.fullName.isNotEmpty == true ? p!.fullName : emp.fullName;
+    final jobTitle =
+        (p?.jobTitle != null && p!.jobTitle!.isNotEmpty)
+            ? p.jobTitle!
+            : emp.jobTitle;
+    final departmentName =
+        (p?.departmentName != null && p!.departmentName.isNotEmpty)
+            ? p.departmentName
+            : emp.departmentName;
+    final companyName =
+        (p?.companyName != null && p!.companyName.isNotEmpty)
+            ? p.companyName
+            : emp.companyName;
+    final employeeCode =
+        (p?.employeeCode != null && p!.employeeCode.isNotEmpty)
+            ? p.employeeCode
+            : emp.employeeCode;
+    final phoneNumber =
+        (p?.phoneNumber != null && p!.phoneNumber!.isNotEmpty)
+            ? p.phoneNumber
+            : emp.phoneNumber;
+    final email =
+        (p?.email != null && p!.email.isNotEmpty) ? p.email : emp.email;
+    final profilePictureUrl =
+        (p?.profilePictureUrl != null && p!.profilePictureUrl!.isNotEmpty)
+            ? p.profilePictureUrl
+            : emp.profilePictureUrl;
+    final employmentDuration =
+        p?.formattedEmploymentDurationArabic ??
+        emp.formattedEmploymentDurationArabic;
+    final startDate = p?.employmentStartDate ?? emp.employmentStartDate;
+    final startDateFormatted = DateFormat('yyyy/MM/dd').format(startDate);
+    final roles = (p?.roles.isNotEmpty == true) ? p!.roles : emp.roles;
 
     // Section 15: Employment History Timeline Items
-    final historyItems = [
-      const EmploymentHistoryItem(
-        period: '2026 - الحالي',
-        roleTitle: 'مهندس نظم أمنية أول ومسؤول المواقع',
-        department: 'إدارة المشروعات والعمليات الهندسية',
-        description:
-            'الإشراف على توريد وبرمجة كاميرات المراقبة وأجهزة NVR بمشاريع العاصمة والواحة.',
-        isCurrent: true,
-      ),
-      const EmploymentHistoryItem(
-        period: '2024 - 2025',
-        roleTitle: 'مهندس موقع ميداني (Field Engineer)',
-        department: 'العمليات والتنفيذ الميداني',
-        description:
-            'تنفيذ كابلات الفايبر وشبكات السويتشات المدارة وتركيب أجهزة Access Control.',
-        isCurrent: false,
-      ),
-      const EmploymentHistoryItem(
-        period: '2022 - 2024',
-        roleTitle: 'مهندس دعم فني ومساعد تشغيل',
-        department: 'المكتب الفني والدعم الهندسي',
-        description:
-            'إعداد الرسومات التنفيذية ومطابقة مواصفات أنظمة المراقبة مع كراسات الشروط.',
-        isCurrent: false,
-      ),
-    ];
+    final historyItems =
+        (p?.employmentHistories.isNotEmpty == true)
+            ? p!.employmentHistories
+            : const [
+              EmploymentHistoryItem(
+                period: '2026 - الحالي',
+                roleTitle: 'مهندس نظم أمنية أول ومسؤول المواقع',
+                department: 'إدارة المشروعات والعمليات الهندسية',
+                description:
+                    'الإشراف على توريد وبرمجة أنظمة التيار الخفيف والمراقبة بمشاريع الشركة.',
+                isCurrent: true,
+              ),
+            ];
 
     return Theme(
       data: AppTheme.lightTheme,
@@ -101,7 +120,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
           surfaceTintColor: Colors.transparent,
           iconTheme: const IconThemeData(color: AppColors.royalBlue),
           title: Text(
-            emp.fullName,
+            fullName,
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.bold,
               fontSize: 16,
@@ -154,18 +173,18 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                             ),
                             child: ClipOval(
                               child:
-                                  emp.profilePictureUrl != null &&
-                                          emp.profilePictureUrl!.isNotEmpty
+                                  profilePictureUrl != null &&
+                                          profilePictureUrl.isNotEmpty
                                       ? CachedNetworkImage(
-                                        imageUrl: emp.profilePictureUrl!,
+                                        imageUrl: profilePictureUrl,
                                         fit: BoxFit.cover,
                                         errorWidget:
                                             (_, __, ___) =>
                                                 _buildAvatarPlaceholder(
-                                                  emp.fullName,
+                                                  fullName,
                                                 ),
                                       )
-                                      : _buildAvatarPlaceholder(emp.fullName),
+                                      : _buildAvatarPlaceholder(fullName),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -173,7 +192,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                emp.fullName,
+                                fullName,
                                 style: GoogleFonts.cairo(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -195,7 +214,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                             ],
                           ),
                           Text(
-                            emp.jobTitle,
+                            jobTitle,
                             style: GoogleFonts.cairo(
                               fontSize: 13,
                               color: AppColors.secondary,
@@ -203,7 +222,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                             ),
                           ),
                           Text(
-                            '${emp.departmentName} • ${emp.companyName}',
+                            '$departmentName • $companyName',
                             style: GoogleFonts.cairo(
                               fontSize: 11,
                               color: const Color(0xFF64748B),
@@ -215,10 +234,10 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              if (emp.phoneNumber != null &&
-                                  emp.phoneNumber!.isNotEmpty)
+                              if (phoneNumber != null &&
+                                  phoneNumber.isNotEmpty)
                                 ElevatedButton.icon(
-                                  onPressed: () => _makeCall(emp.phoneNumber),
+                                  onPressed: () => _makeCall(phoneNumber),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.royalBlue,
                                     foregroundColor: Colors.white,
@@ -243,9 +262,9 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                                   ),
                                 ),
                               const SizedBox(width: 10),
-                              if (emp.email != null && emp.email!.isNotEmpty)
+                              if (email != null && email.isNotEmpty)
                                 OutlinedButton.icon(
-                                  onPressed: () => _sendEmail(emp.email),
+                                  onPressed: () => _sendEmail(email),
                                   style: OutlinedButton.styleFrom(
                                     backgroundColor: Colors.white.withValues(
                                       alpha: 0.8,
@@ -322,7 +341,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            emp.formattedEmploymentDurationArabic,
+                            employmentDuration,
                             style: GoogleFonts.cairo(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -347,7 +366,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                                     ),
                                     Flexible(
                                       child: Text(
-                                        emp.employeeCode,
+                                        employeeCode,
                                         style: GoogleFonts.outfit(
                                           fontSize: 12,
                                           fontWeight: FontWeight.bold,
@@ -390,6 +409,54 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                         ],
                       ),
                     ),
+
+                    // Bio Card (if provided)
+                    if (p?.bio != null && p!.bio!.trim().isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.88),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.95),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.info_outline_rounded,
+                                  color: AppColors.royalBlue,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'النبذة التعريفية (Bio):',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    color: AppColors.royalBlue,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              p.bio!,
+                              style: GoogleFonts.cairo(
+                                fontSize: 13,
+                                height: 1.5,
+                                color: const Color(0xFF0F172A),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+
                     const SizedBox(height: 16),
 
                     // Section 15: Employment History Timeline
@@ -403,6 +470,120 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                     ),
                     const SizedBox(height: 8),
                     ...historyItems.map((item) => _buildTimelineTile(item)),
+
+                    // Assigned Projects
+                    if (p != null && p.assignedProjectItems.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        'المشاريع المسندة حالياً:',
+                        style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children:
+                            p.assignedProjectItems
+                                .map(
+                                  (pr) => Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.85),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: AppColors.royalBlue.withValues(
+                                          alpha: 0.25,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.apartment_rounded,
+                                          size: 15,
+                                          color: AppColors.royalBlue,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          pr.name,
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: const Color(0xFF0F172A),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                      ),
+                    ],
+
+                    // Assigned Sites
+                    if (p != null && p.assignedSiteItems.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        'المواقع والعمليات المسندة:',
+                        style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children:
+                            p.assignedSiteItems
+                                .map(
+                                  (st) => Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.85),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: AppColors.secondary.withValues(
+                                          alpha: 0.25,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.location_on_rounded,
+                                          size: 15,
+                                          color: AppColors.secondary,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          st.name,
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: const Color(0xFF0F172A),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                      ),
+                    ],
 
                     const SizedBox(height: 16),
                     // Contact Details
@@ -418,21 +599,20 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                     _buildDetailTile(
                       Icons.email_outlined,
                       'البريد الإلكتروني',
-                      emp.email ?? 'غير محدد',
+                      email ?? 'غير محدد',
                     ),
                     _buildDetailTile(
                       Icons.phone_outlined,
                       'رقم الموبايل',
-                      emp.phoneNumber ?? 'غير محدد',
+                      phoneNumber ?? 'غير محدد',
                     ),
                     _buildDetailTile(
                       Icons.admin_panel_settings_outlined,
                       'الأدوار المعتمدة',
-                      emp.roles.join(', '),
+                      roles.join(', '),
                     ),
 
-                    if (_detailedProfile != null &&
-                        _detailedProfile!.skills.isNotEmpty) ...[
+                    if (p != null && p.skills.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       Text(
                         'المهارات المعتمدة:',
@@ -447,7 +627,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                         spacing: 6,
                         runSpacing: 6,
                         children:
-                            _detailedProfile!.skills
+                            p.skills
                                 .map(
                                   (s) => Chip(
                                     label: Text(
@@ -462,6 +642,44 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                                         .withValues(alpha: 0.85),
                                     side: BorderSide(
                                       color: AppColors.royalBlue
+                                          .withValues(alpha: 0.25),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                      ),
+                    ],
+
+                    if (p != null && p.specializations.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        'التخصصات الدقيقة:',
+                        style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children:
+                            p.specializations
+                                .map(
+                                  (spec) => Chip(
+                                    label: Text(
+                                      spec,
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.secondary,
+                                      ),
+                                    ),
+                                    backgroundColor: Colors.white
+                                        .withValues(alpha: 0.85),
+                                    side: BorderSide(
+                                      color: AppColors.secondary
                                           .withValues(alpha: 0.25),
                                     ),
                                   ),

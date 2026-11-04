@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/signalr_service.dart';
 import '../data/chat_contact_model.dart';
@@ -27,13 +28,22 @@ class MessagesLoaded extends ChatState {
   final String conversationId;
   final List<MessageModel> messages;
   final bool isOtherTyping;
+  final String? typingUserName;
+
   const MessagesLoaded({
     required this.conversationId,
     required this.messages,
     this.isOtherTyping = false,
+    this.typingUserName,
   });
+
   @override
-  List<Object?> get props => [conversationId, messages, isOtherTyping];
+  List<Object?> get props => [
+    conversationId,
+    messages,
+    isOtherTyping,
+    typingUserName,
+  ];
 }
 
 class ChatError extends ChatState {
@@ -44,27 +54,41 @@ class ChatError extends ChatState {
 }
 
 class ChatCubit extends Cubit<ChatState> {
+  static ChatCubit? instance;
   final ChatRepository _repository = ChatRepository();
   final SignalRService _signalR = SignalRService();
 
   StreamSubscription? _msgSub;
+  StreamSubscription? _msgUpdatedSub;
+  StreamSubscription? _msgDeletedSub;
+  StreamSubscription? _msgDeliveredSub;
+  StreamSubscription? _msgReadSub;
   StreamSubscription? _typingStartSub;
   StreamSubscription? _typingStopSub;
   StreamSubscription? _userStatusSub;
+  StreamSubscription? _convCreatedSub;
   Timer? _pollingTimer;
 
   String? _activeConversationId;
   String? _currentUserId;
   List<MessageModel> _currentMessages = [];
   List<ChatContactModel> _contacts = [];
+  List<ConversationModel> _cachedConversations = [];
 
   List<ChatContactModel> get contacts => _contacts;
+  String? get currentUserId => _currentUserId;
 
   ChatCubit() : super(ChatInitial()) {
+    instance = this;
     _initSignalRListeners();
   }
 
+  void setCurrentUserId(String? userId) {
+    _currentUserId = userId;
+  }
+
   void _initSignalRListeners() {
+    // 1. New message
     _msgSub = _signalR.onMessageReceived.listen((data) {
       final convId = data['conversationId']?.toString();
       if (convId != null &&
@@ -109,19 +133,141 @@ class ChatCubit extends Cubit<ChatState> {
       }
     });
 
-    _userStatusSub = _signalR.onUserStatus.listen((data) {
-      final userId = data['userId']?.toString() ?? data['id']?.toString();
-      final isOnline = data['isOnline'] == true;
-      if (userId != null && _contacts.isNotEmpty) {
-        final idx = _contacts.indexWhere((c) => c.id == userId);
+    // 2. Message updated
+    _msgUpdatedSub = _signalR.onMessageUpdated.listen((data) {
+      final id = data['id']?.toString() ?? data['messageId']?.toString();
+      final content = data['content']?.toString();
+      if (id != null && content != null && _activeConversationId != null) {
+        final idx = _currentMessages.indexWhere((m) => m.id == id);
         if (idx >= 0) {
-          _contacts[idx] = _contacts[idx].copyWith(isOnline: isOnline);
+          _currentMessages[idx] = _currentMessages[idx].copyWith(
+            content: content,
+            isEdited: true,
+          );
+          emit(
+            MessagesLoaded(
+              conversationId: _activeConversationId!,
+              messages: List.from(_currentMessages),
+            ),
+          );
         }
       }
     });
 
+    // 3. Message deleted
+    _msgDeletedSub = _signalR.onMessageDeleted.listen((data) {
+      final id = data['id']?.toString() ?? data['messageId']?.toString();
+      if (id != null && _activeConversationId != null) {
+        _currentMessages.removeWhere((m) => m.id == id);
+        emit(
+          MessagesLoaded(
+            conversationId: _activeConversationId!,
+            messages: List.from(_currentMessages),
+          ),
+        );
+      }
+    });
+
+    // 4. Message delivered
+    _msgDeliveredSub = _signalR.onMessageDelivered.listen((data) {
+      final id = data['messageId']?.toString() ?? data['id']?.toString();
+      if (id != null && _activeConversationId != null) {
+        final idx = _currentMessages.indexWhere((m) => m.id == id);
+        if (idx >= 0) {
+          _currentMessages[idx] = _currentMessages[idx].copyWith(
+            isDelivered: true,
+          );
+          emit(
+            MessagesLoaded(
+              conversationId: _activeConversationId!,
+              messages: List.from(_currentMessages),
+            ),
+          );
+        }
+      }
+    });
+
+    // 5. Message read
+    _msgReadSub = _signalR.onMessageRead.listen((data) {
+      final convId = data['conversationId']?.toString();
+      if (convId != null &&
+          _activeConversationId != null &&
+          convId.toLowerCase() == _activeConversationId!.toLowerCase()) {
+        for (int i = 0; i < _currentMessages.length; i++) {
+          if (_currentMessages[i].isMine) {
+            _currentMessages[i] = _currentMessages[i].copyWith(
+              isRead: true,
+              isDelivered: true,
+            );
+          }
+        }
+        emit(
+          MessagesLoaded(
+            conversationId: _activeConversationId!,
+            messages: List.from(_currentMessages),
+          ),
+        );
+      }
+    });
+
+    // 6. User online / offline status
+    _userStatusSub = _signalR.onUserStatus.listen((data) {
+      final userId = data['userId']?.toString() ?? data['id']?.toString();
+      final isOnline = data['isOnline'] == true;
+      final lastSeenAt = data['lastSeenAt']?.toString();
+
+      if (userId != null && userId.isNotEmpty) {
+        final lowerId = userId.toLowerCase();
+
+        // Update contacts
+        if (_contacts.isNotEmpty) {
+          final idx =
+              _contacts.indexWhere((c) => c.id.toLowerCase() == lowerId);
+          if (idx >= 0) {
+            _contacts[idx] = _contacts[idx].copyWith(isOnline: isOnline);
+          }
+        }
+
+        // Update cached conversations if in list view
+        if (_cachedConversations.isNotEmpty) {
+          bool updated = false;
+          final updatedConvs = <ConversationModel>[];
+          for (final c in _cachedConversations) {
+            if (c.otherUserId?.toLowerCase() == lowerId) {
+              updatedConvs.add(
+                c.copyWith(
+                  isOnline: isOnline,
+                  lastSeenAt: !isOnline && lastSeenAt != null
+                      ? lastSeenAt
+                      : c.lastSeenAt,
+                ),
+              );
+              updated = true;
+            } else {
+              updatedConvs.add(c);
+            }
+          }
+          if (updated) {
+            _cachedConversations = updatedConvs;
+            if (state is ConversationsLoaded) {
+              emit(ConversationsLoaded(List.from(_cachedConversations)));
+            }
+          }
+        }
+      }
+    });
+
+    // Real-time group or direct conversation created on backend
+    _convCreatedSub = _signalR.onConversationCreated.listen((_) {
+      debugPrint('[ChatCubit] ConversationCreated received via SignalR. Refreshing conversations...');
+      loadConversations(silent: true);
+    });
+
+    // 7. Typing indicators
     _typingStartSub = _signalR.onTypingStarted.listen((data) {
       final convId = data['conversationId']?.toString();
+      final uName =
+          data['userName']?.toString() ?? data['senderName']?.toString();
       if (convId != null &&
           _activeConversationId != null &&
           convId.toLowerCase() == _activeConversationId!.toLowerCase()) {
@@ -130,6 +276,7 @@ class ChatCubit extends Cubit<ChatState> {
             conversationId: convId,
             messages: List.from(_currentMessages),
             isOtherTyping: true,
+            typingUserName: uName,
           ),
         );
       }
@@ -164,15 +311,23 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
-  Future<void> loadConversations({bool silent = false}) async {
+  Future<void> loadConversations({
+    bool silent = false,
+    String? currentUserId,
+  }) async {
     _pollingTimer?.cancel();
     _pollingTimer = null;
     _activeConversationId = null;
+    if (currentUserId != null) _currentUserId = currentUserId;
+
     if (!silent || state is! ConversationsLoaded) {
       emit(ChatLoading());
     }
     try {
-      final convs = await _repository.getConversations();
+      final convs = await _repository.getConversations(
+        currentUserId: _currentUserId,
+      );
+      _cachedConversations = convs;
       emit(ConversationsLoaded(convs));
     } catch (e) {
       if (state is! ConversationsLoaded) {
@@ -181,7 +336,6 @@ class ChatCubit extends Cubit<ChatState> {
     }
   }
 
-  /// Fetches all users from database & contacts directory
   Future<List<ChatContactModel>> loadContacts() async {
     try {
       final list = await _repository.getContacts();
@@ -192,7 +346,6 @@ class ChatCubit extends Cubit<ChatState> {
     }
   }
 
-  /// Starts or opens a direct conversation with a database user and reloads active chats
   Future<ConversationModel> startDirectChat(
     String otherUserId, {
     String? defaultTitle,
@@ -200,6 +353,24 @@ class ChatCubit extends Cubit<ChatState> {
     final conv = await _repository.getOrCreateDirectConversation(
       otherUserId,
       defaultTitle: defaultTitle,
+      currentUserId: _currentUserId,
+    );
+    await loadConversations();
+    return conv;
+  }
+
+  Future<ConversationModel> createGroupChat({
+    required String title,
+    required List<String> memberUserIds,
+    String? projectId,
+    String? siteId,
+  }) async {
+    final conv = await _repository.createGroupConversation(
+      title: title,
+      memberUserIds: memberUserIds,
+      projectId: projectId,
+      siteId: siteId,
+      currentUserId: _currentUserId,
     );
     await loadConversations();
     return conv;
@@ -211,7 +382,7 @@ class ChatCubit extends Cubit<ChatState> {
   ) async {
     _pollingTimer?.cancel();
     _activeConversationId = conversationId;
-    _currentUserId = currentUserId;
+    if (currentUserId != null) _currentUserId = currentUserId;
     _currentMessages = [];
     emit(ChatLoading());
 
@@ -219,7 +390,10 @@ class ChatCubit extends Cubit<ChatState> {
     await _repository.markAsRead(conversationId);
 
     try {
-      final msgs = await _repository.getMessages(conversationId, currentUserId);
+      final msgs = await _repository.getMessages(
+        conversationId,
+        _currentUserId,
+      );
       _currentMessages = msgs;
       _sortMessages();
 
@@ -259,6 +433,15 @@ class ChatCubit extends Cubit<ChatState> {
           if (idx == -1) {
             _currentMessages.add(msg);
             changed = true;
+          } else {
+            // Check if status updated (e.g. read or delivered or edited)
+            if (_currentMessages[idx].isRead != msg.isRead ||
+                _currentMessages[idx].isDelivered != msg.isDelivered ||
+                _currentMessages[idx].isEdited != msg.isEdited ||
+                _currentMessages[idx].content != msg.content) {
+              _currentMessages[idx] = msg;
+              changed = true;
+            }
           }
         }
 
@@ -268,11 +451,16 @@ class ChatCubit extends Cubit<ChatState> {
               state is MessagesLoaded
                   ? (state as MessagesLoaded).isOtherTyping
                   : false;
+          final typingUser =
+              state is MessagesLoaded
+                  ? (state as MessagesLoaded).typingUserName
+                  : null;
           emit(
             MessagesLoaded(
               conversationId: _activeConversationId!,
               messages: List.from(_currentMessages),
               isOtherTyping: isTyping,
+              typingUserName: typingUser,
             ),
           );
         }
@@ -296,7 +484,8 @@ class ChatCubit extends Cubit<ChatState> {
     String? currentUserId,
     String? senderName,
   }) async {
-    if (_activeConversationId == null || content.trim().isEmpty) return;
+    if (_activeConversationId == null) return;
+    if (content.trim().isEmpty && attachmentMediaIds.isEmpty) return;
 
     final clientMsgId = 'flutter-${DateTime.now().millisecondsSinceEpoch}';
     final effectiveUserId = currentUserId ?? _currentUserId ?? '';
@@ -356,6 +545,46 @@ class ChatCubit extends Cubit<ChatState> {
     }
   }
 
+  Future<bool> editMessage({
+    required String messageId,
+    required String newContent,
+  }) async {
+    final ok = await _repository.editMessage(
+      messageId: messageId,
+      newContent: newContent,
+    );
+    if (ok && _activeConversationId != null) {
+      final idx = _currentMessages.indexWhere((m) => m.id == messageId);
+      if (idx >= 0) {
+        _currentMessages[idx] = _currentMessages[idx].copyWith(
+          content: newContent,
+          isEdited: true,
+        );
+        emit(
+          MessagesLoaded(
+            conversationId: _activeConversationId!,
+            messages: List.from(_currentMessages),
+          ),
+        );
+      }
+    }
+    return ok;
+  }
+
+  Future<bool> deleteMessage(String messageId) async {
+    final ok = await _repository.deleteMessage(messageId);
+    if (ok && _activeConversationId != null) {
+      _currentMessages.removeWhere((m) => m.id == messageId);
+      emit(
+        MessagesLoaded(
+          conversationId: _activeConversationId!,
+          messages: List.from(_currentMessages),
+        ),
+      );
+    }
+    return ok;
+  }
+
   void startTyping() {
     if (_activeConversationId != null) {
       _signalR.startTyping(_activeConversationId!);
@@ -368,13 +597,30 @@ class ChatCubit extends Cubit<ChatState> {
     }
   }
 
+  void resetState() {
+    _pollingTimer?.cancel();
+    _pollingTimer = null;
+    _activeConversationId = null;
+    _currentUserId = null;
+    _currentMessages = [];
+    _contacts = [];
+    _cachedConversations = [];
+    emit(ChatInitial());
+  }
+
   @override
   Future<void> close() {
+    if (instance == this) instance = null;
     _pollingTimer?.cancel();
     _msgSub?.cancel();
+    _msgUpdatedSub?.cancel();
+    _msgDeletedSub?.cancel();
+    _msgDeliveredSub?.cancel();
+    _msgReadSub?.cancel();
     _typingStartSub?.cancel();
     _typingStopSub?.cancel();
     _userStatusSub?.cancel();
+    _convCreatedSub?.cancel();
     return super.close();
   }
 }

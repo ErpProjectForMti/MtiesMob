@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import 'task_model.dart';
@@ -5,9 +6,43 @@ import 'task_model.dart';
 class TasksRepository {
   final DioClient _dioClient = DioClient();
 
-  Future<List<TaskModel>> getTasks({String? status, String? priority}) async {
+  List<dynamic> _extractList(dynamic data) {
+    if (data == null) return [];
+    if (data is List) return data;
+    if (data is Map) {
+      final nestedData =
+          data['data'] ?? data['Data'] ?? data['result'] ?? data['Result'];
+      if (nestedData is List) return nestedData;
+      if (nestedData is Map) {
+        final innerItems =
+            nestedData['items'] ??
+            nestedData['Items'] ??
+            nestedData['data'] ??
+            nestedData['Data'] ??
+            nestedData['values'] ??
+            nestedData['Values'];
+        if (innerItems is List) return innerItems;
+      }
+      final directItems =
+          data['items'] ??
+          data['Items'] ??
+          data['values'] ??
+          data['Values'] ??
+          data['records'] ??
+          data['Records'];
+      if (directItems is List) return directItems;
+    }
+    return [];
+  }
+
+  Future<List<TaskModel>> getTasks({
+    String? status,
+    String? priority,
+    bool allActive = true,
+  }) async {
     try {
       final queryParams = <String, dynamic>{};
+      if (allActive) queryParams['allActive'] = 'true';
       if (status != null && status.isNotEmpty) queryParams['status'] = status;
       if (priority != null && priority.isNotEmpty) {
         queryParams['priority'] = priority;
@@ -19,26 +54,22 @@ class TasksRepository {
       );
 
       if (response.statusCode == 200 && response.data != null) {
-        final data = response.data;
-        List<dynamic> items = [];
-        if (data is List) {
-          items = data;
-        } else if (data is Map<String, dynamic>) {
-          if (data['data'] is List) {
-            items = data['data'] as List<dynamic>;
-          } else if (data['data'] is Map<String, dynamic> &&
-              data['data']['items'] is List) {
-            items = data['data']['items'] as List<dynamic>;
-          } else if (data['items'] is List) {
-            items = data['items'] as List<dynamic>;
+        final list = _extractList(response.data);
+        final List<TaskModel> tasks = [];
+        for (final raw in list) {
+          try {
+            if (raw is Map) {
+              tasks.add(TaskModel.fromJson(Map<String, dynamic>.from(raw)));
+            }
+          } catch (e) {
+            debugPrint('[TasksRepository] Error parsing task item: $e');
           }
         }
-
-        return items
-            .map((e) => TaskModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+        return tasks;
       }
-    } catch (_) {}
+    } catch (e, stack) {
+      debugPrint('[TasksRepository] getTasks error: $e\n$stack');
+    }
     return [];
   }
 
@@ -49,17 +80,22 @@ class TasksRepository {
     String? notes,
     List<String> attachmentMediaIds = const [],
   }) async {
-    final response = await _dioClient.dio.put(
-      '${ApiConstants.tasks}/$id/status',
-      data: {
-        'status': status,
-        'progressPercentage': progressPercentage,
-        'notes': notes ?? '',
-        'attachmentMediaIds': attachmentMediaIds,
-      },
-    );
+    try {
+      final response = await _dioClient.dio.put(
+        '${ApiConstants.tasks}/$id/status',
+        data: {
+          'status': status,
+          'progressPercentage': progressPercentage,
+          'notes': notes ?? '',
+          'attachmentMediaIds': attachmentMediaIds,
+        },
+      );
 
-    return response.statusCode == 200;
+      return response.statusCode == 200;
+    } catch (e) {
+      debugPrint('[TasksRepository] updateTaskStatus error: $e');
+      return false;
+    }
   }
 
   Future<bool> createTask({
@@ -86,7 +122,8 @@ class TasksRepository {
         },
       );
       return response.statusCode == 200 || response.statusCode == 201;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[TasksRepository] createTask error: $e');
       return false;
     }
   }

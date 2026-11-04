@@ -120,9 +120,18 @@ class ProfileAssignmentItem {
 
   factory ProfileAssignmentItem.fromJson(dynamic data) {
     if (data is Map<String, dynamic>) {
+      final id = data['id']?.toString() ??
+          data['projectId']?.toString() ??
+          data['siteId']?.toString() ??
+          '';
+      final name = data['name']?.toString() ??
+          data['projectName']?.toString() ??
+          data['siteName']?.toString() ??
+          data['title']?.toString() ??
+          '';
       return ProfileAssignmentItem(
-        id: data['id']?.toString() ?? '',
-        name: data['name']?.toString() ?? '',
+        id: id,
+        name: name,
         role: data['role']?.toString(),
       );
     }
@@ -508,7 +517,9 @@ class UserProfileModel {
     }
 
     // 4. Assigned Projects
-    final rawProjects = json['assignedProjects'] as List<dynamic>? ?? [];
+    final rawProjects = (json['currentProjects'] as List<dynamic>?) ??
+        (json['assignedProjects'] as List<dynamic>?) ??
+        [];
     final List<ProfileAssignmentItem> projectItems = [];
     final List<String> projectStrings = [];
     for (final p in rawProjects) {
@@ -524,7 +535,9 @@ class UserProfileModel {
     }
 
     // 5. Assigned Sites
-    final rawSites = json['assignedSites'] as List<dynamic>? ?? [];
+    final rawSites = (json['currentSites'] as List<dynamic>?) ??
+        (json['assignedSites'] as List<dynamic>?) ??
+        [];
     final List<ProfileAssignmentItem> siteItems = [];
     final List<String> siteStrings = [];
     for (final s in rawSites) {
@@ -540,7 +553,9 @@ class UserProfileModel {
     }
 
     // 6. Employment Histories
-    final rawHistories = json['employmentHistories'] as List<dynamic>? ?? [];
+    final rawHistories = (json['employmentHistories'] as List<dynamic>?) ??
+        (json['employmentHistory'] as List<dynamic>?) ??
+        [];
     final List<EmploymentHistoryItem> histories =
         rawHistories
             .whereType<Map<String, dynamic>>()

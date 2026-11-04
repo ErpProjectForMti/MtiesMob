@@ -9,7 +9,10 @@ import '../../../core/utils/date_helper.dart';
 import '../data/chat_contact_model.dart';
 import '../data/chat_model.dart';
 import '../logic/chat_cubit.dart';
+import '../../auth/logic/auth_cubit.dart';
 import 'chat_room_screen.dart';
+import 'widgets/chat_profile_navigation.dart';
+import 'widgets/create_group_dialog.dart';
 
 class ConversationsScreen extends StatefulWidget {
   const ConversationsScreen({super.key});
@@ -28,7 +31,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<ChatCubit>().loadConversations();
+    final user = context.read<AuthCubit>().currentUser;
+    context.read<ChatCubit>().setCurrentUserId(user?.id);
+    context.read<ChatCubit>().loadConversations(currentUserId: user?.id);
     _fetchContacts();
   }
 
@@ -89,6 +94,30 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
         ),
       );
     }
+  }
+
+  void _showNewGroupModal(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => CreateGroupDialog(
+        contacts: _contacts,
+        onGroupCreated: (newConv) async {
+          final authCubit = context.read<AuthCubit>();
+          final chatCubit = context.read<ChatCubit>();
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ChatRoomScreen(conversation: newConv),
+            ),
+          );
+          if (mounted) {
+            chatCubit.loadConversations(
+              currentUserId: authCubit.currentUser?.id,
+            );
+          }
+        },
+      ),
+    );
   }
 
   void _showNewChatModal(BuildContext context) {
@@ -291,26 +320,50 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
           ),
         actions: [
           IconButton(
+            tooltip: 'إنشاء مجموعة عمل جديدة',
+            icon: const Icon(Icons.group_add_rounded, color: AppColors.secondary),
+            onPressed: () => _showNewGroupModal(context),
+          ),
+          IconButton(
             tooltip: 'تحديث المحادثات ودليل المستخدمين',
             icon: const Icon(Icons.sync_rounded),
             onPressed: () {
-              context.read<ChatCubit>().loadConversations();
+              final user = context.read<AuthCubit>().currentUser;
+              context.read<ChatCubit>().loadConversations(currentUserId: user?.id);
               _fetchContacts();
             },
           ),
           const HelpAppBarAction(topicId: 'chat_overview'),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'conversations_new_chat_fab',
-        backgroundColor: AppColors.royalBlue,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.chat_bubble_outline_rounded),
-        label: Text(
-          'محادثة جديدة',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-        ),
-        onPressed: () => _showNewChatModal(context),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FloatingActionButton.extended(
+            heroTag: 'conversations_new_group_fab',
+            backgroundColor: AppColors.secondary,
+            foregroundColor: Colors.white,
+            icon: const Icon(Icons.group_add_rounded, size: 20),
+            label: Text(
+              'مجموعة جديدة',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+            onPressed: () => _showNewGroupModal(context),
+          ),
+          const SizedBox(height: 10),
+          FloatingActionButton.extended(
+            heroTag: 'conversations_new_chat_fab',
+            backgroundColor: AppColors.royalBlue,
+            foregroundColor: Colors.white,
+            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
+            label: Text(
+              'محادثة جديدة',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+            onPressed: () => _showNewChatModal(context),
+          ),
+        ],
       ),
       body: CorporateGlassBackground(
         child: Stack(
@@ -708,37 +761,49 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   Widget _buildContactTile(ChatContactModel user, VoidCallback onTap) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      leading: Stack(
-        children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: AppColors.primary.withValues(alpha: 0.15),
-            child: Text(
-              user.fullName.trim().isNotEmpty
-                  ? user.fullName.trim().substring(0, 1).toUpperCase()
-                  : 'M',
-              style: GoogleFonts.cairo(
-                fontWeight: FontWeight.bold,
-                color: AppColors.primary,
-                fontSize: 16,
-              ),
-            ),
-          ),
-          if (user.isOnline)
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: AppColors.emerald,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.surface, width: 2),
+      leading: GestureDetector(
+        onTap: () {
+          ChatProfileNavigation.openProfile(
+            context,
+            userId: user.id,
+            fullName: user.fullName,
+            email: user.email,
+            phoneNumber: user.phoneNumber,
+            role: user.displayRole,
+          );
+        },
+        child: Stack(
+          children: [
+            CircleAvatar(
+              radius: 22,
+              backgroundColor: AppColors.royalBlue.withValues(alpha: 0.12),
+              child: Text(
+                user.fullName.trim().isNotEmpty
+                    ? user.fullName.trim().substring(0, 1).toUpperCase()
+                    : 'M',
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.royalBlue,
+                  fontSize: 16,
                 ),
               ),
             ),
-        ],
+            if (user.isOnline)
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: AppColors.emerald,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
       title: Row(
         children: [
@@ -772,7 +837,37 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 3),
-          if (user.phoneNumber != null && user.phoneNumber!.isNotEmpty)
+          if (user.isOnline)
+            Row(
+              children: [
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.emerald,
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  'متصل الآن',
+                  style: GoogleFonts.cairo(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.emerald,
+                  ),
+                ),
+              ],
+            )
+          else if (user.lastSeenAt != null)
+            Text(
+              'آخر ظهور: ${DateHelper.formatConversationTime(user.lastSeenAt)}',
+              style: GoogleFonts.cairo(
+                fontSize: 11,
+                color: const Color(0xFF64748B),
+              ),
+            )
+          else if (user.phoneNumber != null && user.phoneNumber!.isNotEmpty)
             Row(
               children: [
                 const Icon(
@@ -810,25 +905,121 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
     );
   }
 
+  Widget _buildTickStatus(bool isRead, bool isDelivered) {
+    if (isRead) {
+      return const Icon(
+        Icons.done_all_rounded,
+        size: 16,
+        color: Color(0xFF0284C7), // Vibrant Read Blue
+      );
+    }
+    if (isDelivered) {
+      return const Icon(
+        Icons.done_all_rounded,
+        size: 16,
+        color: Color(0xFF94A3B8), // Delivered Gray
+      );
+    }
+    return const Icon(
+      Icons.done_rounded,
+      size: 16,
+      color: Color(0xFF94A3B8), // Sent Gray
+    );
+  }
+
+  String _formatMessagePreview(ConversationModel conv) {
+    var txt = conv.lastMessageText?.trim() ?? '';
+    if (txt.isEmpty) {
+      return 'لا توجد رسائل سابقة بعد';
+    }
+    if (txt.startsWith('[VOICE_NOTE:') || txt.endsWith('.m4a')) {
+      return '🎤 رسالة صوتية';
+    }
+    if (txt.startsWith('[IMAGE:') ||
+        txt.toLowerCase().contains('.jpg') ||
+        txt.toLowerCase().contains('.png')) {
+      return '📷 صورة مرفقة';
+    }
+    if (txt.startsWith('[DOC:') ||
+        txt.toLowerCase().contains('.pdf') ||
+        txt.toLowerCase().contains('.dwg')) {
+      return '📎 مستند / مخطط هندسي';
+    }
+
+    if (conv.isGroup &&
+        conv.lastMessageSenderName != null &&
+        !conv.isLastMessageMine) {
+      return '${conv.lastMessageSenderName}: $txt';
+    }
+    return txt;
+  }
+
   Widget _buildConversationItem(ConversationModel conv) {
+    final previewText = _formatMessagePreview(conv);
+    final hasTime = conv.lastMessageTime != null &&
+        DateHelper.formatConversationTime(conv.lastMessageTime).isNotEmpty;
+    final timeStr =
+        hasTime ? DateHelper.formatConversationTime(conv.lastMessageTime) : '';
+
     return Card(
-      color: Colors.white.withValues(alpha: 0.80),
+      color: Colors.white.withValues(alpha: 0.85),
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
+        side: BorderSide(
+          color: Colors.white.withValues(alpha: 0.9),
+          width: 1.2,
+        ),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: CircleAvatar(
-          radius: 24,
-          backgroundColor:
-              conv.isGroup
-                  ? AppColors.secondary.withValues(alpha: 0.15)
-                  : AppColors.primary.withValues(alpha: 0.15),
-          child: Icon(
-            conv.isGroup ? Icons.groups_rounded : Icons.person_rounded,
-            color: conv.isGroup ? AppColors.secondary : AppColors.primary,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        leading: GestureDetector(
+          onTap: () {
+            if (conv.otherUserId != null && conv.otherUserId!.isNotEmpty) {
+              ChatProfileNavigation.openProfile(
+                context,
+                userId: conv.otherUserId!,
+                fullName: conv.otherUserName ?? conv.title,
+                role: conv.otherUserRole,
+                profilePictureUrl: conv.otherUserAvatar,
+              );
+            }
+          },
+          child: Stack(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: conv.isGroup
+                    ? AppColors.secondary.withValues(alpha: 0.15)
+                    : AppColors.royalBlue.withValues(alpha: 0.12),
+                child: Icon(
+                  conv.isGroup ? Icons.groups_rounded : Icons.person_rounded,
+                  color: conv.isGroup ? AppColors.secondary : AppColors.royalBlue,
+                  size: 26,
+                ),
+              ),
+              if (conv.isOnline)
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 13,
+                    height: 13,
+                    decoration: BoxDecoration(
+                      color: AppColors.emerald,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x3310B981),
+                          blurRadius: 4,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
         title: Row(
@@ -838,27 +1029,30 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                 conv.title,
                 style: GoogleFonts.cairo(
                   fontWeight: FontWeight.bold,
-                  fontSize: 15,
+                  fontSize: 14.5,
+                  color: const Color(0xFF0F172A),
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-            if (conv.lastMessageTime != null &&
-                DateHelper.formatConversationTime(
-                  conv.lastMessageTime,
-                ).isNotEmpty)
+            if (timeStr.isNotEmpty)
               Text(
-                DateHelper.formatConversationTime(conv.lastMessageTime),
+                timeStr,
                 style: GoogleFonts.cairo(
                   fontSize: 11,
-                  color: AppColors.textMuted,
+                  fontWeight: FontWeight.w600,
+                  color: conv.unreadCount > 0
+                      ? AppColors.royalBlue
+                      : const Color(0xFF64748B),
                 ),
               ),
             if (conv.unreadCount > 0) ...[
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: AppColors.royalBlue,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -866,7 +1060,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                   style: GoogleFonts.outfit(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -876,28 +1070,64 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (conv.lastMessageText != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                conv.lastMessageText!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.cairo(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
+            const SizedBox(height: 3),
+            if (!conv.isGroup && (conv.isOnline || conv.lastSeenAt != null)) ...[
+              Row(
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: conv.isOnline
+                          ? AppColors.emerald
+                          : const Color(0xFF94A3B8),
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    conv.isOnline
+                        ? 'متصل الآن'
+                        : 'آخر ظهور: ${DateHelper.formatConversationTime(conv.lastSeenAt)}',
+                    style: GoogleFonts.cairo(
+                      fontSize: 10.5,
+                      fontWeight: conv.isOnline ? FontWeight.bold : FontWeight.w500,
+                      color: conv.isOnline
+                          ? AppColors.emerald
+                          : const Color(0xFF64748B),
+                    ),
+                  ),
+                ],
               ),
-            ],
-            if (conv.projectName != null) ...[
               const SizedBox(height: 2),
-              Text(
-                conv.projectName!,
-                style: GoogleFonts.cairo(
-                  fontSize: 11,
-                  color: AppColors.textMuted,
-                ),
-              ),
             ],
+            Row(
+              children: [
+                if (conv.isLastMessageMine) ...[
+                  _buildTickStatus(
+                    conv.isLastMessageRead,
+                    conv.isLastMessageDelivered,
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Expanded(
+                  child: Text(
+                    previewText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.cairo(
+                      fontSize: 12.5,
+                      color: conv.unreadCount > 0
+                          ? const Color(0xFF0F172A)
+                          : const Color(0xFF475569),
+                      fontWeight: conv.unreadCount > 0
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
         onTap: () {
@@ -907,7 +1137,12 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
               builder: (_) => ChatRoomScreen(conversation: conv),
             ),
           ).then((_) {
-            if (mounted) context.read<ChatCubit>().loadConversations();
+            if (mounted) {
+              final user = context.read<AuthCubit>().currentUser;
+              context.read<ChatCubit>().loadConversations(
+                currentUserId: user?.id,
+              );
+            }
           });
         },
       ),
