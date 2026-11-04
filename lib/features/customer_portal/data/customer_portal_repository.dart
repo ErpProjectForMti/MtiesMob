@@ -1,3 +1,7 @@
+import 'dart:io';
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import 'customer_portal_models.dart';
 
@@ -163,6 +167,78 @@ class CustomerPortalRepository {
       );
       return res.statusCode == 200 || res.statusCode == 201;
     } catch (_) {
+      return false;
+    }
+  }
+
+  /// Create unified customer with jobTitle and credentials (POST /api/customers/unified)
+  Future<UnifiedCustomerModel?> createUnifiedCustomer({
+    required String contactPerson,
+    required String companyName,
+    String? jobTitle,
+    String? projectId,
+    String? email,
+    String? phoneNumber,
+    String? username,
+    String? password,
+    String? address,
+    File? avatarImage,
+  }) async {
+    try {
+      final res = await _dio.dio.post(
+        ApiConstants.customersUnified,
+        data: {
+          'contactPerson': contactPerson,
+          'companyName': companyName,
+          if (jobTitle != null && jobTitle.isNotEmpty) 'jobTitle': jobTitle,
+          if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
+          if (email != null && email.isNotEmpty) 'email': email,
+          if (phoneNumber != null && phoneNumber.isNotEmpty) 'phoneNumber': phoneNumber,
+          if (username != null && username.isNotEmpty) 'username': username,
+          if (password != null && password.isNotEmpty) 'password': password,
+          if (address != null && address.isNotEmpty) 'address': address,
+        },
+      );
+
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        final d = res.data;
+        final map = (d is Map && d['data'] is Map)
+            ? Map<String, dynamic>.from(d['data'] as Map)
+            : (d is Map ? Map<String, dynamic>.from(d) : null);
+        if (map != null) {
+          final customer = UnifiedCustomerModel.fromJson(map);
+          if (avatarImage != null && customer.primaryUserId != null && customer.primaryUserId!.isNotEmpty) {
+            await uploadUserAvatar(customer.primaryUserId!, avatarImage);
+          }
+          return customer;
+        }
+      }
+    } catch (e) {
+      debugPrint('[CustomerPortalRepository] createUnifiedCustomer error: $e');
+      rethrow;
+    }
+    return null;
+  }
+
+  /// Upload / update user or customer avatar (POST /api/users/{userId}/avatar)
+  Future<bool> uploadUserAvatar(String userId, File imageFile) async {
+    try {
+      final fileName = imageFile.path.replaceAll('\\', '/').split('/').last;
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(
+          imageFile.path,
+          filename: fileName,
+        ),
+      });
+
+      final res = await _dio.dio.post(
+        ApiConstants.userAvatarUpload(userId),
+        data: formData,
+        options: Options(contentType: 'multipart/form-data'),
+      );
+      return res.statusCode == 200 || res.statusCode == 201;
+    } catch (e) {
+      debugPrint('[CustomerPortalRepository] uploadUserAvatar error: $e');
       return false;
     }
   }

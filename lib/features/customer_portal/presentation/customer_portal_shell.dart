@@ -8,6 +8,7 @@ import '../../auth/logic/auth_cubit.dart';
 import '../../auth/presentation/security_settings_dialog.dart';
 import '../../search/presentation/global_search_screen.dart';
 import '../logic/customer_portal_cubit.dart';
+import 'screens/create_customer_dialog.dart';
 import 'screens/customer_dashboard_screen.dart';
 import 'screens/customer_documents_screen.dart';
 import 'screens/customer_projects_screen.dart';
@@ -139,6 +140,17 @@ class _CustomerPortalShellState extends State<CustomerPortalShell> {
                   ],
                 ),
                 actions: [
+                  if (user?.isAdmin == true || user?.isProjectManager == true)
+                    IconButton(
+                      tooltip: 'إضافة عميل جديد',
+                      icon: const Icon(Icons.person_add_alt_1_rounded),
+                      onPressed: () async {
+                        final created = await CreateCustomerDialog.show(context);
+                        if (created != null && context.mounted) {
+                          cubit.loadPortalData();
+                        }
+                      },
+                    ),
                   IconButton(
                     tooltip: 'البحث الشامل',
                     icon: const Icon(Icons.search_rounded),

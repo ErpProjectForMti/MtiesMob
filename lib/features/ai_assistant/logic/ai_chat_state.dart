@@ -7,6 +7,8 @@ abstract class AiChatState extends Equatable {
   bool get isLoading => this is AiChatLoading;
   bool get isGenerating =>
       (this is AiChatLoaded) ? (this as AiChatLoaded).isGenerating : false;
+  bool get isGeneratingImage =>
+      (this is AiChatLoaded) ? (this as AiChatLoaded).isGeneratingImage : false;
   bool get isStreaming =>
       (this is AiChatLoaded)
           ? ((this as AiChatLoaded).isGenerating ||
@@ -78,6 +80,8 @@ class AiChatLoaded extends AiChatState {
   @override
   final bool isGenerating;
   @override
+  final bool isGeneratingImage;
+  @override
   final bool isUploadingAttachment;
   @override
   final String? attachmentUploadProgress;
@@ -104,6 +108,7 @@ class AiChatLoaded extends AiChatState {
     this.activeConversation,
     this.messages = const [],
     this.isGenerating = false,
+    this.isGeneratingImage = false,
     this.isUploadingAttachment = false,
     this.attachmentUploadProgress,
     this.pendingAttachments = const [],
@@ -122,6 +127,7 @@ class AiChatLoaded extends AiChatState {
     AiConversationModel? activeConversation,
     List<AiMessageModel>? messages,
     bool? isGenerating,
+    bool? isGeneratingImage,
     bool? isUploadingAttachment,
     String? attachmentUploadProgress,
     List<AiAttachmentModel>? pendingAttachments,
@@ -143,6 +149,7 @@ class AiChatLoaded extends AiChatState {
       activeConversation: activeConversation ?? this.activeConversation,
       messages: messages ?? this.messages,
       isGenerating: isGenerating ?? this.isGenerating,
+      isGeneratingImage: isGeneratingImage ?? this.isGeneratingImage,
       isUploadingAttachment:
           isUploadingAttachment ?? this.isUploadingAttachment,
       attachmentUploadProgress: attachmentUploadProgress,
@@ -170,6 +177,7 @@ class AiChatLoaded extends AiChatState {
     activeConversation,
     messages,
     isGenerating,
+    isGeneratingImage,
     isUploadingAttachment,
     attachmentUploadProgress,
     pendingAttachments,

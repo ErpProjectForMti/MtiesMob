@@ -79,6 +79,8 @@ class SignalRService {
       StreamController<Map<String, dynamic>>.broadcast();
   final _conversationCreatedController =
       StreamController<Map<String, dynamic>>.broadcast();
+  final _conversationUpdatedController =
+      StreamController<Map<String, dynamic>>.broadcast();
   final _connectionStateController = StreamController<bool>.broadcast();
 
   // Streams exposed to UI & Cubits
@@ -86,6 +88,8 @@ class SignalRService {
       _messageReceivedController.stream;
   Stream<Map<String, dynamic>> get onConversationCreated =>
       _conversationCreatedController.stream;
+  Stream<Map<String, dynamic>> get onConversationUpdated =>
+      _conversationUpdatedController.stream;
   Stream<Map<String, dynamic>> get onMessageUpdated =>
       _messageUpdatedController.stream;
   Stream<Map<String, dynamic>> get onMessageDeleted =>
@@ -494,6 +498,16 @@ class SignalRService {
       }
     }
 
+    void handleConversationUpdated(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _conversationUpdatedController.add(data);
+          _realtimeSyncController.add({'type': 'conversation_updated', ...data});
+        }
+      }
+    }
+
     // 1. Message Events (PascalCase & camelCase)
     _hubConnection?.on('MessageCreated', handleMessage);
     _hubConnection?.on('messageCreated', handleMessage);
@@ -511,6 +525,10 @@ class SignalRService {
     _hubConnection?.on('messageDelivered', handleMessageDelivered);
     _hubConnection?.on('ConversationCreated', handleConversationCreated);
     _hubConnection?.on('conversationCreated', handleConversationCreated);
+    _hubConnection?.on('GroupCreated', handleConversationCreated);
+    _hubConnection?.on('groupCreated', handleConversationCreated);
+    _hubConnection?.on('ConversationUpdated', handleConversationUpdated);
+    _hubConnection?.on('conversationUpdated', handleConversationUpdated);
 
     // 2. Typing Indicators
     _hubConnection?.on('UserTyping', handleUserTyping);
@@ -525,7 +543,7 @@ class SignalRService {
     _hubConnection?.on('messageRead', handleMessageRead);
 
     // 4. Online / Offline Presence
-    _hubConnection?.on('UserOnline', (arguments) {
+    void handleUserOnline(List<dynamic>? arguments) {
       if (arguments != null && arguments.isNotEmpty) {
         if (arguments[0] is Map) {
           final data = _safeMap(arguments[0]);
@@ -540,13 +558,18 @@ class SignalRService {
           });
         }
       }
-    });
+    }
 
-    _hubConnection?.on('UserOffline', (arguments) {
+    void handleUserOffline(List<dynamic>? arguments) {
       if (arguments != null && arguments.isNotEmpty) {
         if (arguments[0] is Map) {
           final data = _safeMap(arguments[0]);
-          _userStatusController.add({...data, 'isOnline': false});
+          final lastSeen = data['lastSeenAt'] ?? data['timestamp'];
+          _userStatusController.add({
+            ...data,
+            'isOnline': false,
+            if (lastSeen != null) 'lastSeenAt': lastSeen.toString(),
+          });
         } else {
           // Positional: (Guid userId, DateTime lastSeenAt)
           final userId = arguments[0]?.toString();
@@ -555,14 +578,19 @@ class SignalRService {
             'userId': userId,
             'id': userId,
             'isOnline': false,
-            'lastSeenAt': lastSeen,
+            if (lastSeen != null) 'lastSeenAt': lastSeen,
           });
         }
       }
-    });
+    }
+
+    _hubConnection?.on('UserOnline', handleUserOnline);
+    _hubConnection?.on('userOnline', handleUserOnline);
+    _hubConnection?.on('UserOffline', handleUserOffline);
+    _hubConnection?.on('userOffline', handleUserOffline);
 
     // 5. Notifications
-    _hubConnection?.on('NotificationCreated', (arguments) {
+    void handleNotification(List<dynamic>? arguments) {
       if (arguments != null && arguments.isNotEmpty) {
         final data = _safeMap(arguments[0]);
         if (data.isNotEmpty) {
@@ -570,7 +598,10 @@ class SignalRService {
           _realtimeSyncController.add({'type': 'notification', ...data});
         }
       }
-    });
+    }
+
+    _hubConnection?.on('NotificationCreated', handleNotification);
+    _hubConnection?.on('notificationCreated', handleNotification);
 
     // 6. Real-time Task Updates
     void handleTask(List<dynamic>? arguments) {

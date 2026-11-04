@@ -9,6 +9,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../auth/logic/auth_cubit.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 import '../data/ticket_model.dart';
 import '../data/ticket_repository.dart';
@@ -42,6 +44,7 @@ class _TicketsScreenState extends State<TicketsScreen>
   DateTime? _toDate;
 
   StreamSubscription? _ticketSignalRSub;
+  StreamSubscription? _notificationSignalRSub;
 
   @override
   void initState() {
@@ -51,17 +54,71 @@ class _TicketsScreenState extends State<TicketsScreen>
     _loadCurrentUserAndTickets();
 
     // Subscribe to realtime Ticket events from SignalR Hub
-    _ticketSignalRSub = SignalRService().onTicketUpdated.listen((_) {
-      _loadTickets();
+    _ticketSignalRSub = SignalRService().onTicketUpdated.listen((data) {
+      if (!mounted) return;
+      final eventType = data['eventType']?.toString().toLowerCase();
+
+      // If TicketCreated, insert into _tickets immediately and notify engineer
+      if (eventType == 'ticketcreated' || eventType == 'customerticketcreated') {
+        try {
+          final ticketMap = (data['ticket'] is Map)
+              ? Map<String, dynamic>.from(data['ticket'] as Map)
+              : data;
+          final newTicket = TicketModel.fromJson(ticketMap);
+          if (newTicket.id.isNotEmpty && !_tickets.any((t) => t.id == newTicket.id)) {
+            setState(() {
+              _tickets.insert(0, newTicket);
+            });
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                backgroundColor: AppColors.royalBlue,
+                duration: const Duration(seconds: 4),
+                content: Row(
+                  children: [
+                    const Icon(Icons.confirmation_num_outlined, color: Colors.white, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '🔔 تذكرة عطل جديدة من العميل: ${newTicket.ticketNumber} - ${newTicket.title}',
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+        } catch (_) {}
+      }
+      _loadTickets(silent: true);
+    });
+
+    _notificationSignalRSub = SignalRService().onNotificationCreated.listen((notif) {
+      if (!mounted) return;
+      final type = notif['type']?.toString().toLowerCase() ?? '';
+      final title = notif['title']?.toString() ?? '';
+      final body = notif['body']?.toString() ?? notif['message']?.toString() ?? '';
+      if (type.contains('ticket') || title.contains('تذكرة') || body.contains('تذكرة')) {
+        _loadTickets(silent: true);
+      }
     });
   }
 
   @override
   void dispose() {
     _ticketSignalRSub?.cancel();
+    _notificationSignalRSub?.cancel();
     _tabController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  bool get _canCreateTicket {
+    final user = context.read<AuthCubit>().currentUser;
+    if (user == null) return false;
+    final isEngineer = user.isEngineer && !user.isAdmin;
+    if (isEngineer) return false;
+    return user.isAdmin || user.isCustomer;
   }
 
   Future<void> _loadCurrentUserAndTickets() async {
@@ -72,8 +129,8 @@ class _TicketsScreenState extends State<TicketsScreen>
     await _loadTickets();
   }
 
-  Future<void> _loadTickets() async {
-    setState(() => _isLoading = true);
+  Future<void> _loadTickets({bool silent = false}) async {
+    if (!silent) setState(() => _isLoading = true);
     final tickets = await _repo.fetchTickets(
       searchTerm: _searchQuery.isNotEmpty ? _searchQuery : null,
       status: _filterStatus,
@@ -301,6 +358,18 @@ class _TicketsScreenState extends State<TicketsScreen>
   }
 
   void _showNewTicketModal() {
+    if (!_canCreateTicket) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'إنشاء التذاكر مخصص للعملاء لمشاريعهم المسندة أو إدارة النظام.',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.rose,
+        ),
+      );
+      return;
+    }
     final formKey = GlobalKey<FormState>();
     final subjectController = TextEditingController();
     final descController = TextEditingController();
@@ -905,17 +974,19 @@ class _TicketsScreenState extends State<TicketsScreen>
             ),
           ),
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          heroTag: 'tickets_create_fab',
-          backgroundColor: AppColors.royalBlue,
-          foregroundColor: Colors.white,
-          icon: const Icon(Icons.add_task_rounded, size: 20),
-          label: Text(
-            'فتح تذكرة عطل',
-            style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
-          ),
-          onPressed: _showNewTicketModal,
-        ),
+        floatingActionButton: _canCreateTicket
+            ? FloatingActionButton.extended(
+                heroTag: 'tickets_create_fab',
+                backgroundColor: AppColors.royalBlue,
+                foregroundColor: Colors.white,
+                icon: const Icon(Icons.add_task_rounded, size: 20),
+                label: Text(
+                  'فتح تذكرة عطل',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+                onPressed: _showNewTicketModal,
+              )
+            : null,
         body: CorporateGlassBackground(
           child: _isLoading
               ? const Center(
@@ -1135,7 +1206,9 @@ class _TicketsScreenState extends State<TicketsScreen>
               ),
               const SizedBox(height: 4),
               Text(
-                'يمكنك فتح تذكرة جديدة بنقرة واحدة بالأسفل',
+                _canCreateTicket
+                    ? 'يمكنك فتح تذكرة جديدة بنقرة واحدة بالأسفل'
+                    : 'سيتم إشعارك تلقائياً فور قيام العميل بفتح تذكرة على مشروعاتك',
                 style: GoogleFonts.cairo(
                   fontSize: 11,
                   color: const Color(0xFF64748B),

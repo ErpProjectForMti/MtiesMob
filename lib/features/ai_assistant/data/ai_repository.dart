@@ -409,12 +409,15 @@ class AiRepository {
                 : (raw is Map ? Map<String, dynamic>.from(raw) : {});
         final id = data['id']?.toString() ?? data['mediaFileId']?.toString();
         if (id != null && id.isNotEmpty) {
+          final dl = data['downloadUrl']?.toString() ?? data['url']?.toString() ?? ApiConstants.mediaView(id);
           return AiAttachmentModel(
             id: id,
             fileName: fileName,
             fileSize: fileSize,
             contentType: data['contentType']?.toString() ?? 'application/$extension',
             url: data['downloadUrl']?.toString() ?? data['url']?.toString(),
+            downloadUrl: dl,
+            localPath: file.path,
             uploadStatus: 'uploaded',
             indexingStatus: 'indexed',
           );
@@ -438,6 +441,8 @@ class AiRepository {
           fileName: fileName,
           fileSize: fileSize,
           contentType: 'application/$extension',
+          downloadUrl: ApiConstants.mediaView(mediaId),
+          localPath: file.path,
           uploadStatus: 'uploaded',
           indexingStatus: 'indexed',
         );
@@ -454,6 +459,7 @@ class AiRepository {
       fileSize: fileSize,
       contentType: 'application/$extension',
       url: file.path,
+      localPath: file.path,
       uploadStatus: 'uploaded',
       indexingStatus: 'indexed',
     );

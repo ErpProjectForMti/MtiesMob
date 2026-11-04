@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/date_helper.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../../../auth/logic/auth_cubit.dart';
 import '../../data/customer_portal_models.dart';
 
 class CustomerDashboardScreen extends StatelessWidget {
@@ -22,6 +25,14 @@ class CustomerDashboardScreen extends StatelessWidget {
     final sites = dashboard?.mySites ?? [];
     final openTickets = dashboard?.openTickets ?? [];
     final recentDocs = dashboard?.recentDocuments ?? [];
+    final user = context.watch<AuthCubit>().currentUser;
+    final userName = user?.fullName.trim().isNotEmpty == true
+        ? user!.fullName
+        : 'العميل الكريم';
+    final userJob = (user?.jobTitle?.trim().isNotEmpty == true)
+        ? user!.jobTitle!.trim()
+        : 'عميل معتمد';
+    final avatarUrl = user?.avatarUrl ?? '';
 
     return RefreshIndicator(
       onRefresh: () async => onRefresh(),
@@ -29,7 +40,7 @@ class CustomerDashboardScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Welcome Header
+          // Welcome Header with Avatar & Job Title
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
@@ -48,13 +59,44 @@ class CustomerDashboardScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 26,
-                  backgroundColor: AppColors.royalBlue.withValues(alpha: 0.12),
-                  child: const Icon(
-                    Icons.business_rounded,
-                    color: AppColors.royalBlue,
-                    size: 28,
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white,
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.08),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: avatarUrl.isNotEmpty
+                        ? CachedNetworkImage(
+                            imageUrl: avatarUrl,
+                            fit: BoxFit.cover,
+                            placeholder: (_, __) => Container(
+                              color: AppColors.royalBlue.withValues(alpha: 0.1),
+                              child: const Center(
+                                child: SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.royalBlue,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            errorWidget: (_, __, ___) => _buildAvatarFallback(userName),
+                          )
+                        : _buildAvatarFallback(userName),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -62,14 +104,42 @@ class CustomerDashboardScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'مرحباً بك في بوابة المتابعة المعتمدة',
-                        style: GoogleFonts.cairo(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0F172A),
-                        ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              'مرحباً، $userName',
+                              style: GoogleFonts.cairo(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF0F172A),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.emerald.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              userJob,
+                              style: GoogleFonts.cairo(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.emerald,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
+                      const SizedBox(height: 2),
                       Text(
                         'متابعة حية ومباشرة لنسب إنجاز مشاريعك والمستندات والتذاكر',
                         style: GoogleFonts.cairo(
@@ -401,6 +471,23 @@ class CustomerDashboardScreen extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAvatarFallback(String name) {
+    final initial = name.trim().isNotEmpty ? name.trim().characters.first : 'ع';
+    return Container(
+      color: AppColors.royalBlue.withValues(alpha: 0.12),
+      child: Center(
+        child: Text(
+          initial,
+          style: GoogleFonts.cairo(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: AppColors.royalBlue,
+          ),
         ),
       ),
     );

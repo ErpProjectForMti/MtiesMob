@@ -1,3 +1,4 @@
+import '../../../core/constants/api_constants.dart';
 class UserModel {
   final String id;
   final String email;
@@ -75,6 +76,17 @@ class UserModel {
           'customeruser',
         ].contains(r.toLowerCase()),
       );
+
+  String get avatarUrl {
+    if (profilePictureUrl != null && profilePictureUrl!.isNotEmpty) {
+      if (profilePictureUrl!.startsWith('http')) return profilePictureUrl!;
+      return '${ApiConstants.baseUrl}${profilePictureUrl!.startsWith('/') ? '' : '/'}$profilePictureUrl';
+    }
+    if (id.isNotEmpty) {
+      return ApiConstants.userAvatar(id);
+    }
+    return '';
+  }
 
   bool hasAnyRole(List<String> targetRoles) {
     if (isAdmin) return true;

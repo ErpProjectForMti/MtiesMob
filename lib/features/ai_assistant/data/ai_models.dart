@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../../core/constants/api_constants.dart';
 import '../../auth/data/user_model.dart';
 
 enum AiResponseType {
@@ -259,13 +260,26 @@ class AiAttachmentModel {
   final int fileSize;
   final String contentType;
   final String? url;
+  final String? downloadUrl;
+  final String? localPath;
   final String uploadStatus; // uploading, uploaded, failed
   final String indexingStatus; // indexed, processing, unindexed
 
   String get extension =>
       fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
   bool get isImage =>
-      ['jpg', 'jpeg', 'png', 'webp', 'gif'].contains(extension);
+      ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic'].contains(extension.toLowerCase()) ||
+      contentType.toLowerCase().startsWith('image/');
+
+  String get effectiveUrl {
+    if (downloadUrl != null && downloadUrl!.isNotEmpty) return downloadUrl!;
+    if (url != null && url!.isNotEmpty) {
+      if (url!.startsWith('http://') || url!.startsWith('https://')) return url!;
+      return '${ApiConstants.baseUrl}$url';
+    }
+    if (id.isNotEmpty) return ApiConstants.mediaView(id);
+    return '';
+  }
 
   const AiAttachmentModel({
     required this.id,
@@ -273,13 +287,45 @@ class AiAttachmentModel {
     required this.fileSize,
     required this.contentType,
     this.url,
+    this.downloadUrl,
+    this.localPath,
     this.uploadStatus = 'uploaded',
     this.indexingStatus = 'indexed',
   });
 
-  factory AiAttachmentModel.fromJson(Map<String, dynamic> json) {
+  AiAttachmentModel copyWith({
+    String? id,
+    String? fileName,
+    int? fileSize,
+    String? contentType,
+    String? url,
+    String? downloadUrl,
+    String? localPath,
+    String? uploadStatus,
+    String? indexingStatus,
+  }) {
     return AiAttachmentModel(
-      id: json['id']?.toString() ?? '',
+      id: id ?? this.id,
+      fileName: fileName ?? this.fileName,
+      fileSize: fileSize ?? this.fileSize,
+      contentType: contentType ?? this.contentType,
+      url: url ?? this.url,
+      downloadUrl: downloadUrl ?? this.downloadUrl,
+      localPath: localPath ?? this.localPath,
+      uploadStatus: uploadStatus ?? this.uploadStatus,
+      indexingStatus: indexingStatus ?? this.indexingStatus,
+    );
+  }
+
+  factory AiAttachmentModel.fromJson(Map<String, dynamic> json) {
+    final id = json['id']?.toString() ?? json['mediaFileId']?.toString() ?? '';
+    final rawUrl = json['downloadUrl']?.toString() ?? json['url']?.toString();
+    final dlUrl = (rawUrl != null && rawUrl.isNotEmpty)
+        ? rawUrl
+        : (id.isNotEmpty ? ApiConstants.mediaView(id) : null);
+
+    return AiAttachmentModel(
+      id: id,
       fileName:
           json['fileName']?.toString() ??
           json['name']?.toString() ??
@@ -287,7 +333,9 @@ class AiAttachmentModel {
       fileSize: (json['fileSize'] as num?)?.toInt() ?? 0,
       contentType:
           json['contentType']?.toString() ?? 'application/octet-stream',
-      url: json['url']?.toString(),
+      url: rawUrl,
+      downloadUrl: dlUrl,
+      localPath: json['localPath']?.toString(),
       uploadStatus: json['uploadStatus']?.toString() ?? 'uploaded',
       indexingStatus: json['indexingStatus']?.toString() ?? 'indexed',
     );
@@ -300,6 +348,8 @@ class AiAttachmentModel {
       'fileSize': fileSize,
       'contentType': contentType,
       'url': url,
+      if (downloadUrl != null) 'downloadUrl': downloadUrl,
+      if (localPath != null) 'localPath': localPath,
       'uploadStatus': uploadStatus,
       'indexingStatus': indexingStatus,
     };
@@ -331,6 +381,7 @@ class AiMessageModel {
   final String? replyToMessageId;
   final String? replyToContent;
   final Map<String, dynamic>? actionPayload;
+  final String? localImagePath;
 
   const AiMessageModel({
     required this.id,
@@ -356,9 +407,15 @@ class AiMessageModel {
     this.replyToMessageId,
     this.replyToContent,
     this.actionPayload,
+    this.localImagePath,
   });
 
   bool get isUser => role == 'user' || senderType == 'User';
+  bool get hasImage =>
+      (localImagePath != null && localImagePath!.isNotEmpty) ||
+      attachments.any((a) => a.isImage && a.effectiveUrl.isNotEmpty);
+  List<AiAttachmentModel> get imageAttachments =>
+      attachments.where((a) => a.isImage).toList();
   bool get isAssistant => role == 'assistant' || senderType == 'Assistant';
   bool get isHelpful => feedback?.toLowerCase() == 'helpful';
   bool get isUnhelpful =>
@@ -472,6 +529,7 @@ class AiMessageModel {
           (json['replyToMessage'] is Map
               ? json['replyToMessage']['content']?.toString()
               : null),
+      localImagePath: json['localImagePath']?.toString(),
       actionPayload: () {
         final rawAction = json['actionPayload'] ?? json['action_payload'];
         if (rawAction is Map) {
@@ -524,6 +582,7 @@ class AiMessageModel {
       if (replyToMessageId != null) 'replyToMessageId': replyToMessageId,
       if (replyToContent != null) 'replyToContent': replyToContent,
       if (actionPayload != null) 'actionPayload': actionPayload,
+      if (localImagePath != null) 'localImagePath': localImagePath,
     };
   }
 
@@ -539,6 +598,7 @@ class AiMessageModel {
     String? replyToMessageId,
     String? replyToContent,
     Map<String, dynamic>? actionPayload,
+    String? localImagePath,
   }) {
     return AiMessageModel(
       id: id,
@@ -564,6 +624,7 @@ class AiMessageModel {
       replyToMessageId: replyToMessageId ?? this.replyToMessageId,
       replyToContent: replyToContent ?? this.replyToContent,
       actionPayload: actionPayload ?? this.actionPayload,
+      localImagePath: localImagePath ?? this.localImagePath,
     );
   }
 }

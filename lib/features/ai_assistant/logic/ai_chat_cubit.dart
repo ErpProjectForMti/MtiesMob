@@ -85,7 +85,7 @@ class AiChatCubit extends Cubit<AiChatState> {
           ),
         );
       }
-      emit(current.copyWith(messages: updatedList, isGenerating: !isFinal));
+      emit(current.copyWith(messages: updatedList, isGenerating: !isFinal, isGeneratingImage: !isFinal ? current.isGeneratingImage : false));
     } else if (isFinal ||
         data.containsKey('message') ||
         data.containsKey('citations')) {
@@ -112,7 +112,7 @@ class AiChatCubit extends Cubit<AiChatState> {
           totalTokens:
               (data['totalTokens'] as num?)?.toInt() ?? lastMsg.totalTokens,
         );
-        emit(current.copyWith(messages: updatedList, isGenerating: false));
+        emit(current.copyWith(messages: updatedList, isGenerating: false, isGeneratingImage: false));
       }
     }
   }
@@ -254,10 +254,11 @@ class AiChatCubit extends Cubit<AiChatState> {
     String? category,
     String? projectId,
     String? siteId,
+    String? localImagePath,
   }) async {
     final current = state;
     if (current is! AiChatLoaded) return;
-    if (text.trim().isEmpty && current.pendingAttachments.isEmpty) return;
+    if (text.trim().isEmpty && current.pendingAttachments.isEmpty && localImagePath == null) return;
 
     // Check quota before sending (Section 7)
     if (current.isDailyQuotaExceeded) {
@@ -279,13 +280,39 @@ class AiChatCubit extends Cubit<AiChatState> {
         current.activeConversation!.id.isEmpty ||
         current.activeConversation!.id.startsWith('convo-')) {
       convo = await _repository.createConversation(
-        title: text.length > 30 ? '${text.substring(0, 30)}...' : text,
+        title: text.length > 30 ? '${text.substring(0, 30)}...' : (text.isNotEmpty ? text : 'طلب معالجة صورة'),
         category: selectedCat,
         projectId: projectId,
         siteId: siteId,
       );
     } else {
       convo = current.activeConversation!;
+    }
+
+    final trimmedLower = text.trim().toLowerCase();
+    final bool hasAttachedImage = current.pendingAttachments.any((a) => a.isImage) ||
+        (localImagePath != null && localImagePath.isNotEmpty);
+    final bool isImageGenPrompt = hasAttachedImage ||
+        trimmedLower.contains('صورة') ||
+        trimmedLower.contains('صوره') ||
+        trimmedLower.contains('تعديل') ||
+        trimmedLower.contains('عدل') ||
+        trimmedLower.contains('توليد') ||
+        trimmedLower.contains('ارسم') ||
+        trimmedLower.contains('رسم') ||
+        trimmedLower.contains('تصميم') ||
+        trimmedLower.contains('image') ||
+        trimmedLower.contains('photo') ||
+        trimmedLower.contains('draw') ||
+        trimmedLower.contains('generate');
+
+    String? effectiveLocalImagePath = localImagePath;
+    if (effectiveLocalImagePath == null) {
+      final imgAtt = current.pendingAttachments.cast<AiAttachmentModel?>().firstWhere(
+        (a) => a != null && a.isImage && a.localPath != null && a.localPath!.isNotEmpty,
+        orElse: () => null,
+      );
+      effectiveLocalImagePath = imgAtt?.localPath;
     }
 
     final replying = current.replyingToMessage;
@@ -295,6 +322,7 @@ class AiChatCubit extends Cubit<AiChatState> {
       role: 'user',
       content: text.trim(),
       createdAt: DateTime.now(),
+      localImagePath: effectiveLocalImagePath,
       attachments: List.from(current.pendingAttachments),
       replyToMessageId: replying?.id,
       replyToContent: replying?.content,
@@ -311,6 +339,7 @@ class AiChatCubit extends Cubit<AiChatState> {
         conversations: updatedConvos,
         messages: updatedMessages,
         isGenerating: true,
+        isGeneratingImage: isImageGenPrompt,
         pendingAttachments: [],
         errorMessage: null,
         clearReplyingTo: true,
@@ -342,6 +371,7 @@ class AiChatCubit extends Cubit<AiChatState> {
           (state as AiChatLoaded).copyWith(
             messages: withAssistant,
             isGenerating: false,
+            isGeneratingImage: false,
             errorMessage: null,
           ),
         );
@@ -359,6 +389,7 @@ class AiChatCubit extends Cubit<AiChatState> {
         emit(
           current.copyWith(
             isGenerating: false,
+            isGeneratingImage: false,
             errorMessage: e.messageAr,
           ),
         );
@@ -369,6 +400,7 @@ class AiChatCubit extends Cubit<AiChatState> {
         emit(
           current.copyWith(
             isGenerating: false,
+            isGeneratingImage: false,
             errorMessage: quotaExceededWarning,
             quota: current.quota?.copyWith(
               dailyTokensRemaining: 0,
@@ -397,6 +429,7 @@ class AiChatCubit extends Cubit<AiChatState> {
       emit(
         current.copyWith(
           isGenerating: false,
+          isGeneratingImage: false,
           errorMessage: cleanMsg.startsWith('تعذر')
               ? cleanMsg
               : 'تعذر الحصول على رد المساعد الذكي: $cleanMsg',
@@ -466,6 +499,7 @@ class AiChatCubit extends Cubit<AiChatState> {
           (state as AiChatLoaded).copyWith(
             messages: withAssistant,
             isGenerating: false,
+            isGeneratingImage: false,
             errorMessage: null,
           ),
         );
@@ -519,7 +553,8 @@ class AiChatCubit extends Cubit<AiChatState> {
         },
       );
       if (attachment != null) {
-        final list = [...current.pendingAttachments, attachment];
+        final withLocal = attachment.copyWith(localPath: file.path);
+        final list = [...current.pendingAttachments, withLocal];
         emit(
           current.copyWith(
             isUploadingAttachment: false,
@@ -587,7 +622,8 @@ class AiChatCubit extends Cubit<AiChatState> {
           },
         );
         if (attachment != null) {
-          uploadedList.add(attachment);
+          final withLocal = attachment.copyWith(localPath: files[i].path);
+          uploadedList.add(withLocal);
           emit(
             current.copyWith(
               pendingAttachments: List.from(uploadedList),

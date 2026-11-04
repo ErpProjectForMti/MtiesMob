@@ -67,7 +67,9 @@ class ChatCubit extends Cubit<ChatState> {
   StreamSubscription? _typingStopSub;
   StreamSubscription? _userStatusSub;
   StreamSubscription? _convCreatedSub;
+  StreamSubscription? _convUpdatedSub;
   Timer? _pollingTimer;
+  Timer? _typingAutoResetTimer;
 
   String? _activeConversationId;
   String? _currentUserId;
@@ -190,6 +192,8 @@ class ChatCubit extends Cubit<ChatState> {
     // 5. Message read
     _msgReadSub = _signalR.onMessageRead.listen((data) {
       final convId = data['conversationId']?.toString();
+      final readerUserId = data['userId']?.toString();
+
       if (convId != null &&
           _activeConversationId != null &&
           convId.toLowerCase() == _activeConversationId!.toLowerCase()) {
@@ -207,6 +211,24 @@ class ChatCubit extends Cubit<ChatState> {
             messages: List.from(_currentMessages),
           ),
         );
+      }
+
+      // Live update unread count in conversations directory when user reads messages
+      if (convId != null && _cachedConversations.isNotEmpty) {
+        if (readerUserId != null &&
+            _currentUserId != null &&
+            readerUserId.toLowerCase() == _currentUserId!.toLowerCase()) {
+          final idx = _cachedConversations.indexWhere(
+            (c) => c.id.toLowerCase() == convId.toLowerCase(),
+          );
+          if (idx >= 0 && _cachedConversations[idx].unreadCount > 0) {
+            _cachedConversations[idx] =
+                _cachedConversations[idx].copyWith(unreadCount: 0);
+            if (state is ConversationsLoaded) {
+              emit(ConversationsLoaded(List.from(_cachedConversations)));
+            }
+          }
+        }
       }
     });
 
@@ -263,14 +285,38 @@ class ChatCubit extends Cubit<ChatState> {
       loadConversations(silent: true);
     });
 
+    // Real-time conversation updated (title, participants, last message)
+    _convUpdatedSub = _signalR.onConversationUpdated.listen((_) {
+      debugPrint('[ChatCubit] ConversationUpdated received via SignalR. Refreshing conversations...');
+      loadConversations(silent: true);
+    });
+
     // 7. Typing indicators
     _typingStartSub = _signalR.onTypingStarted.listen((data) {
       final convId = data['conversationId']?.toString();
-      final uName =
+      final userId =
+          data['userId']?.toString() ?? data['senderUserId']?.toString();
+
+      // Ignore typing events from the current user
+      if (userId != null &&
+          _currentUserId != null &&
+          userId.toLowerCase() == _currentUserId!.toLowerCase()) {
+        return;
+      }
+
+      var uName =
           data['userName']?.toString() ?? data['senderName']?.toString();
+      if (uName == null && userId != null) {
+        final contact = _contacts
+            .where((c) => c.id.toLowerCase() == userId.toLowerCase())
+            .firstOrNull;
+        uName = contact?.fullName;
+      }
+
       if (convId != null &&
           _activeConversationId != null &&
           convId.toLowerCase() == _activeConversationId!.toLowerCase()) {
+        _typingAutoResetTimer?.cancel();
         emit(
           MessagesLoaded(
             conversationId: convId,
@@ -279,11 +325,37 @@ class ChatCubit extends Cubit<ChatState> {
             typingUserName: uName,
           ),
         );
+
+        // Safety auto-reset after 4 seconds if no stopTyping arrives
+        _typingAutoResetTimer = Timer(const Duration(seconds: 4), () {
+          if (_activeConversationId != null &&
+              _activeConversationId!.toLowerCase() == convId.toLowerCase() &&
+              state is MessagesLoaded &&
+              (state as MessagesLoaded).isOtherTyping) {
+            emit(
+              MessagesLoaded(
+                conversationId: _activeConversationId!,
+                messages: List.from(_currentMessages),
+                isOtherTyping: false,
+              ),
+            );
+          }
+        });
       }
     });
 
     _typingStopSub = _signalR.onTypingStopped.listen((data) {
       final convId = data['conversationId']?.toString();
+      final userId =
+          data['userId']?.toString() ?? data['senderUserId']?.toString();
+
+      if (userId != null &&
+          _currentUserId != null &&
+          userId.toLowerCase() == _currentUserId!.toLowerCase()) {
+        return;
+      }
+
+      _typingAutoResetTimer?.cancel();
       if (convId != null &&
           _activeConversationId != null &&
           convId.toLowerCase() == _activeConversationId!.toLowerCase()) {
@@ -372,7 +444,13 @@ class ChatCubit extends Cubit<ChatState> {
       siteId: siteId,
       currentUserId: _currentUserId,
     );
-    await loadConversations();
+    if (!_cachedConversations.any((c) => c.id.toLowerCase() == conv.id.toLowerCase())) {
+      _cachedConversations.insert(0, conv);
+      if (state is ConversationsLoaded) {
+        emit(ConversationsLoaded(List.from(_cachedConversations)));
+      }
+    }
+    await loadConversations(silent: true);
     return conv;
   }
 
@@ -600,6 +678,8 @@ class ChatCubit extends Cubit<ChatState> {
   void resetState() {
     _pollingTimer?.cancel();
     _pollingTimer = null;
+    _typingAutoResetTimer?.cancel();
+    _typingAutoResetTimer = null;
     _activeConversationId = null;
     _currentUserId = null;
     _currentMessages = [];
@@ -612,6 +692,7 @@ class ChatCubit extends Cubit<ChatState> {
   Future<void> close() {
     if (instance == this) instance = null;
     _pollingTimer?.cancel();
+    _typingAutoResetTimer?.cancel();
     _msgSub?.cancel();
     _msgUpdatedSub?.cancel();
     _msgDeletedSub?.cancel();
@@ -621,6 +702,7 @@ class ChatCubit extends Cubit<ChatState> {
     _typingStopSub?.cancel();
     _userStatusSub?.cancel();
     _convCreatedSub?.cancel();
+    _convUpdatedSub?.cancel();
     return super.close();
   }
 }

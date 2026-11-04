@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import '../../../core/network/signalr_service.dart';
 import '../../../core/services/media_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -37,10 +38,37 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   Timer? _recordTimer;
   MessageModel? _editingMessage;
 
+  late bool _isOtherUserOnline;
+  String? _otherUserLastSeen;
+  StreamSubscription? _userPresenceSub;
+  Timer? _typingThrottleTimer;
+  bool _isCurrentlyTyping = false;
+
   @override
   void initState() {
     super.initState();
     _audioRecorder = AudioRecorder();
+    _isOtherUserOnline = widget.conversation.isOnline;
+    _otherUserLastSeen = widget.conversation.lastSeenAt;
+
+    final otherUid = widget.conversation.otherUserId?.toLowerCase();
+    if (otherUid != null && otherUid.isNotEmpty) {
+      _userPresenceSub = SignalRService().onUserStatus.listen((data) {
+        final uId = (data['userId'] ?? data['id'])?.toString().toLowerCase();
+        if (uId != null && uId == otherUid) {
+          if (mounted) {
+            setState(() {
+              _isOtherUserOnline = data['isOnline'] == true;
+              final seen = data['lastSeenAt'] ?? data['timestamp'];
+              if (seen != null) {
+                _otherUserLastSeen = seen.toString();
+              }
+            });
+          }
+        }
+      });
+    }
+
     final user = context.read<AuthCubit>().currentUser;
     context.read<ChatCubit>().openConversation(
       widget.conversation.id,
@@ -51,6 +79,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   @override
   void dispose() {
     _recordTimer?.cancel();
+    _typingThrottleTimer?.cancel();
+    _userPresenceSub?.cancel();
     _audioRecorder.dispose();
     _messageController.dispose();
     _scrollController.dispose();
@@ -109,12 +139,37 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     );
   }
 
+  void _onTextChanged(String val) {
+    if (val.trim().isNotEmpty) {
+      if (!_isCurrentlyTyping) {
+        _isCurrentlyTyping = true;
+        context.read<ChatCubit>().startTyping();
+      }
+      _typingThrottleTimer?.cancel();
+      _typingThrottleTimer = Timer(const Duration(milliseconds: 2500), () {
+        if (_isCurrentlyTyping) {
+          _isCurrentlyTyping = false;
+          if (mounted) context.read<ChatCubit>().stopTyping();
+        }
+      });
+    } else {
+      _typingThrottleTimer?.cancel();
+      if (_isCurrentlyTyping) {
+        _isCurrentlyTyping = false;
+        context.read<ChatCubit>().stopTyping();
+      }
+    }
+  }
+
   void _sendMessage({
     String? customContent,
     List<String> mediaIds = const [],
   }) {
     final text = customContent ?? _messageController.text.trim();
     if (text.isEmpty && mediaIds.isEmpty) return;
+
+    _typingThrottleTimer?.cancel();
+    _isCurrentlyTyping = false;
 
     final user = context.read<AuthCubit>().currentUser;
     context.read<ChatCubit>().sendMessage(
@@ -565,7 +620,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           size: 20,
                         ),
                       ),
-                      if (widget.conversation.isOnline)
+                      if (_isOtherUserOnline)
                         Positioned(
                           right: 0,
                           bottom: 0,
@@ -613,7 +668,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                             }
 
                             if (!widget.conversation.isGroup) {
-                              if (widget.conversation.isOnline) {
+                              if (_isOtherUserOnline) {
                                 return Row(
                                   children: [
                                     Container(
@@ -635,9 +690,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                     ),
                                   ],
                                 );
-                              } else if (widget.conversation.lastSeenAt != null) {
+                              } else if (_otherUserLastSeen != null) {
                                 return Text(
-                                  'آخر ظهور: ${DateHelper.formatConversationTime(widget.conversation.lastSeenAt)}',
+                                  'آخر ظهور: ${DateHelper.formatConversationTime(_otherUserLastSeen)}',
                                   style: GoogleFonts.cairo(
                                     fontSize: 10.5,
                                     color: const Color(0xFF64748B),
@@ -949,11 +1004,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     child: TextField(
                       controller: _messageController,
                       onChanged: (val) {
-                        if (val.isNotEmpty) {
-                          context.read<ChatCubit>().startTyping();
-                        } else {
-                          context.read<ChatCubit>().stopTyping();
-                        }
+                        setState(() {});
+                        _onTextChanged(val);
                       },
                       decoration: InputDecoration(
                         hintText: _editingMessage != null

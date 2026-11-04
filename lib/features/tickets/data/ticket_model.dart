@@ -160,6 +160,7 @@ class TicketModel {
   final String id;
   final String ticketNumber;
   final String subject;
+  String get title => subject;
   final String? description;
   final String? category;
   final int

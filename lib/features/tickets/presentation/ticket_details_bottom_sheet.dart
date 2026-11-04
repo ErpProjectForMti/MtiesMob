@@ -4,6 +4,11 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/ticket_model.dart';
 import '../data/ticket_repository.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../../../core/services/media_service.dart';
+import '../../../core/widgets/fullscreen_image_viewer.dart';
 
 class TicketDetailsBottomSheet extends StatefulWidget {
   final TicketModel ticket;
@@ -298,6 +303,128 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
     });
   }
 
+
+  Future<void> _pickAndSendInspectionPhoto() async {
+    final ImageSource? source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'إرفاق صورة معاينة فنية للتذكرة',
+                style: GoogleFonts.cairo(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF0F172A),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFE0F2FE),
+                  child: Icon(Icons.camera_alt_rounded, color: Color(0xFF0284C7)),
+                ),
+                title: Text('التقاط صورة ميدانية بالكاميرا', style: GoogleFonts.cairo(fontWeight: FontWeight.w600)),
+                subtitle: Text('التقاط صورة حية للمعدات أو العطل في الموقع', style: GoogleFonts.cairo(fontSize: 11, color: Colors.grey)),
+                onTap: () => Navigator.pop(ctx, ImageSource.camera),
+              ),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFEDE9FE),
+                  child: Icon(Icons.photo_library_rounded, color: AppColors.royalBlue),
+                ),
+                title: Text('اختيار صورة من المعرض', style: GoogleFonts.cairo(fontWeight: FontWeight.w600)),
+                subtitle: Text('اختيار صورة سابقة من ذاكرة الهاتف', style: GoogleFonts.cairo(fontSize: 11, color: Colors.grey)),
+                onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (source == null || !mounted) return;
+
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(source: source);
+      if (picked == null || !mounted) return;
+
+      setState(() => _isSendingMessage = true);
+
+      final file = File(picked.path);
+      final fileName = picked.name;
+      final fileBytes = await file.readAsBytes();
+
+      String? mediaId = await MediaService().uploadFile(
+        fileBytes: fileBytes,
+        fileName: fileName,
+        entityType: 'TicketAttachment',
+        projectId: _currentTicket.projectId,
+      );
+
+      final note = _messageController.text.trim();
+      final messageText = note.isNotEmpty ? note : 'صورة معاينة فنية ميدانية مرفقة.';
+      _messageController.clear();
+
+      final sent = await _repo.sendTicketMessage(
+        _currentTicket.id,
+        message: messageText,
+        attachmentMediaIds: mediaId != null ? [mediaId] : null,
+      );
+
+      final newMsg = sent ?? TicketMessage(
+        id: 'msg-${DateTime.now().millisecondsSinceEpoch}',
+        senderId: 'current-user',
+        senderName: 'المهندس المسؤول',
+        senderRole: 'Engineer',
+        message: messageText,
+        createdAt: DateTime.now(),
+        isFromCustomer: false,
+        attachments: [
+          TicketAttachment(
+            id: mediaId ?? 'att-temp',
+            fileName: fileName,
+            fileUrl: picked.path,
+            fileType: 'image/jpeg',
+            fileSize: fileBytes.length,
+            uploadedAt: DateTime.now(),
+          ),
+        ],
+      );
+
+      if (mounted) {
+        setState(() {
+          final updatedList = List<TicketMessage>.from(_currentTicket.messages)..add(newMsg);
+          _currentTicket = _currentTicket.copyWith(messages: updatedList);
+          _isSendingMessage = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('تم إرسال صورة المعاينة بنجاح ✓', style: GoogleFonts.cairo()),
+            backgroundColor: AppColors.emerald,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSendingMessage = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('تعذر إرفاق الصورة: $e', style: GoogleFonts.cairo()),
+            backgroundColor: AppColors.rose,
+          ),
+        );
+      }
+    }
+  }
 
   Future<void> _showAiSuggestionsModal() async {
     showModalBottomSheet(
@@ -1484,6 +1611,67 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                                   color: AppColors.textPrimary,
                                 ),
                               ),
+                              if (m.attachments.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                ...m.attachments.map((att) {
+                                  final isImg = (att.fileType ?? '').contains('image') ||
+                                      att.fileName.endsWith('.jpg') ||
+                                      att.fileName.endsWith('.png') ||
+                                      att.fileName.endsWith('.jpeg');
+                                  if (!isImg) {
+                                    return Chip(
+                                      avatar: const Icon(Icons.attachment_rounded, size: 14),
+                                      label: Text(att.fileName, style: GoogleFonts.cairo(fontSize: 10)),
+                                    );
+                                  }
+                                  final isLocal = att.fileUrl != null && File(att.fileUrl!).existsSync();
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: GestureDetector(
+                                      onTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => FullScreenImageViewer(
+                                            imageUrl: isLocal ? null : att.fileUrl,
+                                            imagePath: isLocal ? att.fileUrl : null,
+                                            title: att.fileName,
+                                          ),
+                                        ),
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: isLocal
+                                            ? Image.file(
+                                                File(att.fileUrl!),
+                                                height: 160,
+                                                width: double.infinity,
+                                                fit: BoxFit.cover,
+                                              )
+                                            : CachedNetworkImage(
+                                                imageUrl: att.fileUrl ?? '',
+                                                height: 160,
+                                                width: double.infinity,
+                                                fit: BoxFit.cover,
+                                                placeholder: (ctx, url) => Container(
+                                                  height: 160,
+                                                  color: Colors.black12,
+                                                  child: const Center(
+                                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                                  ),
+                                                ),
+                                                errorWidget: (ctx, url, error) => Container(
+                                                  height: 80,
+                                                  color: Colors.black12,
+                                                  child: const Center(
+                                                    child: Icon(Icons.broken_image, color: Colors.grey),
+                                                  ),
+                                                ),
+                                              ),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ],
                             ],
                           ),
                         ),
@@ -1500,6 +1688,11 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
           ),
           child: Row(
             children: [
+              IconButton(
+                icon: const Icon(Icons.add_a_photo_outlined, color: AppColors.royalBlue, size: 22),
+                tooltip: 'إرفاق صورة معاينة ميدانية',
+                onPressed: _isSendingMessage ? null : _pickAndSendInspectionPhoto,
+              ),
               Expanded(
                 child: TextField(
                   controller: _messageController,
@@ -1614,21 +1807,50 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                 color: AppColors.textMuted,
               ),
             ),
+            onTap: () {
+              if (isImg && a.fileUrl != null && a.fileUrl!.isNotEmpty) {
+                final isLocal = File(a.fileUrl!).existsSync();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => FullScreenImageViewer(
+                      imageUrl: isLocal ? null : a.fileUrl,
+                      imagePath: isLocal ? a.fileUrl : null,
+                      title: a.fileName,
+                    ),
+                  ),
+                );
+              }
+            },
             trailing: IconButton(
-              icon: const Icon(
-                Icons.download_rounded,
+              icon: Icon(
+                isImg ? Icons.fullscreen_rounded : Icons.download_rounded,
                 color: AppColors.primary,
               ),
               onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'جاري فتح / تحميل المرفق: ${a.fileName}',
-                      style: GoogleFonts.cairo(),
+                if (isImg && a.fileUrl != null && a.fileUrl!.isNotEmpty) {
+                  final isLocal = File(a.fileUrl!).existsSync();
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => FullScreenImageViewer(
+                        imageUrl: isLocal ? null : a.fileUrl,
+                        imagePath: isLocal ? a.fileUrl : null,
+                        title: a.fileName,
+                      ),
                     ),
-                    backgroundColor: AppColors.card,
-                  ),
-                );
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'جاري فتح / تحميل المرفق: ${a.fileName}',
+                        style: GoogleFonts.cairo(),
+                      ),
+                      backgroundColor: AppColors.card,
+                    ),
+                  );
+                }
               },
             ),
           ),

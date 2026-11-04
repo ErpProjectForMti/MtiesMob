@@ -21,6 +21,10 @@ import 'knowledge_contribution_screen.dart';
 import '../services/ai_document_export_service.dart';
 import '../services/ai_security_guard.dart';
 import 'widgets/ai_typing_indicator.dart';
+import 'widgets/ai_generating_image_card.dart';
+import '../../../core/constants/api_constants.dart';
+import '../../../core/widgets/fullscreen_image_viewer.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../services/ai_access_manager.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -82,10 +86,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     });
   }
 
-    Future<void> _pickImages() async {
+  Future<void> _pickImages() async {
     final pending = context.read<AiChatCubit>().state.pendingAttachments;
     final imagesCount = pending
-        .where((a) => ['jpg', 'jpeg', 'png', 'webp'].contains(a.extension.toLowerCase()))
+        .where((a) => ['jpg', 'jpeg', 'png', 'webp', 'heic'].contains(a.extension.toLowerCase()))
         .length;
     final remainingSlots = 5 - imagesCount;
 
@@ -99,13 +103,67 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       return;
     }
 
+    final ImageSource? source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'اختيار مصدر الصورة للذكاء الاصطناعي',
+                style: GoogleFonts.cairo(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF0F172A),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFE0F2FE),
+                  child: Icon(Icons.camera_alt_rounded, color: Color(0xFF0284C7)),
+                ),
+                title: Text('التقاط بالكاميرا (موقع العمل)', style: GoogleFonts.cairo(fontWeight: FontWeight.w600)),
+                subtitle: Text('التقاط صورة حية للمعدات أو المشكلة الهندسية', style: GoogleFonts.cairo(fontSize: 11, color: Colors.grey)),
+                onTap: () => Navigator.pop(ctx, ImageSource.camera),
+              ),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFEDE9FE),
+                  child: Icon(Icons.photo_library_rounded, color: AppColors.royalBlue),
+                ),
+                title: Text('اختيار من المعرض (صور متعددة)', style: GoogleFonts.cairo(fontWeight: FontWeight.w600)),
+                subtitle: Text('اختيار صورة أو عدة صور سابقة من الهاتف', style: GoogleFonts.cairo(fontSize: 11, color: Colors.grey)),
+                onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (source == null || !mounted) return;
+
     try {
       final picker = ImagePicker();
-      final pickedFiles = await picker.pickMultiImage();
-      if (pickedFiles.isNotEmpty && mounted) {
-        final files =
-            pickedFiles.take(remainingSlots).map((x) => File(x.path)).toList();
-        await context.read<AiChatCubit>().uploadAttachments(files);
+      if (source == ImageSource.camera) {
+        final pickedFile = await picker.pickImage(source: ImageSource.camera);
+        if (pickedFile != null && mounted) {
+          await context.read<AiChatCubit>().uploadAttachments([File(pickedFile.path)]);
+        }
+      } else {
+        final pickedFiles = await picker.pickMultiImage();
+        if (pickedFiles.isNotEmpty && mounted) {
+          final files =
+              pickedFiles.take(remainingSlots).map((x) => File(x.path)).toList();
+          await context.read<AiChatCubit>().uploadAttachments(files);
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -1170,6 +1228,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           ((state.isLoading || state.isGenerating || state.isUploadingAttachment) && !state.isStreaming ? 1 : 0),
       itemBuilder: (ctx, idx) {
         if (idx == state.messages.length) {
+          if (state.isGeneratingImage) {
+            return const Align(
+              alignment: Alignment.centerRight,
+              child: AiGeneratingImageCard(),
+            );
+          }
           return _buildLoadingBubble(state);
         }
         final msg = state.messages[idx];
@@ -1279,10 +1343,150 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       ),
                     ),
                   ],
-                  MarkdownBody(
-                    data: msg.content.replaceAll('\t', ' | '),
-                    selectable: true,
-                    styleSheet: MarkdownStyleSheet(
+                  // 1. User & Assistant Images display inside bubble
+                  if (msg.localImagePath != null && msg.localImagePath!.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => FullScreenImageViewer(
+                              imagePath: msg.localImagePath,
+                              title: isUser ? 'صورتك المرفقة' : 'صورة المساعد الذكي',
+                            ),
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: File(msg.localImagePath!).existsSync()
+                              ? Image.file(
+                                  File(msg.localImagePath!),
+                                  height: 200,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                )
+                              : Container(
+                                  height: 120,
+                                  color: Colors.black12,
+                                  child: const Center(
+                                    child: Icon(Icons.broken_image, color: Colors.grey),
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                  ] else if (msg.imageAttachments.isNotEmpty) ...[
+                    ...msg.imageAttachments.map((imgAtt) {
+                      final directUrl = imgAtt.effectiveUrl;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: GestureDetector(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => FullScreenImageViewer(
+                                imageUrl: directUrl,
+                                title: imgAtt.fileName,
+                              ),
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: CachedNetworkImage(
+                              imageUrl: directUrl,
+                              height: 200,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              placeholder: (ctx, url) => Container(
+                                height: 200,
+                                color: Colors.black12,
+                                child: const Center(
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              ),
+                              errorWidget: (ctx, url, error) => Container(
+                                height: 120,
+                                color: Colors.black12,
+                                padding: const EdgeInsets.all(12),
+                                child: Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.broken_image, color: Colors.grey),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        'تعذر تحميل الصورة (${imgAtt.fileName})',
+                                        style: GoogleFonts.cairo(fontSize: 11, color: Colors.grey),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                  // 2. Markdown text body with Markdown images support
+                  if (msg.content.isNotEmpty)
+                    MarkdownBody(
+                      data: msg.content.replaceAll('\t', ' | '),
+                      selectable: true,
+                      sizedImageBuilder: (config) {
+                        final rawUri = config.uri.toString();
+                        final effectiveUri = rawUri.startsWith('http')
+                            ? rawUri
+                            : '${ApiConstants.baseUrl}${rawUri.startsWith('/') ? '' : '/'}$rawUri';
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: GestureDetector(
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => FullScreenImageViewer(
+                                  imageUrl: effectiveUri,
+                                  title: config.alt ?? config.title ?? 'صورة المساعد الذكي',
+                                ),
+                              ),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: CachedNetworkImage(
+                                imageUrl: effectiveUri,
+                                width: config.width,
+                                height: config.height,
+                                fit: BoxFit.cover,
+                                placeholder: (ctx, url) => Container(
+                                  height: config.height ?? 200,
+                                  color: Colors.black12,
+                                  child: const Center(
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  ),
+                                ),
+                                errorWidget: (ctx, url, error) => Container(
+                                  height: 100,
+                                  color: Colors.black12,
+                                  padding: const EdgeInsets.all(8),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.broken_image, color: Colors.grey),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        'تعذر تحميل الصورة',
+                                        style: GoogleFonts.cairo(fontSize: 11),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      styleSheet: MarkdownStyleSheet(
                       p: GoogleFonts.cairo(
                         color: isUser ? Colors.white : const Color(0xFF0F172A),
                         fontSize: 13,
@@ -1369,9 +1573,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       ),
                     ),
                   ),
-                  if (msg.attachments.isNotEmpty) ...[
+                  if (msg.attachments.where((a) => !a.isImage).isNotEmpty) ...[
                     const SizedBox(height: 10),
-                    _buildMessageAttachments(msg.attachments),
+                    _buildMessageAttachments(msg.attachments.where((a) => !a.isImage).toList()),
                   ],
                   if (isAssistant && msg.citations.isNotEmpty) ...[
                     Divider(height: 20, color: Colors.white.withValues(alpha: 0.8)),

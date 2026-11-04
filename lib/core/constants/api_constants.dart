@@ -19,6 +19,9 @@ class ApiConstants {
   static String profileById(String id) => '/api/Profile/$id';
   static String userProfileById(String id) => '/api/Users/$id/profile';
   static String userAssignmentsById(String id) => '/api/Users/$id/assignments';
+  static String userAvatar(String userId) => '$baseUrl/api/users/$userId/avatar';
+  static String userAvatarUpload(String userId) => '/api/users/$userId/avatar';
+  static const String customersUnified = '/api/customers/unified';
 
   // WhatsApp OTP Password Reset (Authevo / Akedly Shield)
   static const String forgotPasswordSendOtp = '/api/auth/forgot-password-otp';
@@ -149,6 +152,8 @@ class ApiConstants {
     final qStr = (token != null && token.isNotEmpty) ? '?token=$token' : '';
     return '$baseUrl/api/Media/$mediaId/stream$qStr';
   }
+
+  static String mediaView(String mediaId) => '$baseUrl/api/media/$mediaId/view';
 
   // Documents & Drawings
   static const String documents = '/api/documents';

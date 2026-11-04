@@ -333,13 +333,14 @@ class ChatRepository {
             },
           );
         } on DioException catch (e) {
-          // If 404/not implemented on backend yet, create a local / direct conversation or report clear error
-          if (e.response?.statusCode == 404 || e.response?.statusCode == 405) {
-            throw Exception(
-              'خاصية إنشاء المجموعات العامة (Custom Groups) تتطلب تفعيل الـ Endpoint من الباك أند: POST /api/Chat/conversations/group',
-            );
+          final resData = e.response?.data;
+          String? backendMsg;
+          if (resData is Map) {
+            backendMsg = resData['message']?.toString() ??
+                resData['messageAr']?.toString() ??
+                resData['title']?.toString();
           }
-          rethrow;
+          throw Exception(backendMsg ?? 'تعذر إنشاء المجموعة الهندسية: ${e.message}');
         }
       }
 

@@ -1,3 +1,4 @@
+import '../../../core/constants/api_constants.dart';
 class CustomerDashboardModel {
   final List<CustomerProjectModel> myProjects;
   final List<CustomerSiteModel> mySites;
@@ -267,5 +268,74 @@ class CustomerTicketSummaryModel {
               ? DateTime.tryParse(json['updatedAt'].toString())
               : null,
     );
+  }
+}
+
+
+class UnifiedCustomerModel {
+  final String id;
+  final String? primaryUserId;
+  final String companyName;
+  final String contactPerson;
+  final String? jobTitle;
+  final String? avatarUrl;
+  final String? email;
+  final String? phoneNumber;
+  final String? username;
+  final String? address;
+  final String? projectId;
+
+  UnifiedCustomerModel({
+    required this.id,
+    this.primaryUserId,
+    required this.companyName,
+    required this.contactPerson,
+    this.jobTitle,
+    this.avatarUrl,
+    this.email,
+    this.phoneNumber,
+    this.username,
+    this.address,
+    this.projectId,
+  });
+
+  String get effectiveAvatarUrl {
+    if (avatarUrl != null && avatarUrl!.isNotEmpty) {
+      if (avatarUrl!.startsWith('http')) return avatarUrl!;
+      return '${ApiConstants.baseUrl}${avatarUrl!.startsWith('/') ? '' : '/'}$avatarUrl';
+    }
+    if (primaryUserId != null && primaryUserId!.isNotEmpty) {
+      return ApiConstants.userAvatar(primaryUserId!);
+    }
+    return '';
+  }
+
+  factory UnifiedCustomerModel.fromJson(Map<String, dynamic> json) {
+    return UnifiedCustomerModel(
+      id: json['id']?.toString() ?? '',
+      primaryUserId: json['primaryUserId']?.toString() ?? json['userId']?.toString(),
+      companyName: json['companyName']?.toString() ?? '',
+      contactPerson: json['contactPerson']?.toString() ?? '',
+      jobTitle: json['jobTitle']?.toString(),
+      avatarUrl: json['avatarUrl']?.toString(),
+      email: json['email']?.toString(),
+      phoneNumber: json['phoneNumber']?.toString(),
+      username: json['username']?.toString(),
+      address: json['address']?.toString(),
+      projectId: json['projectId']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'contactPerson': contactPerson,
+      'companyName': companyName,
+      if (jobTitle != null && jobTitle!.isNotEmpty) 'jobTitle': jobTitle,
+      if (projectId != null && projectId!.isNotEmpty) 'projectId': projectId,
+      if (email != null && email!.isNotEmpty) 'email': email,
+      if (phoneNumber != null && phoneNumber!.isNotEmpty) 'phoneNumber': phoneNumber,
+      if (username != null && username!.isNotEmpty) 'username': username,
+      if (address != null && address!.isNotEmpty) 'address': address,
+    };
   }
 }
