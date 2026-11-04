@@ -26,9 +26,9 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       final user = await _authRepository.checkAuth();
       if (user != null) {
+        await AppLockManager().checkInitialLock();
         emit(Authenticated(user));
         _onAuthenticated();
-        AppLockManager().checkInitialLock();
       } else {
         emit(Unauthenticated());
       }
@@ -44,6 +44,7 @@ class AuthCubit extends Cubit<AuthState> {
         email: email,
         password: password,
       );
+      AppLockManager().notifyAuthenticated();
       emit(Authenticated(user));
       _onAuthenticated();
     } catch (e) {
@@ -56,6 +57,7 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       final user = await _authRepository.loginWithBiometrics();
       if (user != null) {
+        AppLockManager().notifyAuthenticated();
         emit(Authenticated(user));
         _onAuthenticated();
       } else {
@@ -68,7 +70,6 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   void _onAuthenticated() {
-    AppLockManager().notifyAuthenticated();
     _signalRService.connect();
     _syncService.syncDelta();
     NotificationService().registerDeviceWithBackend();
@@ -81,6 +82,7 @@ class AuthCubit extends Cubit<AuthState> {
     await NotificationService().unregisterDeviceFromBackend();
     await _signalRService.disconnect();
     await _authRepository.logout();
+    AppLockManager().reset();
     emit(Unauthenticated());
   }
 }

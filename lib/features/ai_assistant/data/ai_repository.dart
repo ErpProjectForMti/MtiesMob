@@ -244,7 +244,7 @@ class AiRepository {
       final errMsg = errData is Map<String, dynamic>
           ? (errData['messageAr'] ?? errData['message'] ?? dioErr.message)
           : dioErr.message;
-      throw Exception('تعذر الحصول على رد المساعد الذكي: $errMsg');
+      throw Exception(errMsg ?? 'حدث خطأ أثناء التواصل مع خادم الذكاء الاصطناعي');
     } catch (e) {
       if (e is AiQuotaExceededException ||
           e is AiProviderUnconfiguredException ||

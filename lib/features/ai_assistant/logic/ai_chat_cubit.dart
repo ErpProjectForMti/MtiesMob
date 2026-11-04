@@ -357,10 +357,16 @@ class AiChatCubit extends Cubit<AiChatState> {
         );
         return;
       }
+      String cleanMsg = e.toString().replaceAll('Exception: ', '').trim();
+      if (cleanMsg.contains('Invalid column name')) {
+        cleanMsg = 'خطأ بقاعدة بيانات الخادم (Backend): $cleanMsg';
+      }
       emit(
         current.copyWith(
           isGenerating: false,
-          errorMessage: 'تعذر الحصول على رد المساعد الذكي: $e',
+          errorMessage: cleanMsg.startsWith('تعذر')
+              ? cleanMsg
+              : 'تعذر الحصول على رد المساعد الذكي: $cleanMsg',
         ),
       );
     }
@@ -442,7 +448,7 @@ class AiChatCubit extends Cubit<AiChatState> {
         emit(
           (state as AiChatLoaded).copyWith(
             isGenerating: false,
-            errorMessage: 'تعذر تعديل الرسالة: $e',
+            errorMessage: 'تعذر تعديل الرسالة: ${e.toString().replaceAll('Exception: ', '').trim()}',
           ),
         );
       }

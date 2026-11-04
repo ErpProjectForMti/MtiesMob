@@ -44,6 +44,16 @@ class AppLockManager with WidgetsBindingObserver {
     unlock();
   }
 
+  /// Reset all lock and authentication state (e.g. on logout)
+  void reset() {
+    _lastAuthenticatedAt = null;
+    _pausedAt = null;
+    isExemptFromLock = false;
+    _isAuthenticating = false;
+    unlock();
+  }
+
+
   /// Check whether the app should be locked on initial launch
   Future<void> checkInitialLock() async {
     // If user authenticated recently (within grace period), do NOT lock
