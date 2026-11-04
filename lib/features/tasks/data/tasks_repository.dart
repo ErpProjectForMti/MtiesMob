@@ -38,7 +38,7 @@ class TasksRepository {
   Future<List<TaskModel>> getTasks({
     String? status,
     String? priority,
-    bool allActive = true,
+    bool allActive = false,
   }) async {
     try {
       final queryParams = <String, dynamic>{};

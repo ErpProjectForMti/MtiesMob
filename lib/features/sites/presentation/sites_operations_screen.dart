@@ -11,6 +11,7 @@ import '../../../core/widgets/corporate_glass_background.dart';
 import '../../attendance/logic/attendance_cubit.dart';
 import '../../daily_reports/presentation/create_report_screen.dart';
 import '../../home/presentation/main_navigation_screen.dart';
+import '../../tasks/data/tasks_repository.dart';
 import '../../tasks/presentation/widgets/create_task_dialog.dart';
 
 class SitesOperationsScreen extends StatefulWidget {
@@ -28,59 +29,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
   List<dynamic> _sites = [];
   bool _isLoading = false;
   String _searchQuery = '';
-
-  final List<Map<String, dynamic>> _operations = [
-    {
-      'id': 'op-1',
-      'title': 'سحب واختبار كابلات Cat6 وفحص Fluke المعتمد',
-      'site': 'الموقع A - برج الأعمال المركزي',
-      'status': 'مجدولة اليوم',
-      'progress': 30,
-      'notes': 'تم توريد الكابلات النحاسية وجاري سحب المسار الشمالي.',
-      'color': AppColors.primary,
-      'icon': Icons.cable_rounded,
-    },
-    {
-      'id': 'op-2',
-      'title': 'تركيب وتوجيه كاميرات المراقبة 8MP الخارجية وتوصيل NVR',
-      'site': 'الموقع B - مول العاصمة الطبي',
-      'status': 'قيد المعايرة الفنية',
-      'progress': 65,
-      'notes': 'تم ضبط زوايا الرؤية وتركيب حوامل الكاميرات الخارجية.',
-      'color': AppColors.secondary,
-      'icon': Icons.videocam_rounded,
-    },
-    {
-      'id': 'op-3',
-      'title': 'برمجة لوحات الدخول الذكي Access Control والأقفال المغناطيسية',
-      'site': 'الموقع C - مجمع الواحة الإداري',
-      'status': 'مكتمل بنسبة 85%',
-      'progress': 85,
-      'notes': 'تم تثبيت اللوحات وبرمجة بطاقات RFID والمستشعرات.',
-      'color': AppColors.emerald,
-      'icon': Icons.sensor_door_rounded,
-    },
-    {
-      'id': 'op-4',
-      'title': 'تجهيز راكات السيرفرات 42U وربط سويتشات الـ PoE مع الـ VMS',
-      'site': 'الموقع A - غرفة التحكم المركزية',
-      'status': 'تم الفحص والاختبار',
-      'progress': 100,
-      'notes': 'تم الاختبار بنجاح وربط خوادم التسجيل بمركز العمليات.',
-      'color': AppColors.purple,
-      'icon': Icons.dns_rounded,
-    },
-    {
-      'id': 'op-5',
-      'title': 'اختبار تكامل منظومة الإنذار المبكر مع كاميرات الرؤية الحرارية',
-      'site': 'الموقع D - مستودع المواد الرئيسي',
-      'status': 'بانتظار موافقة الاستشاري',
-      'progress': 90,
-      'notes': 'بانتظار استلام محضر الفحص النهائي من مكتب الاستشاري.',
-      'color': AppColors.rose,
-      'icon': Icons.local_fire_department_rounded,
-    },
-  ];
+  List<Map<String, dynamic>> _operations = [];
 
   @override
   void initState() {
@@ -128,10 +77,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
   Future<void> _loadSites() async {
     setState(() => _isLoading = true);
     try {
-      final res = await _dio.dio.get(
-        ApiConstants.sites,
-        queryParameters: {'allActive': 'true'},
-      );
+      final res = await _dio.dio.get(ApiConstants.sites);
       if (res.statusCode == 200 && res.data != null) {
         final list = _extractList(res.data);
         if (mounted) {
@@ -143,6 +89,43 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
     } catch (e, stack) {
       debugPrint('[SitesOperationsScreen] loadSites error: $e\n$stack');
     }
+
+    try {
+      final tasks = await TasksRepository().getTasks(allActive: false);
+      if (mounted) {
+        setState(() {
+          _operations = tasks.map((t) {
+            Color color = AppColors.primary;
+            IconData icon = Icons.cable_rounded;
+            final statusLower = t.status.toLowerCase();
+            if (statusLower.contains('done') || statusLower.contains('complete')) {
+              color = AppColors.emerald;
+              icon = Icons.check_circle_outline_rounded;
+            } else if (statusLower.contains('progress')) {
+              color = AppColors.secondary;
+              icon = Icons.pending_actions_rounded;
+            } else if (t.priority.toLowerCase() == 'high' ||
+                t.priority.toLowerCase() == 'critical') {
+              color = AppColors.rose;
+              icon = Icons.priority_high_rounded;
+            }
+            return {
+              'id': t.id,
+              'title': t.title,
+              'site': t.siteName ?? t.projectName ?? 'الموقع الميداني',
+              'status': t.displayStatus,
+              'progress': t.progressPercentage.toInt(),
+              'notes': t.description ?? '',
+              'color': color,
+              'icon': icon,
+            };
+          }).toList();
+        });
+      }
+    } catch (e) {
+      debugPrint('[SitesOperationsScreen] loadTasks error: $e');
+    }
+
     if (mounted) setState(() => _isLoading = false);
   }
 
@@ -612,25 +595,39 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.black87,
                   ),
-                  onPressed: () {
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final newProgress = currentProgress.toInt();
+                    final newNotes = notesController.text.trim();
                     setState(() {
                       op['status'] = currentStatus;
-                      op['progress'] = currentProgress.toInt();
-                      op['notes'] = notesController.text.trim();
+                      op['progress'] = newProgress;
+                      op['notes'] = newNotes;
                       if (currentProgress >= 100) {
                         op['color'] = AppColors.emerald;
                       }
                     });
-                    Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'تم حفظ وتحديث حالة العملية الميدانية بنجاح ✅',
-                          style: GoogleFonts.cairo(),
+                    final taskId = op['id']?.toString() ?? '';
+                    if (taskId.isNotEmpty && !taskId.startsWith('op-')) {
+                      await TasksRepository().updateTaskStatus(
+                        id: taskId,
+                        status: currentStatus,
+                        progressPercentage: newProgress,
+                        notes: newNotes,
+                      );
+                    }
+                    if (ctx.mounted) Navigator.pop(ctx);
+                    if (mounted) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'تم حفظ وتحديث حالة العملية الميدانية بنجاح ✅',
+                            style: GoogleFonts.cairo(),
+                          ),
+                          backgroundColor: AppColors.emerald,
                         ),
-                        backgroundColor: AppColors.emerald,
-                      ),
-                    );
+                      );
+                    }
                   },
                   child: Text(
                     'حفظ التحديث',
@@ -1049,6 +1046,48 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
   }
 
   Widget _buildOperationsTracker() {
+    if (_operations.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.engineering_outlined,
+                  size: 48,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'لا توجد عمليات ميدانية حالياً',
+                style: GoogleFonts.cairo(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'لم يتم تعيين عمليات أو مهام فنية لمواقعك بعد.',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.cairo(
+                  fontSize: 13,
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [

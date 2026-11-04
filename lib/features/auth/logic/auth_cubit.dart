@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/network/dio_client.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/services/sync_service.dart';
@@ -11,11 +12,18 @@ import '../services/app_lock_manager.dart';
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
+  static AuthCubit? instance;
+
   final AuthRepository _authRepository = AuthRepository();
   final SignalRService _signalRService = SignalRService();
   final SyncService _syncService = SyncService();
 
-  AuthCubit() : super(AuthInitial());
+  AuthCubit() : super(AuthInitial()) {
+    instance = this;
+    DioClient.onSessionExpired = () {
+      logout();
+    };
+  }
 
   UserModel? get currentUser {
     if (state is Authenticated) {
@@ -88,5 +96,12 @@ class AuthCubit extends Cubit<AuthState> {
     await _authRepository.logout();
     AppLockManager().reset();
     emit(Unauthenticated());
+  }
+
+  @override
+  Future<void> close() {
+    if (instance == this) instance = null;
+    DioClient.onSessionExpired = null;
+    return super.close();
   }
 }

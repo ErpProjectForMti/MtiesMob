@@ -35,7 +35,7 @@ class ProjectsRepository {
     return [];
   }
 
-  Future<List<ProjectModel>> getProjects({bool allActive = true}) async {
+  Future<List<ProjectModel>> getProjects({bool allActive = false}) async {
     try {
       final response = await _dioClient.dio.get(
         ApiConstants.projects,
@@ -99,7 +99,7 @@ class ProjectsRepository {
 
   Future<List<SiteModel>> getSites({
     String? projectId,
-    bool allActive = true,
+    bool allActive = false,
   }) async {
     try {
       final url =

@@ -121,10 +121,6 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   }
 
   void _showNewChatModal(BuildContext context) {
-    final modalSearchController = TextEditingController();
-    List<ChatContactModel> filtered = List.from(_contacts);
-    String modalQuery = '';
-
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -133,169 +129,17 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setModalState) {
-            return DraggableScrollableSheet(
-              initialChildSize: 0.85,
-              minChildSize: 0.5,
-              maxChildSize: 0.95,
-              expand: false,
-              builder: (_, scrollController) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 12),
-                      Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: AppColors.cardBorder,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.person_add_alt_1_rounded,
-                            color: AppColors.primary,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'بدء محادثة جديدة',
-                            style: GoogleFonts.cairo(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const Spacer(),
-                          IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () => Navigator.pop(ctx),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      // Search inside modal
-                      TextField(
-                        controller: modalSearchController,
-                        onChanged: (val) {
-                          setModalState(() {
-                            modalQuery = val;
-                            final q = _normalizeArabic(val.trim());
-                            final qDigits = val.replaceAll(
-                              RegExp(r'[^\d]'),
-                              '',
-                            );
-                            if (q.isEmpty) {
-                              filtered = List.from(_contacts);
-                            } else {
-                              filtered =
-                                  _contacts.where((u) {
-                                    final name = _normalizeArabic(u.fullName);
-                                    final phone = (u.phoneNumber ?? '')
-                                        .replaceAll(RegExp(r'[^\d]'), '');
-                                    final email = _normalizeArabic(
-                                      u.email ?? '',
-                                    );
-                                    final role = _normalizeArabic(
-                                      u.displayRole,
-                                    );
-                                    final nameMatch = name.contains(q);
-                                    final roleMatch = role.contains(q);
-                                    final emailMatch = email.contains(q);
-                                    final phoneMatch =
-                                        qDigits.isNotEmpty &&
-                                        phone.contains(qDigits);
-                                    return nameMatch ||
-                                        roleMatch ||
-                                        emailMatch ||
-                                        phoneMatch;
-                                  }).toList();
-                            }
-                          });
-                        },
-                        decoration: InputDecoration(
-                          hintText: 'ابحث بالاسم، الوظيفة، أو رقم الموبايل...',
-                          hintStyle: GoogleFonts.cairo(
-                            fontSize: 13,
-                            color: AppColors.textMuted,
-                          ),
-                          prefixIcon: const Icon(
-                            Icons.search,
-                            color: AppColors.primary,
-                          ),
-                          suffixIcon:
-                              modalQuery.isNotEmpty
-                                  ? IconButton(
-                                    icon: const Icon(
-                                      Icons.close_rounded,
-                                      size: 18,
-                                    ),
-                                    onPressed: () {
-                                      modalSearchController.clear();
-                                      setModalState(() {
-                                        modalQuery = '';
-                                        filtered = List.from(_contacts);
-                                      });
-                                    },
-                                  )
-                                  : null,
-                          filled: true,
-                          fillColor: AppColors.card,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: AppColors.cardBorder,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      Expanded(
-                        child:
-                            _isLoadingContacts
-                                ? const Center(
-                                  child: CircularProgressIndicator(
-                                    color: AppColors.primary,
-                                  ),
-                                )
-                                : filtered.isEmpty
-                                ? Center(
-                                  child: Text(
-                                    'لا توجد نتائج مطابقة',
-                                    style: GoogleFonts.cairo(
-                                      color: AppColors.textMuted,
-                                    ),
-                                  ),
-                                )
-                                : ListView.separated(
-                                  controller: scrollController,
-                                  itemCount: filtered.length,
-                                  separatorBuilder:
-                                      (_, __) => const Divider(height: 1),
-                                  itemBuilder: (_, idx) {
-                                    final user = filtered[idx];
-                                    return _buildContactTile(user, () {
-                                      Navigator.pop(ctx);
-                                      _openDirectChat(user);
-                                    });
-                                  },
-                                ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            );
+        return _NewChatBottomSheet(
+          contacts: _contacts,
+          isLoading: _isLoadingContacts,
+          tileBuilder: (user, onTap) => _buildContactTile(user, onTap),
+          onSelectContact: (user) {
+            Navigator.pop(ctx);
+            _openDirectChat(user);
           },
         );
       },
-    ).whenComplete(() {
-      modalSearchController.dispose();
-    });
+    );
   }
 
   @override
@@ -1145,6 +989,196 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
             }
           });
         },
+      ),
+    );
+  }
+}
+
+class _NewChatBottomSheet extends StatefulWidget {
+  final List<ChatContactModel> contacts;
+  final bool isLoading;
+  final ValueChanged<ChatContactModel> onSelectContact;
+  final Widget Function(ChatContactModel user, VoidCallback onTap) tileBuilder;
+
+  const _NewChatBottomSheet({
+    required this.contacts,
+    required this.isLoading,
+    required this.onSelectContact,
+    required this.tileBuilder,
+  });
+
+  @override
+  State<_NewChatBottomSheet> createState() => _NewChatBottomSheetState();
+}
+
+class _NewChatBottomSheetState extends State<_NewChatBottomSheet> {
+  late final TextEditingController _modalSearchController;
+  late List<ChatContactModel> _filtered;
+  String _modalQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _modalSearchController = TextEditingController();
+    _filtered = List.from(widget.contacts);
+  }
+
+  @override
+  void didUpdateWidget(covariant _NewChatBottomSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.contacts != widget.contacts) {
+      _applyFilter(_modalQuery);
+    }
+  }
+
+  @override
+  void dispose() {
+    _modalSearchController.dispose();
+    super.dispose();
+  }
+
+  String _normalize(String text) {
+    var s = text.toLowerCase();
+    s = s.replaceAll(RegExp(r'[\u064B-\u065F]'), '');
+    s = s.replaceAll(RegExp(r'[إأآا]'), 'ا');
+    s = s.replaceAll('ة', 'ه');
+    s = s.replaceAll('ى', 'ي');
+    return s.trim();
+  }
+
+  void _applyFilter(String val) {
+    setState(() {
+      _modalQuery = val;
+      final q = _normalize(val);
+      final qDigits = val.replaceAll(RegExp(r'[^\d]'), '');
+      if (q.isEmpty) {
+        _filtered = List.from(widget.contacts);
+      } else {
+        _filtered = widget.contacts.where((u) {
+          final name = _normalize(u.fullName);
+          final phone = (u.phoneNumber ?? '').replaceAll(RegExp(r'[^\d]'), '');
+          final email = _normalize(u.email ?? '');
+          final role = _normalize(u.displayRole);
+          final nameMatch = name.contains(q);
+          final roleMatch = role.contains(q);
+          final emailMatch = email.contains(q);
+          final phoneMatch = qDigits.isNotEmpty && phone.contains(qDigits);
+          return nameMatch || roleMatch || emailMatch || phoneMatch;
+        }).toList();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final totalHeight = MediaQuery.of(context).size.height;
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SizedBox(
+        height: totalHeight * 0.82,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.cardBorder,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.person_add_alt_1_rounded,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'بدء محادثة جديدة',
+                    style: GoogleFonts.cairo(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _modalSearchController,
+                onChanged: _applyFilter,
+                decoration: InputDecoration(
+                  hintText: 'ابحث بالاسم، الوظيفة، أو رقم الموبايل...',
+                  hintStyle: GoogleFonts.cairo(
+                    fontSize: 13,
+                    color: AppColors.textMuted,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: AppColors.primary,
+                  ),
+                  suffixIcon: _modalQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                          onPressed: () {
+                            _modalSearchController.clear();
+                            _applyFilter('');
+                          },
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: AppColors.card,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: AppColors.cardBorder,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Expanded(
+                child: widget.isLoading
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                      )
+                    : _filtered.isEmpty
+                        ? Center(
+                            child: Text(
+                              'لا توجد نتائج مطابقة',
+                              style: GoogleFonts.cairo(
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          )
+                        : ListView.separated(
+                            itemCount: _filtered.length,
+                            separatorBuilder: (_, __) =>
+                                const Divider(height: 1),
+                            itemBuilder: (_, idx) {
+                              final user = _filtered[idx];
+                              return widget.tileBuilder(user, () {
+                                widget.onSelectContact(user);
+                              });
+                            },
+                          ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

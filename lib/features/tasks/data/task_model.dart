@@ -37,6 +37,12 @@ class TaskModel {
   bool get isCompleted =>
       status.toLowerCase() == 'completed' || status == '2';
 
+  String get displayStatus {
+    if (isCompleted) return 'مكتمل';
+    if (isInProgress) return 'قيد التنفيذ';
+    return 'قيد الانتظار';
+  }
+
   factory TaskModel.fromJson(Map<String, dynamic> json) {
     return TaskModel(
       id: json['id']?.toString() ?? '',

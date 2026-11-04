@@ -7,6 +7,8 @@ class DioClient {
   static final DioClient _instance = DioClient._internal();
   factory DioClient() => _instance;
 
+  static void Function()? onSessionExpired;
+
   late final Dio dio;
   final StorageService _storage = StorageService();
   bool _isRefreshing = false;
@@ -100,11 +102,18 @@ class DioClient {
                     );
                     _isRefreshing = false;
                     return handler.resolve(clonedRequest);
+                  } else {
+                    await _storage.clearAll();
+                    onSessionExpired?.call();
                   }
+                } else {
+                  await _storage.clearAll();
+                  onSessionExpired?.call();
                 }
               } catch (e) {
-                // Refresh failed: clear storage
+                // Refresh failed: clear storage and expire session
                 await _storage.clearAll();
+                onSessionExpired?.call();
               } finally {
                 _isRefreshing = false;
               }
