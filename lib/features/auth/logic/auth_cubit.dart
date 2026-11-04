@@ -68,6 +68,7 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   void _onAuthenticated() {
+    AppLockManager().notifyAuthenticated();
     _signalRService.connect();
     _syncService.syncDelta();
     NotificationService().registerDeviceWithBackend();

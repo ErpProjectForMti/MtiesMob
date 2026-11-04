@@ -1,3 +1,4 @@
+import 'app_lock_manager.dart';
 import 'dart:io';
 import 'package:biometric_signature/biometric_signature.dart'
     hide BiometricType;
@@ -239,6 +240,7 @@ class BiometricAuthService {
       // User cancelled the prompt
       return null;
     }
+    AppLockManager().notifyAuthenticated();
 
     // 2. Check for active saved session in storage
     final token = await _storage.getAccessToken();

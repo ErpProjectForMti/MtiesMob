@@ -81,80 +81,88 @@ class _AiTypingIndicatorState extends State<AiTypingIndicator>
             ),
           ),
           const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF1E293B)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF020617),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF1E293B)),
-                      ),
-                      child: Row(
-                        children: List.generate(3, (index) {
-                          return AnimatedBuilder(
-                            animation: _animations[index],
-                            builder: (context, child) {
-                              return Transform.translate(
-                                offset: Offset(0, _animations[index].value),
-                                child: Container(
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 2.5,
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFF1E293B)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF020617),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFF1E293B)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: List.generate(3, (index) {
+                            return AnimatedBuilder(
+                              animation: _animations[index],
+                              builder: (context, child) {
+                                return Transform.translate(
+                                  offset: Offset(0, _animations[index].value),
+                                  child: Container(
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 2.5,
+                                    ),
+                                    width: 6,
+                                    height: 6,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF22D3EE),
+                                      shape: BoxShape.circle,
+                                    ),
                                   ),
-                                  width: 6,
-                                  height: 6,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF22D3EE),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              );
-                            },
-                          );
-                        }),
+                                );
+                              },
+                            );
+                          }),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      widget.isUploading
-                          ? (widget.uploadStatus ?? 'جاري رفع المرفقات...')
-                          : 'MTI Intelligence يحلل ويكتب الرد...',
-                      style: GoogleFonts.cairo(
-                        fontSize: 12,
-                        color: const Color(0xFF94A3B8),
-                        fontWeight: FontWeight.w600,
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          widget.isUploading
+                              ? (widget.uploadStatus ?? 'جاري رفع المرفقات...')
+                              : 'MTI Intelligence يحلل ويكتب الرد...',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            color: const Color(0xFF94A3B8),
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (widget.isUploading) ...[
+                    const SizedBox(height: 6),
+                    const SizedBox(
+                      width: 160,
+                      child: LinearProgressIndicator(
+                        backgroundColor: Color(0xFF020617),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Color(0xFF06B6D4),
+                        ),
+                        minHeight: 3,
                       ),
                     ),
                   ],
-                ),
-                if (widget.isUploading) ...[
-                  const SizedBox(height: 6),
-                  const SizedBox(
-                    width: 160,
-                    child: LinearProgressIndicator(
-                      backgroundColor: Color(0xFF020617),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        Color(0xFF06B6D4),
-                      ),
-                      minHeight: 3,
-                    ),
-                  ),
                 ],
-              ],
+              ),
             ),
           ),
         ],
