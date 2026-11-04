@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../data/project_model.dart';
 import '../../attendance/logic/attendance_cubit.dart';
@@ -42,9 +44,15 @@ class _ProjectsScreenState extends State<ProjectsScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          title: Text(
           'المشروعات والمواقع الميدانية',
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
           maxLines: 1,
@@ -81,7 +89,8 @@ class _ProjectsScreenState extends State<ProjectsScreen>
           ],
         ),
       ),
-      body: RefreshIndicator(
+      body: CorporateGlassBackground(
+        child: RefreshIndicator(
         onRefresh: () => context.read<ProjectsCubit>().loadProjectsAndSites(),
         color: AppColors.primary,
         backgroundColor: AppColors.surface,
@@ -118,7 +127,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                   state.message,
                                   textAlign: TextAlign.center,
                                   style: GoogleFonts.cairo(
-                                    color: AppColors.textPrimary,
+                                    color: const Color(0xFF0F172A),
                                   ),
                                 ),
                                 const SizedBox(height: 18),
@@ -169,7 +178,9 @@ class _ProjectsScreenState extends State<ProjectsScreen>
           },
         ),
       ),
-    );
+        ),
+    ),
+  );
   }
 
   // ==========================
@@ -264,7 +275,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
             hintText: 'ابحث باسم المشروع، الكود، أو الوصف الفني...',
             hintStyle: GoogleFonts.cairo(
               fontSize: 12,
-              color: AppColors.textMuted,
+              color: Color(0xFF64748B),
             ),
             prefixIcon: const Icon(
               Icons.search_rounded,
@@ -281,24 +292,24 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                     )
                     : null,
             filled: true,
-            fillColor: AppColors.card,
+            fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 12,
+              horizontal: 16,
+              vertical: 14,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.cardBorder),
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.cardBorder),
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.primary,
-                width: 1.5,
+                color: AppColors.royalBlue,
+                width: 2.0,
               ),
             ),
           ),
@@ -330,9 +341,9 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: AppColors.card,
+                      color: Colors.white.withValues(alpha: 0.88),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.cardBorder),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
                     ),
                     child: const Icon(
                       Icons.apartment_rounded,
@@ -348,7 +359,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                     style: GoogleFonts.cairo(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: const Color(0xFF0F172A),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -357,7 +368,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                     textAlign: TextAlign.center,
                     style: GoogleFonts.cairo(
                       fontSize: 12,
-                      color: AppColors.textSecondary,
+                      color: const Color(0xFF475569),
                     ),
                   ),
                 ],
@@ -379,9 +390,16 @@ class _ProjectsScreenState extends State<ProjectsScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        color: Colors.white.withValues(alpha: 0.88),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x060F172A),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -403,12 +421,14 @@ class _ProjectsScreenState extends State<ProjectsScreen>
           const SizedBox(height: 4),
           Text(
             title,
-            maxLines: 1,
+            maxLines: 2,
+            softWrap: true,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.cairo(
               fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
+              height: 1.2,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF475569),
             ),
           ),
         ],
@@ -421,17 +441,18 @@ class _ProjectsScreenState extends State<ProjectsScreen>
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: AppColors.primary,
-      backgroundColor: AppColors.card,
+      selectedColor: AppColors.royalBlue,
+      backgroundColor: Colors.white,
       labelStyle: GoogleFonts.cairo(
         fontSize: 11,
-        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-        color: isSelected ? Colors.black87 : AppColors.textPrimary,
+        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
+        color: isSelected ? Colors.white : const Color(0xFF475569),
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: isSelected ? AppColors.primary : AppColors.cardBorder,
+          color: isSelected ? AppColors.royalBlue : const Color(0xFFCBD5E1),
+          width: 1.2,
         ),
       ),
       onSelected: (_) => setState(() => _selectedStatusFilter = value),
@@ -458,9 +479,11 @@ class _ProjectsScreenState extends State<ProjectsScreen>
     return Card(
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.only(bottom: 14),
+      color: Colors.white.withValues(alpha: 0.82),
+      elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.cardBorder),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
       ),
       child: InkWell(
         onTap: () {
@@ -508,7 +531,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                         end: Alignment.bottomCenter,
                         colors: [
                           Colors.transparent,
-                          AppColors.card.withValues(alpha: 0.95),
+                          Colors.white.withValues(alpha: 0.95),
                         ],
                         stops: const [0.4, 1.0],
                       ),
@@ -525,7 +548,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.surface.withValues(alpha: 0.88),
+                      color: Colors.white.withValues(alpha: 0.92),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: statusColor.withValues(alpha: 0.6),
@@ -567,9 +590,9 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.surface.withValues(alpha: 0.88),
+                        color: Colors.white.withValues(alpha: 0.92),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.cardBorder),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -585,7 +608,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                             style: GoogleFonts.cairo(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: const Color(0xFF0F172A),
                             ),
                           ),
                         ],
@@ -613,7 +636,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           style: GoogleFonts.cairo(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: const Color(0xFF0F172A),
                           ),
                         ),
                       ),
@@ -653,7 +676,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.cairo(
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: const Color(0xFF475569),
                       ),
                     ),
                   ],
@@ -668,7 +691,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                         'نسبة الإنجاز الهندسي الميداني',
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: AppColors.textMuted,
+                          color: Color(0xFF64748B),
                         ),
                       ),
                       Text(
@@ -702,7 +725,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                         const Icon(
                           Icons.date_range_rounded,
                           size: 13,
-                          color: AppColors.textMuted,
+                          color: Color(0xFF64748B),
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -712,7 +735,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
                               fontSize: 11,
-                              color: AppColors.textMuted,
+                              color: Color(0xFF64748B),
                             ),
                           ),
                         ),
@@ -780,9 +803,9 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: AppColors.card,
+                            color: Colors.white.withValues(alpha: 0.88),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: AppColors.cardBorder),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
                           ),
                           child: const Icon(
                             Icons.location_on_rounded,
@@ -796,7 +819,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           style: GoogleFonts.cairo(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: const Color(0xFF0F172A),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -805,7 +828,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           textAlign: TextAlign.center,
                           style: GoogleFonts.cairo(
                             fontSize: 12,
-                            color: AppColors.textSecondary,
+                            color: const Color(0xFF475569),
                           ),
                         ),
                       ],
@@ -827,7 +850,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
           margin: const EdgeInsets.only(bottom: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: AppColors.cardBorder),
+            side: const BorderSide(color: Color(0xFFE2E8F0)),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
@@ -857,7 +880,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           style: GoogleFonts.cairo(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: AppColors.textPrimary,
+                            color: const Color(0xFF0F172A),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -882,7 +905,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.cairo(
                                     fontSize: 11,
-                                    color: AppColors.textMuted,
+                                    color: Color(0xFF64748B),
                                   ),
                                 ),
                               ),
@@ -941,7 +964,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.cardBorder,
+                    color: const Color(0xFFE2E8F0),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -975,7 +998,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                             site.location!,
                             style: GoogleFonts.cairo(
                               fontSize: 11,
-                              color: AppColors.textMuted,
+                              color: Color(0xFF64748B),
                             ),
                           ),
                       ],
@@ -1008,7 +1031,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   'إثبات الحضور الميداني بنقرة زر',
                   style: GoogleFonts.cairo(
                     fontSize: 11,
-                    color: AppColors.textMuted,
+                    color: Color(0xFF64748B),
                   ),
                 ),
                 onTap: () async {
@@ -1034,7 +1057,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   }
                 },
               ),
-              const Divider(height: 10, color: AppColors.cardBorder),
+              const Divider(height: 10, color: Color(0xFFE2E8F0)),
               ListTile(
                 leading: Container(
                   padding: const EdgeInsets.all(8),
@@ -1059,7 +1082,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   'توثيق الأعمال بالصور لهذا الموقع تحديداً',
                   style: GoogleFonts.cairo(
                     fontSize: 11,
-                    color: AppColors.textMuted,
+                    color: Color(0xFF64748B),
                   ),
                 ),
                 onTap: () {

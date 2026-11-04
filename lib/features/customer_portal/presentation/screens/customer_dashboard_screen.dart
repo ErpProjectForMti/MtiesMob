@@ -33,27 +33,27 @@ class CustomerDashboardScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primaryDark.withValues(alpha: 0.4),
-                  AppColors.card,
-                ],
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-              ),
+              color: Colors.white.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.3),
+                color: Colors.white.withValues(alpha: 0.95),
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Row(
               children: [
                 CircleAvatar(
                   radius: 26,
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.royalBlue.withValues(alpha: 0.12),
                   child: const Icon(
                     Icons.business_rounded,
-                    color: Colors.black87,
+                    color: AppColors.royalBlue,
                     size: 28,
                   ),
                 ),
@@ -67,14 +67,14 @@ class CustomerDashboardScreen extends StatelessWidget {
                         style: GoogleFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: const Color(0xFF0F172A),
                         ),
                       ),
                       Text(
                         'متابعة حية ومباشرة لنسب إنجاز مشاريعك والمستندات والتذاكر',
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: AppColors.textSecondary,
+                          color: const Color(0xFF64748B),
                         ),
                       ),
                     ],
@@ -145,6 +145,7 @@ class CustomerDashboardScreen extends StatelessWidget {
                   style: GoogleFonts.cairo(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
+                    color: const Color(0xFF0F172A),
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -182,18 +183,28 @@ class CustomerDashboardScreen extends StatelessWidget {
             ...projects
                 .take(3)
                 .map(
-                  (p) => Card(
+                  (p) => Container(
                     margin: const EdgeInsets.only(bottom: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: const BorderSide(color: AppColors.cardBorder),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.95),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
                     child: ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: AppColors.cardBorder,
-                        child: Icon(
+                      leading: CircleAvatar(
+                        backgroundColor: AppColors.royalBlue.withValues(alpha: 0.12),
+                        child: const Icon(
                           Icons.apartment_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.royalBlue,
                         ),
                       ),
                       title: Text(
@@ -201,11 +212,15 @@ class CustomerDashboardScreen extends StatelessWidget {
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
+                          color: const Color(0xFF0F172A),
                         ),
                       ),
                       subtitle: Text(
                         'كود: ${p.code ?? "N/A"} • عدد المواقع: ${p.sitesCount}',
-                        style: GoogleFonts.cairo(fontSize: 11),
+                        style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          color: const Color(0xFF64748B),
+                        ),
                       ),
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(
@@ -241,6 +256,7 @@ class CustomerDashboardScreen extends StatelessWidget {
                   style: GoogleFonts.cairo(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
+                    color: const Color(0xFF0F172A),
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -281,36 +297,50 @@ class CustomerDashboardScreen extends StatelessWidget {
             ...recentDocs
                 .take(3)
                 .map(
-                  (doc) => Card(
+                  (doc) => Container(
                     margin: const EdgeInsets.only(bottom: 8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: const BorderSide(color: AppColors.cardBorder),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.95),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
                     child: ListTile(
-                      leading: const Icon(
-                        Icons.verified_rounded,
-                        color: AppColors.emerald,
-                        size: 22,
+                      leading: CircleAvatar(
+                        backgroundColor: AppColors.emerald.withValues(alpha: 0.12),
+                        child: const Icon(
+                          Icons.verified_rounded,
+                          color: AppColors.emerald,
+                          size: 20,
+                        ),
                       ),
                       title: Text(
                         doc.title,
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
+                          color: const Color(0xFF0F172A),
                         ),
                       ),
                       subtitle: Text(
                         'المشروع: ${doc.projectName ?? "عام"} • التاريخ: ${DateHelper.formatArabic(doc.createdAt)}',
                         style: GoogleFonts.cairo(
                           fontSize: 10,
-                          color: AppColors.textMuted,
+                          color: const Color(0xFF64748B),
                         ),
                       ),
                       trailing: const Icon(
                         Icons.arrow_forward_ios_rounded,
                         size: 14,
-                        color: AppColors.primary,
+                        color: AppColors.royalBlue,
                       ),
                     ),
                   ),
@@ -329,13 +359,20 @@ class CustomerDashboardScreen extends StatelessWidget {
   ) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.cardBorder),
+          color: Colors.white.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,7 +396,7 @@ class CustomerDashboardScreen extends StatelessWidget {
               title,
               style: GoogleFonts.cairo(
                 fontSize: 11,
-                color: AppColors.textSecondary,
+                color: const Color(0xFF334155),
                 fontWeight: FontWeight.bold,
               ),
             ),

@@ -98,6 +98,7 @@ class ApiConstants {
   static String ticketStatus(String id) => '/api/tickets/$id/status';
   static String ticketAssign(String id) => '/api/tickets/$id/assign';
   static String ticketMessages(String id) => '/api/tickets/$id/messages';
+  static String ticketAiSuggest(String id) => '/api/tickets/$id/ai-suggest';
 
   // Chat
   static const String chatConversations = '/api/Chat/conversations';
@@ -151,7 +152,14 @@ class ApiConstants {
   static String aiConversationById(String id) => '/api/ai/conversations/$id';
   static String aiConversationMessages(String id) =>
       '/api/ai/conversations/$id/messages';
+  static String aiConversationMessageEdit(
+    String conversationId,
+    String messageId,
+  ) => '/api/ai/conversations/$conversationId/messages/$messageId';
   static String aiMessageFeedback(String id) => '/api/ai/messages/$id/feedback';
+  static String aiMessageExport(String id) => '/api/ai/messages/$id/export';
+  static String aiMessageExportDownload(String id, String format) =>
+      '/api/ai/messages/$id/export/download?format=$format';
   static const String aiSendMessage = '/api/ai/chat/message';
   static const String aiUsage = '/api/ai/me/quota';
   static const String aiFeedback = '/api/ai/feedback';

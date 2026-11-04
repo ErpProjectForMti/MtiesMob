@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=430, initial-scale=1.0">
+    <title>إدارة المواد والمستودع</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    background-color: #0B0F19;
+    color: #F8FAFC;
+    width: 430px;
+    height: 932px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+/* Status Bar */
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.status-icons {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+/* Top App Header */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px 14px;
+}
+
+.header-title-box h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.2;
+}
+
+.header-title-box p {
+    font-size: 13px;
+    color: #94A3B8;
+    margin-top: 3px;
+    font-weight: 500;
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: #151D2A;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #E2E8F0;
+    font-size: 16px;
+    position: relative;
+    cursor: pointer;
+}
+
+.badge-dot {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    width: 8px;
+    height: 8px;
+    background: #EF4444;
+    border-radius: 50%;
+    border: 1.5px solid #151D2A;
+}
+
+/* Scroll Content */
+.content {
+    flex: 1;
+    padding: 0 20px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: hidden;
+}
+
+/* Cards */
+.clean-card {
+    background: #151D2A;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 18px;
+    padding: 16px;
+}
+
+/* Bottom Nav */
+.bottom-nav {
+    background: #121824;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 10px 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    color: #64748B;
+    width: 68px;
+}
+
+.nav-item.active {
+    color: #38BDF8;
+}
+
+.nav-icon {
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-label {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.active-pill {
+    width: 16px;
+    height: 3px;
+    background: #38BDF8;
+    border-radius: 2px;
+    margin-top: -2px;
+}
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        .stat-card {
+            background: #151D2A;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 16px;
+            padding: 12px;
+            text-align: center;
+        }
+        .stat-num {
+            font-size: 20px;
+            font-weight: 900;
+        }
+        .stat-label {
+            font-size: 11px;
+            color: #94A3B8;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+        .material-card {
+            background: #151D2A;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .mat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .mat-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+        .mat-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .badge-delivered { background: rgba(16, 185, 129, 0.15); color: #10B981; }
+        .badge-transit { background: rgba(245, 158, 11, 0.15); color: #F59E0B; }
+        .mat-meta {
+            font-size: 12px;
+            color: #94A3B8;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+    <div class="status-bar">
+        <span>09:41</span>
+        <div class="status-icons"><span>5G</span><span>📶</span><span>100% 🔋</span></div>
+    </div>
+    <div class="app-header">
+        <div class="header-title-box">
+            <h1>إدارة المواد والمستودع</h1>
+            <p>مشروع أبراج النيل الإدارية</p>
+        </div>
+        <div class="header-actions">
+            <div class="icon-btn">📷</div>
+            <div class="icon-btn">+</div>
+        </div>
+    </div>
+    <div class="content">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-num" style="color:#38BDF8;">42</div>
+                <div class="stat-label">إجمالي الطلبات</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" style="color:#F59E0B;">2</div>
+                <div class="stat-label">في الطريق للموقع</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" style="color:#10B981;">38</div>
+                <div class="stat-label">تم الاستلام</div>
+            </div>
+        </div>
+
+        <div class="material-card">
+            <div class="mat-top">
+                <span class="mat-title">كابلات نحاسية معزولة 16مم</span>
+                <span class="mat-badge badge-transit">في الطريق للموقع</span>
+            </div>
+            <div class="mat-meta">
+                <span>الكمية: 500 متر طولي</span>
+                <span>المورد: السويدي للكابلات</span>
+            </div>
+            <div style="background:#1B2434; padding:8px 12px; border-radius:10px; font-size:12px; color:#CBD5E1;">
+                🚚 شحنة رقم #MTI-992 • متوقع الوصول 02:00 م
+            </div>
+        </div>
+
+        <div class="material-card">
+            <div class="mat-top">
+                <span class="mat-title">حديد تسليح عالي المقاومة 16مم</span>
+                <span class="mat-badge badge-delivered">تم الاستلام والفحص</span>
+            </div>
+            <div class="mat-meta">
+                <span>الكمية: 25 طن</span>
+                <span>المورد: مصانع عز الدخيلة</span>
+            </div>
+            <div style="background:#1B2434; padding:8px 12px; border-radius:10px; font-size:12px; color:#10B981;">
+                ✓ تم مطابقة شهادات الاختبار وتخزينها بالقطاع الشرقي
+            </div>
+        </div>
+    </div>
+    <div class="bottom-nav">
+        <div class="nav-item">
+            <div class="nav-icon">🏠</div>
+            <span class="nav-label">الرئيسية</span>
+            
+        </div>
+        
+        <div class="nav-item">
+            <div class="nav-icon">📋</div>
+            <span class="nav-label">المهام</span>
+            
+        </div>
+        
+        <div class="nav-item">
+            <div class="nav-icon">📊</div>
+            <span class="nav-label">التقارير</span>
+            
+        </div>
+        
+        <div class="nav-item">
+            <div class="nav-icon">💬</div>
+            <span class="nav-label">المحادثات</span>
+            
+        </div>
+        
+        <div class="nav-item active">
+            <div class="nav-icon">⚙️</div>
+            <span class="nav-label">المزيد</span>
+            <div class="active-pill"></div>
+        </div>
+        </div>
+</body>
+</html>

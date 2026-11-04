@@ -1,3 +1,5 @@
+import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/theme/app_theme.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -135,53 +137,63 @@ class _AttendanceScreenState extends State<AttendanceScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'العودة للرئيسية',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              MainNavigationScreen.onSwitchTab?.call(0);
-            }
-          },
-        ),
-        title: Text(
-          'الحضور وسجلات الدوام',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          const HelpAppBarAction(topicId: 'attendance_overview'),
-          IconButton(
-            tooltip: 'تحديث السجلات',
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: () => context.read<AttendanceCubit>().loadAllData(),
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            tooltip: 'العودة للرئيسية',
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                MainNavigationScreen.onSwitchTab?.call(0);
+              }
+            },
           ),
-          IconButton(
-            tooltip: 'تصدير كشف الحضور لبرنامج Excel',
-            icon: const Icon(
-              Icons.file_download_outlined,
-              color: AppColors.emerald,
+          title: Text(
+            'الحضور وسجلات الدوام',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
             ),
-            onPressed: _showExportDialog,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textMuted,
-          indicatorColor: AppColors.primary,
-          indicatorWeight: 3,
-          labelStyle: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
-          ),
+          actions: [
+            const HelpAppBarAction(topicId: 'attendance_overview'),
+            IconButton(
+              tooltip: 'تحديث السجلات',
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: () => context.read<AttendanceCubit>().loadAllData(),
+            ),
+            IconButton(
+              tooltip: 'تصدير كشف الحضور لبرنامج Excel',
+              icon: const Icon(
+                Icons.file_download_outlined,
+                color: AppColors.emerald,
+              ),
+              onPressed: _showExportDialog,
+            ),
+          ],
+          bottom: TabBar(
+            controller: _tabController,
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            labelColor: AppColors.royalBlue,
+            unselectedLabelColor: const Color(0xFF64748B),
+            indicatorColor: AppColors.royalBlue,
+            indicatorWeight: 3,
+            labelStyle: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
           tabs: const [
             Tab(
               icon: Icon(Icons.fingerprint_rounded, size: 20),
@@ -198,7 +210,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           ],
         ),
       ),
-      body: BlocConsumer<AttendanceCubit, AttendanceState>(
+      body: CorporateGlassBackground(
+        child: BlocConsumer<AttendanceCubit, AttendanceState>(
         listener: (context, state) {
           if (state is AttendanceOperationSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -244,7 +257,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           );
         },
       ),
-    );
+    ),
+  ),
+);
   }
 
   // ===========================================================================
@@ -275,15 +290,15 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
               colors: [
-                AppColors.card,
-                (isCheckedIn ? AppColors.emerald : AppColors.primary)
-                    .withValues(alpha: 0.1),
+                Colors.white.withValues(alpha: 0.88),
+                (isCheckedIn ? AppColors.emerald : AppColors.royalBlue)
+                    .withValues(alpha: 0.12),
               ],
             ),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: (isCheckedIn ? AppColors.emerald : AppColors.primary)
-                  .withValues(alpha: 0.35),
+              color: Colors.white.withValues(alpha: 0.95),
+              width: 1.5,
             ),
           ),
           child: Column(
@@ -707,9 +722,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
+      color: Colors.white.withValues(alpha: 0.80),
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.cardBorder),
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),

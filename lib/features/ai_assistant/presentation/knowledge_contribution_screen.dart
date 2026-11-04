@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../data/ai_models.dart';
 import '../logic/knowledge_contribution_cubit.dart';
 import '../logic/knowledge_contribution_state.dart';
@@ -225,43 +227,47 @@ class _KnowledgeContributionScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        title: Text(
-          'المساهمة المعرفية الهندسية',
-          style: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-            fontSize: 16,
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          title: Text(
+            'المساهمة المعرفية الهندسية',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF0F172A),
+              fontSize: 16,
+            ),
+          ),
+          centerTitle: true,
+          bottom: TabBar(
+            controller: _tabController,
+            indicatorColor: AppColors.royalBlue,
+            labelColor: AppColors.royalBlue,
+            unselectedLabelColor: const Color(0xFF64748B),
+            labelStyle: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+            tabs: const [
+              Tab(
+                icon: Icon(Icons.add_task_rounded, size: 20),
+                text: 'مساهمة جديدة',
+              ),
+              Tab(
+                icon: Icon(Icons.history_edu_rounded, size: 20),
+                text: 'مساهماتي السابقة',
+              ),
+            ],
           ),
         ),
-        centerTitle: true,
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: AppColors.primary,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textMuted,
-          labelStyle: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
-            fontSize: 13,
-          ),
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.add_task_rounded, size: 20),
-              text: 'مساهمة جديدة',
-            ),
-            Tab(
-              icon: Icon(Icons.history_edu_rounded, size: 20),
-              text: 'مساهماتي السابقة',
-            ),
-          ],
-        ),
-      ),
-      body:
-          BlocConsumer<KnowledgeContributionCubit, KnowledgeContributionState>(
+        body: CorporateGlassBackground(
+          child: BlocConsumer<KnowledgeContributionCubit, KnowledgeContributionState>(
             listener: (context, state) {
               if (state.errorMessage != null) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -285,6 +291,8 @@ class _KnowledgeContributionScreenState
               );
             },
           ),
+        ),
+      ),
     );
   }
 
@@ -378,20 +386,27 @@ class _KnowledgeContributionScreenState
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.1),
+        color: Colors.white.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.school_rounded, color: AppColors.primary, size: 22),
+          const Icon(Icons.school_rounded, color: AppColors.royalBlue, size: 22),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'مساهمتك تُعرض على المكتب الفني للاعتماد، وتُضاف تلقائياً لقاعدة المعرفة الذكية للشركة لخدمة كافة مهندسي MTI في الميدان.',
               style: GoogleFonts.cairo(
-                color: AppColors.textSecondary,
+                color: const Color(0xFF334155),
                 fontSize: 12,
                 height: 1.4,
               ),
@@ -406,18 +421,25 @@ class _KnowledgeContributionScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: Colors.white.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: _selectedCategory,
           isExpanded: true,
-          dropdownColor: AppColors.surface,
+          dropdownColor: Colors.white,
           icon: const Icon(
             Icons.arrow_drop_down_rounded,
-            color: AppColors.primary,
+            color: AppColors.royalBlue,
           ),
           items:
               _categories.map((c) {
@@ -426,7 +448,7 @@ class _KnowledgeContributionScreenState
                   child: Text(
                     'التصنيف الهندسي: $c',
                     style: GoogleFonts.cairo(
-                      color: AppColors.textPrimary,
+                      color: const Color(0xFF0F172A),
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -462,24 +484,24 @@ class _KnowledgeContributionScreenState
           color: AppColors.textMuted.withValues(alpha: 0.5),
           fontSize: 12,
         ),
-        prefixIcon: Icon(icon, color: AppColors.primary, size: 20),
+        prefixIcon: Icon(icon, color: AppColors.royalBlue, size: 20),
         filled: true,
-        fillColor: AppColors.card,
+        fillColor: Colors.white.withValues(alpha: 0.85),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 12,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.cardBorder),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.cardBorder),
+          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary),
+          borderSide: const BorderSide(color: AppColors.royalBlue),
         ),
       ),
     );
@@ -489,9 +511,16 @@ class _KnowledgeContributionScreenState
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: Colors.white.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -617,8 +646,8 @@ class _KnowledgeContributionScreenState
               ),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.black,
+              backgroundColor: AppColors.royalBlue,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -736,9 +765,16 @@ class _KnowledgeContributionScreenState
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: Colors.white.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: ExpansionTile(
         tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

@@ -1,3 +1,4 @@
+import '../../../core/widgets/corporate_glass_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -60,15 +61,28 @@ class _TasksScreenState extends State<TasksScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         title: Text(
           'المهام والتكليفات الميدانية',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+          style: GoogleFonts.cairo(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: const Color(0xFF0F172A),
+          ),
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: Color(0xFFE2E8F0)),
         ),
         actions: [
           IconButton(
             tooltip: 'تحديث المهام',
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(Icons.refresh_rounded, color: Color(0xFF475569)),
             onPressed:
                 () => context.read<TasksCubit>().loadTasks(
                   status: _selectedFilter,
@@ -78,12 +92,17 @@ class _TasksScreenState extends State<TasksScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.black87,
-        icon: const Icon(Icons.add_task_rounded),
+        backgroundColor: AppColors.royalBlue,
+        foregroundColor: Colors.white,
+        elevation: 4,
+        icon: const Icon(Icons.add_task_rounded, color: Colors.white),
         label: Text(
           'تكليف مهمة جديدة',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+          style: GoogleFonts.cairo(
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+            color: Colors.white.withValues(alpha: 0.88),
+          ),
         ),
         onPressed: () {
           showDialog(
@@ -92,51 +111,62 @@ class _TasksScreenState extends State<TasksScreen> {
           );
         },
       ),
-      body: Column(
+      body: CorporateGlassBackground(
+        child: Column(
         children: [
           // Search & Filter Header
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-            color: AppColors.surface,
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.88),
+              border: Border(
+                bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+              ),
+            ),
             child: Column(
               children: [
                 // Search bar
                 Container(
-                  height: 40,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.card,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.cardBorder),
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
                   ),
                   child: TextField(
                     controller: _searchController,
-                    style: GoogleFonts.cairo(fontSize: 13),
+                    style: GoogleFonts.cairo(
+                      fontSize: 13,
+                      color: const Color(0xFF0F172A),
+                      fontWeight: FontWeight.w600,
+                    ),
                     onChanged:
                         (val) => setState(
                           () => _searchQuery = val.trim().toLowerCase(),
                         ),
                     decoration: InputDecoration(
+                      isDense: true,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12,
-                        vertical: 8,
+                        vertical: 10,
                       ),
-                      hintText: 'البحث باسم المهمة أو المشروع...',
+                      hintText: 'البحث باسم المهمة أو المشروع أو الموقع...',
                       hintStyle: GoogleFonts.cairo(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
+                        fontSize: 12,
+                        color: const Color(0xFF94A3B8),
                       ),
                       prefixIcon: const Icon(
                         Icons.search_rounded,
-                        size: 18,
-                        color: AppColors.textMuted,
+                        size: 20,
+                        color: Color(0xFF64748B),
                       ),
                       suffixIcon:
                           _searchQuery.isNotEmpty
                               ? IconButton(
                                 icon: const Icon(
                                   Icons.clear_rounded,
-                                  size: 16,
-                                  color: AppColors.textMuted,
+                                  size: 18,
+                                  color: Color(0xFF64748B),
                                 ),
                                 onPressed: () {
                                   _searchController.clear();
@@ -178,14 +208,14 @@ class _TasksScreenState extends State<TasksScreen> {
                   () => context.read<TasksCubit>().loadTasks(
                     status: _selectedFilter,
                   ),
-              color: AppColors.primary,
-              backgroundColor: AppColors.surface,
+              color: AppColors.royalBlue,
+              backgroundColor: Colors.white,
               child: BlocBuilder<TasksCubit, TasksState>(
                 builder: (context, state) {
                   if (state is TasksLoading) {
                     return const Center(
                       child: CircularProgressIndicator(
-                        color: AppColors.primary,
+                        color: AppColors.royalBlue,
                       ),
                     );
                   }
@@ -213,10 +243,21 @@ class _TasksScreenState extends State<TasksScreen> {
                                       const SizedBox(height: 12),
                                       Text(
                                         state.message,
-                                        style: GoogleFonts.cairo(),
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.cairo(
+                                          color: const Color(0xFF0F172A),
+                                          fontSize: 14,
+                                        ),
                                       ),
                                       const SizedBox(height: 16),
                                       ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.royalBlue,
+                                          foregroundColor: Colors.white,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                        ),
                                         onPressed:
                                             () => context
                                                 .read<TasksCubit>()
@@ -271,43 +312,60 @@ class _TasksScreenState extends State<TasksScreen> {
                                           MainAxisAlignment.center,
                                       children: [
                                         Container(
-                                          padding: const EdgeInsets.all(16),
+                                          padding: const EdgeInsets.all(18),
                                           decoration: BoxDecoration(
-                                            color: AppColors.card,
+                                            color: Colors.white.withValues(alpha: 0.88),
                                             shape: BoxShape.circle,
                                             border: Border.all(
-                                              color: AppColors.cardBorder,
+                                              color: const Color(0xFFE2E8F0),
+                                              width: 1.5,
                                             ),
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                color: Color(0x060F172A),
+                                                blurRadius: 10,
+                                                offset: Offset(0, 3),
+                                              ),
+                                            ],
                                           ),
                                           child: const Icon(
                                             Icons.assignment_turned_in_outlined,
-                                            size: 44,
-                                            color: AppColors.primary,
+                                            size: 46,
+                                            color: AppColors.royalBlue,
                                           ),
                                         ),
                                         const SizedBox(height: 16),
                                         Text(
                                           'لا توجد مهام تطابق البحث',
                                           style: GoogleFonts.cairo(
-                                            fontSize: 15,
+                                            fontSize: 16,
                                             fontWeight: FontWeight.bold,
-                                            color: AppColors.textPrimary,
+                                            color: const Color(0xFF0F172A),
                                           ),
                                         ),
                                         const SizedBox(height: 6),
                                         Text(
-                                          'يمكنك إنشاء مهمة جديدة أو تغيير التصفية.',
+                                          'يمكنك إنشاء مهمة جديدة أو تغيير خيارات التصفية.',
                                           textAlign: TextAlign.center,
                                           style: GoogleFonts.cairo(
                                             fontSize: 12,
-                                            color: AppColors.textSecondary,
+                                            color: const Color(0xFF64748B),
                                           ),
                                         ),
-                                        const SizedBox(height: 16),
+                                        const SizedBox(height: 18),
                                         ElevatedButton.icon(
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppColors.primary,
-                                            foregroundColor: Colors.black87,
+                                            backgroundColor: AppColors.royalBlue,
+                                            foregroundColor: Colors.white,
+                                            elevation: 0,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 18,
+                                              vertical: 10,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
                                           ),
                                           icon: const Icon(
                                             Icons.add_task_rounded,
@@ -339,7 +397,7 @@ class _TasksScreenState extends State<TasksScreen> {
 
                     return ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 85),
                       itemCount: filteredTasks.length,
                       itemBuilder: (context, index) {
                         final task = filteredTasks[index];
@@ -355,65 +413,81 @@ class _TasksScreenState extends State<TasksScreen> {
           ),
         ],
       ),
-    );
+      ),    );
   }
 
   Widget _buildFilterChip(String label, String? value) {
     final isSelected = _selectedFilter == value;
-    return InkWell(
-      onTap: () => _onFilterSelected(value),
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.card,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.cardBorder,
-          ),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.cairo(
-            fontSize: 11,
-            color: isSelected ? Colors.black87 : AppColors.textSecondary,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-          ),
+    return ChoiceChip(
+      label: Text(label),
+      selected: isSelected,
+      selectedColor: AppColors.royalBlue,
+      backgroundColor: Colors.white,
+      labelStyle: GoogleFonts.cairo(
+        fontSize: 11,
+        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
+        color: isSelected ? Colors.white : const Color(0xFF475569),
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(
+          color: isSelected ? AppColors.royalBlue : const Color(0xFFCBD5E1),
+          width: 1.2,
         ),
       ),
+      onSelected: (_) => _onFilterSelected(value),
     );
   }
 
   Widget _buildTaskCard(TaskModel task) {
-    Color priorityColor = AppColors.secondary;
+    Color tagBgColor = const Color(0xFFEFF6FF);
+    Color tagBorderColor = const Color(0xFFBFDBFE);
+    Color tagTextColor = const Color(0xFF2563EB);
     String priorityText = 'متوسط';
-    if (task.priority.toLowerCase() == 'urgent') {
-      priorityColor = AppColors.rose;
+
+    final prioLower = task.priority.toLowerCase();
+    if (prioLower == 'urgent' || prioLower == 'عاجل') {
+      tagBgColor = const Color(0xFFFEF2F2);
+      tagBorderColor = const Color(0xFFFCA5A5);
+      tagTextColor = const Color(0xFFDC2626);
       priorityText = 'عاجل طارئ';
-    } else if (task.priority.toLowerCase() == 'high') {
-      priorityColor = AppColors.primary;
+    } else if (prioLower == 'high' || prioLower == 'مرتفع') {
+      tagBgColor = const Color(0xFFFFFBEB);
+      tagBorderColor = const Color(0xFFFCD34D);
+      tagTextColor = const Color(0xFFD97706);
       priorityText = 'مرتفع';
-    } else if (task.priority.toLowerCase() == 'low') {
-      priorityColor = AppColors.emerald;
+    } else if (prioLower == 'low' || prioLower == 'منخفض') {
+      tagBgColor = const Color(0xFFECFDF5);
+      tagBorderColor = const Color(0xFF86EFAC);
+      tagTextColor = const Color(0xFF059669);
       priorityText = 'منخفض';
     }
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.80),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
           color:
               task.isOverdue
-                  ? AppColors.rose.withValues(alpha: 0.5)
-                  : AppColors.cardBorder,
+                  ? const Color(0xFFFCA5A5)
+                  : const Color(0xFFE2E8F0),
+          width: 1.5,
         ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x060F172A),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         onTap: () => _openUpdateTaskDialog(task),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -427,28 +501,29 @@ class _TasksScreenState extends State<TasksScreen> {
                         Text(
                           task.title,
                           style: GoogleFonts.cairo(
-                            fontSize: 14,
+                            fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: const Color(0xFF0F172A),
                           ),
                         ),
                         if (task.projectName != null ||
                             task.siteName != null) ...[
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 5),
                           Row(
                             children: [
                               const Icon(
                                 Icons.apartment_rounded,
-                                size: 13,
-                                color: AppColors.textMuted,
+                                size: 14,
+                                color: Color(0xFF64748B),
                               ),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: 5),
                               Expanded(
                                 child: Text(
                                   task.projectName ?? task.siteName ?? '',
                                   style: GoogleFonts.cairo(
-                                    fontSize: 11,
-                                    color: AppColors.textMuted,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFF475569),
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -462,22 +537,20 @@ class _TasksScreenState extends State<TasksScreen> {
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 2,
+                      horizontal: 8,
+                      vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: priorityColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: priorityColor.withValues(alpha: 0.4),
-                      ),
+                      color: tagBgColor,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: tagBorderColor),
                     ),
                     child: Text(
                       priorityText,
                       style: GoogleFonts.cairo(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: priorityColor,
+                        color: tagTextColor,
                       ),
                     ),
                   ),
@@ -492,7 +565,8 @@ class _TasksScreenState extends State<TasksScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.cairo(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: const Color(0xFF475569),
+                    height: 1.4,
                   ),
                 ),
               ],
@@ -507,16 +581,17 @@ class _TasksScreenState extends State<TasksScreen> {
                       Text(
                         'نسبة الإنجاز: ',
                         style: GoogleFonts.cairo(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                          color: const Color(0xFF64748B),
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         '${task.progressPercentage.toInt()}%',
                         style: GoogleFonts.outfit(
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+                          color: const Color(0xFF0F172A),
                         ),
                       ),
                     ],
@@ -524,27 +599,28 @@ class _TasksScreenState extends State<TasksScreen> {
                   if (task.isOverdue)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
+                        horizontal: 8,
+                        vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.rose.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(4),
+                        color: const Color(0xFFFEF2F2),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0xFFFCA5A5)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(
                             Icons.alarm_rounded,
-                            size: 12,
-                            color: AppColors.rose,
+                            size: 13,
+                            color: Color(0xFFDC2626),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             'متأخرة عن الموعد',
                             style: GoogleFonts.cairo(
                               fontSize: 10,
-                              color: AppColors.rose,
+                              color: const Color(0xFFDC2626),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -557,43 +633,45 @@ class _TasksScreenState extends State<TasksScreen> {
                       children: [
                         const Icon(
                           Icons.calendar_today_rounded,
-                          size: 11,
-                          color: AppColors.textMuted,
+                          size: 12,
+                          color: Color(0xFF64748B),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 5),
                         Text(
                           'الموعد: ${task.dueAt!.split('T').first}',
                           style: GoogleFonts.outfit(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF64748B),
                           ),
                         ),
                       ],
                     ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
                   value: (task.progressPercentage / 100).clamp(0.0, 1.0),
-                  backgroundColor: AppColors.inputBackground,
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppColors.primary,
+                  backgroundColor: const Color(0xFFE2E8F0),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    task.isOverdue ? const Color(0xFFDC2626) : AppColors.royalBlue,
                   ),
-                  minHeight: 5,
+                  minHeight: 6,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
 
               // Action Button
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.textPrimary,
-                    side: const BorderSide(color: AppColors.cardBorder),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    foregroundColor: const Color(0xFF0F172A),
+                    backgroundColor: Colors.transparent,
+                    side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                    padding: const EdgeInsets.symmetric(vertical: 9),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -601,14 +679,15 @@ class _TasksScreenState extends State<TasksScreen> {
                   onPressed: () => _openUpdateTaskDialog(task),
                   icon: const Icon(
                     Icons.edit_note_rounded,
-                    size: 17,
-                    color: AppColors.primary,
+                    size: 18,
+                    color: AppColors.royalBlue,
                   ),
                   label: Text(
                     'تحديث حالة ونسبة الإنجاز',
                     style: GoogleFonts.cairo(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
+                      color: const Color(0xFF0F172A),
                     ),
                   ),
                 ),

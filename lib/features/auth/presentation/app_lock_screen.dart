@@ -1,9 +1,11 @@
+import '../../../core/widgets/corporate_glass_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/storage/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
 import '../logic/auth_cubit.dart';
 import '../services/app_lock_manager.dart';
 import '../services/biometric_auth_service.dart';
@@ -33,10 +35,10 @@ class _AppLockScreenState extends State<AppLockScreen>
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 1400),
     )..repeat(reverse: true);
 
-    _pulseAnimation = Tween<double>(begin: 0.92, end: 1.08).animate(
+    _pulseAnimation = Tween<double>(begin: 0.94, end: 1.06).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
     );
 
@@ -72,7 +74,7 @@ class _AppLockScreenState extends State<AppLockScreen>
     if (mounted) {
       setState(() => _isAuthenticating = false);
       if (!success) {
-        // User cancelled or failed -> keep lock screen and show brief message
+        // User cancelled or biometric failed; keep screen ready for retry
       }
     }
   }
@@ -85,223 +87,217 @@ class _AppLockScreenState extends State<AppLockScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          // Background 1: Blueprint Night Image
-          Positioned.fill(
-            child: Image.asset(
-              AppAssets.blueprintNight,
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          // Background 2: Deep Dark Glass Overlay
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.background.withValues(alpha: 0.92),
-                    AppColors.background.withValues(alpha: 0.98),
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-              ),
-            ),
-          ),
-
-          // Main Lock Content
-          SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Container(
-                    padding: const EdgeInsets.all(28),
-                    decoration: BoxDecoration(
-                      color: AppColors.card.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.3),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.15),
-                          blurRadius: 36,
-                          offset: const Offset(0, 12),
-                        ),
-                      ],
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: CorporateGlassBackground(
+          logoOpacity: 0.28,
+          child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Container(
+                padding: const EdgeInsets.all(28),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.78),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(color: AppColors.lightBorder, width: 1.5),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x0C0F172A),
+                      blurRadius: 30,
+                      offset: Offset(0, 10),
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // MTI Logo
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: AppColors.cardBorder,
-                                width: 1.2,
-                              ),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Image.asset(
-                              AppAssets.logoWithSlogan,
-                              height: 75,
-                              fit: BoxFit.cover,
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // MTI Brand Logo
+                    Container(
+                      width: 70,
+                      height: 70,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppColors.lightBorder, width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.royalBlue.withValues(alpha: 0.12),
+                            blurRadius: 16,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.asset(
+                          AppAssets.logoWithSlogan,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Security Badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppColors.royalBlue50,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: AppColors.royalBlue.withValues(alpha: 0.2),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.shield_rounded,
+                            size: 16,
+                            color: AppColors.royalBlue,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'قفل الأمان البيومتري',
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.royalBlue,
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 24),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
 
-                        // Title
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              Icons.lock_rounded,
-                              size: 18,
-                              color: AppColors.primary,
+                    // Engineer Name Greeting
+                    Text(
+                      'مرحباً، $_engineerName',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.cairo(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.lightTextMain,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'منظومة المشروعات مؤمنة بالبصمة لحماية بيانات الموقع والأسعار',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.cairo(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.lightTextSub,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+
+                    // Pulsing Biometric Button
+                    ScaleTransition(
+                      scale: _pulseAnimation,
+                      child: GestureDetector(
+                        onTap: _promptBiometric,
+                        child: Container(
+                          width: 104,
+                          height: 104,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              colors: [AppColors.royalBlue, Color(0xFF2563EB)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
                             ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'قفل الأمان البيومتري',
-                              style: GoogleFonts.cairo(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primary,
-                                letterSpacing: 0.5,
+                            border: Border.all(
+                              color: const Color(0xFFDBEAFE),
+                              width: 4,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.royalBlue.withValues(alpha: 0.35),
+                                blurRadius: 28,
+                                offset: const Offset(0, 10),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-
-                        // Engineer Name Greeting
-                        Text(
-                          'مرحباً، $_engineerName',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.cairo(
-                            fontSize: 19,
-                            fontWeight: FontWeight.bold,
+                            ],
+                          ),
+                          child: Icon(
+                            _biometricIcon,
+                            size: 52,
                             color: Colors.white,
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'منظومة إدارة المشروعات مؤمنة بالبصمة الحيوية لحماية البيانات الميدانية',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.cairo(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                            height: 1.5,
-                          ),
-                        ),
-                        const SizedBox(height: 32),
-
-                        // Animated Biometric Icon Button
-                        ScaleTransition(
-                          scale: _pulseAnimation,
-                          child: GestureDetector(
-                            onTap: _promptBiometric,
-                            child: Container(
-                              width: 96,
-                              height: 96,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: AppColors.primary.withValues(alpha: 0.12),
-                                border: Border.all(
-                                  color: AppColors.primary,
-                                  width: 2.2,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.primary.withValues(alpha: 0.35),
-                                    blurRadius: 24,
-                                    spreadRadius: 2,
-                                  ),
-                                ],
-                              ),
-                              child: Icon(
-                                _biometricIcon,
-                                size: 52,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        Text(
-                          'المس المستشعر لتأكيد $_biometricLabel',
-                          style: GoogleFonts.cairo(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                        const SizedBox(height: 32),
-
-                        // Unlock Button
-                        SizedBox(
-                          width: double.infinity,
-                          height: 52,
-                          child: ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.black87,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              elevation: 4,
-                            ),
-                            icon: Icon(_biometricIcon, size: 22),
-                            label: Text(
-                              'فتح التطبيق بـ $_biometricLabel',
-                              style: GoogleFonts.cairo(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            onPressed: _promptBiometric,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-
-                        // Switch Account / Logout Option
-                        TextButton.icon(
-                          icon: const Icon(
-                            Icons.logout_rounded,
-                            size: 16,
-                            color: AppColors.rose,
-                          ),
-                          label: Text(
-                            'تسجيل الخروج أو استخدام كلمة المرور',
-                            style: GoogleFonts.cairo(
-                              fontSize: 12,
-                              color: AppColors.rose,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          onPressed: () async {
-                            AppLockManager().unlock();
-                            await context.read<AuthCubit>().logout();
-                          },
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'المس المستشعر لتأكيد $_biometricLabel',
+                      style: GoogleFonts.cairo(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.lightTextSub,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+
+                    // Open App Primary Button
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.royalBlue,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shadowColor: AppColors.royalBlue.withValues(alpha: 0.35),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        icon: Icon(_biometricIcon, size: 22),
+                        label: Text(
+                          'فتح التطبيق بـ $_biometricLabel',
+                          style: GoogleFonts.cairo(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        onPressed: _promptBiometric,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Logout / Fallback option
+                    TextButton.icon(
+                      icon: const Icon(
+                        Icons.logout_rounded,
+                        size: 16,
+                        color: AppColors.lightDanger,
+                      ),
+                      label: Text(
+                        'تسجيل الخروج أو استخدام كلمة المرور',
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: AppColors.lightDanger,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      onPressed: () async {
+                        AppLockManager().unlock();
+                        await context.read<AuthCubit>().logout();
+                      },
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
-        ],
+        ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

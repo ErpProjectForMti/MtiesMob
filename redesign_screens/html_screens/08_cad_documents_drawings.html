@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=430, initial-scale=1.0">
+    <title>المخططات الهندسية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    background-color: #0B0F19;
+    color: #F8FAFC;
+    width: 430px;
+    height: 932px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+/* Status Bar */
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.status-icons {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+/* Top App Header */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px 14px;
+}
+
+.header-title-box h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.2;
+}
+
+.header-title-box p {
+    font-size: 13px;
+    color: #94A3B8;
+    margin-top: 3px;
+    font-weight: 500;
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: #151D2A;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #E2E8F0;
+    font-size: 16px;
+    position: relative;
+    cursor: pointer;
+}
+
+.badge-dot {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    width: 8px;
+    height: 8px;
+    background: #EF4444;
+    border-radius: 50%;
+    border: 1.5px solid #151D2A;
+}
+
+/* Scroll Content */
+.content {
+    flex: 1;
+    padding: 0 20px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: hidden;
+}
+
+/* Cards */
+.clean-card {
+    background: #151D2A;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 18px;
+    padding: 16px;
+}
+
+/* Bottom Nav */
+.bottom-nav {
+    background: #121824;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 10px 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    color: #64748B;
+    width: 68px;
+}
+
+.nav-item.active {
+    color: #38BDF8;
+}
+
+.nav-icon {
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-label {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.active-pill {
+    width: 16px;
+    height: 3px;
+    background: #38BDF8;
+    border-radius: 2px;
+    margin-top: -2px;
+}
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 0 20px 10px;
+        }
+        .tab-chip {
+            background: #151D2A;
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #94A3B8;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .tab-chip.active {
+            background: #2563EB;
+            color: #FFFFFF;
+            border-color: #38BDF8;
+        }
+        .doc-card {
+            background: #151D2A;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .doc-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: rgba(37, 99, 235, 0.15);
+            color: #38BDF8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .doc-info {
+            flex: 1;
+        }
+        .doc-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+        .doc-meta {
+            font-size: 12px;
+            color: #94A3B8;
+            margin-top: 3px;
+            display: flex;
+            gap: 10px;
+        }
+        .rev-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10B981;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="status-bar">
+        <span>09:41</span>
+        <div class="status-icons"><span>5G</span><span>📶</span><span>100% 🔋</span></div>
+    </div>
+    <div class="app-header">
+        <div class="header-title-box">
+            <h1>المخططات والوثائق الهندسية</h1>
+            <p>مخططات مشروع أبراج النيل المعتمدة</p>
+        </div>
+        <div class="header-actions">
+            <div class="icon-btn">🔍</div>
+            <div class="icon-btn">⬇️</div>
+        </div>
+    </div>
+    <div class="filter-tabs">
+        <div class="tab-chip active">الكل (12)</div>
+        <div class="tab-chip">إنشائي (5)</div>
+        <div class="tab-chip">معماري (4)</div>
+        <div class="tab-chip">MEP (3)</div>
+    </div>
+    <div class="content">
+        <div class="doc-card">
+            <div class="doc-icon">📐</div>
+            <div class="doc-info">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="doc-title">مخطط تسليح سقف الدور الخامس - برج A</span>
+                    <span class="rev-badge">Rev 03 معتمد</span>
+                </div>
+                <div class="doc-meta">
+                    <span>📄 DWG & PDF</span>
+                    <span>💾 14.2 MB</span>
+                    <span>🕒 محدث أمس</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="doc-card">
+            <div class="doc-icon">⚡</div>
+            <div class="doc-info">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="doc-title">مسار كابلات التغذية ولوحات التوزيع</span>
+                    <span class="rev-badge">Rev 02 معتمد</span>
+                </div>
+                <div class="doc-meta">
+                    <span>📄 PDF عالي الدقة</span>
+                    <span>💾 8.6 MB</span>
+                    <span>🕒 28 أكتوبر</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="doc-card">
+            <div class="doc-icon" style="color:#F59E0B; background:rgba(245,158,11,0.15);">🏢</div>
+            <div class="doc-info">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="doc-title">المخطط المعماري العام للواجهات الزجاجية</span>
+                    <span class="rev-badge">Rev 04 معتمد</span>
+                </div>
+                <div class="doc-meta">
+                    <span>📄 DWG</span>
+                    <span>💾 22.1 MB</span>
+                    <span>🕒 25 أكتوبر</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="bottom-nav">
+        <div class="nav-item">
+            <div class="nav-icon">🏠</div>
+            <span class="nav-label">الرئيسية</span>
+            
+        </div>
+        
+        <div class="nav-item">
+            <div class="nav-icon">📋</div>
+            <span class="nav-label">المهام</span>
+            
+        </div>
+        
+        <div class="nav-item">
+            <div class="nav-icon">📊</div>
+            <span class="nav-label">التقارير</span>
+            
+        </div>
+        
+        <div class="nav-item">
+            <div class="nav-icon">💬</div>
+            <span class="nav-label">المحادثات</span>
+            
+        </div>
+        
+        <div class="nav-item active">
+            <div class="nav-icon">⚙️</div>
+            <span class="nav-label">المزيد</span>
+            <div class="active-pill"></div>
+        </div>
+        </div>
+</body>
+</html>

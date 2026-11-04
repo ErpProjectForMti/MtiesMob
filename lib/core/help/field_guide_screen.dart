@@ -48,9 +48,16 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
         maxHeight: MediaQuery.of(context).size.height * 0.90,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Colors.white.withValues(alpha: 0.95),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -76,12 +83,12 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                 Container(
                   padding: const EdgeInsets.all(9),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.15),
+                    color: AppColors.royalBlue.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
                     Icons.menu_book_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.royalBlue,
                     size: 22,
                   ),
                 ),
@@ -95,7 +102,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                         style: GoogleFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: const Color(0xFF0F172A),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -104,7 +111,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                         'شرح خطوة بخطوة مع إمكانية الانتقال المباشر لكل قسم',
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: AppColors.textSecondary,
+                          color: const Color(0xFF64748B),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -142,7 +149,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                 ),
                 prefixIcon: const Icon(
                   Icons.search_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.royalBlue,
                   size: 20,
                 ),
                 suffixIcon:
@@ -156,18 +163,18 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                         )
                         : null,
                 filled: true,
-                fillColor: AppColors.card,
+                fillColor: const Color(0xFFF1F5F9),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 10,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.cardBorder),
+                  borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.2)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.cardBorder),
+                  borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.2)),
                 ),
               ),
             ),
@@ -208,12 +215,19 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                         final topic = filtered[index];
                         final accent = topic.accentColor ?? AppColors.primary;
 
-                        return Card(
+                        return Container(
                           margin: EdgeInsets.zero,
-                          color: AppColors.card,
-                          shape: RoundedRectangleBorder(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
                             borderRadius: BorderRadius.circular(14),
-                            side: const BorderSide(color: AppColors.cardBorder),
+                            border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.02),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
                           child: Padding(
                             padding: const EdgeInsets.all(12),
@@ -259,7 +273,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                                               style: GoogleFonts.cairo(
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 13,
-                                                color: AppColors.textPrimary,
+                                                color: const Color(0xFF0F172A),
                                               ),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
@@ -269,7 +283,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                                               topic.subtitle,
                                               style: GoogleFonts.cairo(
                                                 fontSize: 11,
-                                                color: AppColors.textSecondary,
+                                                color: const Color(0xFF64748B),
                                               ),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,

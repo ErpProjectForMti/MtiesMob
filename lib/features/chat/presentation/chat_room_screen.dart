@@ -1,3 +1,5 @@
+import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -249,8 +251,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           context.read<ChatCubit>().closeConversation();
         }
       },
-      child: Scaffold(
-        appBar: AppBar(
+      child: Theme(
+        data: AppTheme.lightTheme,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.white.withValues(alpha: 0.72),
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () {
@@ -294,8 +302,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             ],
           ),
         ),
-        body: Column(
-          children: [
+        body: CorporateGlassBackground(
+          child: Column(
+            children: [
             // Messages List
             Expanded(
               child: RefreshIndicator(
@@ -418,9 +427,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             // Message Input Bar
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                border: Border(top: BorderSide(color: AppColors.cardBorder)),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.78),
+                border: const Border(top: BorderSide(color: Color(0xFFCBD5E1), width: 1)),
               ),
               child: SafeArea(
                 child: Row(
@@ -460,13 +469,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     const SizedBox(width: 8),
                     Container(
                       decoration: const BoxDecoration(
-                        color: AppColors.primary,
+                        color: AppColors.royalBlue,
                         shape: BoxShape.circle,
                       ),
                       child: IconButton(
                         icon: const Icon(
                           Icons.send_rounded,
-                          color: Colors.black87,
+                          color: Colors.white,
                           size: 20,
                         ),
                         onPressed: () => _sendMessage(),
@@ -479,7 +488,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 
   Widget _buildMessageBubble(MessageModel msg) {
@@ -494,14 +505,25 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isMine ? AppColors.primary : AppColors.card,
+          color: isMine ? AppColors.royalBlue : Colors.white.withValues(alpha: 0.85),
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
             bottomLeft: Radius.circular(isMine ? 16 : 4),
             bottomRight: Radius.circular(isMine ? 4 : 16),
           ),
-          border: isMine ? null : Border.all(color: AppColors.cardBorder),
+          border: isMine
+              ? null
+              : Border.all(color: Colors.white.withValues(alpha: 0.95), width: 1.2),
+          boxShadow: [
+            BoxShadow(
+              color: isMine
+                  ? AppColors.royalBlue.withValues(alpha: 0.25)
+                  : const Color(0x080F172A),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment:
@@ -523,7 +545,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 msg.content,
                 style: GoogleFonts.cairo(
                   fontSize: 14,
-                  color: isMine ? Colors.black87 : AppColors.textPrimary,
+                  color: isMine ? Colors.white : const Color(0xFF0F172A),
                 ),
               ),
             if (msg.attachmentMediaIds.isNotEmpty) ...[

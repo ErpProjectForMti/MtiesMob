@@ -4,6 +4,8 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 
 class AdministrationScreen extends StatefulWidget {
@@ -58,72 +60,86 @@ class _AdministrationScreenState extends State<AdministrationScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'العودة للرئيسية',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              MainNavigationScreen.onSwitchTab?.call(0);
-            }
-          },
-        ),
-        title: Text(
-          'إدارة النظام وسجل الرقابة',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'تحديث بيانات الإدارة',
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: _loadData,
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          leading: IconButton(
+            tooltip: 'العودة للرئيسية',
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                MainNavigationScreen.onSwitchTab?.call(0);
+              }
+            },
           ),
-          const HelpAppBarAction(topicId: 'administration_overview'),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textMuted,
-          indicatorColor: AppColors.primary,
-          indicatorWeight: 3,
-          labelStyle: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
+          title: Text(
+            'إدارة النظام وسجل الرقابة',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.people_alt_outlined, size: 20),
-              text: 'المستخدمين والصلاحيات',
+          actions: [
+            IconButton(
+              tooltip: 'تحديث بيانات الإدارة',
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: _loadData,
             ),
-            Tab(
-              icon: Icon(Icons.dataset_outlined, size: 20),
-              text: 'البيانات Master Data',
-            ),
-            Tab(
-              icon: Icon(Icons.history_edu_rounded, size: 20),
-              text: 'سجل الرقابة Audit',
-            ),
+            const HelpAppBarAction(topicId: 'administration_overview'),
           ],
+          bottom: TabBar(
+            controller: _tabController,
+            labelColor: AppColors.royalBlue,
+            unselectedLabelColor: const Color(0xFF64748B),
+            indicatorColor: AppColors.royalBlue,
+            indicatorWeight: 3,
+            labelStyle: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+            tabs: const [
+              Tab(
+                icon: Icon(Icons.people_alt_outlined, size: 20),
+                text: 'المستخدمين والصلاحيات',
+              ),
+              Tab(
+                icon: Icon(Icons.dataset_outlined, size: 20),
+                text: 'البيانات Master Data',
+              ),
+              Tab(
+                icon: Icon(Icons.history_edu_rounded, size: 20),
+                text: 'سجل الرقابة Audit',
+              ),
+            ],
+          ),
+        ),
+        body: CorporateGlassBackground(
+          child:
+              _isLoading
+                  ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.royalBlue),
+                  )
+                  : TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _buildUsersTab(),
+                      _buildMasterDataTab(),
+                      _buildAuditTab(),
+                    ],
+                  ),
         ),
       ),
-      body:
-          _isLoading
-              ? const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              )
-              : TabBarView(
-                controller: _tabController,
-                children: [
-                  _buildUsersTab(),
-                  _buildMasterDataTab(),
-                  _buildAuditTab(),
-                ],
-              ),
     );
   }
 
@@ -152,15 +168,15 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 style: GoogleFonts.cairo(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: const Color(0xFF0F172A),
                 ),
               ),
             ),
             const SizedBox(width: 8),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.black87,
+                backgroundColor: AppColors.royalBlue,
+                foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 8,
@@ -187,15 +203,16 @@ class _AdministrationScreenState extends State<AdministrationScreen>
         TextField(
           controller: _userSearchController,
           onChanged: (val) => setState(() => _userSearchQuery = val.trim()),
+          style: GoogleFonts.cairo(fontSize: 13, color: const Color(0xFF0F172A)),
           decoration: InputDecoration(
             hintText: 'ابحث بالاسم، البريد الإلكتروني، أو الموبايل...',
             hintStyle: GoogleFonts.cairo(
               fontSize: 12,
-              color: AppColors.textMuted,
+              color: const Color(0xFF64748B),
             ),
             prefixIcon: const Icon(
               Icons.search_rounded,
-              color: AppColors.primary,
+              color: AppColors.royalBlue,
             ),
             suffixIcon:
                 _userSearchQuery.isNotEmpty
@@ -208,23 +225,23 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                     )
                     : null,
             filled: true,
-            fillColor: AppColors.card,
+            fillColor: Colors.white.withValues(alpha: 0.85),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 12,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.cardBorder),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.cardBorder),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(
-                color: AppColors.primary,
+                color: AppColors.royalBlue,
                 width: 1.5,
               ),
             ),
@@ -238,7 +255,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Text(
                 'لا يوجد مستخدمين مطابقين للبحث',
-                style: GoogleFonts.cairo(color: AppColors.textMuted),
+                style: GoogleFonts.cairo(color: const Color(0xFF64748B)),
               ),
             ),
           )
@@ -252,108 +269,119 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                     ? (u['roles'] as List).first
                     : 'عضو فريق';
 
-            return Card(
+            return Container(
               margin: const EdgeInsets.only(bottom: 10),
-              shape: RoundedRectangleBorder(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(14),
-                side: const BorderSide(color: AppColors.cardBorder),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _showUserDetailsModal(u),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 20,
-                        backgroundColor: AppColors.primary.withValues(
-                          alpha: 0.15,
-                        ),
-                        child: Text(
-                          name.toString().trim().isNotEmpty
-                              ? name
-                                  .toString()
-                                  .trim()
-                                  .substring(0, 1)
-                                  .toUpperCase()
-                              : 'U',
-                          style: GoogleFonts.cairo(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
-                            fontSize: 16,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => _showUserDetailsModal(u),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundColor: AppColors.royalBlue.withValues(
+                            alpha: 0.12,
+                          ),
+                          child: Text(
+                            name.toString().trim().isNotEmpty
+                                ? name
+                                    .toString()
+                                    .trim()
+                                    .substring(0, 1)
+                                    .toUpperCase()
+                                : 'U',
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.royalBlue,
+                              fontSize: 16,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              name.toString(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.cairo(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                color: AppColors.textPrimary,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name.toString(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.cairo(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  color: const Color(0xFF0F172A),
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Row(
-                              children: [
-                                if (phone.toString().isNotEmpty) ...[
-                                  Text(
-                                    phone.toString(),
-                                    style: GoogleFonts.outfit(
-                                      fontSize: 11,
-                                      color: AppColors.emerald,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                ],
-                                if (email.toString().isNotEmpty)
-                                  Expanded(
-                                    child: Text(
-                                      email.toString(),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                              const SizedBox(height: 2),
+                              Row(
+                                children: [
+                                  if (phone.toString().isNotEmpty) ...[
+                                    Text(
+                                      phone.toString(),
                                       style: GoogleFonts.outfit(
                                         fontSize: 11,
-                                        color: AppColors.textMuted,
+                                        color: AppColors.emerald,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                  ),
-                              ],
+                                    const SizedBox(width: 8),
+                                  ],
+                                  if (email.toString().isNotEmpty)
+                                    Expanded(
+                                      child: Text(
+                                        email.toString(),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.outfit(
+                                          fontSize: 11,
+                                          color: const Color(0xFF64748B),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.royalBlue.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: AppColors.royalBlue.withValues(alpha: 0.25),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.3),
+                          ),
+                          child: Text(
+                            role.toString(),
+                            style: GoogleFonts.cairo(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.royalBlue,
+                            ),
                           ),
                         ),
-                        child: Text(
-                          role.toString(),
-                          style: GoogleFonts.cairo(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -370,7 +398,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
         'items':
             'أنظمة كاميرات IP، منظومات التحكم بالدخول، غرف خوادم VMS، شبكات الألياف الضوئية',
         'icon': Icons.videocam_rounded,
-        'color': AppColors.primary,
+        'color': AppColors.royalBlue,
       },
       {
         'title': 'أنواع المواقع الميدانية (Site Types)',
@@ -400,68 +428,83 @@ class _AdministrationScreenState extends State<AdministrationScreen>
       children: [
         Text(
           'قواعد البيانات المرجعية وثوابت النظام (Master Data):',
-          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF0F172A),
+          ),
         ),
         const SizedBox(height: 12),
         ...categories.map((c) {
           final color = c['color'] as Color;
-          return Card(
+          return Container(
             margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: AppColors.cardBorder),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => _showMasterDataCategoryDetails(c),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: color.withValues(alpha: 0.15),
-                      child: Icon(
-                        c['icon'] as IconData,
-                        color: color,
-                        size: 20,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => _showMasterDataCategoryDetails(c),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 20,
+                        backgroundColor: color.withValues(alpha: 0.15),
+                        child: Icon(
+                          c['icon'] as IconData,
+                          color: color,
+                          size: 20,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            c['title'] as String,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              color: AppColors.textPrimary,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              c['title'] as String,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: const Color(0xFF0F172A),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            c['items'] as String,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.cairo(
-                              fontSize: 11,
-                              color: AppColors.textMuted,
+                            const SizedBox(height: 3),
+                            Text(
+                              c['items'] as String,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color: const Color(0xFF64748B),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(
-                      Icons.edit_note_rounded,
-                      color: AppColors.primary,
-                      size: 22,
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.edit_note_rounded,
+                        color: AppColors.royalBlue,
+                        size: 22,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -506,63 +549,78 @@ class _AdministrationScreenState extends State<AdministrationScreen>
       children: [
         Text(
           'سجل العمليات والرقابة الأمنية (Audit Logs - Real-Time):',
-          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF0F172A),
+          ),
         ),
         const SizedBox(height: 12),
         ...displayLogs.map(
-          (l) => Card(
+          (l) => Container(
             margin: const EdgeInsets.only(bottom: 10),
-            shape: RoundedRectangleBorder(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: AppColors.cardBorder),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => _showAuditLogDetails(l),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: AppColors.emerald.withValues(
-                        alpha: 0.15,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => _showAuditLogDetails(l),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 18,
+                        backgroundColor: AppColors.emerald.withValues(
+                          alpha: 0.15,
+                        ),
+                        child: const Icon(
+                          Icons.security_rounded,
+                          color: AppColors.emerald,
+                          size: 18,
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.security_rounded,
-                        color: AppColors.emerald,
-                        size: 18,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l['action']?.toString() ?? 'إجراء في النظام',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              color: AppColors.textPrimary,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l['action']?.toString() ?? 'إجراء في النظام',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: const Color(0xFF0F172A),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'المستخدم: ${l['user'] ?? "نظام"} • الوقت: ${l['time'] ?? "الآن"} • IP: ${l['ip'] ?? "127.0.0.1"}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              fontSize: 11,
-                              color: AppColors.textMuted,
+                            const SizedBox(height: 2),
+                            Text(
+                              'المستخدم: ${l['user'] ?? "نظام"} • الوقت: ${l['time'] ?? "الآن"} • IP: ${l['ip'] ?? "127.0.0.1"}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                fontSize: 11,
+                                color: const Color(0xFF64748B),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -593,7 +651,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: AppColors.surface,
+              backgroundColor: Colors.white.withValues(alpha: 0.95),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -601,7 +659,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 children: [
                   const Icon(
                     Icons.person_add_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.royalBlue,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -712,8 +770,8 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.black87,
+                    backgroundColor: AppColors.royalBlue,
+                    foregroundColor: Colors.white,
                   ),
                   onPressed:
                       isSaving
@@ -779,7 +837,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: Colors.white.withValues(alpha: 0.95),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -805,7 +863,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 children: [
                   CircleAvatar(
                     radius: 24,
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+                    backgroundColor: AppColors.royalBlue.withValues(alpha: 0.12),
                     child: Text(
                       name.toString().substring(0, 1).toUpperCase(),
                       style: GoogleFonts.cairo(
@@ -918,8 +976,8 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                   Expanded(
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.black87,
+                        backgroundColor: AppColors.royalBlue,
+                        foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       icon: const Icon(Icons.assignment_ind_rounded, size: 18),
@@ -956,7 +1014,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   void _showMasterDataCategoryDetails(Map<String, dynamic> c) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: Colors.white.withValues(alpha: 0.95),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -1030,8 +1088,8 @@ class _AdministrationScreenState extends State<AdministrationScreen>
               const SizedBox(height: 18),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black87,
+                  backgroundColor: AppColors.royalBlue,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
@@ -1065,7 +1123,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   void _showAuditLogDetails(dynamic l) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: Colors.white.withValues(alpha: 0.95),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -1157,7 +1215,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: AppColors.primary),
+          Icon(icon, size: 16, color: AppColors.royalBlue),
           const SizedBox(width: 8),
           Text(
             label,

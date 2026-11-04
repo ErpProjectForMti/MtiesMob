@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كتالوج إعادة تصميم واجهات MTI الهندسية | Complete UI/UX Redesign System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #F8FAFC;
+            --surface: #FFFFFF;
+            --surface-sub: #F1F5F9;
+            --primary: #1D4ED8;
+            --primary-dark: #1E40AF;
+            --primary-50: #EFF6FF;
+            --accent-red: #DC2626;
+            --success: #059669;
+            --warning: #D97706;
+            --text-main: #0F172A;
+            --text-sub: #475569;
+            --text-muted: #94A3B8;
+            --border: #E2E8F0;
+            --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.06);
+            --shadow-hover: 0 12px 32px rgba(15, 23, 42, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+
+        /* Hero Header */
+        .hero-banner {
+            background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 50%, #1D4ED8 100%);
+            color: #FFFFFF;
+            padding: 40px 24px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .hero-title {
+            font-size: 32px;
+            font-weight: 900;
+            line-height: 1.3;
+            margin-bottom: 8px;
+        }
+
+        .hero-subtitle {
+            font-size: 15px;
+            color: #E2E8F0;
+            max-width: 800px;
+            margin: 0 auto 24px;
+            font-weight: 500;
+        }
+
+        /* Stat Pills */
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            padding: 10px 18px;
+            text-align: center;
+            min-width: 140px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 900;
+            color: #60A5FA;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #CBD5E1;
+            font-weight: 600;
+        }
+
+        /* Navigation Filter Bar */
+        .filter-section {
+            max-width: 1280px;
+            margin: -20px auto 30px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .filter-bar {
+            background: #FFFFFF;
+            border-radius: 18px;
+            padding: 12px 16px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            align-items: center;
+        }
+
+        .filter-btn {
+            background: var(--surface-sub);
+            color: var(--text-sub);
+            border: 1px solid transparent;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            background: var(--primary-50);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: #FFFFFF;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+        }
+
+        /* Screens Grid */
+        .screens-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .screens-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 28px;
+        }
+
+        .screen-card {
+            background: var(--surface);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .screen-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .mockup-img-wrap {
+            position: relative;
+            background: #E2E8F0;
+            padding: 16px 16px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .mockup-img-wrap img {
+            width: 100%;
+            max-width: 310px;
+            height: auto;
+            border-radius: 24px 24px 0 0;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+            display: block;
+        }
+
+        .mockup-img-wrap:hover img {
+            transform: scale(1.02);
+        }
+
+        .hover-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .mockup-img-wrap:hover .hover-overlay {
+            opacity: 1;
+        }
+
+        .preview-btn {
+            background: #FFFFFF;
+            color: var(--primary);
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+
+        .card-info {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 12px;
+        }
+
+        .card-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .screen-num {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--primary);
+            background: var(--primary-50);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .badge-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-sub);
+            background: var(--surface-sub);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .screen-title {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--text-main);
+            line-height: 1.3;
+        }
+
+        .screen-desc {
+            font-size: 12px;
+            color: var(--text-sub);
+            line-height: 1.5;
+        }
+
+        .ux-fix-box {
+            background: #F0FDF4;
+            border: 1px solid #BBF7D0;
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .ux-fix-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--success);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .ux-fix-text {
+            font-size: 11px;
+            color: #166534;
+            line-height: 1.4;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+        }
+
+        .code-link, .png-link {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .code-link {
+            background: var(--surface-sub);
+            color: var(--text-main);
+        }
+
+        .code-link:hover {
+            background: #E2E8F0;
+        }
+
+        .png-link {
+            background: var(--primary-50);
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .png-link:hover {
+            background: #DBEAFE;
+        }
+
+        /* Modal Lightbox */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #FFFFFF;
+            border-radius: 28px;
+            max-width: 950px;
+            width: 100%;
+            max-height: 92vh;
+            overflow: hidden;
+            display: flex;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .modal-img-col {
+            flex: 1.1;
+            background: #EEF2F6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .modal-img-col img {
+            width: 100%;
+            max-width: 380px;
+            height: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-radius: 36px;
+        }
+
+        .modal-info-col {
+            flex: 1;
+            padding: 32px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--surface-sub);
+            border: none;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 800px) {
+            .modal-content {
+                flex-direction: column;
+                max-height: 90vh;
+            }
+            .screens-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hero Header -->
+    <header class="hero-banner">
+        <div class="hero-content">
+            <span class="hero-badge">📐 منظومة MTI الهندسية • نظام التصميم الشامل (Design System)</span>
+            <h1 class="hero-title">كتالوج إعادة تصميم واجهات تطبيق المهندسين الميدانيين</h1>
+            <p class="hero-subtitle">
+                حل متكامل لمشاكل تجربة المستخدم السابقة (UI/UX Redesign). تصميم نظيف بطابع Apple Human Interface مع وضوح فائق تحت أشعة الشمس المباشرة، خط القاهرة العربي عالي المقروئية، ومسارات عمل بديهية تلبي متطلبات المهندسين والاستشاريين في مواقع البناء.
+            </p>
+
+            <div class="stats-row">
+                <div class="stat-pill">
+                    <div class="stat-value">21 شاشة</div>
+                    <div class="stat-label">تغطية شاملة للنظام</div>
+                </div>
+                <div class="stat-pill">
+                    <div class="stat-value">2x Retina</div>
+                    <div class="stat-label">دقة فائقة الوضوح</div>
+                </div>
+                <div class="stat-pill">
+                    <div class="stat-value">Apple Light</div>
+                    <div class="stat-label">هوية هندسية ناصعة</div>
+                </div>
+                <div class="stat-pill">
+                    <div class="stat-value">Field-Tested</div>
+                    <div class="stat-label">أهداف لمس مريحة بالموقع</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Filters -->
+    <div class="filter-section">
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterCategory('all')">جميع الشاشات (21)</button>
+            <button class="filter-btn" onclick="filterCategory('auth')">🔐 الأمان والدخول (3)</button>
+            <button class="filter-btn" onclick="filterCategory('dashboard')">📊 لوحة التحكم والميدان (2)</button>
+            <button class="filter-btn" onclick="filterCategory('projects')">🏗️ المشروعات والمواقع (2)</button>
+            <button class="filter-btn" onclick="filterCategory('tasks')">📋 المهام والتكليفات (2)</button>
+            <button class="filter-btn" onclick="filterCategory('reports')">📝 التقارير الميدانية (2)</button>
+            <button class="filter-btn" onclick="filterCategory('communication')">📐 المحادثات والـ CAD (3)</button>
+            <button class="filter-btn" onclick="filterCategory('technical')">💰 المكتب الفني والمخازن (2)</button>
+            <button class="filter-btn" onclick="filterCategory('utilities')">✨ الحضور والـ AI والحساب (5)</button>
+        </div>
+    </div>
+
+    <!-- Screens Gallery -->
+    <main class="screens-container">
+        <div class="screens-grid">
+            
+    <div class="screen-card" data-category="auth">
+        <div class="mockup-img-wrap" onclick="openModal('01_login_and_biometric', 'تسجيل الدخول والتحقق البيومتري', 'واجهة تسجيل دخول نظيفة جداً مستوحاة من أبل تتيح التبديل الفوري بالبصمة الحيوية/Face ID، وحسابات تجريبية سريعة.', 'استبدال الخلفيات الداكنة المعتمة بمساحات ناصعة وأزرار إدخال واضحة جداً تحت ضوء الشمس المباشر في مواقع العمل.', 'lib/features/auth/presentation/screens/login_screen.dart')">
+            <img src="rendered_screens/01_login_and_biometric.jpg" alt="تسجيل الدخول والتحقق البيومتري" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 01</span>
+                <span class="badge-tag">الأمان</span>
+            </div>
+            <h3 class="screen-title">تسجيل الدخول والتحقق البيومتري</h3>
+            <p class="screen-desc">واجهة تسجيل دخول نظيفة جداً مستوحاة من أبل تتيح التبديل الفوري بالبصمة الحيوية/Face ID، وحسابات تجريبية سريعة.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">استبدال الخلفيات الداكنة المعتمة بمساحات ناصعة وأزرار إدخال واضحة جداً تحت ضوء الشمس المباشر في مواقع العمل.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/01_login_and_biometric.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/01_login_and_biometric.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="auth">
+        <div class="mockup-img-wrap" onclick="openModal('02_app_lock_biometric_gate', 'شاشة قفل الأمان البيومتري (App Lock)', 'بوابة أمان فورية لحماية بيانات المشروعات الحساسة عند استئناف التطبيق، تدعم بصمة الإصبع ورمز PIN احتياطي.', 'تمنع تلصص العمالة أو غير المصرح لهم على المستندات والأسعار عند ترك الهاتف في الموقع، مع فتح بلمسة واحدة.', 'lib/core/security/presentation/biometric_lock_screen.dart')">
+            <img src="rendered_screens/02_app_lock_biometric_gate.jpg" alt="شاشة قفل الأمان البيومتري (App Lock)" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 02</span>
+                <span class="badge-tag">حماية بيانات</span>
+            </div>
+            <h3 class="screen-title">شاشة قفل الأمان البيومتري (App Lock)</h3>
+            <p class="screen-desc">بوابة أمان فورية لحماية بيانات المشروعات الحساسة عند استئناف التطبيق، تدعم بصمة الإصبع ورمز PIN احتياطي.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">تمنع تلصص العمالة أو غير المصرح لهم على المستندات والأسعار عند ترك الهاتف في الموقع، مع فتح بلمسة واحدة.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/02_app_lock_biometric_gate.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/02_app_lock_biometric_gate.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="auth">
+        <div class="mockup-img-wrap" onclick="openModal('03_otp_forgot_password', 'استعادة كلمة المرور عبر WhatsApp & OTP', 'إرسال رمز التحقق المكون من 6 أرقام مباشرة عبر WhatsApp المربوط بحساب المهندس لتفادي مشاكل رسائل SMS المفقودة.', 'مهندسو المواقع غالباً يعانون من ضعف شبكة SMS؛ الاعتماد على WhatsApp يوفر وصولاً سريعاً وموثوقاً للكود بنقرة واحدة.', 'lib/features/auth/presentation/screens/forgot_password_screen.dart')">
+            <img src="rendered_screens/03_otp_forgot_password.jpg" alt="استعادة كلمة المرور عبر WhatsApp & OTP" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 03</span>
+                <span class="badge-tag">استعادة</span>
+            </div>
+            <h3 class="screen-title">استعادة كلمة المرور عبر WhatsApp & OTP</h3>
+            <p class="screen-desc">إرسال رمز التحقق المكون من 6 أرقام مباشرة عبر WhatsApp المربوط بحساب المهندس لتفادي مشاكل رسائل SMS المفقودة.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">مهندسو المواقع غالباً يعانون من ضعف شبكة SMS؛ الاعتماد على WhatsApp يوفر وصولاً سريعاً وموثوقاً للكود بنقرة واحدة.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/03_otp_forgot_password.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/03_otp_forgot_password.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="dashboard">
+        <div class="mockup-img-wrap" onclick="openModal('04_main_dashboard_cockpit', 'لوحة التحكم والعمليات الميدانية (Cockpit)', 'شاشة القيادة الرئيسية بتصميم Clean Apple Cards، تعرض ملخص حضور الموقع، المؤشرات النشطة، والمشروعات العاجلة.', 'تحويل الشاشة من ازدحام ألوان نيون غير مفهومة إلى بطاقات بيضاء مقسمة بصرياً بنسب إنجاز ومؤشرات واضحة بنظرة واحدة.', 'lib/features/dashboard/presentation/screens/dashboard_screen.dart')">
+            <img src="rendered_screens/04_main_dashboard_cockpit.jpg" alt="لوحة التحكم والعمليات الميدانية (Cockpit)" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 04</span>
+                <span class="badge-tag">الرئيسية</span>
+            </div>
+            <h3 class="screen-title">لوحة التحكم والعمليات الميدانية (Cockpit)</h3>
+            <p class="screen-desc">شاشة القيادة الرئيسية بتصميم Clean Apple Cards، تعرض ملخص حضور الموقع، المؤشرات النشطة، والمشروعات العاجلة.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">تحويل الشاشة من ازدحام ألوان نيون غير مفهومة إلى بطاقات بيضاء مقسمة بصرياً بنسب إنجاز ومؤشرات واضحة بنظرة واحدة.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/04_main_dashboard_cockpit.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/04_main_dashboard_cockpit.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="dashboard">
+        <div class="mockup-img-wrap" onclick="openModal('05_engineer_workspace', 'مساحة عمل المهندس الميداني (Site Workspace)', 'لوحة عمليات يومية للمهندس: الإجراءات السريعة (صب، طلب مواد، تقرير، رصد مخالفة)، تسجيل ملاحظة صوتية، والطلبات المعلقة.', 'أزرار بحجم لمس كبير (Touch Targets >= 48px) يسهل الضغط عليها حتى أثناء ارتداء قفازات العمل الميداني أو في الحركة.', 'lib/features/workspace/presentation/screens/site_workspace_screen.dart')">
+            <img src="rendered_screens/05_engineer_workspace.jpg" alt="مساحة عمل المهندس الميداني (Site Workspace)" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 05</span>
+                <span class="badge-tag">الميدان</span>
+            </div>
+            <h3 class="screen-title">مساحة عمل المهندس الميداني (Site Workspace)</h3>
+            <p class="screen-desc">لوحة عمليات يومية للمهندس: الإجراءات السريعة (صب، طلب مواد، تقرير، رصد مخالفة)، تسجيل ملاحظة صوتية، والطلبات المعلقة.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">أزرار بحجم لمس كبير (Touch Targets >= 48px) يسهل الضغط عليها حتى أثناء ارتداء قفازات العمل الميداني أو في الحركة.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/05_engineer_workspace.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/05_engineer_workspace.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="projects">
+        <div class="mockup-img-wrap" onclick="openModal('06_projects_list', 'قائمة المشروعات الإنشائية ومواقع العمل', 'قائمة مشاريع ذكية بشرائح تصفية (قيد التنفيذ، متأخر، مكتمل)، مع نسب الإنجاز والميزانية المعتمدة وعدد المواقع.', 'تمييز فوري للمشاريع المتأخرة بلون تحذيري ذكي (Red Alert) لمعالجتها فوراً دون الحاجة للبحث في تقارير ورقية معقدة.', 'lib/features/projects/presentation/screens/projects_list_screen.dart')">
+            <img src="rendered_screens/06_projects_list.jpg" alt="قائمة المشروعات الإنشائية ومواقع العمل" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 06</span>
+                <span class="badge-tag">مشاريع</span>
+            </div>
+            <h3 class="screen-title">قائمة المشروعات الإنشائية ومواقع العمل</h3>
+            <p class="screen-desc">قائمة مشاريع ذكية بشرائح تصفية (قيد التنفيذ، متأخر، مكتمل)، مع نسب الإنجاز والميزانية المعتمدة وعدد المواقع.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">تمييز فوري للمشاريع المتأخرة بلون تحذيري ذكي (Red Alert) لمعالجتها فوراً دون الحاجة للبحث في تقارير ورقية معقدة.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/06_projects_list.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/06_projects_list.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="projects">
+        <div class="mockup-img-wrap" onclick="openModal('07_project_details_and_sites', 'تفاصيل المشروع وإدارة المواقع الفرعية', 'بطاقة المشروع التراكمية، وتبويبات المواقع الفرعية (البرج A، البرج B)، المستخلصات، وزر إضافة موقع فرعي جديد.', 'تمكين المهندس من التنقل بين مباني المشروع الواحد دون الخروج للشاشة الرئيسية، مع عرض مباشر لعدد العمالة والمهندس المسؤول.', 'lib/features/projects/presentation/screens/project_details_screen.dart')">
+            <img src="rendered_screens/07_project_details_and_sites.jpg" alt="تفاصيل المشروع وإدارة المواقع الفرعية" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 07</span>
+                <span class="badge-tag">مواقع فرعية</span>
+            </div>
+            <h3 class="screen-title">تفاصيل المشروع وإدارة المواقع الفرعية</h3>
+            <p class="screen-desc">بطاقة المشروع التراكمية، وتبويبات المواقع الفرعية (البرج A، البرج B)، المستخلصات، وزر إضافة موقع فرعي جديد.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">تمكين المهندس من التنقل بين مباني المشروع الواحد دون الخروج للشاشة الرئيسية، مع عرض مباشر لعدد العمالة والمهندس المسؤول.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/07_project_details_and_sites.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/07_project_details_and_sites.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="tasks">
+        <div class="mockup-img-wrap" onclick="openModal('08_tasks_management', 'إدارة المهام والتكليفات الميدانية', 'قائمة التكليفات مصنفة بحسب الأولوية والحالة (قيد التنفيذ، للمراجعة، مكتملة) مع مربعات إنجاز وتواريخ تسليم حاسمة.', 'تسليط الضوء على المهام الحرجة (شروخ، صب، استلام استشاري) لتجنب توقف صب الخرسانة أو غرامات التأخير.', 'lib/features/tasks/presentation/screens/tasks_screen.dart')">
+            <img src="rendered_screens/08_tasks_management.jpg" alt="إدارة المهام والتكليفات الميدانية" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 08</span>
+                <span class="badge-tag">تكليفات</span>
+            </div>
+            <h3 class="screen-title">إدارة المهام والتكليفات الميدانية</h3>
+            <p class="screen-desc">قائمة التكليفات مصنفة بحسب الأولوية والحالة (قيد التنفيذ، للمراجعة، مكتملة) مع مربعات إنجاز وتواريخ تسليم حاسمة.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">تسليط الضوء على المهام الحرجة (شروخ، صب، استلام استشاري) لتجنب توقف صب الخرسانة أو غرامات التأخير.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/08_tasks_management.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/08_tasks_management.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="tasks">
+        <div class="mockup-img-wrap" onclick="openModal('09_create_new_task', 'نافذة إنشاء تكليف ميداني جديد', 'نموذج تكليف سريع: تحديد المشروع، الموقع الفرعي، المهندس المنفذ، مستوى الأولوية بمربعات ملونة، وإرفاق المخططات.', 'تعبئة المهام خلال 30 ثانية فقط في الموقع بدلاً من النماذج الطويلة المعقدة، مع إشعار فوري للشخص المكلف.', 'lib/features/tasks/presentation/screens/create_task_modal.dart')">
+            <img src="rendered_screens/09_create_new_task.jpg" alt="نافذة إنشاء تكليف ميداني جديد" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 09</span>
+                <span class="badge-tag">إنشاء تكليف</span>
+            </div>
+            <h3 class="screen-title">نافذة إنشاء تكليف ميداني جديد</h3>
+            <p class="screen-desc">نموذج تكليف سريع: تحديد المشروع، الموقع الفرعي، المهندس المنفذ، مستوى الأولوية بمربعات ملونة، وإرفاق المخططات.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">تعبئة المهام خلال 30 ثانية فقط في الموقع بدلاً من النماذج الطويلة المعقدة، مع إشعار فوري للشخص المكلف.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/09_create_new_task.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/09_create_new_task.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="reports">
+        <div class="mockup-img-wrap" onclick="openModal('10_daily_reports_feed', 'سجل التقارير اليومية للمواقع (Daily Reports)', 'موجز التقارير اليومية المنفذة: درجات الحرارة والطقس، إجمالي العمالة، المعدات، كميات الخرسانة، وأختام اعتماد الاستشاري.', 'تصدير فوري للتقرير كملف PDF معتمد بضغطة زر لمشاركته مع المالك والمكتب الاستشاري فور انتهاء يوم العمل.', 'lib/features/reports/presentation/screens/daily_reports_screen.dart')">
+            <img src="rendered_screens/10_daily_reports_feed.jpg" alt="سجل التقارير اليومية للمواقع (Daily Reports)" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 10</span>
+                <span class="badge-tag">تقارير</span>
+            </div>
+            <h3 class="screen-title">سجل التقارير اليومية للمواقع (Daily Reports)</h3>
+            <p class="screen-desc">موجز التقارير اليومية المنفذة: درجات الحرارة والطقس، إجمالي العمالة، المعدات، كميات الخرسانة، وأختام اعتماد الاستشاري.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">تصدير فوري للتقرير كملف PDF معتمد بضغطة زر لمشاركته مع المالك والمكتب الاستشاري فور انتهاء يوم العمل.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/10_daily_reports_feed.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/10_daily_reports_feed.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="reports">
+        <div class="mockup-img-wrap" onclick="openModal('11_create_daily_report_form', 'نموذج إعداد وتعبئة التقرير اليومي الميداني', 'معالج ذكي لتعبئة التقرير: بيانات الطقس التلقائية، حصر أعداد الحدادين والنجارين والمساعدين، والتقاط صور المعاينة المباشرة.', 'استبدال التدوين الورقي المعرض للتلف والغبار في الموقع بإدخال رقمي مرن يرفع الصور مباشرة لكلاود النظام.', 'lib/features/reports/presentation/screens/create_daily_report_screen.dart')">
+            <img src="rendered_screens/11_create_daily_report_form.jpg" alt="نموذج إعداد وتعبئة التقرير اليومي الميداني" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 11</span>
+                <span class="badge-tag">توثيق ميداني</span>
+            </div>
+            <h3 class="screen-title">نموذج إعداد وتعبئة التقرير اليومي الميداني</h3>
+            <p class="screen-desc">معالج ذكي لتعبئة التقرير: بيانات الطقس التلقائية، حصر أعداد الحدادين والنجارين والمساعدين، والتقاط صور المعاينة المباشرة.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">استبدال التدوين الورقي المعرض للتلف والغبار في الموقع بإدخال رقمي مرن يرفع الصور مباشرة لكلاود النظام.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/11_create_daily_report_form.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/11_create_daily_report_form.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="communication">
+        <div class="mockup-img-wrap" onclick="openModal('12_chat_conversations_directory', 'دليل محادثات المواقع وغرف المشاريع', 'دليل المحادثات المباشرة SignalR: قنوات عامة لكل موقع وغرفة للمشروع، ومحادثات ثنائية مع الاستشاري والمهندسين.', 'عزل محادثات العمل والمخططات الرسمية عن تطبيق WhatsApp الشخصي، لتفادي ضياع التوجيهات الهندسية الهامة.', 'lib/features/chat/presentation/screens/chat_directory_screen.dart')">
+            <img src="rendered_screens/12_chat_conversations_directory.jpg" alt="دليل محادثات المواقع وغرف المشاريع" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 12</span>
+                <span class="badge-tag">تواصل فوري</span>
+            </div>
+            <h3 class="screen-title">دليل محادثات المواقع وغرف المشاريع</h3>
+            <p class="screen-desc">دليل المحادثات المباشرة SignalR: قنوات عامة لكل موقع وغرفة للمشروع، ومحادثات ثنائية مع الاستشاري والمهندسين.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">عزل محادثات العمل والمخططات الرسمية عن تطبيق WhatsApp الشخصي، لتفادي ضياع التوجيهات الهندسية الهامة.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/12_chat_conversations_directory.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/12_chat_conversations_directory.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="communication">
+        <div class="mockup-img-wrap" onclick="openModal('13_chat_room_and_cad_sharing', 'غرفة المحادثة وتبادل ملفات الـ CAD والصوتيات', 'واجهة دردشة مهنية تدعم إرفاق ملفات AutoCAD DWG وPDF المعتمدة، تسجيل ملاحظات صوتية فورية، وتأكيد القراءة.', 'بطاقة ملف الـ CAD تتيح معاينة فورية للوحة وتنزيلها دون الحاجة لبرامج خارجية معقدة أثناء التواجد في السقالة.', 'lib/features/chat/presentation/screens/chat_room_screen.dart')">
+            <img src="rendered_screens/13_chat_room_and_cad_sharing.jpg" alt="غرفة المحادثة وتبادل ملفات الـ CAD والصوتيات" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 13</span>
+                <span class="badge-tag">CAD ودردشة</span>
+            </div>
+            <h3 class="screen-title">غرفة المحادثة وتبادل ملفات الـ CAD والصوتيات</h3>
+            <p class="screen-desc">واجهة دردشة مهنية تدعم إرفاق ملفات AutoCAD DWG وPDF المعتمدة، تسجيل ملاحظات صوتية فورية، وتأكيد القراءة.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">بطاقة ملف الـ CAD تتيح معاينة فورية للوحة وتنزيلها دون الحاجة لبرامج خارجية معقدة أثناء التواجد في السقالة.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/13_chat_room_and_cad_sharing.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/13_chat_room_and_cad_sharing.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="communication">
+        <div class="mockup-img-wrap" onclick="openModal('14_cad_drawings_and_documents', 'مكتبة المخططات الهندسية ومستندات CAD', 'أرشيف اللوحات التنفيذية Shop Drawings مصنفة: إنشائي STR، معماري ARC، كهروميكانيك MEP، مع أرقام التعديل (Rev).', 'يضمن عدم عمل مهندس الموقع بأي مخطط قديم أو ملغي، بعرض شارة 'معتمد للتنفيذ Rev C' باللون الأخضر الواضح.', 'lib/features/cad/presentation/screens/cad_documents_screen.dart')">
+            <img src="rendered_screens/14_cad_drawings_and_documents.jpg" alt="مكتبة المخططات الهندسية ومستندات CAD" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 14</span>
+                <span class="badge-tag">لوحات تنفيذية</span>
+            </div>
+            <h3 class="screen-title">مكتبة المخططات الهندسية ومستندات CAD</h3>
+            <p class="screen-desc">أرشيف اللوحات التنفيذية Shop Drawings مصنفة: إنشائي STR، معماري ARC، كهروميكانيك MEP، مع أرقام التعديل (Rev).</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">يضمن عدم عمل مهندس الموقع بأي مخطط قديم أو ملغي، بعرض شارة 'معتمد للتنفيذ Rev C' باللون الأخضر الواضح.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/14_cad_drawings_and_documents.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/14_cad_drawings_and_documents.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="technical">
+        <div class="mockup-img-wrap" onclick="openModal('15_technical_office_and_boq', 'المكتب الفني وجدول الكميات والمستخلصات (BOQ)', 'شاشة مالية وهندسية تجمع قيمة العقد، المنفذ المعتمد، المصروف، وبنود المقايسة مع نسب الصرف ومطابقة الفعلي بالعقد.', 'تنبيه فوري عند اقتراب أي بند (كالحديد أو الخرسانة) من تجاوز كمية العقد لتفادي الخسائر وغرامات تجاوز المقايسة.', 'lib/features/boq/presentation/screens/technical_office_screen.dart')">
+            <img src="rendered_screens/15_technical_office_and_boq.jpg" alt="المكتب الفني وجدول الكميات والمستخلصات (BOQ)" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 15</span>
+                <span class="badge-tag">حصر وكميات</span>
+            </div>
+            <h3 class="screen-title">المكتب الفني وجدول الكميات والمستخلصات (BOQ)</h3>
+            <p class="screen-desc">شاشة مالية وهندسية تجمع قيمة العقد، المنفذ المعتمد، المصروف، وبنود المقايسة مع نسب الصرف ومطابقة الفعلي بالعقد.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">تنبيه فوري عند اقتراب أي بند (كالحديد أو الخرسانة) من تجاوز كمية العقد لتفادي الخسائر وغرامات تجاوز المقايسة.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/15_technical_office_and_boq.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/15_technical_office_and_boq.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="technical">
+        <div class="mockup-img-wrap" onclick="openModal('16_materials_and_inventory', 'إدارة المخازن وتوريدات المواد بالموقع (MR)', 'رصد التشوين في الموقع (حديد، أسمنت، كابلات)، تنبيهات نقص المخزون الحرج، وطلبات الصرف المعتمدة للمقاولين.', 'منع تعطيل صب الخرسانة أو أعمال الحدادة عبر تنبيهات استباقية بالمواد التي قاربت على النفاد قبل 48 ساعة.', 'lib/features/inventory/presentation/screens/materials_inventory_screen.dart')">
+            <img src="rendered_screens/16_materials_and_inventory.jpg" alt="إدارة المخازن وتوريدات المواد بالموقع (MR)" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 16</span>
+                <span class="badge-tag">مخازن وتشوين</span>
+            </div>
+            <h3 class="screen-title">إدارة المخازن وتوريدات المواد بالموقع (MR)</h3>
+            <p class="screen-desc">رصد التشوين في الموقع (حديد، أسمنت، كابلات)، تنبيهات نقص المخزون الحرج، وطلبات الصرف المعتمدة للمقاولين.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">منع تعطيل صب الخرسانة أو أعمال الحدادة عبر تنبيهات استباقية بالمواد التي قاربت على النفاد قبل 48 ساعة.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/16_materials_and_inventory.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/16_materials_and_inventory.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="utilities">
+        <div class="mockup-img-wrap" onclick="openModal('17_attendance_and_timesheet', 'سجل الحضور الذكي بالبصمة الحيوية والـ GPS', 'إثبات حضور المهندس بمحيط الموقع الجغرافي (Geofencing) وزر لمس دائري ضخم للبصمة، مع ساعات العمل والـ Overtime.', 'إلغاء التوقيعات الدفترية اليدوية وتأكيد تواجد المهندس الفعلي في إحداثيات المشروع قبل اعتماد حضوره.', 'lib/features/attendance/presentation/screens/attendance_screen.dart')">
+            <img src="rendered_screens/17_attendance_and_timesheet.jpg" alt="سجل الحضور الذكي بالبصمة الحيوية والـ GPS" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 17</span>
+                <span class="badge-tag">بصمة وGPS</span>
+            </div>
+            <h3 class="screen-title">سجل الحضور الذكي بالبصمة الحيوية والـ GPS</h3>
+            <p class="screen-desc">إثبات حضور المهندس بمحيط الموقع الجغرافي (Geofencing) وزر لمس دائري ضخم للبصمة، مع ساعات العمل والـ Overtime.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">إلغاء التوقيعات الدفترية اليدوية وتأكيد تواجد المهندس الفعلي في إحداثيات المشروع قبل اعتماد حضوره.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/17_attendance_and_timesheet.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/17_attendance_and_timesheet.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="utilities">
+        <div class="mockup-img-wrap" onclick="openModal('18_mti_ai_assistant', 'مساعد MTI للذكاء الاصطناعي الهندسي', 'مساعد ذكي متخصص مدرب على الكود المصري ECP وحسابات الخرسانة، مع إظهار رصيد التوكن واقتراحات فورية لحسابات الموقع.', 'إجابة فورية للمهندس في الميدان حول مدد فك الشدات، نسب الخلط، وشروط الاختبارات دون الحاجة لحمل مجلدات الكود الضخمة.', 'lib/features/ai_assistant/presentation/screens/ai_chat_screen.dart')">
+            <img src="rendered_screens/18_mti_ai_assistant.jpg" alt="مساعد MTI للذكاء الاصطناعي الهندسي" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 18</span>
+                <span class="badge-tag">ذكاء اصطناعي</span>
+            </div>
+            <h3 class="screen-title">مساعد MTI للذكاء الاصطناعي الهندسي</h3>
+            <p class="screen-desc">مساعد ذكي متخصص مدرب على الكود المصري ECP وحسابات الخرسانة، مع إظهار رصيد التوكن واقتراحات فورية لحسابات الموقع.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">إجابة فورية للمهندس في الميدان حول مدد فك الشدات، نسب الخلط، وشروط الاختبارات دون الحاجة لحمل مجلدات الكود الضخمة.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/18_mti_ai_assistant.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/18_mti_ai_assistant.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="utilities">
+        <div class="mockup-img-wrap" onclick="openModal('19_notifications_center', 'مركز الإشعارات والتنبيهات الميدانية الفورية', 'مركز تنبيهات تفاعلي يصنف التنبيهات: أمان وسلامة مهنية HSE عاجل، اعتمادات استشاري، وتكليفات مهام جديدة.', 'أزرار اتخاذ إجراء فوري (One-Tap Action) داخل بطاقة الإشعار مباشرة (مثل فتح المخالفة، أو تحميل التقرير).', 'lib/features/notifications/presentation/screens/notifications_screen.dart')">
+            <img src="rendered_screens/19_notifications_center.jpg" alt="مركز الإشعارات والتنبيهات الميدانية الفورية" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 19</span>
+                <span class="badge-tag">تنبيهات</span>
+            </div>
+            <h3 class="screen-title">مركز الإشعارات والتنبيهات الميدانية الفورية</h3>
+            <p class="screen-desc">مركز تنبيهات تفاعلي يصنف التنبيهات: أمان وسلامة مهنية HSE عاجل، اعتمادات استشاري، وتكليفات مهام جديدة.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">أزرار اتخاذ إجراء فوري (One-Tap Action) داخل بطاقة الإشعار مباشرة (مثل فتح المخالفة، أو تحميل التقرير).</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/19_notifications_center.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/19_notifications_center.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="utilities">
+        <div class="mockup-img-wrap" onclick="openModal('20_approvals_center', 'مركز الاعتمادات لمدير المشروع والاستشاري', 'لوحة خاصة لمديري المشاريع والمكاتب الاستشارية للاعتماد أو الرفض الفوري لطلبات التوريد والتقارير اليومية.', 'تقليص دورة المستندات الورقية من أيام إلى دقائق، مما يسرع وتيرة الصب وسير العمليات في الموقع دون تعطيل.', 'lib/features/approvals/presentation/screens/approvals_screen.dart')">
+            <img src="rendered_screens/20_approvals_center.jpg" alt="مركز الاعتمادات لمدير المشروع والاستشاري" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 20</span>
+                <span class="badge-tag">اعتمادات</span>
+            </div>
+            <h3 class="screen-title">مركز الاعتمادات لمدير المشروع والاستشاري</h3>
+            <p class="screen-desc">لوحة خاصة لمديري المشاريع والمكاتب الاستشارية للاعتماد أو الرفض الفوري لطلبات التوريد والتقارير اليومية.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">تقليص دورة المستندات الورقية من أيام إلى دقائق، مما يسرع وتيرة الصب وسير العمليات في الموقع دون تعطيل.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/20_approvals_center.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/20_approvals_center.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="screen-card" data-category="utilities">
+        <div class="mockup-img-wrap" onclick="openModal('21_engineer_profile_and_settings', 'الملف الشخصي للمهندس وإعدادات الأمان', 'الملف التعريفي: بيانات الاعتماد والنقابة، مؤشرات الأداء، تفعيل البصمة وFace ID، مهلة القفل، واللغات.', 'إدارة كاملة لخيارات الأمان والخصوصية دون تعقيد، مع ربط مباشر برقم كود المهندس الموحد في المنظومة.', 'lib/features/profile/presentation/screens/engineer_profile_screen.dart')">
+            <img src="rendered_screens/21_engineer_profile_and_settings.jpg" alt="الملف الشخصي للمهندس وإعدادات الأمان" loading="lazy">
+            <div class="hover-overlay">
+                <span class="preview-btn">🔍 تكبير وفحص التصميم</span>
+            </div>
+        </div>
+        <div class="card-info">
+            <div class="card-header-row">
+                <span class="screen-num">شاشة 21</span>
+                <span class="badge-tag">الملف الشخصي</span>
+            </div>
+            <h3 class="screen-title">الملف الشخصي للمهندس وإعدادات الأمان</h3>
+            <p class="screen-desc">الملف التعريفي: بيانات الاعتماد والنقابة، مؤشرات الأداء، تفعيل البصمة وFace ID، مهلة القفل، واللغات.</p>
+            
+            <div class="ux-fix-box">
+                <span class="ux-fix-title">💡 حل مشكلة تجربة المستخدم (UX):</span>
+                <p class="ux-fix-text">إدارة كاملة لخيارات الأمان والخصوصية دون تعقيد، مع ربط مباشر برقم كود المهندس الموحد في المنظومة.</p>
+            </div>
+
+            <div class="action-row">
+                <a href="html_screens/21_engineer_profile_and_settings.html" target="_blank" class="code-link">📄 كود الشاشة (HTML)</a>
+                <a href="rendered_screens/21_engineer_profile_and_settings.png" target="_blank" class="png-link">🖼️ تحميل PNG عالية الدقة</a>
+            </div>
+        </div>
+    </div>
+    
+        </div>
+    </main>
+
+    <!-- Lightbox Modal -->
+    <div id="screenModal" class="modal" onclick="if(event.target === this) closeModal()">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">✕</button>
+            <div class="modal-img-col">
+                <img id="modalImg" src="" alt="">
+            </div>
+            <div class="modal-info-col">
+                <div>
+                    <span id="modalId" style="font-size: 12px; font-weight: 800; color: var(--primary);"></span>
+                    <h2 id="modalTitle" style="font-size: 20px; font-weight: 900; color: var(--text-main); margin-top: 4px;"></h2>
+                </div>
+
+                <div>
+                    <h4 style="font-size: 13px; font-weight: 800; color: var(--text-sub); margin-bottom: 4px;">وصف الشاشة ووظيفتها:</h4>
+                    <p id="modalDesc" style="font-size: 13px; color: var(--text-main); line-height: 1.5;"></p>
+                </div>
+
+                <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 14px; padding: 14px;">
+                    <h4 style="font-size: 12px; font-weight: 800; color: var(--success); margin-bottom: 4px;">💡 القيمة المضافة لحل مشكلة الـ UX السابقة:</h4>
+                    <p id="modalUx" style="font-size: 12px; color: #166534; line-height: 1.5;"></p>
+                </div>
+
+                <div>
+                    <h4 style="font-size: 12px; font-weight: 800; color: var(--text-sub); margin-bottom: 4px;">الملف المقابل في كود فلاتر (Flutter Widget):</h4>
+                    <code id="modalFlutter" style="display: block; background: var(--surface-sub); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 11px; direction: ltr; text-align: left; color: var(--primary); font-family: monospace;"></code>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border);">
+                    <a id="modalHtmlLink" href="#" target="_blank" class="code-link" style="padding: 10px;">📄 فتح كود الـ HTML والمصدر</a>
+                    <a id="modalPngLink" href="#" target="_blank" class="png-link" style="padding: 10px;">🖼️ فتح الصورة بالحجم الكامل</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function filterCategory(catId) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const cards = document.querySelectorAll('.screen-card');
+            cards.forEach(card => {
+                if (catId === 'all' || card.getAttribute('data-category') === catId) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function openModal(screenId, title, desc, ux, flutterPath) {
+            document.getElementById('modalImg').src = 'rendered_screens/' + screenId + '.png';
+            document.getElementById('modalId').innerText = 'المعرف: ' + screenId;
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            document.getElementById('modalUx').innerText = ux;
+            document.getElementById('modalFlutter').innerText = flutterPath;
+            document.getElementById('modalHtmlLink').href = 'html_screens/' + screenId + '.html';
+            document.getElementById('modalPngLink').href = 'rendered_screens/' + screenId + '.png';
+
+            document.getElementById('screenModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('screenModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>

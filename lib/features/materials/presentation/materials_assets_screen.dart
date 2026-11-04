@@ -1,3 +1,5 @@
+import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/api_constants.dart';
@@ -579,44 +581,54 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'العودة للرئيسية',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              MainNavigationScreen.onSwitchTab?.call(0);
-            }
-          },
-        ),
-        title: Text(
-          'المواد والمستودعات والأنظمة الأمنية',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          const HelpAppBarAction(topicId: 'materials_overview'),
-          IconButton(
-            tooltip: 'تحديث البيانات',
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: _loadAll,
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            tooltip: 'العودة للرئيسية',
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                MainNavigationScreen.onSwitchTab?.call(0);
+              }
+            },
           ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textMuted,
-          indicatorColor: AppColors.primary,
-          labelStyle: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
+          title: Text(
+            'المواد والمستودعات والأنظمة الأمنية',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
+          actions: [
+            const HelpAppBarAction(topicId: 'materials_overview'),
+            IconButton(
+              tooltip: 'تحديث البيانات',
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: _loadAll,
+            ),
+          ],
+          bottom: TabBar(
+            controller: _tabController,
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            labelColor: AppColors.royalBlue,
+            unselectedLabelColor: const Color(0xFF64748B),
+            indicatorColor: AppColors.royalBlue,
+            labelStyle: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
           tabs: const [
             Tab(
               icon: Icon(Icons.inventory_2_outlined, size: 18),
@@ -635,7 +647,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'materials_supply_fab',
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.royalBlue,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
         label: Text(
@@ -644,26 +656,29 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
         ),
         onPressed: _showAddRequestDialog,
       ),
-      body: Column(
-        children: [
-          if (_isLoading)
-            const LinearProgressIndicator(
-              minHeight: 2,
-              color: AppColors.primary,
+      body: CorporateGlassBackground(
+        child: Column(
+          children: [
+            if (_isLoading)
+              const LinearProgressIndicator(
+                minHeight: 2,
+                color: AppColors.royalBlue,
+              ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildInventoryTab(),
+                  _buildRequestsTab(),
+                  _buildAssetsTab(),
+                ],
+              ),
             ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildInventoryTab(),
-                _buildRequestsTab(),
-                _buildAssetsTab(),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildInventoryTab() {
@@ -710,18 +725,18 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                       )
                       : null,
               filled: true,
-              fillColor: AppColors.card,
+              fillColor: Colors.white.withValues(alpha: 0.85),
               contentPadding: const EdgeInsets.symmetric(
                 vertical: 0,
                 horizontal: 12,
               ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: AppColors.cardBorder),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: AppColors.cardBorder),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
               ),
             ),
             onChanged: (val) => setState(() => _searchQuery = val),
@@ -761,13 +776,16 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                 inv['icon'] as IconData? ?? Icons.inventory_2_rounded;
             return Card(
               margin: const EdgeInsets.only(bottom: 10),
+              color: Colors.white.withValues(alpha: 0.80),
+              elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 side: BorderSide(
                   color:
                       isLow
                           ? AppColors.rose.withValues(alpha: 0.5)
-                          : AppColors.cardBorder,
+                          : Colors.white.withValues(alpha: 0.9),
+                  width: 1.2,
                 ),
               ),
               child: Padding(
@@ -882,9 +900,11 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
           ..._requests.map(
             (req) => Card(
               margin: const EdgeInsets.only(bottom: 10),
+              color: Colors.white.withValues(alpha: 0.80),
+              elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: AppColors.cardBorder),
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
               ),
               child: ListTile(
                 leading: CircleAvatar(
@@ -974,9 +994,11 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
           ..._assets.map(
             (ast) => Card(
               margin: const EdgeInsets.only(bottom: 10),
+              color: Colors.white.withValues(alpha: 0.80),
+              elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: AppColors.cardBorder),
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
               ),
               child: ListTile(
                 leading: CircleAvatar(

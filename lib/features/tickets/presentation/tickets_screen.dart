@@ -6,6 +6,8 @@ import '../../../core/network/signalr_service.dart';
 import '../../../core/services/media_service.dart';
 import '../../../core/storage/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 import '../data/ticket_model.dart';
@@ -280,19 +282,19 @@ class _TicketsScreenState extends State<TicketsScreen>
     VoidCallback onSelected, {
     Color? color,
   }) {
-    final effectiveColor = color ?? AppColors.primary;
+    final effectiveColor = color ?? AppColors.royalBlue;
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: effectiveColor.withValues(alpha: 0.2),
-      backgroundColor: AppColors.background,
+      selectedColor: effectiveColor.withValues(alpha: 0.18),
+      backgroundColor: Colors.white.withValues(alpha: 0.8),
       labelStyle: GoogleFonts.cairo(
         fontSize: 11,
-        color: isSelected ? effectiveColor : AppColors.textPrimary,
+        color: isSelected ? effectiveColor : const Color(0xFF334155),
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
       ),
       side: BorderSide(
-        color: isSelected ? effectiveColor : AppColors.cardBorder,
+        color: isSelected ? effectiveColor : const Color(0xFFCBD5E1),
       ),
       onSelected: (_) => onSelected(),
     );
@@ -790,9 +792,9 @@ class _TicketsScreenState extends State<TicketsScreen>
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 7),
           decoration: BoxDecoration(
-            color: selected ? color.withValues(alpha: 0.18) : AppColors.card,
+            color: selected ? color.withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: selected ? color : AppColors.cardBorder),
+            border: Border.all(color: selected ? color : const Color(0xFFCBD5E1)),
           ),
           child: Center(
             child: Text(
@@ -802,7 +804,7 @@ class _TicketsScreenState extends State<TicketsScreen>
               style: GoogleFonts.cairo(
                 fontSize: 10,
                 fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                color: selected ? color : AppColors.textSecondary,
+                color: selected ? color : const Color(0xFF334155),
               ),
             ),
           ),
@@ -833,197 +835,227 @@ class _TicketsScreenState extends State<TicketsScreen>
     final resolvedCount =
         _tickets.where((t) => t.status == 4 || t.status == 5).length;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'العودة للرئيسية',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              MainNavigationScreen.onSwitchTab?.call(0);
-            }
-          },
-        ),
-        title: Text(
-          'تذاكر الدعم وبلاغات الأعطال',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'فلاتر متقدمة',
-            icon: const Icon(Icons.filter_list_rounded),
-            onPressed: _showFilterBottomSheet,
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          leading: IconButton(
+            tooltip: 'العودة للرئيسية',
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.royalBlue),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                MainNavigationScreen.onSwitchTab?.call(0);
+              }
+            },
           ),
-          const HelpAppBarAction(topicId: 'tickets_overview'),
-          IconButton(
-            tooltip: 'تحديث التذاكر',
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: _loadTickets,
+          title: Text(
+            'تذاكر الدعم وبلاغات الأعطال',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textMuted,
-          indicatorColor: AppColors.primary,
-          indicatorWeight: 3,
-          labelStyle: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
-          ),
-          tabs: [
-            Tab(text: 'جميع التذاكر ($totalCount)'),
-            Tab(text: 'مسندة إليّ ($myAssignedCount)'),
-            Tab(text: 'قيد المعالجة ($inProgressCount)'),
-            Tab(text: 'غير مسندة ($unassignedCount)'),
-            Tab(text: 'تم الحل ($resolvedCount)'),
+          actions: [
+            IconButton(
+              tooltip: 'فلاتر متقدمة',
+              icon: const Icon(Icons.filter_list_rounded, color: AppColors.royalBlue),
+              onPressed: _showFilterBottomSheet,
+            ),
+            const HelpAppBarAction(topicId: 'tickets_overview'),
+            IconButton(
+              tooltip: 'تحديث التذاكر',
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.royalBlue),
+              onPressed: _loadTickets,
+            ),
           ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(48),
+            child: Container(
+              color: Colors.white.withValues(alpha: 0.55),
+              child: TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                labelColor: AppColors.royalBlue,
+                unselectedLabelColor: const Color(0xFF64748B),
+                indicatorColor: AppColors.royalBlue,
+                indicatorWeight: 3,
+                labelStyle: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+                tabs: [
+                  Tab(text: 'جميع التذاكر ($totalCount)'),
+                  Tab(text: 'مسندة إليّ ($myAssignedCount)'),
+                  Tab(text: 'قيد المعالجة ($inProgressCount)'),
+                  Tab(text: 'غير مسندة ($unassignedCount)'),
+                  Tab(text: 'تم الحل ($resolvedCount)'),
+                ],
+              ),
+            ),
+          ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'tickets_create_fab',
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_task_rounded, size: 20),
-        label: Text(
-          'فتح تذكرة عطل',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+        floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'tickets_create_fab',
+          backgroundColor: AppColors.royalBlue,
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.add_task_rounded, size: 20),
+          label: Text(
+            'فتح تذكرة عطل',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+          ),
+          onPressed: _showNewTicketModal,
         ),
-        onPressed: _showNewTicketModal,
-      ),
-      body:
-          _isLoading
+        body: CorporateGlassBackground(
+          child: _isLoading
               ? const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              )
+                  child: CircularProgressIndicator(color: AppColors.royalBlue),
+                )
               : Column(
-                children: [
-                  // Search Bar
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-                    color: AppColors.surface,
-                    child: Container(
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.card,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.cardBorder),
-                      ),
-                      child: TextField(
-                        controller: _searchController,
-                        style: GoogleFonts.cairo(fontSize: 13),
-                        onChanged: (val) {
-                          setState(
-                            () => _searchQuery = val.trim().toLowerCase(),
-                          );
-                        },
-                        onSubmitted: (_) => _loadTickets(),
-                        decoration: InputDecoration(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
+                  children: [
+                    // Search Bar
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                      color: Colors.white.withValues(alpha: 0.65),
+                      child: Container(
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primaryDark.withValues(alpha: 0.04),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: TextField(
+                          controller: _searchController,
+                          style: GoogleFonts.cairo(fontSize: 13, color: const Color(0xFF0F172A)),
+                          onChanged: (val) {
+                            setState(
+                              () => _searchQuery = val.trim().toLowerCase(),
+                            );
+                          },
+                          onSubmitted: (_) => _loadTickets(),
+                          decoration: InputDecoration(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            hintText:
+                                'بحث شامل (رقم التذكرة، العطل، المشروع، العميل، المهندس)...',
+                            hintStyle: GoogleFonts.cairo(
+                              fontSize: 11,
+                              color: const Color(0xFF64748B),
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.search_rounded,
+                              size: 18,
+                              color: AppColors.royalBlue,
+                            ),
+                            suffixIcon:
+                                _searchQuery.isNotEmpty
+                                    ? IconButton(
+                                      icon: const Icon(
+                                        Icons.clear_rounded,
+                                        size: 16,
+                                        color: Color(0xFF64748B),
+                                      ),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        setState(() => _searchQuery = '');
+                                        _loadTickets();
+                                      },
+                                    )
+                                    : null,
+                            border: InputBorder.none,
                           ),
-                          hintText:
-                              'بحث شامل (رقم التذكرة، العطل، المشروع، العميل، المهندس)...',
-                          hintStyle: GoogleFonts.cairo(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
-                          ),
-                          prefixIcon: const Icon(
-                            Icons.search_rounded,
-                            size: 18,
-                            color: AppColors.primary,
-                          ),
-                          suffixIcon:
-                              _searchQuery.isNotEmpty
-                                  ? IconButton(
-                                    icon: const Icon(
-                                      Icons.clear_rounded,
-                                      size: 16,
-                                      color: AppColors.textMuted,
-                                    ),
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      setState(() => _searchQuery = '');
-                                      _loadTickets();
-                                    },
-                                  )
-                                  : null,
-                          border: InputBorder.none,
                         ),
                       ),
                     ),
-                  ),
 
-                  // Active Filters Chip Row (if any)
-                  if (_filterStatus != null || _filterPriority != null) ...[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 4,
-                      ),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            Text(
-                              'فلاتر مفعلة:',
-                              style: GoogleFonts.cairo(
-                                fontSize: 11,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            if (_filterStatus != null)
-                              Chip(
-                                label: Text(
-                                  'الحالة: $_filterStatus',
-                                  style: GoogleFonts.cairo(fontSize: 10),
-                                ),
-                                onDeleted: () {
-                                  setState(() => _filterStatus = null);
-                                  _loadTickets();
-                                },
-                              ),
-                            const SizedBox(width: 6),
-                            if (_filterPriority != null)
-                              Chip(
-                                label: Text(
-                                  'الأولوية: $_filterPriority',
-                                  style: GoogleFonts.cairo(fontSize: 10),
-                                ),
-                                onDeleted: () {
-                                  setState(() => _filterPriority = null);
-                                  _loadTickets();
-                                },
-                              ),
-                          ],
+                    // Active Filters Chip Row (if any)
+                    if (_filterStatus != null || _filterPriority != null) ...[
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
                         ),
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              Text(
+                                'فلاتر مفعلة:',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 11,
+                                  color: const Color(0xFF64748B),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              if (_filterStatus != null)
+                                Chip(
+                                  backgroundColor: Colors.white.withValues(alpha: 0.85),
+                                  side: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+                                  label: Text(
+                                    'الحالة: $_filterStatus',
+                                    style: GoogleFonts.cairo(fontSize: 10, color: const Color(0xFF0F172A)),
+                                  ),
+                                  onDeleted: () {
+                                    setState(() => _filterStatus = null);
+                                    _loadTickets();
+                                  },
+                                ),
+                              const SizedBox(width: 6),
+                              if (_filterPriority != null)
+                                Chip(
+                                  backgroundColor: Colors.white.withValues(alpha: 0.85),
+                                  side: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+                                  label: Text(
+                                    'الأولوية: $_filterPriority',
+                                    style: GoogleFonts.cairo(fontSize: 10, color: const Color(0xFF0F172A)),
+                                  ),
+                                  onDeleted: () {
+                                    setState(() => _filterPriority = null);
+                                    _loadTickets();
+                                  },
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+
+                    // Tickets Lists View
+                    Expanded(
+                      child: TabBarView(
+                        controller: _tabController,
+                        children: [
+                          _buildTicketsList(null), // All
+                          _buildTicketsList('my_assigned'), // My Assigned
+                          _buildTicketsList('in_progress'), // In Progress
+                          _buildTicketsList('unassigned'), // Unassigned
+                          _buildTicketsList('resolved'), // Resolved
+                        ],
                       ),
                     ),
                   ],
-
-                  // Tickets Lists View
-                  Expanded(
-                    child: TabBarView(
-                      controller: _tabController,
-                      children: [
-                        _buildTicketsList(null), // All
-                        _buildTicketsList('my_assigned'), // My Assigned
-                        _buildTicketsList('in_progress'), // In Progress
-                        _buildTicketsList('unassigned'), // Unassigned
-                        _buildTicketsList('resolved'), // Resolved
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+        ),
+      ),
     );
   }
 
@@ -1075,14 +1107,21 @@ class _TicketsScreenState extends State<TicketsScreen>
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.card,
+                  color: Colors.white.withValues(alpha: 0.85),
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primaryDark.withValues(alpha: 0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
                 child: const Icon(
                   Icons.assignment_turned_in_outlined,
                   size: 36,
-                  color: AppColors.textMuted,
+                  color: Color(0xFF64748B),
                 ),
               ),
               const SizedBox(height: 12),
@@ -1091,6 +1130,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                 style: GoogleFonts.cairo(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               const SizedBox(height: 4),
@@ -1098,7 +1138,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                 'يمكنك فتح تذكرة جديدة بنقرة واحدة بالأسفل',
                 style: GoogleFonts.cairo(
                   fontSize: 11,
-                  color: AppColors.textMuted,
+                  color: const Color(0xFF64748B),
                 ),
               ),
             ],
@@ -1108,7 +1148,7 @@ class _TicketsScreenState extends State<TicketsScreen>
     }
 
     return RefreshIndicator(
-      color: AppColors.primary,
+      color: AppColors.royalBlue,
       onRefresh: _loadTickets,
       child: ListView.builder(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 80),
@@ -1116,205 +1156,240 @@ class _TicketsScreenState extends State<TicketsScreen>
         itemBuilder: (context, idx) {
           final t = filtered[idx];
 
-          return Card(
+          return Container(
             margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
                 color:
                     t.priority == 3
-                        ? AppColors.rose.withValues(alpha: 0.6)
-                        : AppColors.cardBorder,
+                        ? AppColors.rose.withValues(alpha: 0.7)
+                        : Colors.white.withValues(alpha: 0.95),
                 width: t.priority == 3 ? 1.5 : 1.0,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color:
+                      t.priority == 3
+                          ? AppColors.rose.withValues(alpha: 0.08)
+                          : AppColors.primaryDark.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: InkWell(
-              onTap: () {
-                TicketDetailsBottomSheet.show(
-                  context,
-                  ticket: t,
-                  onTicketUpdated: _loadTickets,
-                );
-              },
-              borderRadius: BorderRadius.circular(14),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Top: Code + Priority + Status
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: t.statusColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(
-                            Icons.confirmation_number_rounded,
-                            color: t.statusColor,
-                            size: 16,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                t.ticketNumber,
-                                style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              Text(
-                                t.category ?? 'أنظمة أمنية',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 10,
-                                  color: AppColors.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: t.priorityColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            t.priorityName,
-                            style: GoogleFonts.cairo(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: t.priorityColor,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  TicketDetailsBottomSheet.show(
+                    context,
+                    ticket: t,
+                    onTicketUpdated: _loadTickets,
+                  );
+                },
+                borderRadius: BorderRadius.circular(16),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Top: Code + Priority + Status
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: t.statusColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(8),
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: t.statusColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            t.statusName,
-                            style: GoogleFonts.cairo(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
+                            child: Icon(
+                              Icons.confirmation_number_rounded,
                               color: t.statusColor,
+                              size: 16,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Subject
-                    Text(
-                      t.subject,
-                      style: GoogleFonts.cairo(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  t.ticketNumber,
+                                  style: GoogleFonts.outfit(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                    color: const Color(0xFF0F172A),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  t.category ?? 'أنظمة أمنية',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 10,
+                                    color: const Color(0xFF64748B),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: t.priorityColor.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: t.priorityColor.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            child: Text(
+                              t.priorityName,
+                              style: GoogleFonts.cairo(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.bold,
+                                color: t.priorityColor,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: t.statusColor.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: t.statusColor.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            child: Text(
+                              t.statusName,
+                              style: GoogleFonts.cairo(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.bold,
+                                color: t.statusColor,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 6),
+                      const SizedBox(height: 10),
 
-                    // Project & Site
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.business_rounded,
-                          size: 13,
-                          color: AppColors.textMuted,
+                      // Subject
+                      Text(
+                        t.subject,
+                        style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF0F172A),
                         ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            '${t.projectName ?? 'المشروع العام'} • ${t.siteName ?? 'الموقع الميداني'}',
-                            style: GoogleFonts.cairo(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 6),
 
-                    // Customer & Engineer
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        if (t.customerName != null) ...[
+                      // Project & Site
+                      Row(
+                        children: [
                           const Icon(
-                            Icons.person_outline_rounded,
+                            Icons.business_rounded,
                             size: 13,
-                            color: AppColors.textMuted,
+                            color: Color(0xFF64748B),
                           ),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              'العميل: ${t.customerName}',
+                              '${t.projectName ?? 'المشروع العام'} • ${t.siteName ?? 'الموقع الميداني'}',
                               style: GoogleFonts.cairo(
-                                fontSize: 10,
-                                color: AppColors.textMuted,
+                                fontSize: 11,
+                                color: const Color(0xFF334155),
+                                fontWeight: FontWeight.w500,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
-                        if (t.assignedToUserName != null) ...[
-                          const SizedBox(width: 8),
-                          Icon(
-                            Icons.engineering_rounded,
-                            size: 13,
-                            color: AppColors.primary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            t.assignedToUserName!,
-                            style: GoogleFonts.cairo(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
+                      ),
+
+                      // Customer & Engineer
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          if (t.customerName != null) ...[
+                            const Icon(
+                              Icons.person_outline_rounded,
+                              size: 13,
+                              color: Color(0xFF64748B),
                             ),
-                          ),
-                        ] else ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.rose.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              'غير مسندة بعد',
-                              style: GoogleFonts.cairo(
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.rose,
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                'العميل: ${t.customerName}',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 10,
+                                  color: const Color(0xFF64748B),
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                          ),
+                          ],
+                          if (t.assignedToUserName != null) ...[
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.engineering_rounded,
+                              size: 13,
+                              color: AppColors.royalBlue,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                t.assignedToUserName!,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.royalBlue,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ] else ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.rose.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                'غير مسندة بعد',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.rose,
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

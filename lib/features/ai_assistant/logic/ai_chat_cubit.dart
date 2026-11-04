@@ -255,6 +255,7 @@ class AiChatCubit extends Cubit<AiChatState> {
           siteId: siteId,
         );
 
+    final replying = current.replyingToMessage;
     final userMsg = AiMessageModel(
       id: 'usr-${DateTime.now().millisecondsSinceEpoch}',
       conversationId: convo.id,
@@ -262,6 +263,8 @@ class AiChatCubit extends Cubit<AiChatState> {
       content: text.trim(),
       createdAt: DateTime.now(),
       attachments: List.from(current.pendingAttachments),
+      replyToMessageId: replying?.id,
+      replyToContent: replying?.content,
     );
 
     final updatedMessages = [...current.messages, userMsg];
@@ -277,6 +280,7 @@ class AiChatCubit extends Cubit<AiChatState> {
         isGenerating: true,
         pendingAttachments: [],
         errorMessage: null,
+        clearReplyingTo: true,
       ),
     );
 
@@ -287,6 +291,7 @@ class AiChatCubit extends Cubit<AiChatState> {
       final assistantMsg = await _repository.sendMessage(
         conversationId: convo.id,
         content: text.trim(),
+        replyToMessageId: replying?.id,
         category: convo.category,
         attachmentIds: userMsg.attachments.map((a) => a.id).toList(),
         projectId: projectId,
@@ -361,6 +366,89 @@ class AiChatCubit extends Cubit<AiChatState> {
     }
   }
 
+  void setReplyingTo(AiMessageModel? message) {
+    final current = state;
+    if (current is! AiChatLoaded) return;
+    emit(current.copyWith(
+      replyingToMessage: message,
+      clearReplyingTo: message == null,
+    ));
+  }
+
+  void setEditingMessage(AiMessageModel? message) {
+    final current = state;
+    if (current is! AiChatLoaded) return;
+    emit(current.copyWith(
+      editingMessage: message,
+      clearEditingMessage: message == null,
+    ));
+  }
+
+  /// Section 2: Edit previous message and resend (ChatGPT branching)
+  Future<void> editAndResendMessage({
+    required String messageId,
+    required String newContent,
+  }) async {
+    final current = state;
+    if (current is! AiChatLoaded) return;
+    if (newContent.trim().isEmpty) return;
+
+    final msgIndex = current.messages.indexWhere((m) => m.id == messageId);
+    if (msgIndex == -1) return;
+
+    // Truncate messages after this message (ChatGPT branching pattern)
+    final truncatedList = current.messages.sublist(0, msgIndex + 1);
+    final targetMsg = truncatedList[msgIndex];
+    truncatedList[msgIndex] = targetMsg.copyWith(content: newContent.trim());
+
+    emit(current.copyWith(
+      messages: truncatedList,
+      isGenerating: true,
+      errorMessage: null,
+      clearEditingMessage: true,
+    ));
+
+    try {
+      final assistantMsg = await _repository.editMessage(
+        conversationId:
+            current.activeConversation?.id ?? targetMsg.conversationId,
+        messageId: messageId,
+        newContent: newContent.trim(),
+      );
+
+      final latestState = state;
+      final currentList = latestState is AiChatLoaded
+          ? latestState.messages
+          : truncatedList;
+      final withAssistant = [...currentList, assistantMsg];
+
+      if (state is AiChatLoaded) {
+        emit(
+          (state as AiChatLoaded).copyWith(
+            messages: withAssistant,
+            isGenerating: false,
+            errorMessage: null,
+          ),
+        );
+      }
+
+      final freshQuota = await _repository.getQuotaUsage();
+      if (state is AiChatLoaded) {
+        emit((state as AiChatLoaded).copyWith(quota: freshQuota));
+      }
+    } catch (e) {
+      debugPrint('[AiChatCubit] editAndResendMessage error: $e');
+      if (state is AiChatLoaded) {
+        emit(
+          (state as AiChatLoaded).copyWith(
+            isGenerating: false,
+            errorMessage: 'تعذر تعديل الرسالة: $e',
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> uploadAttachment(File file) async {
     final current = state;
     if (current is! AiChatLoaded) return;
@@ -369,12 +457,28 @@ class AiChatCubit extends Cubit<AiChatState> {
     emit(
       current.copyWith(
         isUploadingAttachment: true,
-        attachmentUploadProgress: 'جاري رفع الملف إلى السحابة...',
+        attachmentUploadProgress: 'جاري رفع الملف إلى السحابة (0%)...',
+        uploadPercentage: 0.0,
       ),
     );
 
     try {
-      final attachment = await _repository.uploadAttachment(file, convoId);
+      final attachment = await _repository.uploadAttachment(
+        file,
+        convoId,
+        onProgress: (sent, total) {
+          if (total > 0 && state is AiChatLoaded) {
+            final pct = ((sent / total) * 100).toInt();
+            emit(
+              (state as AiChatLoaded).copyWith(
+                attachmentUploadProgress:
+                    'جاري رفع الملف إلى السحابة ($pct%)...',
+                uploadPercentage: sent / total,
+              ),
+            );
+          }
+        },
+      );
       if (attachment != null) {
         final list = [...current.pendingAttachments, attachment];
         emit(
@@ -382,6 +486,7 @@ class AiChatCubit extends Cubit<AiChatState> {
             isUploadingAttachment: false,
             pendingAttachments: list,
             attachmentUploadProgress: null,
+            clearUploadPercentage: true,
           ),
         );
       } else {
@@ -389,6 +494,7 @@ class AiChatCubit extends Cubit<AiChatState> {
           current.copyWith(
             isUploadingAttachment: false,
             attachmentUploadProgress: null,
+            clearUploadPercentage: true,
             errorMessage: 'فشل رفع الملف المرفق.',
           ),
         );
@@ -398,10 +504,75 @@ class AiChatCubit extends Cubit<AiChatState> {
         current.copyWith(
           isUploadingAttachment: false,
           attachmentUploadProgress: null,
+          clearUploadPercentage: true,
           errorMessage: e.toString().replaceAll('Exception: ', ''),
         ),
       );
     }
+  }
+
+  Future<void> uploadAttachments(List<File> files) async {
+    final current = state;
+    if (current is! AiChatLoaded || files.isEmpty) return;
+
+    final convoId = current.activeConversation?.id ?? 'temp';
+    final uploadedList =
+        List<AiAttachmentModel>.from(current.pendingAttachments);
+
+    for (int i = 0; i < files.length; i++) {
+      emit(
+        current.copyWith(
+          isUploadingAttachment: true,
+          attachmentUploadProgress:
+              'جاري رفع المرفقات (${i + 1} من ${files.length}) - 0%...',
+          pendingAttachments: uploadedList,
+          uploadPercentage: i / files.length,
+        ),
+      );
+
+      try {
+        final attachment = await _repository.uploadAttachment(
+          files[i],
+          convoId,
+          onProgress: (sent, total) {
+            if (total > 0 && state is AiChatLoaded) {
+              final pct = ((sent / total) * 100).toInt();
+              emit(
+                (state as AiChatLoaded).copyWith(
+                  attachmentUploadProgress:
+                      'جاري رفع المرفقات (${i + 1} من ${files.length}) - $pct%...',
+                  uploadPercentage: (i + (sent / total)) / files.length,
+                ),
+              );
+            }
+          },
+        );
+        if (attachment != null) {
+          uploadedList.add(attachment);
+          emit(
+            current.copyWith(
+              pendingAttachments: List.from(uploadedList),
+            ),
+          );
+        }
+      } catch (e) {
+        debugPrint('[AiChatCubit] uploadAttachments error: $e');
+        emit(
+          current.copyWith(
+            errorMessage: 'تنبيه أثناء الرفع: $e',
+          ),
+        );
+      }
+    }
+
+    emit(
+      current.copyWith(
+        isUploadingAttachment: false,
+        attachmentUploadProgress: null,
+        clearUploadPercentage: true,
+        pendingAttachments: uploadedList,
+      ),
+    );
   }
 
   void removeAttachment(String attachmentId) {

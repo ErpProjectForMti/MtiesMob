@@ -25,3 +25,4 @@ class AppLockGate extends StatelessWidget {
     );
   }
 }
+

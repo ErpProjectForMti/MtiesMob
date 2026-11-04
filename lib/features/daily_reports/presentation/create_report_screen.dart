@@ -6,6 +6,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/services/media_service.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../projects/data/project_model.dart';
 import '../../projects/data/projects_repository.dart';
@@ -376,33 +378,46 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
             .where((s) => s.projectId == _selectedProjectId)
             .toList();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'تقرير ميداني سريع (Media-First)',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-      ),
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          border: const Border(top: BorderSide(color: AppColors.cardBorder)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.3),
-              blurRadius: 10,
-              offset: const Offset(0, -4),
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          title: Text(
+            'تقرير ميداني سريع (Media-First)',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
             ),
-          ],
+          ),
         ),
+        bottomNavigationBar: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.88),
+            border: Border(
+              top: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, -4),
+              ),
+            ],
+          ),
         child: Row(
           children: [
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.textPrimary,
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  foregroundColor: const Color(0xFF0F172A),
+                  side: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -427,8 +442,8 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
               flex: 2,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black87,
+                  backgroundColor: AppColors.royalBlue,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 13),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -441,7 +456,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                           height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.black87,
+                            color: Colors.white,
                           ),
                         )
                         : const Icon(Icons.send_rounded, size: 18),
@@ -463,12 +478,13 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
           ],
         ),
       ),
-      body:
-          _isLoadingProjects
-              ? const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              )
-              : SafeArea(
+      body: CorporateGlassBackground(
+        child:
+            _isLoadingProjects
+                ? const Center(
+                  child: CircularProgressIndicator(color: AppColors.royalBlue),
+                )
+                : SafeArea(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                   child: Column(
@@ -482,9 +498,18 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                         ),
                         margin: const EdgeInsets.only(bottom: 14),
                         decoration: BoxDecoration(
-                          color: AppColors.card,
+                          color: Colors.white.withValues(alpha: 0.85),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.cardBorder),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.95),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.03),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Row(
                           children: [
@@ -499,7 +524,8 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                                 'توثيق الأعمال الأمنية والميدانية بالوسائط الرقمية المعتمدة',
                                 style: GoogleFonts.cairo(
                                   fontSize: 11,
-                                  color: AppColors.textSecondary,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF334155),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -625,17 +651,21 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                                         decoration: BoxDecoration(
                                           color:
                                               isSelected
-                                                  ? AppColors.primary
-                                                      .withValues(alpha: 0.18)
-                                                  : AppColors.background,
+                                                  ? AppColors.royalBlue
+                                                      .withValues(alpha: 0.12)
+                                                  : Colors.white.withValues(
+                                                    alpha: 0.6,
+                                                  ),
                                           borderRadius: BorderRadius.circular(
                                             10,
                                           ),
                                           border: Border.all(
                                             color:
                                                 isSelected
-                                                    ? AppColors.primary
-                                                    : AppColors.cardBorder,
+                                                    ? AppColors.royalBlue
+                                                    : Colors.white.withValues(
+                                                      alpha: 0.9,
+                                                    ),
                                             width: isSelected ? 1.5 : 1.0,
                                           ),
                                         ),
@@ -647,8 +677,8 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                                               size: 14,
                                               color:
                                                   isSelected
-                                                      ? AppColors.primary
-                                                      : AppColors.textMuted,
+                                                      ? AppColors.royalBlue
+                                                      : const Color(0xFF64748B),
                                             ),
                                             const SizedBox(width: 6),
                                             Text(
@@ -658,12 +688,13 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                                                 fontWeight:
                                                     isSelected
                                                         ? FontWeight.bold
-                                                        : FontWeight.normal,
+                                                        : FontWeight.w600,
                                                 color:
                                                     isSelected
-                                                        ? AppColors.primary
-                                                        : AppColors
-                                                            .textSecondary,
+                                                        ? AppColors.royalBlue
+                                                        : const Color(
+                                                          0xFF334155,
+                                                        ),
                                               ),
                                             ),
                                           ],
@@ -733,12 +764,14 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                                     vertical: 6,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.primary.withValues(
-                                      alpha: 0.15,
+                                    color: AppColors.royalBlue.withValues(
+                                      alpha: 0.12,
                                     ),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
-                                      color: AppColors.primary,
+                                      color: AppColors.royalBlue.withValues(
+                                        alpha: 0.3,
+                                      ),
                                     ),
                                   ),
                                   child: Text(
@@ -746,7 +779,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                                     style: GoogleFonts.outfit(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.primary,
+                                      color: AppColors.royalBlue,
                                     ),
                                   ),
                                 ),
@@ -833,7 +866,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                             if (_isUploadingMedia) ...[
                               const SizedBox(height: 14),
                               const LinearProgressIndicator(
-                                color: AppColors.primary,
+                                color: AppColors.royalBlue,
                               ),
                               const SizedBox(height: 6),
                               Text(
@@ -929,7 +962,9 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                     ],
                   ),
                 ),
-              ),
+                ),
+        ),
+      ),
     );
   }
 
@@ -946,9 +981,16 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: Colors.white.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: color.withValues(alpha: 0.3)),
+            border: Border.all(color: color.withValues(alpha: 0.35)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.02),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -978,9 +1020,16 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: Colors.white.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -990,10 +1039,10 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
+                  color: AppColors.royalBlue.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(icon, color: AppColors.primary, size: 16),
+                child: Icon(icon, color: AppColors.royalBlue, size: 16),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -1002,7 +1051,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
                   style: GoogleFonts.cairo(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: const Color(0xFF0F172A),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1010,7 +1059,7 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
               ),
             ],
           ),
-          const Divider(height: 18, color: AppColors.cardBorder),
+          Divider(height: 18, color: Colors.grey.withValues(alpha: 0.2)),
           child,
         ],
       ),

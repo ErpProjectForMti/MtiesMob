@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../../core/utils/date_helper.dart';
 import '../data/search_model.dart';
@@ -126,179 +128,192 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: TextField(
-          controller: _searchController,
-          autofocus: true,
-          style: GoogleFonts.cairo(fontSize: 14, color: AppColors.textPrimary),
-          onChanged: _onSearchChanged,
-          decoration: InputDecoration(
-            hintText: 'ابحث في المشاريع، المواقع، التقارير، التذاكر...',
-            hintStyle: GoogleFonts.cairo(
-              fontSize: 12,
-              color: AppColors.textMuted,
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          title: TextField(
+            controller: _searchController,
+            autofocus: true,
+            style: GoogleFonts.cairo(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF0F172A),
             ),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            prefixIcon: const Icon(
-              Icons.search_rounded,
-              color: AppColors.primary,
-              size: 22,
-            ),
-            suffixIcon:
-                _searchController.text.isNotEmpty
-                    ? IconButton(
-                      icon: const Icon(Icons.clear_rounded, size: 18),
-                      onPressed: () {
-                        _searchController.clear();
-                        _performSearch('');
-                      },
-                    )
-                    : null,
-          ),
-        ),
-        actions: const [
-          HelpAppBarAction(topicId: 'global_search_overview'),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Filter Chips Bar
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            color: AppColors.surface,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children:
-                    _categories.map((c) {
-                      final isSel = _selectedType == c['key'];
-                      return Padding(
-                        padding: const EdgeInsets.only(left: 8),
-                        child: ChoiceChip(
-                          label: Text(c['label']!),
-                          selected: isSel,
-                          selectedColor: AppColors.primary,
-                          backgroundColor: AppColors.card,
-                          labelStyle: GoogleFonts.cairo(
-                            fontSize: 11,
-                            color:
-                                isSel
-                                    ? Colors.black87
-                                    : AppColors.textSecondary,
-                            fontWeight:
-                                isSel ? FontWeight.bold : FontWeight.normal,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                            side: BorderSide(
-                              color:
-                                  isSel
-                                      ? AppColors.primary
-                                      : AppColors.cardBorder,
-                            ),
-                          ),
-                          onSelected: (val) {
-                            setState(() => _selectedType = c['key']!);
-                            _performSearch(_searchController.text);
-                          },
-                        ),
-                      );
-                    }).toList(),
+            onChanged: _onSearchChanged,
+            decoration: InputDecoration(
+              hintText: 'ابحث في المشاريع، المواقع، التقارير، التذاكر...',
+              hintStyle: GoogleFonts.cairo(
+                fontSize: 12,
+                color: const Color(0xFF64748B),
               ),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                color: AppColors.royalBlue,
+                size: 22,
+              ),
+              suffixIcon:
+                  _searchController.text.isNotEmpty
+                      ? IconButton(
+                        icon: const Icon(Icons.clear_rounded, size: 18),
+                        onPressed: () {
+                          _searchController.clear();
+                          _performSearch('');
+                        },
+                      )
+                      : null,
             ),
           ),
-          if (_isLoading)
-            const LinearProgressIndicator(
-              minHeight: 2,
-              color: AppColors.primary,
-            ),
-
-          if (_hasSearched && _results.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Text(
-                'إجمالي النتائج: $_totalCount',
-                style: GoogleFonts.cairo(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textSecondary,
+          actions: const [
+            HelpAppBarAction(topicId: 'global_search_overview'),
+          ],
+        ),
+        body: CorporateGlassBackground(
+          child: Column(
+            children: [
+              // Filter Chips Bar
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                color: Colors.white.withValues(alpha: 0.65),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children:
+                        _categories.map((c) {
+                          final isSel = _selectedType == c['key'];
+                          return Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: ChoiceChip(
+                              label: Text(c['label']!),
+                              selected: isSel,
+                              selectedColor: AppColors.royalBlue,
+                              backgroundColor: Colors.white.withValues(alpha: 0.85),
+                              labelStyle: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color:
+                                    isSel
+                                        ? Colors.white
+                                        : const Color(0xFF334155),
+                                fontWeight:
+                                    isSel ? FontWeight.bold : FontWeight.w600,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                side: BorderSide(
+                                  color:
+                                      isSel
+                                          ? AppColors.royalBlue
+                                          : Colors.white.withValues(alpha: 0.95),
+                                ),
+                              ),
+                              onSelected: (val) {
+                                setState(() => _selectedType = c['key']!);
+                                _performSearch(_searchController.text);
+                              },
+                            ),
+                          );
+                        }).toList(),
+                  ),
                 ),
               ),
-            ),
+              if (_isLoading)
+                const LinearProgressIndicator(
+                  minHeight: 2,
+                  color: AppColors.royalBlue,
+                ),
 
-          // Results List
-          Expanded(
-            child:
-                !_hasSearched
-                    ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.manage_search_rounded,
-                              size: 64,
-                              color: AppColors.primary.withValues(alpha: 0.5),
+              if (_hasSearched && _results.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  child: Text(
+                    'إجمالي النتائج: $_totalCount',
+                    style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF0F172A),
+                    ),
+                  ),
+                ),
+
+              // Results List
+              Expanded(
+                child:
+                    !_hasSearched
+                        ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.manage_search_rounded,
+                                  size: 64,
+                                  color: AppColors.royalBlue.withValues(alpha: 0.5),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'البحث الشامل والمطابقة المباشرة',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF0F172A),
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'ابحث باسم المشروع أو كود الموقع أو رقم التذكرة أو كود المخطط الهندسي.',
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    color: const Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'البحث الشامل والمطابقة المباشرة',
-                              style: GoogleFonts.cairo(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
+                          ),
+                        )
+                        : _results.isEmpty && !_isLoading
+                        ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.search_off_rounded,
+                                  size: 48,
+                                  color: Color(0xFF94A3B8),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'لا توجد نتائج مطابقة للبحث',
+                                  style: GoogleFonts.cairo(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    color: const Color(0xFF0F172A),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'تأكد من كتابة الكلمة بشكل صحيح أو غيّر تصنيف البحث.',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 11,
+                                    color: const Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'ابحث باسم المشروع أو كود الموقع أو رقم التذكرة أو كود المخطط الهندسي.',
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.cairo(
-                                fontSize: 12,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                    : _results.isEmpty && !_isLoading
-                    ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              Icons.search_off_rounded,
-                              size: 48,
-                              color: AppColors.textMuted,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'لا توجد نتائج مطابقة للبحث',
-                              style: GoogleFonts.cairo(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'تأكد من كتابة الكلمة بشكل صحيح أو غيّر تصنيف البحث.',
-                              style: GoogleFonts.cairo(
-                                fontSize: 11,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                    : ListView.builder(
+                          ),
+                        )
+                        : ListView.builder(
                       padding: const EdgeInsets.all(16),
                       itemCount: _results.length,
                       itemBuilder: (context, index) {
@@ -307,11 +322,21 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                         final color = _getTypeColor(item.type);
                         final label = _getTypeLabel(item.type);
 
-                        return Card(
+                        return Container(
                           margin: const EdgeInsets.only(bottom: 10),
-                          shape: RoundedRectangleBorder(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(14),
-                            side: const BorderSide(color: AppColors.cardBorder),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.95),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
                           ),
                           child: ListTile(
                             leading: CircleAvatar(
@@ -325,6 +350,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                               style: GoogleFonts.cairo(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
+                                color: const Color(0xFF0F172A),
                               ),
                             ),
                             subtitle: Text(
@@ -333,7 +359,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
-                                color: AppColors.textMuted,
+                                color: const Color(0xFF64748B),
                               ),
                             ),
                             trailing: Container(
@@ -344,6 +370,9 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                               decoration: BoxDecoration(
                                 color: color.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: color.withValues(alpha: 0.25),
+                                ),
                               ),
                               child: Text(
                                 label,
@@ -361,7 +390,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                                     'الانتقال إلى: ${item.title}',
                                     style: GoogleFonts.cairo(),
                                   ),
-                                  backgroundColor: AppColors.card,
+                                  backgroundColor: AppColors.royalBlue,
                                 ),
                               );
                             },
@@ -372,6 +401,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           ),
         ],
       ),
+    ),
+    ),
     );
   }
 }

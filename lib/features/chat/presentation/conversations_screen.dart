@@ -1,3 +1,5 @@
+import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -269,14 +271,24 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'المحادثات والشات الميداني',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          title: Text(
+            'المحادثات والشات الميداني',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         actions: [
           IconButton(
             tooltip: 'تحديث المحادثات ودليل المستخدمين',
@@ -291,8 +303,8 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'conversations_new_chat_fab',
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.black87,
+        backgroundColor: AppColors.royalBlue,
+        foregroundColor: Colors.white,
         icon: const Icon(Icons.chat_bubble_outline_rounded),
         label: Text(
           'محادثة جديدة',
@@ -300,8 +312,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
         ),
         onPressed: () => _showNewChatModal(context),
       ),
-      body: Stack(
-        children: [
+      body: CorporateGlassBackground(
+        child: Stack(
+          children: [
           Column(
             children: [
               // Search Bar
@@ -335,15 +348,15 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                             )
                             : null,
                     filled: true,
-                    fillColor: AppColors.card,
+                    fillColor: Colors.white.withValues(alpha: 0.85),
                     contentPadding: const EdgeInsets.symmetric(vertical: 0),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: AppColors.cardBorder),
+                      borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: AppColors.cardBorder),
+                      borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -552,9 +565,11 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                 ),
               ),
             ),
-        ],
+          ],
+        ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildSearchResults(List<ConversationModel> conversations) {
@@ -797,6 +812,12 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
 
   Widget _buildConversationItem(ConversationModel conv) {
     return Card(
+      color: Colors.white.withValues(alpha: 0.80),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
+      ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: CircleAvatar(

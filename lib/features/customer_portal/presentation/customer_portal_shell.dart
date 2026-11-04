@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../auth/presentation/security_settings_dialog.dart';
 import '../../search/presentation/global_search_screen.dart';
@@ -35,7 +37,7 @@ class _CustomerPortalShellState extends State<CustomerPortalShell> {
           if (state is CustomerPortalLoading &&
               state is! CustomerPortalLoaded) {
             body = const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
+              child: CircularProgressIndicator(color: AppColors.royalBlue),
             );
           } else if (state is CustomerPortalError &&
               state is! CustomerPortalLoaded) {
@@ -104,100 +106,128 @@ class _CustomerPortalShellState extends State<CustomerPortalShell> {
             }
           }
 
-          return Scaffold(
-            appBar: AppBar(
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'بوابة عملاء MTI الهندسية',
-                    style: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
+          return Theme(
+            data: AppTheme.lightTheme,
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              appBar: AppBar(
+                backgroundColor: Colors.white.withValues(alpha: 0.75),
+                elevation: 0,
+                surfaceTintColor: Colors.transparent,
+                iconTheme: const IconThemeData(color: AppColors.royalBlue),
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'بوابة عملاء MTI الهندسية',
+                      style: GoogleFonts.cairo(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        color: const Color(0xFF0F172A),
+                      ),
                     ),
+                    Text(
+                      user != null
+                          ? '${user.fullName} • وصول عميل معتمد'
+                          : 'بوابة المتابعة المباشرة',
+                      style: GoogleFonts.cairo(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.emerald,
+                      ),
+                    ),
+                  ],
+                ),
+                actions: [
+                  IconButton(
+                    tooltip: 'البحث الشامل',
+                    icon: const Icon(Icons.search_rounded),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const GlobalSearchScreen(),
+                        ),
+                      );
+                    },
                   ),
-                  Text(
-                    user != null
-                        ? '${user.fullName} • وصول عميل معتمد'
-                        : 'بوابة المتابعة المباشرة',
-                    style: GoogleFonts.cairo(
-                      fontSize: 10,
-                      color: AppColors.emerald,
+                  if (user != null)
+                    IconButton(
+                      tooltip: 'إعدادات الأمان والأجهزة',
+                      icon: const Icon(Icons.security_rounded),
+                      onPressed: () {
+                        SecuritySettingsDialog.show(context, user);
+                      },
                     ),
+                  IconButton(
+                    tooltip: 'تسجيل الخروج',
+                    icon: const Icon(Icons.logout_rounded),
+                    onPressed: () {
+                      context.read<AuthCubit>().logout();
+                    },
                   ),
                 ],
               ),
-              actions: [
-                IconButton(
-                  tooltip: 'البحث الشامل',
-                  icon: const Icon(Icons.search_rounded),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const GlobalSearchScreen(),
+              body: CorporateGlassBackground(child: body),
+              bottomNavigationBar: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  border: Border(
+                    top: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.95),
+                    ),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, -2),
+                    ),
+                  ],
+                ),
+                child: NavigationBar(
+                  selectedIndex: _currentIndex,
+                  onDestinationSelected:
+                      (idx) => setState(() => _currentIndex = idx),
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  indicatorColor: AppColors.royalBlue.withValues(alpha: 0.15),
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.dashboard_outlined),
+                      selectedIcon: Icon(
+                        Icons.dashboard_rounded,
+                        color: AppColors.royalBlue,
                       ),
-                    );
-                  },
+                      label: 'الرئيسية',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.apartment_outlined),
+                      selectedIcon: Icon(
+                        Icons.apartment_rounded,
+                        color: AppColors.royalBlue,
+                      ),
+                      label: 'مشاريعي',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.description_outlined),
+                      selectedIcon: Icon(
+                        Icons.description_rounded,
+                        color: AppColors.royalBlue,
+                      ),
+                      label: 'المستندات',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.support_agent_outlined),
+                      selectedIcon: Icon(
+                        Icons.support_agent_rounded,
+                        color: AppColors.royalBlue,
+                      ),
+                      label: 'التذاكر',
+                    ),
+                  ],
                 ),
-                if (user != null)
-                  IconButton(
-                    tooltip: 'إعدادات الأمان والأجهزة',
-                    icon: const Icon(Icons.security_rounded),
-                    onPressed: () {
-                      SecuritySettingsDialog.show(context, user);
-                    },
-                  ),
-                IconButton(
-                  tooltip: 'تسجيل الخروج',
-                  icon: const Icon(Icons.logout_rounded),
-                  onPressed: () {
-                    context.read<AuthCubit>().logout();
-                  },
-                ),
-              ],
-            ),
-            body: body,
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _currentIndex,
-              onDestinationSelected:
-                  (idx) => setState(() => _currentIndex = idx),
-              backgroundColor: AppColors.surface,
-              indicatorColor: AppColors.primary.withValues(alpha: 0.2),
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.dashboard_outlined),
-                  selectedIcon: Icon(
-                    Icons.dashboard_rounded,
-                    color: AppColors.primary,
-                  ),
-                  label: 'الرئيسية',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.apartment_outlined),
-                  selectedIcon: Icon(
-                    Icons.apartment_rounded,
-                    color: AppColors.primary,
-                  ),
-                  label: 'مشاريعي',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.description_outlined),
-                  selectedIcon: Icon(
-                    Icons.description_rounded,
-                    color: AppColors.primary,
-                  ),
-                  label: 'المستندات',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.support_agent_outlined),
-                  selectedIcon: Icon(
-                    Icons.support_agent_rounded,
-                    color: AppColors.primary,
-                  ),
-                  label: 'التذاكر',
-                ),
-              ],
+              ),
             ),
           );
         },

@@ -35,10 +35,10 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: AppColors.card,
+      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.cardBorder),
+        side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.5),
       ),
       child: Padding(
         padding: const EdgeInsets.all(22),
@@ -52,7 +52,7 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                 style: GoogleFonts.cairo(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               const SizedBox(height: 4),
@@ -62,10 +62,11 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.cairo(
                   fontSize: 13,
-                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF475569),
                 ),
               ),
-              const Divider(color: AppColors.cardBorder, height: 24),
+              const Divider(color: Color(0xFFF1F5F9), height: 24),
 
               // Status Dropdown
               Text(
@@ -73,22 +74,27 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                 style: GoogleFonts.cairo(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: const Color(0xFF475569),
                 ),
               ),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
-                  color: AppColors.inputBackground,
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.cardBorder),
+                  border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _status,
-                    dropdownColor: AppColors.surface,
+                    dropdownColor: Colors.white,
                     isExpanded: true,
+                    style: GoogleFonts.cairo(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF0F172A),
+                    ),
                     items: const [
                       DropdownMenuItem(
                         value: 'Pending',
@@ -129,15 +135,15 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                     style: GoogleFonts.cairo(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
+                      color: const Color(0xFF475569),
                     ),
                   ),
                   Text(
                     '${_progress.toInt()}%',
                     style: GoogleFonts.outfit(
-                      fontSize: 16,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                      color: AppColors.royalBlue,
                     ),
                   ),
                 ],
@@ -147,8 +153,8 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                 min: 0,
                 max: 100,
                 divisions: 20,
-                activeColor: AppColors.primary,
-                inactiveColor: AppColors.inputBackground,
+                activeColor: AppColors.royalBlue,
+                inactiveColor: const Color(0xFFE2E8F0),
                 onChanged: (val) {
                   setState(() {
                     _progress = val;
@@ -168,15 +174,23 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                 style: GoogleFonts.cairo(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+                  color: const Color(0xFF475569),
                 ),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: _notesController,
                 maxLines: 3,
-                decoration: const InputDecoration(
+                style: GoogleFonts.cairo(
+                  fontSize: 13,
+                  color: const Color(0xFF0F172A),
+                ),
+                decoration: InputDecoration(
                   hintText: 'اكتب مستجدات الأعمال هنا...',
+                  hintStyle: GoogleFonts.cairo(
+                    fontSize: 12,
+                    color: const Color(0xFF94A3B8),
+                  ),
                 ),
               ),
               const SizedBox(height: 22),
@@ -186,13 +200,35 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
                       onPressed: () => Navigator.pop(context),
-                      child: Text('إلغاء', style: GoogleFonts.cairo()),
+                      child: Text(
+                        'إلغاء',
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.royalBlue,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
                       onPressed: () {
                         widget.onSave(
                           _status,
@@ -201,7 +237,12 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                         );
                         Navigator.pop(context);
                       },
-                      child: Text('حفظ التحديث', style: GoogleFonts.cairo()),
+                      child: Text(
+                        'حفظ التحديث',
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
                 ],

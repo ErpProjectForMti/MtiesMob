@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../data/offline_sync_models.dart';
 import '../data/offline_sync_service.dart';
 
@@ -102,150 +104,182 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
         _pendingReports.length +
         _pendingExpenses.length;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'مركز المزامنة وطابور الأوفلاين (Sync Center)',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'تحديث الطابور',
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: _isSyncing ? null : _loadQueueData,
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          title: Text(
+            'مركز المزامنة وطابور الأوفلاين (Sync Center)',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
+            ),
           ),
-          const HelpAppBarAction(topicId: 'sync_center_overview'),
-        ],
-      ),
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          border: const Border(top: BorderSide(color: AppColors.cardBorder)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.textPrimary,
-                  side: const BorderSide(color: AppColors.cardBorder),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                icon: const Icon(Icons.sync_problem_rounded, size: 18),
-                label: Text(
-                  'المصالحة الفورية',
-                  style: GoogleFonts.cairo(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                onPressed: _isSyncing ? null : _triggerReconciliation,
-              ),
+          actions: [
+            IconButton(
+              tooltip: 'تحديث الطابور',
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: _isSyncing ? null : _loadQueueData,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 2,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black87,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                icon:
-                    _isSyncing
-                        ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.black87,
-                          ),
-                        )
-                        : const Icon(Icons.cloud_upload_rounded, size: 18),
-                label: Text(
-                  _isSyncing
-                      ? 'جاري المزامنة...'
-                      : 'مزامنة الطابور الآن ($totalPending)',
-                  style: GoogleFonts.cairo(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                onPressed:
-                    (_isSyncing || totalPending == 0)
-                        ? null
-                        : _triggerBatchSync,
-              ),
-            ),
+            const HelpAppBarAction(topicId: 'sync_center_overview'),
           ],
         ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Status Header Banner
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: (isSignalROnline ? AppColors.emerald : AppColors.rose)
-                    .withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: (isSignalROnline ? AppColors.emerald : AppColors.rose)
-                      .withValues(alpha: 0.3),
-                ),
+        bottomNavigationBar: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.88),
+            border: Border(
+              top: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, -4),
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    isSignalROnline
-                        ? Icons.cloud_done_rounded
-                        : Icons.cloud_off_rounded,
-                    color: isSignalROnline ? AppColors.emerald : AppColors.rose,
-                    size: 24,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isSignalROnline
-                              ? 'متصل بالسيرفر والشبكة اللحظية (SignalR Live)'
-                              : 'وضع عدم الاتصال (Offline Mode Active)',
-                          style: GoogleFonts.cairo(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                            color:
-                                isSignalROnline
-                                    ? AppColors.emerald
-                                    : AppColors.rose,
-                          ),
-                        ),
-                        Text(
-                          isSignalROnline
-                              ? 'يتم إرسال واستقبال كافة الأحداث فورياً والمزامنة التراكمية جاهزة.'
-                              : 'العمليات الميدانية تحفظ محلياً في الطابور وسيتم رفعها تلقائياً فور عودة الإنترنت.',
-                          style: GoogleFonts.cairo(
-                            fontSize: 10,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
+            ],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF0F172A),
+                    side: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                ],
+                  icon: const Icon(Icons.sync_problem_rounded, size: 18),
+                  label: Text(
+                    'المصالحة الفورية',
+                    style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  onPressed: _isSyncing ? null : _triggerReconciliation,
+                ),
               ),
-            ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.royalBlue,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  icon:
+                      _isSyncing
+                          ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                          : const Icon(Icons.cloud_upload_rounded, size: 18),
+                  label: Text(
+                    _isSyncing
+                        ? 'جاري المزامنة...'
+                        : 'مزامنة الطابور الآن ($totalPending)',
+                    style: GoogleFonts.cairo(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  onPressed:
+                      (_isSyncing || totalPending == 0)
+                          ? null
+                          : _triggerBatchSync,
+                ),
+              ),
+            ],
+          ),
+        ),
+        body: CorporateGlassBackground(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Status Header Banner
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: (isSignalROnline
+                              ? AppColors.emerald
+                              : AppColors.rose)
+                          .withValues(alpha: 0.35),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        isSignalROnline
+                            ? Icons.cloud_done_rounded
+                            : Icons.cloud_off_rounded,
+                        color:
+                            isSignalROnline
+                                ? AppColors.emerald
+                                : AppColors.rose,
+                        size: 24,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isSignalROnline
+                                  ? 'متصل بالسيرفر والشبكة اللحظية (SignalR Live)'
+                                  : 'وضع عدم الاتصال (Offline Mode Active)',
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color:
+                                    isSignalROnline
+                                        ? AppColors.emerald
+                                        : AppColors.rose,
+                              ),
+                            ),
+                            Text(
+                              isSignalROnline
+                                  ? 'يتم إرسال واستقبال كافة الأحداث فورياً والمزامنة التراكمية جاهزة.'
+                                  : 'العمليات الميدانية تحفظ محلياً في الطابور وسيتم رفعها تلقائياً فور عودة الإنترنت.',
+                              style: GoogleFonts.cairo(
+                                fontSize: 10,
+                                color: const Color(0xFF64748B),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             const SizedBox(height: 16),
 
             // Sync Matrix Cards (Pending, Uploading, Failed, Synced)
@@ -402,6 +436,8 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
           ],
         ),
       ),
+    ),
+    ),
     );
   }
 
@@ -415,9 +451,16 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
         decoration: BoxDecoration(
-          color: AppColors.card,
+          color: Colors.white.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.cardBorder),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Column(
           children: [
@@ -428,13 +471,17 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
               style: GoogleFonts.outfit(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: const Color(0xFF0F172A),
               ),
             ),
             const SizedBox(height: 2),
             Text(
               label,
-              style: GoogleFonts.cairo(fontSize: 9, color: AppColors.textMuted),
+              style: GoogleFonts.cairo(
+                fontSize: 9,
+                color: const Color(0xFF64748B),
+                fontWeight: FontWeight.w600,
+              ),
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -448,11 +495,15 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
   Widget _buildSectionHeader(String title, int count, IconData icon) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: AppColors.primary),
+        Icon(icon, size: 18, color: AppColors.royalBlue),
         const SizedBox(width: 8),
         Text(
           title,
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 14),
+          style: GoogleFonts.cairo(
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+            color: const Color(0xFF0F172A),
+          ),
         ),
         const SizedBox(width: 6),
         Container(
@@ -460,16 +511,22 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
           decoration: BoxDecoration(
             color:
                 count > 0
-                    ? AppColors.secondary.withValues(alpha: 0.15)
-                    : AppColors.cardBorder,
+                    ? AppColors.royalBlue.withValues(alpha: 0.12)
+                    : Colors.white.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color:
+                  count > 0
+                      ? AppColors.royalBlue.withValues(alpha: 0.25)
+                      : Colors.white.withValues(alpha: 0.9),
+            ),
           ),
           child: Text(
             '$count',
             style: GoogleFonts.cairo(
               fontSize: 10,
               fontWeight: FontWeight.bold,
-              color: count > 0 ? AppColors.secondary : AppColors.textMuted,
+              color: count > 0 ? AppColors.royalBlue : const Color(0xFF64748B),
             ),
           ),
         ),
@@ -482,14 +539,14 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
       decoration: BoxDecoration(
-        color: AppColors.card.withValues(alpha: 0.5),
+        color: Colors.white.withValues(alpha: 0.65),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.cardBorder.withValues(alpha: 0.5)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
       ),
       child: Center(
         child: Text(
           message,
-          style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+          style: GoogleFonts.cairo(fontSize: 11, color: const Color(0xFF64748B)),
         ),
       ),
     );
@@ -502,11 +559,19 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
     required String badge,
     required Color color,
   }) {
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: const BorderSide(color: AppColors.cardBorder),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
@@ -516,17 +581,25 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
         ),
         title: Text(
           title,
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
+          style: GoogleFonts.cairo(
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
+            color: const Color(0xFF0F172A),
+          ),
         ),
         subtitle: Text(
           subtitle,
-          style: GoogleFonts.cairo(fontSize: 10, color: AppColors.textMuted),
+          style: GoogleFonts.cairo(
+            fontSize: 10,
+            color: const Color(0xFF64748B),
+          ),
         ),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: color.withValues(alpha: 0.25)),
           ),
           child: Text(
             badge,

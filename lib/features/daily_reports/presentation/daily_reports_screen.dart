@@ -1,3 +1,5 @@
+import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -28,18 +30,28 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'التقارير اليومية للمواقع',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          title: Text(
+            'التقارير اليومية للمواقع',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
+            ),
+          ),
+          actions: const [HelpAppBarAction(topicId: 'reports_overview')],
         ),
-        actions: const [HelpAppBarAction(topicId: 'reports_overview')],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'daily_reports_create_fab',
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.black87,
+        floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'daily_reports_create_fab',
+          backgroundColor: AppColors.royalBlue,
+          foregroundColor: Colors.white,
         onPressed: () async {
           final cubit = context.read<DailyReportsCubit>();
           await Navigator.push(
@@ -56,12 +68,18 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
         ),
       ),
-      body: Column(
-        children: [
-          // Filter Chips Bar
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            color: AppColors.surface,
+      body: CorporateGlassBackground(
+        child: Column(
+          children: [
+            // Filter Chips Bar
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.75),
+                border: const Border(
+                  bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                ),
+              ),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -255,29 +273,32 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
           ),
         ],
       ),
-    );
+    ),
+  ),
+);
   }
 
   Widget _buildFilterChip(String label, String value) {
     final isSelected = _selectedFilter == value;
     return InkWell(
       onTap: () => setState(() => _selectedFilter = value),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.card,
-          borderRadius: BorderRadius.circular(8),
+          color: isSelected ? AppColors.royalBlue : Colors.white.withValues(alpha: 0.8),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.cardBorder,
+            color: isSelected ? AppColors.royalBlue : const Color(0xFFCBD5E1),
+            width: 1.2,
           ),
         ),
         child: Text(
           label,
           style: GoogleFonts.cairo(
             fontSize: 11,
-            color: isSelected ? Colors.black87 : AppColors.textSecondary,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            color: isSelected ? Colors.white : const Color(0xFF334155),
+            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
           ),
         ),
       ),
@@ -302,9 +323,11 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
+      color: Colors.white.withValues(alpha: 0.80),
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.cardBorder),
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import '../../../core/constants/api_constants.dart';
@@ -93,15 +94,68 @@ class AuthRepository {
     return await _biometricAuthService.loginWithBiometrics();
   }
 
+  bool _isTokenExpired(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return true;
+      final payload = parts[1];
+      final normalized = base64Url.normalize(payload);
+      final resp = utf8.decode(base64Url.decode(normalized));
+      final data = json.decode(resp);
+      if (data is Map<String, dynamic> && data['exp'] != null) {
+        final exp =
+            DateTime.fromMillisecondsSinceEpoch((data['exp'] as int) * 1000);
+        // If expired or expires within next 2 minutes
+        return DateTime.now().isAfter(exp.subtract(const Duration(minutes: 2)));
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<UserModel?> checkAuth() async {
     final token = await _storage.getAccessToken();
     if (token == null || token.isEmpty) return null;
 
     final cachedUser = await _storage.getUser();
-    if (cachedUser != null) {
-      return UserModel.fromJson(cachedUser);
+    if (cachedUser == null) return null;
+
+    // Proactive JWT Expiry Verification:
+    // If the access token is already expired, refresh it quietly before starting services
+    if (_isTokenExpired(token)) {
+      final refreshToken = await _storage.getRefreshToken();
+      if (refreshToken != null && refreshToken.isNotEmpty) {
+        try {
+          final refreshResponse = await _dioClient.dio.post(
+            ApiConstants.refreshToken,
+            data: {'refreshToken': refreshToken},
+            options: Options(headers: {'Authorization': ''}),
+          );
+          if (refreshResponse.statusCode == 200 &&
+              refreshResponse.data['success'] == true) {
+            final newAccessToken =
+                refreshResponse.data['data']['accessToken'];
+            final newRefreshToken =
+                refreshResponse.data['data']['refreshToken'];
+            await _storage.saveAccessToken(newAccessToken);
+            if (newRefreshToken != null) {
+              await _storage.saveRefreshToken(newRefreshToken);
+            }
+            return UserModel.fromJson(cachedUser);
+          }
+        } catch (_) {
+          // Token session expired on backend; clear session quietly without 401 avalanche
+          await _storage.clearSessionKeepBiometrics();
+          return null;
+        }
+      } else {
+        await _storage.clearSessionKeepBiometrics();
+        return null;
+      }
     }
-    return null;
+
+    return UserModel.fromJson(cachedUser);
   }
 
   Future<void> logout() async {

@@ -61,9 +61,18 @@ class CustomerDocumentsScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.card,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.cardBorder),
+              color: Colors.white.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.95),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: Row(
               children: [
@@ -78,7 +87,8 @@ class CustomerDocumentsScreen extends StatelessWidget {
                     'المستندات والمخططات المدرجة هنا هي فقط ما تم اعتماده ونشره رسمياً لحسابك.',
                     style: GoogleFonts.cairo(
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF334155),
                     ),
                   ),
                 ),
@@ -89,7 +99,11 @@ class CustomerDocumentsScreen extends StatelessWidget {
 
           Text(
             'أرشيف المستندات المعتمدة (${documents.length}):',
-            style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+            style: GoogleFonts.cairo(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF0F172A),
+            ),
           ),
           const SizedBox(height: 10),
 
@@ -115,11 +129,21 @@ class CustomerDocumentsScreen extends StatelessWidget {
             )
           else
             ...documents.map(
-              (doc) => Card(
+              (doc) => Container(
                 margin: const EdgeInsets.only(bottom: 12),
-                shape: RoundedRectangleBorder(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(14),
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.95),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
@@ -148,6 +172,7 @@ class CustomerDocumentsScreen extends StatelessWidget {
                               style: GoogleFonts.cairo(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
+                                color: const Color(0xFF0F172A),
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -157,7 +182,7 @@ class CustomerDocumentsScreen extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
-                                color: AppColors.textMuted,
+                                color: const Color(0xFF64748B),
                               ),
                             ),
                           ],
@@ -167,7 +192,7 @@ class CustomerDocumentsScreen extends StatelessWidget {
                       IconButton(
                         icon: const Icon(
                           Icons.download_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.royalBlue,
                         ),
                         tooltip: 'تحميل المستند',
                         onPressed: () => _downloadDocument(context, doc),

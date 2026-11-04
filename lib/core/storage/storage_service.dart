@@ -9,7 +9,10 @@ class StorageService {
   StorageService._internal();
 
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage(
-    aOptions: AndroidOptions(resetOnError: true),
+    aOptions: AndroidOptions(
+      resetOnError: true,
+      storageNamespace: 'mti_secure_v2',
+    ),
   );
   SharedPreferences? _prefs;
 

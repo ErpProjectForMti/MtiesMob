@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 
@@ -88,62 +90,82 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'العودة للرئيسية',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              MainNavigationScreen.onSwitchTab?.call(0);
-            }
-          },
-        ),
-        title: Text(
-          'المكتب الفني واللوحات الهندسية',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          const HelpAppBarAction(topicId: 'cad_overview'),
-          IconButton(
-            tooltip: 'تحديث المخططات',
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: _loadAll,
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          leading: IconButton(
+            tooltip: 'العودة للرئيسية',
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.royalBlue),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                MainNavigationScreen.onSwitchTab?.call(0);
+              }
+            },
           ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textMuted,
-          indicatorColor: AppColors.primary,
-          indicatorWeight: 3,
-          labelStyle: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
+          title: Text(
+            'المكتب الفني واللوحات الهندسية',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.layers_outlined, size: 20),
-              text: 'المخططات التنفيذية',
-            ),
-            Tab(
-              icon: Icon(Icons.verified_outlined, size: 20),
-              text: 'المواصفات الفنية للمعدات',
-            ),
-            Tab(
-              icon: Icon(Icons.calculate_outlined, size: 20),
-              text: 'جداول حصر الكميات والمقايسات',
+          actions: [
+            const HelpAppBarAction(topicId: 'cad_overview'),
+            IconButton(
+              tooltip: 'تحديث المخططات',
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.royalBlue),
+              onPressed: _loadAll,
             ),
           ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(48),
+            child: Container(
+              color: Colors.white.withValues(alpha: 0.55),
+              child: TabBar(
+                controller: _tabController,
+                labelColor: AppColors.royalBlue,
+                unselectedLabelColor: const Color(0xFF64748B),
+                indicatorColor: AppColors.royalBlue,
+                indicatorWeight: 3,
+                labelStyle: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+                tabs: const [
+                  Tab(
+                    icon: Icon(Icons.layers_outlined, size: 20),
+                    text: 'المخططات التنفيذية',
+                  ),
+                  Tab(
+                    icon: Icon(Icons.verified_outlined, size: 20),
+                    text: 'المواصفات الفنية للمعدات',
+                  ),
+                  Tab(
+                    icon: Icon(Icons.calculate_outlined, size: 20),
+                    text: 'جداول حصر الكميات والمقايسات',
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [_buildDrawingsTab(), _buildDataSheetsTab(), _buildBoqTab()],
+        body: CorporateGlassBackground(
+          child: TabBarView(
+            controller: _tabController,
+            children: [_buildDrawingsTab(), _buildDataSheetsTab(), _buildBoqTab()],
+          ),
+        ),
       ),
     );
   }
@@ -233,10 +255,10 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                     child: ChoiceChip(
                       label: Text(disc['label']!),
                       selected: isSel,
-                      selectedColor: AppColors.primary,
-                      backgroundColor: AppColors.card,
+                      selectedColor: AppColors.royalBlue,
+                      backgroundColor: Colors.white.withValues(alpha: 0.85),
                       labelStyle: GoogleFonts.cairo(
-                        color: isSel ? Colors.black87 : AppColors.textPrimary,
+                        color: isSel ? Colors.white : const Color(0xFF334155),
                         fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
                         fontSize: 11,
                       ),
@@ -244,7 +266,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         borderRadius: BorderRadius.circular(8),
                         side: BorderSide(
                           color:
-                              isSel ? AppColors.primary : AppColors.cardBorder,
+                              isSel ? AppColors.royalBlue : Colors.white.withValues(alpha: 0.95),
                         ),
                       ),
                       onSelected:
@@ -260,128 +282,139 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
 
         ...filtered.map((item) {
           final isApproved = item['status'] == 'Approved';
-          return Card(
+          return Container(
             margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: AppColors.cardBorder),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryDark.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => _showDrawingViewer(item),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.secondary.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            item['number'] ?? 'DWG',
-                            style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                              color: AppColors.secondary,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: (isApproved
-                                    ? AppColors.emerald
-                                    : AppColors.primary)
-                                .withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: (isApproved
-                                      ? AppColors.emerald
-                                      : AppColors.primary)
-                                  .withValues(alpha: 0.4),
-                            ),
-                          ),
-                          child: Text(
-                            item['rev'] ?? 'Rev 1.0',
-                            style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 11,
-                              color:
-                                  isApproved
-                                      ? AppColors.emerald
-                                      : AppColors.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      item['title'] ?? 'مخطط تنفيذي',
-                      style: GoogleFonts.cairo(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'التخصص: ${item['discipline']} ${item['scale'] != null ? "• مقياس ${item['scale']}" : ""}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.cairo(
-                              fontSize: 11,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.card,
-                            foregroundColor: AppColors.primary,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => _showDrawingViewer(item),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
+                              horizontal: 8,
+                              vertical: 3,
                             ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              side: const BorderSide(
-                                color: AppColors.cardBorder,
+                            decoration: BoxDecoration(
+                              color: AppColors.royalBlue.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              item['number'] ?? 'DWG',
+                              style: GoogleFonts.outfit(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                                color: AppColors.royalBlue,
                               ),
                             ),
                           ),
-                          icon: const Icon(
-                            Icons.remove_red_eye_outlined,
-                            size: 15,
-                          ),
-                          label: Text(
-                            'عرض اللوحة الهندسية',
-                            style: GoogleFonts.cairo(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: (isApproved
+                                      ? AppColors.emerald
+                                      : AppColors.royalBlue)
+                                  .withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: (isApproved
+                                        ? AppColors.emerald
+                                        : AppColors.royalBlue)
+                                    .withValues(alpha: 0.4),
+                              ),
+                            ),
+                            child: Text(
+                              item['rev'] ?? 'Rev 1.0',
+                              style: GoogleFonts.outfit(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11,
+                                color:
+                                    isApproved
+                                        ? AppColors.emerald
+                                        : AppColors.royalBlue,
+                              ),
                             ),
                           ),
-                          onPressed: () => _showDrawingViewer(item),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        item['title'] ?? 'مخطط تنفيذي',
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          color: const Color(0xFF0F172A),
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'التخصص: ${item['discipline']} ${item['scale'] != null ? "• مقياس ${item['scale']}" : ""}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color: const Color(0xFF64748B),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white.withValues(alpha: 0.9),
+                              foregroundColor: AppColors.royalBlue,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                side: const BorderSide(
+                                  color: Color(0xFFCBD5E1),
+                                ),
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.remove_red_eye_outlined,
+                              size: 15,
+                            ),
+                            label: Text(
+                              'عرض اللوحة الهندسية',
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            onPressed: () => _showDrawingViewer(item),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -437,7 +470,11 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
       children: [
         Text(
           'لوائح المواصفات الفنية والمواد الأمنية المعتمدة من الاستشاري:',
-          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF0F172A),
+          ),
         ),
         const SizedBox(height: 12),
         ...((_datasheets.isNotEmpty ? _datasheets : datasheets).map((item) {
@@ -460,68 +497,79 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                 item['category']?.toString() ??
                 'مستند فني',
           };
-          return Card(
+          return Container(
             margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: AppColors.cardBorder),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryDark.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => _showDatasheetViewer(ds),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: AppColors.emerald.withValues(
-                        alpha: 0.15,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => _showDatasheetViewer(ds),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 20,
+                        backgroundColor: AppColors.emerald.withValues(
+                          alpha: 0.15,
+                        ),
+                        child: const Icon(
+                          Icons.verified_rounded,
+                          color: AppColors.emerald,
+                          size: 20,
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.verified_rounded,
-                        color: AppColors.emerald,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            ds['title']!,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              color: AppColors.textPrimary,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              ds['title']!,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: const Color(0xFF0F172A),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            'المصنّع: ${ds['brand']} | الموديل: ${ds['code']}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.cairo(
-                              fontSize: 11,
-                              color: AppColors.textMuted,
+                            const SizedBox(height: 3),
+                            Text(
+                              'المصنّع: ${ds['brand']} | الموديل: ${ds['code']}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color: const Color(0xFF64748B),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.remove_red_eye_rounded,
-                        color: AppColors.primary,
+                      const SizedBox(width: 8),
+                      IconButton(
+                        icon: const Icon(
+                          Icons.remove_red_eye_rounded,
+                          color: AppColors.royalBlue,
+                        ),
+                        tooltip: 'معاينة المواصفات والكتيب',
+                        onPressed: () => _showDatasheetViewer(ds),
                       ),
-                      tooltip: 'معاينة المواصفات والكتيب',
-                      onPressed: () => _showDatasheetViewer(ds),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -577,7 +625,11 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
       children: [
         Text(
           'مطابقة جداول كميات الأنظمة الأمنية (BOQ) بالتنفيذ الفعلي:',
-          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF0F172A),
+          ),
         ),
         const SizedBox(height: 12),
         ...displayBoq.map((raw) {
@@ -599,84 +651,96 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           };
           final progress = b['progress'] as double;
           final pct = (progress * 100).toInt();
-          return Card(
+          return Container(
             margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: AppColors.cardBorder),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryDark.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => _showBoqItemDetails(b),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            b['item'] as String,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              color: AppColors.textPrimary,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => _showBoqItemDetails(b),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              b['item'] as String,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: const Color(0xFF0F172A),
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '$pct%',
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                            color:
-                                pct >= 100
-                                    ? AppColors.emerald
-                                    : AppColors.primary,
+                          const SizedBox(width: 8),
+                          Text(
+                            '$pct%',
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                              color:
+                                  pct >= 100
+                                      ? AppColors.emerald
+                                      : AppColors.royalBlue,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: progress.clamp(0.0, 1.0),
-                        backgroundColor: AppColors.cardBorder,
-                        valueColor: AlwaysStoppedAnimation(
-                          pct >= 100 ? AppColors.emerald : AppColors.primary,
-                        ),
-                        minHeight: 6,
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'المنفذ والمختبر: ${b['executed']} من إجمالي مخطط: ${b['planned']} ${b['unit']}',
-                      style: GoogleFonts.cairo(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Text(
-                          'انقر لتفاصيل البند وتحديث الكميات ➔',
-                          style: GoogleFonts.cairo(
-                            fontSize: 10,
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: progress.clamp(0.0, 1.0),
+                          backgroundColor: const Color(0xFFE2E8F0),
+                          valueColor: AlwaysStoppedAnimation(
+                            pct >= 100 ? AppColors.emerald : AppColors.royalBlue,
                           ),
+                          minHeight: 6,
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'المنفذ والمختبر: ${b['executed']} من إجمالي مخطط: ${b['planned']} ${b['unit']}',
+                        style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          color: const Color(0xFF64748B),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            'انقر لتفاصيل البند وتحديث الكميات ➔',
+                            style: GoogleFonts.cairo(
+                              fontSize: 10,
+                              color: AppColors.royalBlue,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -179,6 +179,8 @@ class TicketModel {
   final List<TicketAttachment> attachments;
   final List<TicketMessage> messages;
   final List<TicketAuditLog> auditLogs;
+  final List<String> aiSuggestions;
+  final bool isAiResolved;
 
   TicketModel({
     required this.id,
@@ -202,6 +204,8 @@ class TicketModel {
     this.attachments = const [],
     this.messages = const [],
     this.auditLogs = const [],
+    this.aiSuggestions = const [],
+    this.isAiResolved = false,
   });
 
   static int parseStatus(dynamic val) {
@@ -317,6 +321,14 @@ class TicketModel {
       attachments: atts,
       messages: msgs,
       auditLogs: logs,
+      aiSuggestions: (json['aiSuggestions'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          (json['suggestions'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          const [],
+      isAiResolved: json['isAiResolved'] == true,
     );
   }
 
@@ -425,6 +437,8 @@ class TicketModel {
     String? assignedToUserName,
     List<TicketMessage>? messages,
     List<TicketAttachment>? attachments,
+    List<String>? aiSuggestions,
+    bool? isAiResolved,
   }) {
     return TicketModel(
       id: id,
@@ -448,6 +462,8 @@ class TicketModel {
       attachments: attachments ?? this.attachments,
       messages: messages ?? this.messages,
       auditLogs: auditLogs,
+      aiSuggestions: aiSuggestions ?? this.aiSuggestions,
+      isAiResolved: isAiResolved ?? this.isAiResolved,
     );
   }
 }

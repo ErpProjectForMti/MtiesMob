@@ -147,6 +147,7 @@ class AiCitation {
   final bool isVerifiedSolution;
   final double? relevanceScore;
   final String snippet;
+  final String? url;
 
   const AiCitation({
     required this.articleId,
@@ -157,18 +158,45 @@ class AiCitation {
     this.isVerifiedSolution = false,
     this.relevanceScore,
     this.snippet = '',
+    this.url,
   });
 
+  bool get isWebSource {
+    final t = articleType?.toLowerCase() ?? '';
+    if (t == 'websource' || t == 'web_source' || t == 'web' || t == 'google_search') {
+      return true;
+    }
+    if (url != null && (url!.startsWith('http://') || url!.startsWith('https://'))) {
+      return true;
+    }
+    if (snippet.startsWith('http://') || snippet.startsWith('https://')) {
+      return true;
+    }
+    return false;
+  }
+
+  String get targetUrl {
+    if (url != null && url!.isNotEmpty) return url!;
+    if (snippet.startsWith('http://') || snippet.startsWith('https://')) return snippet;
+    return '';
+  }
+
   factory AiCitation.fromJson(Map<String, dynamic> json) {
+    final rawSnippet = json['snippet']?.toString() ?? '';
+    final rawUrl = json['url']?.toString() ??
+        (rawSnippet.startsWith('http://') || rawSnippet.startsWith('https://') ? rawSnippet : null);
+
     return AiCitation(
       articleId: json['articleId']?.toString() ?? json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
-      categoryName: json['categoryName']?.toString() ?? '',
+      categoryName: json['categoryName']?.toString() ??
+          (json['articleType']?.toString() == 'WebSource' ? 'مصدر ويب حي' : ''),
       articleType: json['articleType']?.toString(),
       versionNumber: json['versionNumber']?.toString(),
       isVerifiedSolution: json['isVerifiedSolution'] == true,
       relevanceScore: (json['relevanceScore'] as num?)?.toDouble(),
-      snippet: json['snippet']?.toString() ?? '',
+      snippet: rawSnippet,
+      url: rawUrl,
     );
   }
 
@@ -181,6 +209,7 @@ class AiCitation {
     'isVerifiedSolution': isVerifiedSolution,
     'relevanceScore': relevanceScore,
     'snippet': snippet,
+    if (url != null) 'url': url,
   };
 }
 
@@ -231,6 +260,11 @@ class AiAttachmentModel {
   final String? url;
   final String uploadStatus; // uploading, uploaded, failed
   final String indexingStatus; // indexed, processing, unindexed
+
+  String get extension =>
+      fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
+  bool get isImage =>
+      ['jpg', 'jpeg', 'png', 'webp', 'gif'].contains(extension);
 
   const AiAttachmentModel({
     required this.id,
@@ -293,6 +327,9 @@ class AiMessageModel {
   final List<AiSourceReferenceModel> references;
   final List<AiAttachmentModel> attachments;
   final String? feedback; // 'helpful' | 'not_helpful' | null
+  final String? replyToMessageId;
+  final String? replyToContent;
+  final Map<String, dynamic>? actionPayload;
 
   const AiMessageModel({
     required this.id,
@@ -315,6 +352,9 @@ class AiMessageModel {
     this.references = const [],
     this.attachments = const [],
     this.feedback,
+    this.replyToMessageId,
+    this.replyToContent,
+    this.actionPayload,
   });
 
   bool get isUser => role == 'user' || senderType == 'User';
@@ -323,6 +363,18 @@ class AiMessageModel {
   bool get isUnhelpful =>
       feedback?.toLowerCase() == 'not_helpful' ||
       feedback?.toLowerCase() == 'unhelpful';
+
+  String? get action => actionPayload?['action']?.toString();
+  Map<String, dynamic>? get actionData => actionPayload?['data'] as Map<String, dynamic>?;
+  bool get hasAction => action != null && action!.isNotEmpty;
+  bool get isSecurityRestricted {
+    final c = content.toLowerCase();
+    return c.contains('لا يمتلك صلاحية') ||
+        c.contains('لا تمتلك صلاحية') ||
+        c.contains('ليس لديك صلاحية') ||
+        c.contains('حسابك لا يمتلك') ||
+        c.contains('غير مصرح لك');
+  }
 
   factory AiMessageModel.fromJson(Map<String, dynamic> json) {
     final sender =
@@ -414,6 +466,24 @@ class AiMessageModel {
       references: refsList,
       attachments: attachList,
       feedback: json['feedback']?.toString(),
+      replyToMessageId: json['replyToMessageId']?.toString(),
+      replyToContent: json['replyToContent']?.toString() ??
+          (json['replyToMessage'] is Map
+              ? json['replyToMessage']['content']?.toString()
+              : null),
+      actionPayload: json['actionPayload'] is Map
+          ? Map<String, dynamic>.from(json['actionPayload'] as Map)
+          : (json['action'] != null
+              ? {
+                  'action': json['action'].toString(),
+                  'data': json['data'] is Map ? Map<String, dynamic>.from(json['data'] as Map) : <String, dynamic>{},
+                }
+              : (json['data'] is Map && json['data']['action'] != null
+                  ? {
+                      'action': json['data']['action'].toString(),
+                      'data': json['data']['data'] is Map ? Map<String, dynamic>.from(json['data']['data'] as Map) : <String, dynamic>{},
+                    }
+                  : null)),
     );
   }
 
@@ -439,6 +509,9 @@ class AiMessageModel {
       'references': references.map((r) => r.toJson()).toList(),
       'attachments': attachments.map((a) => a.toJson()).toList(),
       'feedback': feedback,
+      if (replyToMessageId != null) 'replyToMessageId': replyToMessageId,
+      if (replyToContent != null) 'replyToContent': replyToContent,
+      if (actionPayload != null) 'actionPayload': actionPayload,
     };
   }
 
@@ -451,6 +524,9 @@ class AiMessageModel {
     int? totalTokens,
     List<AiCitation>? citations,
     List<AiSourceReferenceModel>? references,
+    String? replyToMessageId,
+    String? replyToContent,
+    Map<String, dynamic>? actionPayload,
   }) {
     return AiMessageModel(
       id: id,
@@ -473,6 +549,9 @@ class AiMessageModel {
       references: references ?? this.references,
       attachments: attachments,
       feedback: feedback ?? this.feedback,
+      replyToMessageId: replyToMessageId ?? this.replyToMessageId,
+      replyToContent: replyToContent ?? this.replyToContent,
+      actionPayload: actionPayload ?? this.actionPayload,
     );
   }
 }

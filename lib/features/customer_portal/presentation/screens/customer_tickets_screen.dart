@@ -34,7 +34,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: Colors.white.withValues(alpha: 0.95),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -167,8 +167,8 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
 
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.black87,
+                        backgroundColor: AppColors.royalBlue,
+                        foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 11),
                       ),
                       icon:
@@ -246,8 +246,8 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.black87,
+        backgroundColor: AppColors.royalBlue,
+        foregroundColor: Colors.white,
         icon: const Icon(Icons.add_comment_rounded),
         label: Text(
           'فتح تذكرة جديدة',
@@ -272,7 +272,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
             // Filter Bar
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              color: AppColors.surface,
+              color: Colors.white.withValues(alpha: 0.65),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -330,112 +330,125 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
                           final t = filtered[index];
-                          return Card(
+                          return Container(
                             margin: const EdgeInsets.only(bottom: 10),
-                            shape: RoundedRectangleBorder(
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.85),
                               borderRadius: BorderRadius.circular(14),
-                              side: const BorderSide(
-                                color: AppColors.cardBorder,
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.95),
                               ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.04),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
                             ),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(14),
-                              onTap: () => _showTicketDetails(t),
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          t.ticketNumber ?? 'TCK',
-                                          style: GoogleFonts.outfit(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 12,
-                                            color: AppColors.primary,
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(14),
+                                onTap: () => _showTicketDetails(t),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(14),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            t.ticketNumber ?? 'TCK',
+                                            style: GoogleFonts.outfit(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 12,
+                                              color: AppColors.royalBlue,
+                                            ),
                                           ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.emerald.withValues(
+                                                alpha: 0.15,
+                                              ),
+                                              borderRadius: BorderRadius.circular(
+                                                6,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              t.statusText,
+                                              style: GoogleFonts.cairo(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.bold,
+                                                color: AppColors.emerald,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        t.subject,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.cairo(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                          color: const Color(0xFF0F172A),
                                         ),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 2,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.apartment_rounded,
+                                            size: 12,
+                                            color: Color(0xFF64748B),
                                           ),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.emerald.withValues(
-                                              alpha: 0.15,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              6,
+                                          const SizedBox(width: 4),
+                                          Expanded(
+                                            child: Text(
+                                              '${t.projectName ?? "مشروع"} ${t.siteName != null ? "• ${t.siteName}" : ""}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: GoogleFonts.cairo(
+                                                fontSize: 11,
+                                                color: const Color(0xFF64748B),
+                                              ),
                                             ),
                                           ),
-                                          child: Text(
-                                            t.statusText,
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'الأولوية: ${t.priorityText}',
                                             style: GoogleFonts.cairo(
                                               fontSize: 10,
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.emerald,
+                                              fontWeight: FontWeight.w600,
+                                              color: const Color(0xFF334155),
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      t.subject,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.cairo(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Row(
-                                      children: [
-                                        const Icon(
-                                          Icons.apartment_rounded,
-                                          size: 12,
-                                          color: AppColors.textMuted,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Expanded(
-                                          child: Text(
-                                            '${t.projectName ?? "مشروع"} ${t.siteName != null ? "• ${t.siteName}" : ""}',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                          Text(
+                                            DateHelper.formatArabic(t.createdAt),
                                             style: GoogleFonts.cairo(
-                                              fontSize: 11,
-                                              color: AppColors.textMuted,
+                                              fontSize: 10,
+                                              color: const Color(0xFF64748B),
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          'الأولوية: ${t.priorityText}',
-                                          style: GoogleFonts.cairo(
-                                            fontSize: 10,
-                                            color: AppColors.textSecondary,
-                                          ),
-                                        ),
-                                        Text(
-                                          DateHelper.formatArabic(t.createdAt),
-                                          style: GoogleFonts.cairo(
-                                            fontSize: 10,
-                                            color: AppColors.textMuted,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -457,18 +470,18 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.card,
+          color: isSelected ? AppColors.royalBlue : Colors.white.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.cardBorder,
+            color: isSelected ? AppColors.royalBlue : Colors.white.withValues(alpha: 0.95),
           ),
         ),
         child: Text(
           label,
           style: GoogleFonts.cairo(
             fontSize: 11,
-            color: isSelected ? Colors.black87 : AppColors.textSecondary,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            color: isSelected ? Colors.white : const Color(0xFF334155),
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
           ),
         ),
       ),

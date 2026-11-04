@@ -122,13 +122,16 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.5),
+      ),
       insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(22),
           child: Form(
             key: _formKey,
             child: Column(
@@ -141,12 +144,12 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.15),
+                        color: AppColors.royalBlue50,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.add_task_rounded,
-                        color: AppColors.primary,
+                        color: AppColors.royalBlue,
                         size: 24,
                       ),
                     ),
@@ -160,14 +163,14 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                             style: GoogleFonts.cairo(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: const Color(0xFF0F172A),
                             ),
                           ),
                           Text(
                             'تكليف المهندسين والفنيين بأعمال المواقع',
                             style: GoogleFonts.cairo(
                               fontSize: 11,
-                              color: AppColors.textMuted,
+                              color: const Color(0xFF64748B),
                             ),
                           ),
                         ],
@@ -176,13 +179,13 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                     IconButton(
                       icon: const Icon(
                         Icons.close_rounded,
-                        color: AppColors.textMuted,
+                        color: Color(0xFF64748B),
                       ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
                 ),
-                const Divider(height: 24, color: AppColors.cardBorder),
+                const Divider(height: 24, color: Color(0xFFF1F5F9)),
 
                 // Task Title
                 TextFormField(
@@ -192,15 +195,26 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                           (v == null || v.trim().isEmpty)
                               ? 'عنوان المهمة مطلوب'
                               : null,
-                  style: GoogleFonts.cairo(fontSize: 13),
+                  style: GoogleFonts.cairo(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF0F172A),
+                  ),
                   decoration: InputDecoration(
                     labelText: 'عنوان المهمة *',
                     hintText: 'e.g. تركيب كاميرات الواجهة الشمالية وبرمجة NVR',
-                    labelStyle: GoogleFonts.cairo(fontSize: 12),
+                    labelStyle: GoogleFonts.cairo(
+                      fontSize: 12,
+                      color: const Color(0xFF475569),
+                    ),
+                    hintStyle: GoogleFonts.cairo(
+                      fontSize: 12,
+                      color: const Color(0xFF94A3B8),
+                    ),
                     prefixIcon: const Icon(
                       Icons.assignment_outlined,
                       size: 20,
-                      color: AppColors.primary,
+                      color: AppColors.royalBlue,
                     ),
                   ),
                 ),
@@ -220,13 +234,17 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                     return DropdownButtonFormField<String>(
                       value: _selectedProjectId,
                       isExpanded: true,
+                      dropdownColor: Colors.white,
                       decoration: InputDecoration(
                         labelText: 'المشروع التابع له *',
-                        labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        labelStyle: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: const Color(0xFF475569),
+                        ),
                         prefixIcon: const Icon(
                           Icons.apartment_rounded,
                           size: 20,
-                          color: AppColors.secondary,
+                          color: Color(0xFF0EA5E9),
                         ),
                       ),
                       items:
@@ -235,7 +253,11 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                               value: p.id,
                               child: Text(
                                 p.name,
-                                style: GoogleFonts.cairo(fontSize: 12),
+                                style: GoogleFonts.cairo(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF0F172A),
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             );
@@ -259,13 +281,17 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                       child: DropdownButtonFormField<String>(
                         value: _selectedPriority,
                         isExpanded: true,
+                        dropdownColor: Colors.white,
                         decoration: InputDecoration(
                           labelText: 'الأولوية',
-                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          labelStyle: GoogleFonts.cairo(
+                            fontSize: 12,
+                            color: const Color(0xFF475569),
+                          ),
                           prefixIcon: const Icon(
                             Icons.flag_outlined,
                             size: 18,
-                            color: AppColors.emerald,
+                            color: Color(0xFF059669),
                           ),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -277,7 +303,11 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                             value: 'Low',
                             child: Text(
                               'منخفض',
-                              style: GoogleFonts.cairo(fontSize: 12),
+                              style: GoogleFonts.cairo(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF0F172A),
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -285,7 +315,11 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                             value: 'Medium',
                             child: Text(
                               'متوسط',
-                              style: GoogleFonts.cairo(fontSize: 12),
+                              style: GoogleFonts.cairo(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF0F172A),
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -293,7 +327,11 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                             value: 'High',
                             child: Text(
                               'مرتفع',
-                              style: GoogleFonts.cairo(fontSize: 12),
+                              style: GoogleFonts.cairo(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF0F172A),
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -301,7 +339,11 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                             value: 'Urgent',
                             child: Text(
                               'عاجل',
-                              style: GoogleFonts.cairo(fontSize: 12),
+                              style: GoogleFonts.cairo(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFFDC2626),
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -323,11 +365,14 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                         child: InputDecorator(
                           decoration: InputDecoration(
                             labelText: 'موعد التسليم',
-                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            labelStyle: GoogleFonts.cairo(
+                              fontSize: 12,
+                              color: const Color(0xFF475569),
+                            ),
                             prefixIcon: const Icon(
                               Icons.event_outlined,
                               size: 18,
-                              color: AppColors.primary,
+                              color: AppColors.royalBlue,
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 10,
@@ -340,10 +385,11 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                                 : 'اختر التاريخ',
                             style: GoogleFonts.outfit(
                               fontSize: 12,
+                              fontWeight: FontWeight.w600,
                               color:
                                   _dueDate != null
-                                      ? AppColors.textPrimary
-                                      : AppColors.textMuted,
+                                      ? const Color(0xFF0F172A)
+                                      : const Color(0xFF94A3B8),
                             ),
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
@@ -359,16 +405,26 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                 TextFormField(
                   controller: _descriptionController,
                   maxLines: 3,
-                  style: GoogleFonts.cairo(fontSize: 12),
+                  style: GoogleFonts.cairo(
+                    fontSize: 12,
+                    color: const Color(0xFF0F172A),
+                  ),
                   decoration: InputDecoration(
                     labelText: 'تفاصيل ومواصفات التكليف (اختياري)',
                     hintText:
                         'أدخل تعليمات التنفيذ، المواد المطلوبة، أو معايير الفحص...',
-                    labelStyle: GoogleFonts.cairo(fontSize: 12),
+                    labelStyle: GoogleFonts.cairo(
+                      fontSize: 12,
+                      color: const Color(0xFF475569),
+                    ),
+                    hintStyle: GoogleFonts.cairo(
+                      fontSize: 12,
+                      color: const Color(0xFF94A3B8),
+                    ),
                     alignLabelWithHint: true,
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
 
                 // Action Buttons
                 Row(
@@ -381,11 +437,18 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                                 : () => Navigator.of(context).pop(),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          side: const BorderSide(color: AppColors.cardBorder),
+                          side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                         child: Text(
                           'إلغاء',
-                          style: GoogleFonts.cairo(fontSize: 13),
+                          style: GoogleFonts.cairo(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF64748B),
+                          ),
                         ),
                       ),
                     ),
@@ -395,9 +458,13 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                       child: ElevatedButton.icon(
                         onPressed: _isSubmitting ? null : _submit,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.black87,
+                          backgroundColor: AppColors.royalBlue,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                         icon:
                             _isSubmitting
@@ -406,7 +473,7 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                                   height: 18,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.black87,
+                                    color: Colors.white,
                                   ),
                                 )
                                 : const Icon(Icons.check_rounded, size: 18),

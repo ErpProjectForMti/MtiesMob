@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../data/profile_models.dart';
 import '../data/profile_repository.dart';
 
@@ -89,38 +91,60 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
       ),
     ];
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(
-          emp.fullName,
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          title: Text(
+            emp.fullName,
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
+            ),
+          ),
         ),
-      ),
-      body:
-          _isLoading
-              ? const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              )
-              : SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Profile Header Card
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.cardBorder),
-                      ),
-                      child: Column(
-                        children: [
-                          // Avatar
-                          Container(
-                            width: 84,
-                            height: 84,
+        body: CorporateGlassBackground(
+          child:
+              _isLoading
+                  ? const Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.royalBlue,
+                    ),
+                  )
+                  : SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Profile Header Card
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.95),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            children: [
+                              // Avatar
+                              Container(
+                                width: 84,
+                                height: 84,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
@@ -153,19 +177,19 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                                 style: GoogleFonts.cairo(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
+                                  color: const Color(0xFF0F172A),
                                 ),
                               ),
                               const SizedBox(width: 6),
                               Container(
-                                width: 8,
-                                height: 8,
+                                width: 9,
+                                height: 9,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color:
                                       emp.isActive
                                           ? AppColors.emerald
-                                          : AppColors.textMuted,
+                                          : Colors.grey,
                                 ),
                               ),
                             ],
@@ -182,7 +206,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                             '${emp.departmentName} • ${emp.companyName}',
                             style: GoogleFonts.cairo(
                               fontSize: 11,
-                              color: AppColors.textMuted,
+                              color: const Color(0xFF64748B),
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -196,11 +220,15 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                                 ElevatedButton.icon(
                                   onPressed: () => _makeCall(emp.phoneNumber),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
-                                    foregroundColor: Colors.black87,
+                                    backgroundColor: AppColors.royalBlue,
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
+                                      horizontal: 18,
                                       vertical: 10,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
                                     ),
                                   ),
                                   icon: const Icon(
@@ -219,23 +247,31 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                                 OutlinedButton.icon(
                                   onPressed: () => _sendEmail(emp.email),
                                   style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(
-                                      color: AppColors.cardBorder,
+                                    backgroundColor: Colors.white.withValues(
+                                      alpha: 0.8,
                                     ),
+                                    side: const BorderSide(
+                                      color: AppColors.royalBlue,
+                                    ),
+                                    foregroundColor: AppColors.royalBlue,
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
+                                      horizontal: 18,
                                       vertical: 10,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
                                     ),
                                   ),
                                   icon: const Icon(
                                     Icons.mail_outline_rounded,
                                     size: 16,
-                                    color: AppColors.textPrimary,
+                                    color: AppColors.royalBlue,
                                   ),
                                   label: Text(
                                     'مراسلة',
                                     style: GoogleFonts.cairo(
-                                      color: AppColors.textPrimary,
+                                      color: AppColors.royalBlue,
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                 ),
@@ -248,20 +284,20 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
 
                     // Section 7: Dynamic Employment Duration Card
                     Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            AppColors.primary.withValues(alpha: 0.12),
-                            AppColors.card,
-                          ],
-                          begin: Alignment.topRight,
-                          end: Alignment.bottomLeft,
-                        ),
-                        borderRadius: BorderRadius.circular(14),
+                        color: Colors.white.withValues(alpha: 0.88),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.25),
+                          color: Colors.white.withValues(alpha: 0.95),
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -270,7 +306,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                             children: [
                               const Icon(
                                 Icons.history_toggle_off_rounded,
-                                color: AppColors.primary,
+                                color: AppColors.royalBlue,
                                 size: 18,
                               ),
                               const SizedBox(width: 8),
@@ -278,7 +314,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                                 'مدة الخدمة بالشركة (محسوبة بدقة):',
                                 style: GoogleFonts.cairo(
                                   fontSize: 12,
-                                  color: AppColors.primary,
+                                  color: AppColors.royalBlue,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -290,43 +326,63 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
+                              color: const Color(0xFF0F172A),
                             ),
                           ),
                           const Divider(
-                            height: 14,
-                            color: AppColors.cardBorder,
+                            height: 16,
+                            color: Color(0xFFE2E8F0),
                           ),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                'كود الموظف:',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 11,
-                                  color: AppColors.textMuted,
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      'كود الموظف: ',
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 11,
+                                        color: const Color(0xFF64748B),
+                                      ),
+                                    ),
+                                    Flexible(
+                                      child: Text(
+                                        emp.employeeCode,
+                                        style: GoogleFonts.outfit(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.royalBlue,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              Text(
-                                emp.employeeCode,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                              Text(
-                                'تاريخ الالتحاق:',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 11,
-                                  color: AppColors.textMuted,
-                                ),
-                              ),
-                              Text(
-                                startDateFormatted,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 12,
-                                  color: AppColors.textSecondary,
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      'تاريخ الالتحاق: ',
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 11,
+                                        color: const Color(0xFF64748B),
+                                      ),
+                                    ),
+                                    Flexible(
+                                      child: Text(
+                                        startDateFormatted,
+                                        style: GoogleFonts.outfit(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: const Color(0xFF334155),
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
@@ -342,7 +398,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                       style: GoogleFonts.cairo(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: const Color(0xFF0F172A),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -355,7 +411,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                       style: GoogleFonts.cairo(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: const Color(0xFF0F172A),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -383,7 +439,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                         style: GoogleFonts.cairo(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: const Color(0xFF0F172A),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -396,11 +452,17 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                                   (s) => Chip(
                                     label: Text(
                                       s,
-                                      style: GoogleFonts.cairo(fontSize: 11),
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: const Color(0xFF0F172A),
+                                      ),
                                     ),
-                                    backgroundColor: AppColors.card,
-                                    side: const BorderSide(
-                                      color: AppColors.cardBorder,
+                                    backgroundColor: Colors.white
+                                        .withValues(alpha: 0.85),
+                                    side: BorderSide(
+                                      color: AppColors.royalBlue
+                                          .withValues(alpha: 0.25),
                                     ),
                                   ),
                                 )
@@ -410,19 +472,21 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                   ],
                 ),
               ),
+        ),
+      ),
     );
   }
 
   Widget _buildAvatarPlaceholder(String name) {
     return Container(
-      color: AppColors.card,
+      color: const Color(0xFFF1F5F9),
       child: Center(
         child: Text(
           name.isNotEmpty ? name.characters.first : 'M',
           style: GoogleFonts.cairo(
             fontSize: 28,
             fontWeight: FontWeight.bold,
-            color: AppColors.primary,
+            color: AppColors.royalBlue,
           ),
         ),
       ),
@@ -434,14 +498,21 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.white.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color:
               item.isCurrent
-                  ? AppColors.primary.withValues(alpha: 0.5)
-                  : AppColors.cardBorder,
+                  ? AppColors.royalBlue.withValues(alpha: 0.4)
+                  : Colors.white.withValues(alpha: 0.95),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -451,8 +522,8 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
             decoration: BoxDecoration(
               color:
                   item.isCurrent
-                      ? AppColors.primary.withValues(alpha: 0.2)
-                      : AppColors.surface,
+                      ? AppColors.royalBlue.withValues(alpha: 0.15)
+                      : const Color(0xFFF1F5F9),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -460,7 +531,10 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
               style: GoogleFonts.outfit(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: item.isCurrent ? AppColors.primary : AppColors.textMuted,
+                color:
+                    item.isCurrent
+                        ? AppColors.royalBlue
+                        : const Color(0xFF64748B),
               ),
             ),
           ),
@@ -476,15 +550,15 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                     fontWeight: FontWeight.bold,
                     color:
                         item.isCurrent
-                            ? AppColors.primary
-                            : AppColors.textPrimary,
+                            ? AppColors.royalBlue
+                            : const Color(0xFF0F172A),
                   ),
                 ),
                 Text(
                   item.department,
                   style: GoogleFonts.cairo(
                     fontSize: 11,
-                    color: AppColors.textSecondary,
+                    color: const Color(0xFF64748B),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -492,7 +566,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                   item.description,
                   style: GoogleFonts.cairo(
                     fontSize: 11,
-                    color: AppColors.textMuted,
+                    color: const Color(0xFF64748B),
                     height: 1.4,
                   ),
                 ),
@@ -509,25 +583,47 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.cardBorder),
+        color: Colors.white.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: AppColors.primary),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: AppColors.royalBlue.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, size: 18, color: AppColors.royalBlue),
+          ),
           const SizedBox(width: 10),
           Text(
             label,
-            style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
-          ),
-          const Spacer(),
-          Text(
-            value,
             style: GoogleFonts.cairo(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              fontSize: 11,
+              color: const Color(0xFF64748B),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.cairo(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF0F172A),
+              ),
             ),
           ),
         ],

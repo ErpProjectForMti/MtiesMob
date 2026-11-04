@@ -60,7 +60,9 @@ class MtiEngineeringApp extends StatelessWidget {
         navigatorKey: NotificationService.navigatorKey,
         title: 'MTIES',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: ThemeMode.light,
         locale: const Locale('ar', 'EG'),
         supportedLocales: const [Locale('ar', 'EG'), Locale('en', 'US')],
         localizationsDelegates: const [

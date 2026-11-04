@@ -1,3 +1,5 @@
+import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -46,47 +48,58 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'مركز الإشعارات والتنبيهات',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'اختبار إشعار فوري (FCM Test)',
-            onPressed: _isSendingTestPush ? null : _triggerTestPush,
-            icon:
-                _isSendingTestPush
-                    ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.primary,
-                      ),
-                    )
-                    : const Icon(
-                      Icons.send_to_mobile_rounded,
-                      color: AppColors.secondary,
-                    ),
-          ),
-          TextButton.icon(
-            onPressed: () => context.read<NotificationsCubit>().markAllAsRead(),
-            icon: const Icon(Icons.done_all, size: 18),
-            label: Text(
-              'تحديد الكل',
-              style: GoogleFonts.cairo(
-                fontSize: 12,
-                color: AppColors.primary,
-                fontWeight: FontWeight.bold,
-              ),
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          title: Text(
+            'مركز الإشعارات والتنبيهات',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
             ),
           ),
-          const HelpAppBarAction(topicId: 'notifications_overview'),
-        ],
-      ),
-      body: RefreshIndicator(
+          actions: [
+            IconButton(
+              tooltip: 'اختبار إشعار فوري (FCM Test)',
+              onPressed: _isSendingTestPush ? null : _triggerTestPush,
+              icon:
+                  _isSendingTestPush
+                      ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.royalBlue,
+                        ),
+                      )
+                      : const Icon(
+                        Icons.send_to_mobile_rounded,
+                        color: AppColors.royalBlue,
+                      ),
+            ),
+            TextButton.icon(
+              onPressed: () => context.read<NotificationsCubit>().markAllAsRead(),
+              icon: const Icon(Icons.done_all, size: 18, color: AppColors.royalBlue),
+              label: Text(
+                'تحديد الكل',
+                style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  color: AppColors.royalBlue,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const HelpAppBarAction(topicId: 'notifications_overview'),
+          ],
+        ),
+        body: CorporateGlassBackground(
+          child: RefreshIndicator(
         onRefresh: () => context.read<NotificationsCubit>().loadNotifications(),
         color: AppColors.primary,
         backgroundColor: AppColors.surface,
@@ -223,7 +236,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                                   Icons
                                                       .notifications_none_rounded,
                                                   size: 46,
-                                                  color: AppColors.primary,
+                                                  color: AppColors.royalBlue,
                                                 ),
                                               ),
                                               const SizedBox(height: 18),
@@ -272,6 +285,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           },
         ),
       ),
+        ),
+      ),
     );
   }
 
@@ -280,17 +295,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: AppColors.primary,
-      backgroundColor: AppColors.card,
+      selectedColor: AppColors.royalBlue,
+      backgroundColor: Colors.white.withValues(alpha: 0.8),
       labelStyle: GoogleFonts.cairo(
         fontSize: 11,
-        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-        color: isSelected ? Colors.black87 : AppColors.textPrimary,
+        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
+        color: isSelected ? Colors.white : const Color(0xFF475569),
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: isSelected ? AppColors.primary : AppColors.cardBorder,
+          color: isSelected ? AppColors.royalBlue : const Color(0xFFCBD5E1),
+          width: 1.2,
         ),
       ),
       onSelected: (_) => setState(() => _selectedFilter = value),
@@ -320,16 +336,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
+      color: notif.isRead
+          ? Colors.white.withValues(alpha: 0.78)
+          : Colors.white.withValues(alpha: 0.92),
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color:
-              notif.isRead
-                  ? AppColors.cardBorder
-                  : AppColors.primary.withValues(alpha: 0.4),
+          color: notif.isRead
+              ? Colors.white.withValues(alpha: 0.9)
+              : AppColors.royalBlue.withValues(alpha: 0.45),
+          width: notif.isRead ? 1.2 : 1.5,
         ),
       ),
-      color: notif.isRead ? AppColors.card : AppColors.surface,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () {
@@ -368,8 +387,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               fontSize: 13,
                               color:
                                   notif.isRead
-                                      ? AppColors.textPrimary
-                                      : Colors.white,
+                                      ? const Color(0xFF334155)
+                                      : const Color(0xFF0F172A),
                             ),
                           ),
                         ),

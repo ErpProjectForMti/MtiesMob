@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 
@@ -29,61 +31,75 @@ class _OrganizationScreenState extends State<OrganizationScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'العودة للرئيسية',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              MainNavigationScreen.onSwitchTab?.call(0);
-            }
-          },
-        ),
-        title: Text(
-          'الهيكل التنظيمي ومصفوفة RACI',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: const [
-          HelpAppBarAction(topicId: 'organization_overview'),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textMuted,
-          indicatorColor: AppColors.primary,
-          indicatorWeight: 3,
-          labelStyle: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          leading: IconButton(
+            tooltip: 'العودة للرئيسية',
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                MainNavigationScreen.onSwitchTab?.call(0);
+              }
+            },
           ),
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.account_tree_outlined, size: 20),
-              text: 'الهيكل الإداري',
+          title: Text(
+            'الهيكل التنظيمي ومصفوفة RACI',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
             ),
-            Tab(
-              icon: Icon(Icons.grid_view_rounded, size: 20),
-              text: 'مصفوفة RACI',
-            ),
-            Tab(
-              icon: Icon(Icons.groups_outlined, size: 20),
-              text: 'ضغط فرق العمل',
-            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          actions: const [
+            HelpAppBarAction(topicId: 'organization_overview'),
           ],
+          bottom: TabBar(
+            controller: _tabController,
+            labelColor: AppColors.royalBlue,
+            unselectedLabelColor: const Color(0xFF64748B),
+            indicatorColor: AppColors.royalBlue,
+            indicatorWeight: 3,
+            labelStyle: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+            tabs: const [
+              Tab(
+                icon: Icon(Icons.account_tree_outlined, size: 20),
+                text: 'الهيكل الإداري',
+              ),
+              Tab(
+                icon: Icon(Icons.grid_view_rounded, size: 20),
+                text: 'مصفوفة RACI',
+              ),
+              Tab(
+                icon: Icon(Icons.groups_outlined, size: 20),
+                text: 'ضغط فرق العمل',
+              ),
+            ],
+          ),
         ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildDepartmentsTab(),
-          _buildRaciTab(),
-          _buildWorkloadTab(),
-        ],
+        body: CorporateGlassBackground(
+          child: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildDepartmentsTab(),
+              _buildRaciTab(),
+              _buildWorkloadTab(),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -139,19 +155,31 @@ class _OrganizationScreenState extends State<OrganizationScreen>
       children: [
         Text(
           'شجرة الإدارات التخصصية في مجموعة MTI للحلول الهندسية والأمنية:',
-          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF0F172A),
+          ),
         ),
         const SizedBox(height: 12),
         ...depts.map((d) {
           final color = d['color'] as Color;
-          return Card(
+          return Container(
             margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: AppColors.cardBorder),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
                   CircleAvatar(
@@ -171,17 +199,17 @@ class _OrganizationScreenState extends State<OrganizationScreen>
                           style: GoogleFonts.cairo(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
-                            color: AppColors.textPrimary,
+                            color: const Color(0xFF0F172A),
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 3),
                         Text(
                           'المسؤول: ${d['lead']} • الكادر: ${d['count']}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.cairo(
                             fontSize: 11,
-                            color: AppColors.textMuted,
+                            color: const Color(0xFF475569),
                           ),
                         ),
                       ],
@@ -236,9 +264,16 @@ class _OrganizationScreenState extends State<OrganizationScreen>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.card,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.cardBorder),
+            color: Colors.white.withValues(alpha: 0.88),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Row(
             children: [
@@ -247,7 +282,7 @@ class _OrganizationScreenState extends State<OrganizationScreen>
                   'R',
                   'Responsible',
                   'المسؤول المباشر',
-                  AppColors.primary,
+                  AppColors.royalBlue,
                 ),
               ),
               Expanded(
@@ -280,15 +315,27 @@ class _OrganizationScreenState extends State<OrganizationScreen>
         const SizedBox(height: 16),
         Text(
           'مصفوفة الصلاحيات الهندسية لمشاريع الأنظمة الأمنية:',
-          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF0F172A),
+          ),
         ),
         const SizedBox(height: 12),
         ...raciItems.map(
-          (raci) => Card(
+          (raci) => Container(
             margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: AppColors.cardBorder),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Padding(
               padding: const EdgeInsets.all(14),
@@ -300,10 +347,13 @@ class _OrganizationScreenState extends State<OrganizationScreen>
                     style: GoogleFonts.cairo(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
-                      color: AppColors.textPrimary,
+                      color: const Color(0xFF0F172A),
                     ),
                   ),
-                  const Divider(height: 18, color: AppColors.cardBorder),
+                  Divider(
+                    height: 18,
+                    color: const Color(0xFFE2E8F0).withValues(alpha: 0.8),
+                  ),
                   // Constrained Row with Expanded children to guarantee 0 overflow
                   Row(
                     children: [
@@ -311,7 +361,7 @@ class _OrganizationScreenState extends State<OrganizationScreen>
                         child: _buildRaciRolePill(
                           'R',
                           raci['r']!,
-                          AppColors.primary,
+                          AppColors.royalBlue,
                         ),
                       ),
                       Expanded(
@@ -351,7 +401,7 @@ class _OrganizationScreenState extends State<OrganizationScreen>
       children: [
         CircleAvatar(
           radius: 13,
-          backgroundColor: color.withValues(alpha: 0.2),
+          backgroundColor: color.withValues(alpha: 0.18),
           child: Text(
             letter,
             style: GoogleFonts.outfit(
@@ -376,7 +426,11 @@ class _OrganizationScreenState extends State<OrganizationScreen>
           desc,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.cairo(fontSize: 8.5, color: AppColors.textMuted),
+          style: GoogleFonts.cairo(
+            fontSize: 8.5,
+            color: const Color(0xFF64748B),
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ],
     );
@@ -392,7 +446,7 @@ class _OrganizationScreenState extends State<OrganizationScreen>
               width: 16,
               height: 16,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.2),
+                color: color.withValues(alpha: 0.18),
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
@@ -415,7 +469,7 @@ class _OrganizationScreenState extends State<OrganizationScreen>
           style: GoogleFonts.cairo(
             fontSize: 10,
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: const Color(0xFF334155),
           ),
         ),
       ],
@@ -459,17 +513,29 @@ class _OrganizationScreenState extends State<OrganizationScreen>
       children: [
         Text(
           'متابعة حجم العمل وتوزيع المهام الهندسية بعدالة:',
-          style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF0F172A),
+          ),
         ),
         const SizedBox(height: 12),
         ...workloads.map((wl) {
           final load = wl['load'] as double;
           final isHigh = load > 0.8;
-          return Card(
+          return Container(
             margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: AppColors.cardBorder),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Padding(
               padding: const EdgeInsets.all(14),
@@ -486,20 +552,24 @@ class _OrganizationScreenState extends State<OrganizationScreen>
                           style: GoogleFonts.cairo(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
-                            color: AppColors.textPrimary,
+                            color: const Color(0xFF0F172A),
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
+                          horizontal: 8,
+                          vertical: 3,
                         ),
                         decoration: BoxDecoration(
                           color: (isHigh ? AppColors.rose : AppColors.emerald)
                               .withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: (isHigh ? AppColors.rose : AppColors.emerald)
+                                .withValues(alpha: 0.3),
+                          ),
                         ),
                         child: Text(
                           wl['status'] as String,
@@ -517,7 +587,7 @@ class _OrganizationScreenState extends State<OrganizationScreen>
                     '${wl['site']} | المهام النشطة: ${wl['tasks']}',
                     style: GoogleFonts.cairo(
                       fontSize: 11,
-                      color: AppColors.textMuted,
+                      color: const Color(0xFF64748B),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -525,9 +595,9 @@ class _OrganizationScreenState extends State<OrganizationScreen>
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
                       value: load,
-                      backgroundColor: AppColors.cardBorder,
+                      backgroundColor: const Color(0xFFE2E8F0),
                       valueColor: AlwaysStoppedAnimation(
-                        isHigh ? AppColors.rose : AppColors.primary,
+                        isHigh ? AppColors.rose : AppColors.royalBlue,
                       ),
                       minHeight: 6,
                     ),

@@ -5,6 +5,8 @@ import 'package:file_picker/file_picker.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 
@@ -864,92 +866,113 @@ class _AccountingScreenState extends State<AccountingScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'العودة للرئيسية',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              MainNavigationScreen.onSwitchTab?.call(0);
-            }
-          },
-        ),
-        title: Text(
-          'الإدارة المالية والمستخلصات',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          const HelpAppBarAction(topicId: 'accounting_overview'),
-          IconButton(
-            tooltip: 'تحديث البيانات المالية',
-            icon: const Icon(Icons.refresh_rounded),
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          leading: IconButton(
+            tooltip: 'العودة للرئيسية',
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.royalBlue),
             onPressed: () {
-              _loadExpenses();
-              _loadInvoices();
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                MainNavigationScreen.onSwitchTab?.call(0);
+              }
             },
           ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textMuted,
-          indicatorColor: AppColors.primary,
-          labelStyle: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
+          title: Text(
+            'الإدارة المالية والمستخلصات',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.receipt_long_outlined, size: 20),
-              text: 'المستخلصات والفواتير',
-            ),
-            Tab(
-              icon: Icon(Icons.request_quote_outlined, size: 20),
-              text: 'العروض الفنية والمالية',
-            ),
-            Tab(
-              icon: Icon(Icons.trending_up_rounded, size: 20),
-              text: 'التدفقات والمصروفات الميدانية',
+          actions: [
+            const HelpAppBarAction(topicId: 'accounting_overview'),
+            IconButton(
+              tooltip: 'تحديث البيانات المالية',
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.royalBlue),
+              onPressed: () {
+                _loadExpenses();
+                _loadInvoices();
+              },
             ),
           ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'accounting_expense_fab',
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
-        label: Text(
-          'تسجيل مصروف موقع',
-          style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
-        ),
-        onPressed: _showAddExpenseDialog,
-      ),
-      body: Column(
-        children: [
-          if (_isLoadingData)
-            const LinearProgressIndicator(
-              minHeight: 2,
-              color: AppColors.primary,
-            ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildInvoicesTab(),
-                _buildOffersTab(),
-                _buildCashFlowTab(),
-              ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(48),
+            child: Container(
+              color: Colors.white.withValues(alpha: 0.55),
+              child: TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                labelColor: AppColors.royalBlue,
+                unselectedLabelColor: const Color(0xFF64748B),
+                indicatorColor: AppColors.royalBlue,
+                indicatorWeight: 3,
+                labelStyle: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+                tabs: const [
+                  Tab(
+                    icon: Icon(Icons.receipt_long_outlined, size: 20),
+                    text: 'المستخلصات والفواتير',
+                  ),
+                  Tab(
+                    icon: Icon(Icons.request_quote_outlined, size: 20),
+                    text: 'العروض الفنية والمالية',
+                  ),
+                  Tab(
+                    icon: Icon(Icons.trending_up_rounded, size: 20),
+                    text: 'التدفقات والمصروفات الميدانية',
+                  ),
+                ],
+              ),
             ),
           ),
-        ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'accounting_expense_fab',
+          backgroundColor: AppColors.royalBlue,
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
+          label: Text(
+            'تسجيل مصروف موقع',
+            style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
+          ),
+          onPressed: _showAddExpenseDialog,
+        ),
+        body: CorporateGlassBackground(
+          child: Column(
+            children: [
+              if (_isLoadingData)
+                const LinearProgressIndicator(
+                  minHeight: 2,
+                  color: AppColors.royalBlue,
+                ),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildInvoicesTab(),
+                    _buildOffersTab(),
+                    _buildCashFlowTab(),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -966,7 +989,7 @@ class _AccountingScreenState extends State<AccountingScreen>
               child: _buildFinKpi(
                 'إجمالي المطالبات',
                 '7,460,000 ج.م',
-                AppColors.primary,
+                AppColors.royalBlue,
               ),
             ),
             const SizedBox(width: 12),
@@ -990,111 +1013,131 @@ class _AccountingScreenState extends State<AccountingScreen>
         const SizedBox(height: 20),
         Text(
           'سجل المستخلصات والفواتير التنفيذية:',
-          style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF0F172A),
+          ),
         ),
         const SizedBox(height: 12),
         ...invoices.map(
-          (inv) => Card(
+          (inv) => Container(
             margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: AppColors.cardBorder),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryDark.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => _showInvoiceDetails(inv),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          inv['code']!,
-                          style: GoogleFonts.cairo(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color:
-                                inv['status']!.contains('تم التحصيل')
-                                    ? AppColors.emerald.withValues(alpha: 0.12)
-                                    : AppColors.secondary.withValues(
-                                      alpha: 0.12,
-                                    ),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            inv['status']!,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => _showInvoiceDetails(inv),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            inv['code']!,
                             style: GoogleFonts.cairo(
-                              fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color:
-                                  inv['status']!.contains('تم التحصيل')
-                                      ? AppColors.emerald
-                                      : AppColors.secondary,
+                              color: AppColors.royalBlue,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      inv['project']!,
-                      style: GoogleFonts.cairo(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'الجهة المالكة: ${inv['client']}',
-                      style: GoogleFonts.cairo(
-                        fontSize: 11,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                    const Divider(height: 20, color: AppColors.cardBorder),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'القيمة المستحقة:',
-                          style: GoogleFonts.cairo(fontSize: 12),
-                        ),
-                        Text(
-                          inv['amount']!,
-                          style: GoogleFonts.cairo(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.emerald,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color:
+                                  inv['status']!.contains('تم التحصيل')
+                                      ? AppColors.emerald.withValues(alpha: 0.15)
+                                      : AppColors.secondary.withValues(
+                                        alpha: 0.15,
+                                      ),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              inv['status']!,
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color:
+                                    inv['status']!.contains('تم التحصيل')
+                                        ? AppColors.emerald
+                                        : AppColors.secondary,
+                              ),
+                            ),
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        inv['project']!,
+                        style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF0F172A),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Text(
-                          'انقر للاطلاع على تفاصيل المستخلص والمطابقة ➔',
-                          style: GoogleFonts.cairo(
-                            fontSize: 10,
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'الجهة المالكة: ${inv['client']}',
+                        style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                      const Divider(height: 20, color: Color(0xFFE2E8F0)),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'القيمة المستحقة:',
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              color: const Color(0xFF334155),
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                          Text(
+                            inv['amount']!,
+                            style: GoogleFonts.cairo(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.emerald,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            'انقر للاطلاع على تفاصيل المستخلص والمطابقة ➔',
+                            style: GoogleFonts.cairo(
+                              fontSize: 10,
+                              color: AppColors.royalBlue,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1108,16 +1151,27 @@ class _AccountingScreenState extends State<AccountingScreen>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.cardBorder),
+        color: Colors.white.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+            style: GoogleFonts.cairo(
+              fontSize: 11,
+              color: const Color(0xFF64748B),
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1161,43 +1215,66 @@ class _AccountingScreenState extends State<AccountingScreen>
       children: [
         Text(
           'سجل العطاءات والعروض الفنية والمالية المقدمة:',
-          style: GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF0F172A),
+          ),
         ),
         const SizedBox(height: 12),
         ...offers.map(
-          (of) => Card(
+          (of) => Container(
             margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: AppColors.cardBorder),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryDark.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: ListTile(
-              onTap: () => _showOfferDetails(of),
-              leading: const CircleAvatar(
-                backgroundColor: AppColors.cardBorder,
-                child: Icon(
-                  Icons.business_center_rounded,
-                  color: AppColors.primary,
-                  size: 20,
+            child: Material(
+              color: Colors.transparent,
+              child: ListTile(
+                onTap: () => _showOfferDetails(of),
+                leading: CircleAvatar(
+                  backgroundColor: AppColors.royalBlue.withValues(alpha: 0.12),
+                  child: const Icon(
+                    Icons.business_center_rounded,
+                    color: AppColors.royalBlue,
+                    size: 20,
+                  ),
                 ),
-              ),
-              title: Text(
-                of['title']!,
-                style: GoogleFonts.cairo(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
+                title: Text(
+                  of['title']!,
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: const Color(0xFF0F172A),
+                  ),
                 ),
-              ),
-              subtitle: Text(
-                'الجهة: ${of['client']} | القيمة التقديرية: ${of['value']}',
-                style: GoogleFonts.cairo(fontSize: 11),
-              ),
-              trailing: Text(
-                of['status']!,
-                style: GoogleFonts.cairo(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.secondary,
+                subtitle: Text(
+                  'الجهة: ${of['client']} | القيمة التقديرية: ${of['value']}',
+                  style: GoogleFonts.cairo(fontSize: 11, color: const Color(0xFF64748B)),
+                ),
+                trailing: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.royalBlue.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    of['status']!,
+                    style: GoogleFonts.cairo(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.royalBlue,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1209,7 +1286,7 @@ class _AccountingScreenState extends State<AccountingScreen>
 
   Widget _buildCashFlowTab() {
     return RefreshIndicator(
-      color: AppColors.primary,
+      color: AppColors.royalBlue,
       onRefresh: () async {
         await Future.wait([_loadExpenses(), _loadInvoices()]);
       },
@@ -1220,9 +1297,16 @@ class _AccountingScreenState extends State<AccountingScreen>
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.card,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.cardBorder),
+              color: Colors.white.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryDark.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1232,6 +1316,7 @@ class _AccountingScreenState extends State<AccountingScreen>
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
+                    color: const Color(0xFF0F172A),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1239,7 +1324,7 @@ class _AccountingScreenState extends State<AccountingScreen>
                   'يتم ربط الصرف الفعلي للمواقع بنسب الإنجاز المعتمدة لمنع تجاوز الميزانيات المخططة.',
                   style: GoogleFonts.cairo(
                     fontSize: 12,
-                    color: AppColors.textMuted,
+                    color: const Color(0xFF64748B),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -1275,16 +1360,18 @@ class _AccountingScreenState extends State<AccountingScreen>
                 style: GoogleFonts.cairo(
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               TextButton.icon(
                 onPressed: _showAddExpenseDialog,
-                icon: const Icon(Icons.add_rounded, size: 18),
+                icon: const Icon(Icons.add_rounded, size: 18, color: AppColors.royalBlue),
                 label: Text(
                   'إضافة مصروف',
                   style: GoogleFonts.cairo(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
+                    color: AppColors.royalBlue,
                   ),
                 ),
               ),
@@ -1294,141 +1381,154 @@ class _AccountingScreenState extends State<AccountingScreen>
 
           ..._siteExpenses.map((exp) {
             final Color sColor = exp['statusColor'] as Color;
-            return Card(
+            return Container(
               margin: const EdgeInsets.only(bottom: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: AppColors.cardBorder),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.85),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primaryDark.withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => _showExpenseDetails(exp),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              exp['category'] as String,
-                              style: GoogleFonts.cairo(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primary,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => _showExpenseDetails(exp),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.royalBlue.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                exp['category'] as String,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.royalBlue,
+                                ),
                               ),
                             ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: sColor.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              exp['status'] as String,
-                              style: GoogleFonts.cairo(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: sColor,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: sColor.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                exp['status'] as String,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: sColor,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        exp['title'] as String,
-                        style: GoogleFonts.cairo(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.business_rounded,
-                            size: 14,
-                            color: AppColors.textMuted,
+                        const SizedBox(height: 8),
+                        Text(
+                          exp['title'] as String,
+                          style: GoogleFonts.cairo(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: const Color(0xFF0F172A),
                           ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              exp['project'] as String,
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.business_rounded,
+                              size: 14,
+                              color: Color(0xFF64748B),
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                exp['project'] as String,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 11,
+                                  color: const Color(0xFF64748B),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            const Icon(
+                              Icons.calendar_today_rounded,
+                              size: 12,
+                              color: Color(0xFF64748B),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              exp['date'] as String,
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
-                                color: AppColors.textMuted,
+                                color: const Color(0xFF64748B),
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          const Icon(
-                            Icons.calendar_today_rounded,
-                            size: 12,
-                            color: AppColors.textMuted,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            exp['date'] as String,
-                            style: GoogleFonts.cairo(
-                              fontSize: 11,
-                              color: AppColors.textMuted,
+                          ],
+                        ),
+                        const Divider(height: 18, color: Color(0xFFE2E8F0)),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'المبلغ المصروف:',
+                              style: GoogleFonts.cairo(
+                                fontSize: 12,
+                                color: const Color(0xFF334155),
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const Divider(height: 18, color: AppColors.cardBorder),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'المبلغ المصروف:',
-                            style: GoogleFonts.cairo(
-                              fontSize: 12,
-                              color: AppColors.textMuted,
+                            Text(
+                              exp['amount'] as String,
+                              style: GoogleFonts.cairo(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.emerald,
+                              ),
                             ),
-                          ),
-                          Text(
-                            exp['amount'] as String,
-                            style: GoogleFonts.cairo(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.emerald,
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Text(
+                              'انقر للاطلاع على الإيصال والاعتماد ➔',
+                              style: GoogleFonts.cairo(
+                                fontSize: 10,
+                                color: AppColors.royalBlue,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text(
-                            'انقر للاطلاع على الإيصال والاعتماد ➔',
-                            style: GoogleFonts.cairo(
-                              fontSize: 10,
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -1451,19 +1551,20 @@ class _AccountingScreenState extends State<AccountingScreen>
               style: GoogleFonts.cairo(
                 fontWeight: FontWeight.bold,
                 fontSize: 12,
+                color: const Color(0xFF0F172A),
               ),
             ),
             Text(
               text,
-              style: GoogleFonts.cairo(fontSize: 11, color: AppColors.primary),
+              style: GoogleFonts.cairo(fontSize: 11, color: AppColors.royalBlue, fontWeight: FontWeight.bold),
             ),
           ],
         ),
         const SizedBox(height: 6),
         LinearProgressIndicator(
           value: val,
-          backgroundColor: AppColors.cardBorder,
-          valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+          backgroundColor: const Color(0xFFE2E8F0),
+          valueColor: const AlwaysStoppedAnimation(AppColors.royalBlue),
         ),
       ],
     );

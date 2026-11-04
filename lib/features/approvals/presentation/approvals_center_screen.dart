@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 import '../../../core/utils/date_helper.dart';
@@ -43,10 +45,10 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
           (ctx) => StatefulBuilder(
             builder: (context, setDialogState) {
               return AlertDialog(
-                backgroundColor: AppColors.surface,
+                backgroundColor: Colors.white.withValues(alpha: 0.95),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.9)),
                 ),
                 titlePadding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),
@@ -55,7 +57,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                   children: [
                     const Icon(
                       Icons.rate_review_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.royalBlue,
                       size: 22,
                     ),
                     const SizedBox(width: 8),
@@ -67,7 +69,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: AppColors.textPrimary,
+                          color: const Color(0xFF0F172A),
                         ),
                       ),
                     ),
@@ -83,9 +85,9 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: AppColors.card,
+                            color: Colors.white.withValues(alpha: 0.9),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.cardBorder),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,7 +99,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                                 style: GoogleFonts.cairo(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
-                                  color: AppColors.primary,
+                                  color: AppColors.royalBlue,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -107,7 +109,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.cairo(
                                   fontSize: 11,
-                                  color: AppColors.textSecondary,
+                                  color: const Color(0xFF334155),
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -117,7 +119,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.cairo(
                                   fontSize: 11,
-                                  color: AppColors.textMuted,
+                                  color: const Color(0xFF64748B),
                                 ),
                               ),
                             ],
@@ -131,6 +133,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                             style: GoogleFonts.cairo(
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
+                              color: const Color(0xFF0F172A),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -138,7 +141,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                             report.workCompleted!,
                             style: GoogleFonts.cairo(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: const Color(0xFF334155),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -150,6 +153,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                             style: GoogleFonts.cairo(
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
+                              color: const Color(0xFF0F172A),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -157,7 +161,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                             report.workInProgress!,
                             style: GoogleFonts.cairo(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: const Color(0xFF334155),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -171,10 +175,10 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.card,
+                                  color: Colors.white.withValues(alpha: 0.9),
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(
-                                    color: AppColors.cardBorder,
+                                    color: const Color(0xFFCBD5E1),
                                   ),
                                 ),
                                 child: Row(
@@ -188,7 +192,11 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                                     const SizedBox(width: 4),
                                     Text(
                                       'الفنيين والعمالة: ${report.workersCount}',
-                                      style: GoogleFonts.cairo(fontSize: 11),
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 11,
+                                        color: const Color(0xFF0F172A),
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -201,26 +209,28 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                           style: GoogleFonts.cairo(
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
+                            color: const Color(0xFF0F172A),
                           ),
                         ),
                         const SizedBox(height: 6),
                         TextField(
                           controller: notesController,
                           maxLines: 2,
+                          style: GoogleFonts.cairo(fontSize: 12, color: const Color(0xFF0F172A)),
                           decoration: InputDecoration(
                             hintText:
                                 'أدخل أي ملاحظات فنية أو توجيهات للمهندس...',
                             hintStyle: GoogleFonts.cairo(
                               fontSize: 11,
-                              color: AppColors.textMuted,
+                              color: const Color(0xFF64748B),
                             ),
                             filled: true,
-                            fillColor: AppColors.inputBackground,
+                            fillColor: const Color(0xFFF8FAFC),
                             contentPadding: const EdgeInsets.all(10),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
                               borderSide: const BorderSide(
-                                color: AppColors.cardBorder,
+                                color: Color(0xFFCBD5E1),
                               ),
                             ),
                           ),
@@ -376,219 +386,234 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'العودة للرئيسية',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            } else {
-              MainNavigationScreen.onSwitchTab?.call(0);
-            }
-          },
-        ),
-        title: Text(
-          'مركز الاعتمادات والموافقات',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'تحديث الاعتمادات',
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: () => context.read<DailyReportsCubit>().loadReports(),
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          leading: IconButton(
+            tooltip: 'العودة للرئيسية',
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.royalBlue),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                MainNavigationScreen.onSwitchTab?.call(0);
+              }
+            },
           ),
-          const HelpAppBarAction(topicId: 'approvals_overview'),
-        ],
-      ),
-      body: BlocBuilder<DailyReportsCubit, DailyReportsState>(
-        builder: (context, state) {
-          if (state is DailyReportsLoading) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            );
-          }
+          title: Text(
+            'مركز الاعتمادات والموافقات',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          actions: [
+            IconButton(
+              tooltip: 'تحديث الاعتمادات',
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.royalBlue),
+              onPressed: () => context.read<DailyReportsCubit>().loadReports(),
+            ),
+            const HelpAppBarAction(topicId: 'approvals_overview'),
+          ],
+        ),
+        body: CorporateGlassBackground(
+          child: BlocBuilder<DailyReportsCubit, DailyReportsState>(
+            builder: (context, state) {
+              if (state is DailyReportsLoading) {
+                return const Center(
+                  child: CircularProgressIndicator(color: AppColors.royalBlue),
+                );
+              }
 
-          final allReports =
-              state is DailyReportsLoaded
-                  ? state.reports
-                  : <DailyReportModel>[];
+              final allReports =
+                  state is DailyReportsLoaded
+                      ? state.reports
+                      : <DailyReportModel>[];
 
-          final pendingCount = allReports.where((r) => r.isSubmitted).length;
-          final approvedCount = allReports.where((r) => r.isApproved).length;
-          final rejectedCount = allReports.where((r) => r.isRejected).length;
+              final pendingCount = allReports.where((r) => r.isSubmitted).length;
+              final approvedCount = allReports.where((r) => r.isApproved).length;
+              final rejectedCount = allReports.where((r) => r.isRejected).length;
 
-          var filtered =
-              allReports.where((r) {
-                if (_selectedFilter == 'Submitted' && !r.isSubmitted) {
-                  return false;
-                }
-                if (_selectedFilter == 'Approved' && !r.isApproved) {
-                  return false;
-                }
-                if (_selectedFilter == 'Rejected' && !r.isRejected) {
-                  return false;
-                }
+              var filtered =
+                  allReports.where((r) {
+                    if (_selectedFilter == 'Submitted' && !r.isSubmitted) {
+                      return false;
+                    }
+                    if (_selectedFilter == 'Approved' && !r.isApproved) {
+                      return false;
+                    }
+                    if (_selectedFilter == 'Rejected' && !r.isRejected) {
+                      return false;
+                    }
 
-                if (_searchQuery.isNotEmpty) {
-                  final q = _searchQuery.toLowerCase();
-                  final pName = (r.projectName ?? '').toLowerCase();
-                  final sName = (r.siteName ?? '').toLowerCase();
-                  final eName = (r.createdByName ?? '').toLowerCase();
-                  final wText = (r.workCompleted ?? '').toLowerCase();
-                  return pName.contains(q) ||
-                      sName.contains(q) ||
-                      eName.contains(q) ||
-                      wText.contains(q);
-                }
-                return true;
-              }).toList();
+                    if (_searchQuery.isNotEmpty) {
+                      final q = _searchQuery.toLowerCase();
+                      final pName = (r.projectName ?? '').toLowerCase();
+                      final sName = (r.siteName ?? '').toLowerCase();
+                      final eName = (r.createdByName ?? '').toLowerCase();
+                      final wText = (r.workCompleted ?? '').toLowerCase();
+                      return pName.contains(q) ||
+                          sName.contains(q) ||
+                          eName.contains(q) ||
+                          wText.contains(q);
+                    }
+                    return true;
+                  }).toList();
 
-          return RefreshIndicator(
-            onRefresh: () => context.read<DailyReportsCubit>().loadReports(),
-            color: AppColors.primary,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                // Top KPI Summary
-                Row(
+              return RefreshIndicator(
+                onRefresh: () => context.read<DailyReportsCubit>().loadReports(),
+                color: AppColors.royalBlue,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
                   children: [
-                    Expanded(
-                      child: _buildKpiCard(
-                        'بانتظار الاعتماد',
-                        '$pendingCount',
-                        Icons.pending_actions_rounded,
-                        AppColors.primary,
-                        _selectedFilter == 'Submitted',
-                        () => setState(() => _selectedFilter = 'Submitted'),
-                      ),
+                    // Top KPI Summary
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildKpiCard(
+                            'بانتظار الاعتماد',
+                            '$pendingCount',
+                            Icons.pending_actions_rounded,
+                            AppColors.royalBlue,
+                            _selectedFilter == 'Submitted',
+                            () => setState(() => _selectedFilter = 'Submitted'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildKpiCard(
+                            'معتمدة رسمياً',
+                            '$approvedCount',
+                            Icons.verified_rounded,
+                            AppColors.emerald,
+                            _selectedFilter == 'Approved',
+                            () => setState(() => _selectedFilter = 'Approved'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildKpiCard(
+                            'مرفوضة / تعديل',
+                            '$rejectedCount',
+                            Icons.assignment_late_rounded,
+                            AppColors.rose,
+                            _selectedFilter == 'Rejected',
+                            () => setState(() => _selectedFilter = 'Rejected'),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildKpiCard(
-                        'معتمدة رسمياً',
-                        '$approvedCount',
-                        Icons.verified_rounded,
-                        AppColors.emerald,
-                        _selectedFilter == 'Approved',
-                        () => setState(() => _selectedFilter = 'Approved'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildKpiCard(
-                        'مرفوضة / تعديل',
-                        '$rejectedCount',
-                        Icons.assignment_late_rounded,
-                        AppColors.rose,
-                        _selectedFilter == 'Rejected',
-                        () => setState(() => _selectedFilter = 'Rejected'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
+                    const SizedBox(height: 14),
 
-                // Search Bar
-                TextField(
-                  controller: _searchController,
-                  onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                  decoration: InputDecoration(
-                    hintText:
-                        'ابحث في تقارير الاعتماد (المشروع، الموقع، المهندس)...',
-                    hintStyle: GoogleFonts.cairo(
-                      fontSize: 12,
-                      color: AppColors.textMuted,
-                    ),
-                    prefixIcon: const Icon(
-                      Icons.search_rounded,
-                      color: AppColors.primary,
-                    ),
-                    suffixIcon:
-                        _searchQuery.isNotEmpty
-                            ? IconButton(
-                              icon: const Icon(Icons.clear_rounded, size: 18),
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() => _searchQuery = '');
-                              },
-                            )
-                            : null,
-                    filled: true,
-                    fillColor: AppColors.card,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.cardBorder),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.cardBorder),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
+                    // Search Bar
+                    TextField(
+                      controller: _searchController,
+                      style: GoogleFonts.cairo(fontSize: 13, color: const Color(0xFF0F172A)),
+                      onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                      decoration: InputDecoration(
+                        hintText:
+                            'ابحث في تقارير الاعتماد (المشروع، الموقع، المهندس)...',
+                        hintStyle: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: const Color(0xFF64748B),
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          color: AppColors.royalBlue,
+                        ),
+                        suffixIcon:
+                            _searchQuery.isNotEmpty
+                                ? IconButton(
+                                  icon: const Icon(Icons.clear_rounded, size: 18, color: Color(0xFF64748B)),
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() => _searchQuery = '');
+                                  },
+                                )
+                                : null,
+                        filled: true,
+                        fillColor: Colors.white.withValues(alpha: 0.85),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: AppColors.royalBlue,
+                            width: 1.5,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 10),
+                    const SizedBox(height: 10),
 
-                // Filter Chips
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _buildFilterChip('الكل', 'All'),
-                      const SizedBox(width: 8),
-                      _buildFilterChip('بانتظار الاعتماد', 'Submitted'),
-                      const SizedBox(width: 8),
-                      _buildFilterChip('المعتمدة', 'Approved'),
-                      const SizedBox(width: 8),
-                      _buildFilterChip('المرفوضة', 'Rejected'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                // Items List
-                if (filtered.isEmpty)
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 40),
-                      child: Column(
+                    // Filter Chips
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
                         children: [
-                          Icon(
-                            Icons.check_circle_outline_rounded,
-                            size: 48,
-                            color: AppColors.textMuted.withValues(alpha: 0.5),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'لا توجد عناصر بانتظار المراجعة في هذا القسم',
-                            style: GoogleFonts.cairo(
-                              fontSize: 14,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
+                          _buildFilterChip('الكل', 'All'),
+                          const SizedBox(width: 8),
+                          _buildFilterChip('بانتظار الاعتماد', 'Submitted'),
+                          const SizedBox(width: 8),
+                          _buildFilterChip('المعتمدة', 'Approved'),
+                          const SizedBox(width: 8),
+                          _buildFilterChip('المرفوضة', 'Rejected'),
                         ],
                       ),
                     ),
-                  )
-                else
-                  ...filtered.map((report) => _buildApprovalCard(report)),
-              ],
-            ),
-          );
-        },
+                    const SizedBox(height: 14),
+
+                    // Items List
+                    if (filtered.isEmpty)
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 40),
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.check_circle_outline_rounded,
+                                size: 48,
+                                color: const Color(0xFF64748B).withValues(alpha: 0.5),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'لا توجد عناصر بانتظار المراجعة في هذا القسم',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 14,
+                                  color: const Color(0xFF334155),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    else
+                      ...filtered.map((report) => _buildApprovalCard(report)),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -598,17 +623,17 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: AppColors.primary,
-      backgroundColor: AppColors.card,
+      selectedColor: AppColors.royalBlue,
+      backgroundColor: Colors.white.withValues(alpha: 0.82),
       labelStyle: GoogleFonts.cairo(
         fontSize: 11,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-        color: isSelected ? Colors.black87 : AppColors.textPrimary,
+        color: isSelected ? Colors.white : const Color(0xFF334155),
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
         side: BorderSide(
-          color: isSelected ? AppColors.primary : AppColors.cardBorder,
+          color: isSelected ? AppColors.royalBlue : Colors.white.withValues(alpha: 0.95),
         ),
       ),
       onSelected: (_) => setState(() => _selectedFilter = value),
@@ -625,16 +650,23 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
   ) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isSelected ? color.withValues(alpha: 0.12) : AppColors.card,
-          borderRadius: BorderRadius.circular(12),
+          color: isSelected ? color.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSelected ? color : AppColors.cardBorder,
+            color: isSelected ? color : Colors.white.withValues(alpha: 0.95),
             width: isSelected ? 1.5 : 1,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: isSelected ? color.withValues(alpha: 0.1) : AppColors.primaryDark.withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -660,11 +692,11 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.cairo(
                 fontSize: 10,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                 color:
                     isSelected
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
+                        ? const Color(0xFF0F172A)
+                        : const Color(0xFF334155),
               ),
             ),
           ],
@@ -683,23 +715,33 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
       statusColor = AppColors.rose;
       statusText = 'مرفوض';
     } else if (report.isSubmitted) {
-      statusColor = AppColors.primary;
+      statusColor = AppColors.royalBlue;
       statusText = 'بانتظار الاعتماد';
     } else {
-      statusColor = AppColors.textMuted;
+      statusColor = const Color(0xFF64748B);
       statusText = 'مسودة';
     }
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color:
-              report.isSubmitted
-                  ? AppColors.primary.withValues(alpha: 0.4)
-                  : AppColors.cardBorder,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: report.isSubmitted
+              ? AppColors.royalBlue.withValues(alpha: 0.5)
+              : Colors.white.withValues(alpha: 0.95),
+          width: report.isSubmitted ? 1.5 : 1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: report.isSubmitted
+                ? AppColors.royalBlue.withValues(alpha: 0.08)
+                : AppColors.primaryDark.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -720,7 +762,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: AppColors.textPrimary,
+                          color: const Color(0xFF0F172A),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -730,7 +772,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: AppColors.textMuted,
+                          color: const Color(0xFF64748B),
                         ),
                       ),
                     ],
@@ -746,7 +788,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                     color: statusColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: statusColor.withValues(alpha: 0.5),
+                      color: statusColor.withValues(alpha: 0.4),
                     ),
                   ),
                   child: Text(
@@ -760,7 +802,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                 ),
               ],
             ),
-            const Divider(height: 18, color: AppColors.cardBorder),
+            const Divider(height: 18, color: Color(0xFFE2E8F0)),
             if (report.workCompleted != null &&
                 report.workCompleted!.isNotEmpty) ...[
               Text(
@@ -769,7 +811,8 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.cairo(
                   fontSize: 12,
-                  color: AppColors.textSecondary,
+                  color: const Color(0xFF334155),
+                  fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 10),
@@ -783,7 +826,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                       const Icon(
                         Icons.calendar_today_outlined,
                         size: 13,
-                        color: AppColors.textMuted,
+                        color: Color(0xFF64748B),
                       ),
                       const SizedBox(width: 4),
                       Expanded(
@@ -793,7 +836,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.cairo(
                             fontSize: 11,
-                            color: AppColors.textMuted,
+                            color: const Color(0xFF64748B),
                           ),
                         ),
                       ),
@@ -804,11 +847,14 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor:
-                        report.isSubmitted ? AppColors.primary : AppColors.card,
+                        report.isSubmitted ? AppColors.royalBlue : Colors.white.withValues(alpha: 0.9),
                     foregroundColor:
                         report.isSubmitted
-                            ? Colors.black87
-                            : AppColors.textPrimary,
+                            ? Colors.white
+                            : const Color(0xFF0F172A),
+                    side: report.isSubmitted
+                        ? null
+                        : const BorderSide(color: Color(0xFFCBD5E1)),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 6,

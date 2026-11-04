@@ -1,3 +1,4 @@
+import '../../../core/widgets/corporate_glass_background.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -371,7 +372,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -391,7 +392,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.cardBorder,
+                      color: const Color(0xFFCBD5E1),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -657,7 +658,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                     crossAxisCount: 3,
                                     crossAxisSpacing: 8,
                                     mainAxisSpacing: 8,
-                                    childAspectRatio: 1.0,
+                                    childAspectRatio: 0.95,
                                   ),
                               itemCount: items.length,
                               itemBuilder: (context, idx) {
@@ -969,12 +970,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       },
       child: Scaffold(
         // Clean mobile layout without redundant nested AppBar!
-        body: IndexedStack(index: _currentIndex, children: screens),
+        body: CorporateGlassBackground(
+          logoOpacity: 0.22,
+          child: IndexedStack(index: _currentIndex, children: screens),
+        ),
         floatingActionButton: AiAccessManager.isAiFeatureVisible && _currentIndex != 19
             ? FloatingActionButton(
                 heroTag: 'mti_ai_fab',
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.black,
+                backgroundColor: AppColors.royalBlue,
+                foregroundColor: Colors.white,
                 elevation: 4,
                 onPressed: () => _onSelectTab(19, user),
                 tooltip: 'المساعد الذكي (MTI Intelligence)',
@@ -996,9 +1000,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               _showAllModulesModal(context, user);
             }
           },
-          selectedItemColor: AppColors.primary,
-          unselectedItemColor: AppColors.textSecondary,
-          backgroundColor: AppColors.surface,
+          selectedItemColor: AppColors.royalBlue,
+          unselectedItemColor: const Color(0xFF64748B),
+          backgroundColor: Colors.white,
           type: BottomNavigationBarType.fixed,
           selectedLabelStyle: GoogleFonts.cairo(
             fontSize: 12,

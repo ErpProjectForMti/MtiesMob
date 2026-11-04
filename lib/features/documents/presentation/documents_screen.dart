@@ -1,3 +1,5 @@
+import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/theme/app_theme.dart';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -38,20 +40,30 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'المستندات والمخططات الهندسية',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          title: Text(
+            'المستندات والمخططات الهندسية',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: const Color(0xFF0F172A),
+            ),
+          ),
+          actions: const [
+            HelpAppBarAction(topicId: 'documents_overview'),
+          ],
         ),
-        actions: const [
-          HelpAppBarAction(topicId: 'documents_overview'),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'documents_upload_fab',
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.black87,
+        floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'documents_upload_fab',
+          backgroundColor: AppColors.royalBlue,
+          foregroundColor: Colors.white,
         onPressed: () => _showUploadDocumentDialog(),
         icon: const Icon(Icons.cloud_upload_rounded, size: 20),
         label: Text(
@@ -59,19 +71,25 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
         ),
       ),
-      body: Column(
-        children: [
-          // Search Bar
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-            color: AppColors.surface,
-            child: Container(
-              height: 40,
+      body: CorporateGlassBackground(
+        child: Column(
+          children: [
+            // Search Bar
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
               decoration: BoxDecoration(
-                color: AppColors.card,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.cardBorder),
+                color: Colors.white.withValues(alpha: 0.75),
+                border: const Border(
+                  bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                ),
               ),
+              child: Container(
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
+                ),
               child: TextField(
                 controller: _searchController,
                 style: GoogleFonts.cairo(fontSize: 13),
@@ -283,9 +301,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
               ),
             ),
           ),
-        ],
+          ],
+        ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildDocumentCard(DocumentModel doc) {
@@ -308,9 +328,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
+      color: Colors.white.withValues(alpha: 0.80),
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.cardBorder),
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),

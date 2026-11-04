@@ -142,16 +142,31 @@ class NotificationService {
       final messaging = FirebaseMessaging.instance;
       final settings = await messaging.requestPermission(
         alert: true,
+        announcement: false,
         badge: true,
-        sound: true,
+        carPlay: false,
+        criticalAlert: false,
         provisional: false,
+        sound: true,
       );
+
+      debugPrint('[NotificationService] FCM Authorization status: ${settings.authorizationStatus}');
+
+      // Enable foreground notification presentation on iOS
+      try {
+        await messaging.setForegroundNotificationPresentationOptions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+        debugPrint('[NotificationService] iOS Foreground Notification presentation options configured.');
+      } catch (e) {
+        debugPrint('[NotificationService] Error setting foreground presentation options: $e');
+      }
 
       if (settings.authorizationStatus == AuthorizationStatus.authorized ||
           settings.authorizationStatus == AuthorizationStatus.provisional) {
-        // ignore: deprecated_member_use
-        _fcmToken = await messaging.getToken();
-        debugPrint('FCM Token Obtained: $_fcmToken');
+        _fcmToken = await _obtainFcmToken(messaging);
         if (_fcmToken != null && _fcmToken!.isNotEmpty) {
           registerDeviceWithBackend();
         }
@@ -178,7 +193,7 @@ class NotificationService {
         // Listen for token refresh and register with backend automatically
         // ignore: deprecated_member_use
         messaging.onTokenRefresh.listen((newToken) {
-          debugPrint('FCM Token Refreshed: $newToken');
+          debugPrint('[NotificationService] FCM Token Refreshed / Generated: $newToken');
           _fcmToken = newToken;
           registerDeviceWithBackend();
         });
@@ -395,12 +410,82 @@ class NotificationService {
     }
   }
 
+  /// Resolve APNs token on iOS first, then query FCM token
+  Future<String?> _obtainFcmToken(FirebaseMessaging messaging) async {
+    // 1. On iOS, wait for Apple APNs token to be set by iOS system
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      String? apnsToken;
+      int attempts = 0;
+      while (apnsToken == null && attempts < 10) {
+        try {
+          apnsToken = await messaging.getAPNSToken();
+          if (apnsToken != null) {
+            debugPrint('[NotificationService] iOS APNs Token obtained: $apnsToken');
+            break;
+          }
+        } catch (e) {
+          debugPrint('[NotificationService] Error querying APNs token: $e');
+        }
+        attempts++;
+        debugPrint('[NotificationService] Waiting for APNs token... attempt $attempts/10');
+        await Future<void>.delayed(const Duration(milliseconds: 1000));
+      }
+
+      if (apnsToken == null) {
+        debugPrint(
+          '[NotificationService] APNs token not yet available. Will register via onTokenRefresh once APNs completes.',
+        );
+      }
+    }
+
+    // 2. Fetch FCM token
+    try {
+      // ignore: deprecated_member_use
+      final token = await messaging.getToken();
+      debugPrint('[NotificationService] FCM Token Obtained: $token');
+      return token;
+    } catch (e) {
+      debugPrint('[NotificationService] Error obtaining FCM token: $e');
+      return null;
+    }
+  }
+
+  /// Diagnostic report for troubleshooting iOS / Android notifications
+  Future<Map<String, dynamic>> getPushDiagnostics() async {
+    String? apnsToken;
+    AuthorizationStatus? authStatus;
+
+    if (_isFirebaseInitialized) {
+      try {
+        final settings = await FirebaseMessaging.instance.getNotificationSettings();
+        authStatus = settings.authorizationStatus;
+        if (defaultTargetPlatform == TargetPlatform.iOS) {
+          apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+        }
+      } catch (_) {}
+    }
+
+    return {
+      'platform': defaultTargetPlatform.name,
+      'isFirebaseInitialized': _isFirebaseInitialized,
+      'authorizationStatus': authStatus?.name ?? 'unknown',
+      'hasFcmToken': _fcmToken != null && _fcmToken!.isNotEmpty,
+      'fcmToken': _fcmToken,
+      'apnsToken': apnsToken,
+      'isIos': defaultTargetPlatform == TargetPlatform.iOS,
+    };
+  }
+
   /// Register device FCM token with backend: POST /api/notifications/devices
   Future<void> registerDeviceWithBackend() async {
     try {
+      if ((_fcmToken == null || _fcmToken!.isEmpty) && _isFirebaseInitialized) {
+        _fcmToken = await _obtainFcmToken(FirebaseMessaging.instance);
+      }
+
       final token = _fcmToken;
       if (token == null || token.isEmpty) {
-        debugPrint('No FCM token available to register.');
+        debugPrint('[NotificationService] No FCM token available to register.');
         return;
       }
 
@@ -464,6 +549,14 @@ class NotificationService {
         'تم توصيل إشعارات Firebase Cloud Messaging (FCM) بنجاح مع تطبيق المهندس! 🚀',
   }) async {
     try {
+      if ((_fcmToken == null || _fcmToken!.isEmpty) && _isFirebaseInitialized) {
+        _fcmToken = await _obtainFcmToken(FirebaseMessaging.instance);
+      }
+      if (_fcmToken == null || _fcmToken!.isEmpty) {
+        debugPrint('[NotificationService] Cannot send test push: FCM token is null.');
+        return false;
+      }
+
       final dio = DioClient().dio;
       final response = await dio.post(
         ApiConstants.notificationTestPush,

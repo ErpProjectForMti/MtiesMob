@@ -20,6 +20,14 @@ abstract class AiChatState extends Equatable {
       (this is AiChatLoaded)
           ? (this as AiChatLoaded).attachmentUploadProgress
           : null;
+  AiMessageModel? get replyingToMessage =>
+      (this is AiChatLoaded) ? (this as AiChatLoaded).replyingToMessage : null;
+  AiMessageModel? get editingMessage =>
+      (this is AiChatLoaded) ? (this as AiChatLoaded).editingMessage : null;
+  double? get uploadPercentage =>
+      (this is AiChatLoaded) ? (this as AiChatLoaded).uploadPercentage : null;
+  double? get downloadPercentage =>
+      (this is AiChatLoaded) ? (this as AiChatLoaded).downloadPercentage : null;
   List<AiConversationModel> get conversations =>
       (this is AiChatLoaded) ? (this as AiChatLoaded).conversations : const [];
   AiConversationModel? get activeConversation =>
@@ -81,6 +89,14 @@ class AiChatLoaded extends AiChatState {
   final String? errorMessage;
   @override
   final String selectedCategory;
+  @override
+  final AiMessageModel? replyingToMessage;
+  @override
+  final AiMessageModel? editingMessage;
+  @override
+  final double? uploadPercentage;
+  @override
+  final double? downloadPercentage;
 
   const AiChatLoaded({
     required this.capabilities,
@@ -94,6 +110,10 @@ class AiChatLoaded extends AiChatState {
     this.quota,
     this.errorMessage,
     this.selectedCategory = 'CCTV',
+    this.replyingToMessage,
+    this.editingMessage,
+    this.uploadPercentage,
+    this.downloadPercentage,
   });
 
   AiChatLoaded copyWith({
@@ -108,6 +128,14 @@ class AiChatLoaded extends AiChatState {
     AiQuotaUsageModel? quota,
     String? errorMessage,
     String? selectedCategory,
+    AiMessageModel? replyingToMessage,
+    bool clearReplyingTo = false,
+    AiMessageModel? editingMessage,
+    bool clearEditingMessage = false,
+    double? uploadPercentage,
+    bool clearUploadPercentage = false,
+    double? downloadPercentage,
+    bool clearDownloadPercentage = false,
   }) {
     return AiChatLoaded(
       capabilities: capabilities ?? this.capabilities,
@@ -122,6 +150,16 @@ class AiChatLoaded extends AiChatState {
       quota: quota ?? this.quota,
       errorMessage: errorMessage,
       selectedCategory: selectedCategory ?? this.selectedCategory,
+      replyingToMessage:
+          clearReplyingTo ? null : (replyingToMessage ?? this.replyingToMessage),
+      editingMessage:
+          clearEditingMessage ? null : (editingMessage ?? this.editingMessage),
+      uploadPercentage: clearUploadPercentage
+          ? null
+          : (uploadPercentage ?? this.uploadPercentage),
+      downloadPercentage: clearDownloadPercentage
+          ? null
+          : (downloadPercentage ?? this.downloadPercentage),
     );
   }
 
@@ -138,6 +176,10 @@ class AiChatLoaded extends AiChatState {
     quota,
     errorMessage,
     selectedCategory,
+    replyingToMessage,
+    editingMessage,
+    uploadPercentage,
+    downloadPercentage,
   ];
 }
 

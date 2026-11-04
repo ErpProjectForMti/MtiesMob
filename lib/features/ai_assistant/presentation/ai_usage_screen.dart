@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/corporate_glass_background.dart';
 import '../data/ai_models.dart';
 import '../data/ai_repository.dart';
 
@@ -50,35 +52,40 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        title: Text(
-          'استهلاك وحصص الذكاء الاصطناعي',
-          style: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-            fontSize: 16,
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          title: Text(
+            'استهلاك وحصص الذكاء الاصطناعي',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF0F172A),
+              fontSize: 16,
+            ),
           ),
+          centerTitle: true,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.royalBlue),
+              tooltip: 'تحديث البيانات',
+              onPressed: _fetchUsage,
+            ),
+          ],
         ),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
-            tooltip: 'تحديث البيانات',
-            onPressed: _fetchUsage,
-          ),
-        ],
-      ),
-      body:
-          _isLoading
-              ? const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              )
-              : _error != null
-              ? Center(
+        body: CorporateGlassBackground(
+          child:
+              _isLoading
+                  ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.royalBlue),
+                  )
+                  : _error != null
+                  ? Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(
@@ -161,6 +168,8 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                   ],
                 ),
               ),
+        ),
+      ),
     );
   }
 
@@ -169,25 +178,20 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isUnlimited
-              ? [
-                  AppColors.emerald.withValues(alpha: 0.2),
-                  AppColors.surface,
-                ]
-              : [
-                  AppColors.primary.withValues(alpha: 0.15),
-                  AppColors.surface,
-                ],
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-        ),
+        color: Colors.white.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isUnlimited
               ? AppColors.emerald.withValues(alpha: 0.4)
-              : AppColors.primary.withValues(alpha: 0.3),
+              : Colors.white.withValues(alpha: 0.95),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -195,13 +199,13 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: isUnlimited
-                  ? AppColors.emerald.withValues(alpha: 0.2)
-                  : AppColors.primary.withValues(alpha: 0.2),
+                  ? AppColors.emerald.withValues(alpha: 0.15)
+                  : AppColors.royalBlue.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(
               isUnlimited ? Icons.verified_user_rounded : Icons.analytics_rounded,
-              color: isUnlimited ? AppColors.emerald : AppColors.primary,
+              color: isUnlimited ? AppColors.emerald : AppColors.royalBlue,
               size: 28,
             ),
           ),
@@ -217,7 +221,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                         'الحصص والاستهلاك الهندسي الميداني',
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: const Color(0xFF0F172A),
                           fontSize: 15,
                         ),
                       ),
@@ -247,7 +251,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                       ? 'حسابك مصنف بصلاحيات غير محدودة (VIP / Admin) بدون أي قيود استهلاك على عدد التوكنز اليومية أو الشهرية.'
                       : 'الخدمة مجانية تماماً للمهندسين وتعتمد على الحصص اليومية والشهرية (Token Quotas) لضمان جودة الأداء الميداني.',
                   style: GoogleFonts.cairo(
-                    color: AppColors.textSecondary,
+                    color: const Color(0xFF334155),
                     fontSize: 12,
                     height: 1.4,
                   ),
@@ -293,9 +297,16 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: Colors.white.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,7 +320,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                   title,
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: const Color(0xFF0F172A),
                     fontSize: 14,
                   ),
                 ),
@@ -381,7 +392,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
               ),
             ),
           ),
-          const Divider(height: 24, color: AppColors.cardBorder),
+          Divider(height: 24, color: Colors.grey.withValues(alpha: 0.2)),
           Row(
             children: [
               Expanded(
@@ -407,8 +418,9 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: Colors.white.withValues(alpha: 0.7),
               borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
             ),
             child: Row(
               children: [
@@ -458,8 +470,9 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Colors.white.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
       ),
       child: Row(
         children: [
@@ -498,9 +511,16 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Colors.white.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -517,7 +537,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                 'حوكمة الحصص وسرية البيانات الهندسية',
                 style: GoogleFonts.cairo(
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: const Color(0xFF0F172A),
                   fontSize: 13,
                 ),
               ),
@@ -530,7 +550,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
             '• الاستفسارات والملفات المرفقة تُعالج مشفرة ولا يتم تخزين مفاتيح سرية على الهاتف المحمول.\n'
             '• يتم تحديث الحصص تلقائياً عبر الخادم لتوزيع الموارد بعدالة وسلاسة على كافة المواقع الميدانية.',
             style: GoogleFonts.cairo(
-              color: AppColors.textSecondary,
+              color: const Color(0xFF334155),
               fontSize: 11,
               height: 1.6,
             ),
