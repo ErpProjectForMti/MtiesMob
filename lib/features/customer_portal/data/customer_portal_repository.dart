@@ -28,6 +28,7 @@ class CustomerPortalRepository {
   }
 
   Future<List<CustomerProjectModel>> getProjects() async {
+    // 1. Primary Strategy: Option (B) - Dedicated Customer Portal Projects endpoint
     try {
       final res = await _dio.dio.get('/api/customer-portal/projects');
       if (res.statusCode == 200 && res.data != null) {
@@ -38,6 +39,34 @@ class CustomerPortalRepository {
         } else if (d is Map && d['data'] is List) {
           raw = d['data'];
         }
+        if (raw.isNotEmpty) {
+          return raw
+              .map(
+                (e) => CustomerProjectModel.fromJson(e as Map<String, dynamic>),
+              )
+              .toList();
+        }
+      }
+    } catch (_) {}
+
+    // 2. Secondary Strategy: Option (A) - General Projects API (automatically filtered by customer account)
+    try {
+      final res = await _dio.dio.get(
+        '/api/projects',
+        queryParameters: {'pageNumber': 1, 'pageSize': 50},
+      );
+      if (res.statusCode == 200 && res.data != null) {
+        final d = res.data;
+        List raw = [];
+        if (d is List) {
+          raw = d;
+        } else if (d is Map && d['items'] is List) {
+          raw = d['items'];
+        } else if (d is Map && d['data'] is List) {
+          raw = d['data'];
+        } else if (d is Map && d['data'] is Map && d['data']['items'] is List) {
+          raw = d['data']['items'];
+        }
         return raw
             .map(
               (e) => CustomerProjectModel.fromJson(e as Map<String, dynamic>),
@@ -45,6 +74,7 @@ class CustomerPortalRepository {
             .toList();
       }
     } catch (_) {}
+
     return [];
   }
 

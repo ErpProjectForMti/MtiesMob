@@ -110,12 +110,22 @@ class DepartmentInfo {
 class ProfileAssignmentItem {
   final String id;
   final String name;
+  final String? code;
   final String? role;
+  final String? status;
+  final bool isPrimary;
+  final String? projectId;
+  final String? projectName;
 
   const ProfileAssignmentItem({
     required this.id,
     required this.name,
+    this.code,
     this.role,
+    this.status,
+    this.isPrimary = false,
+    this.projectId,
+    this.projectName,
   });
 
   factory ProfileAssignmentItem.fromJson(dynamic data) {
@@ -129,22 +139,44 @@ class ProfileAssignmentItem {
           data['siteName']?.toString() ??
           data['title']?.toString() ??
           '';
+      final code = data['code']?.toString() ??
+          data['projectCode']?.toString() ??
+          data['siteCode']?.toString();
       return ProfileAssignmentItem(
         id: id,
         name: name,
+        code: code,
         role: data['role']?.toString(),
+        status: data['status']?.toString() ?? 'Active',
+        isPrimary: data['isPrimary'] == true,
+        projectId: data['projectId']?.toString(),
+        projectName: data['projectName']?.toString(),
       );
     }
     final str = data?.toString() ?? '';
     return ProfileAssignmentItem(id: str, name: str);
   }
 
-  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'role': role};
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'projectId': id,
+    'projectName': name,
+    if (code != null) 'code': code,
+    if (code != null) 'projectCode': code,
+    if (role != null) 'role': role,
+    if (status != null) 'status': status,
+    'isPrimary': isPrimary,
+    if (projectId != null) 'parentProjectId': projectId,
+    if (projectName != null) 'parentProjectName': projectName,
+  };
 
   @override
   String toString() =>
-      (role != null && role!.isNotEmpty) ? '$name ($role)' : name;
+      (code != null && code!.isNotEmpty) ? '$name ($code)' : name;
 }
+
+typedef ProjectAssignmentModel = ProfileAssignmentItem;
 
 class UserProfileModel {
   final String userId;
@@ -187,6 +219,14 @@ class UserProfileModel {
   final int sitesCount;
   final bool isOffline;
   final DateTime? lastCachedAt;
+  final bool isCustomerUser;
+  final String? customerId;
+  final String? customerCompanyName;
+  final bool canCreateTickets;
+  final bool canViewReports;
+  final bool canViewInvoices;
+  final bool canEditProfile;
+  final bool canManageSensitiveInfo;
 
   UserProfileModel({
     required this.userId,
@@ -229,6 +269,14 @@ class UserProfileModel {
     this.sitesCount = 0,
     this.isOffline = false,
     this.lastCachedAt,
+    this.isCustomerUser = false,
+    this.customerId,
+    this.customerCompanyName,
+    this.canCreateTickets = true,
+    this.canViewReports = true,
+    this.canViewInvoices = false,
+    this.canEditProfile = true,
+    this.canManageSensitiveInfo = false,
   });
 
   /// Section 7: Dynamically calculate employment duration from employmentStartDate with leap year support
@@ -484,6 +532,12 @@ class UserProfileModel {
           user.assignedSiteIds.length,
       isOffline: isOffline,
       lastCachedAt: lastCachedAt,
+      isCustomerUser: user.isCustomer,
+      canCreateTickets: user.isCustomer,
+      canViewReports: true,
+      canViewInvoices: false,
+      canEditProfile: true,
+      canManageSensitiveInfo: false,
     );
   }
 
@@ -639,6 +693,19 @@ class UserProfileModel {
           json['lastCachedAt'] != null
               ? DateTime.tryParse(json['lastCachedAt'].toString())
               : null,
+      isCustomerUser: json['isCustomerUser'] == true ||
+          json['role'] == 'CustomerUser' ||
+          (json['roles'] as List<dynamic>?)?.contains('CustomerUser') == true,
+      customerId: json['customerId']?.toString(),
+      customerCompanyName: json['customerCompanyName']?.toString() ??
+          (comp != null && comp.nameAr.isNotEmpty ? comp.nameAr : comp?.name),
+      canCreateTickets: json['canCreateTickets'] == true ||
+          (json['permissions'] as List<dynamic>?)?.contains('Tickets.Create') == true,
+      canViewReports: json['canViewReports'] == true ||
+          (json['permissions'] as List<dynamic>?)?.contains('Projects.View') == true,
+      canViewInvoices: json['canViewInvoices'] == true,
+      canEditProfile: json['canEditProfile'] ?? true,
+      canManageSensitiveInfo: json['canManageSensitiveInfo'] ?? false,
     );
   }
 
@@ -692,6 +759,14 @@ class UserProfileModel {
       'sitesCount': sitesCount,
       'isOffline': isOffline,
       'lastCachedAt': lastCachedAt?.toIso8601String(),
+      'isCustomerUser': isCustomerUser,
+      'customerId': customerId,
+      'customerCompanyName': customerCompanyName,
+      'canCreateTickets': canCreateTickets,
+      'canViewReports': canViewReports,
+      'canViewInvoices': canViewInvoices,
+      'canEditProfile': canEditProfile,
+      'canManageSensitiveInfo': canManageSensitiveInfo,
     };
   }
 
@@ -714,6 +789,14 @@ class UserProfileModel {
     List<EmploymentHistoryItem>? employmentHistories,
     bool? isOffline,
     DateTime? lastCachedAt,
+    bool? isCustomerUser,
+    String? customerId,
+    String? customerCompanyName,
+    bool? canCreateTickets,
+    bool? canViewReports,
+    bool? canViewInvoices,
+    bool? canEditProfile,
+    bool? canManageSensitiveInfo,
   }) {
     return UserProfileModel(
       userId: userId,
@@ -757,6 +840,14 @@ class UserProfileModel {
       sitesCount: sitesCount,
       isOffline: isOffline ?? this.isOffline,
       lastCachedAt: lastCachedAt ?? this.lastCachedAt,
+      isCustomerUser: isCustomerUser ?? this.isCustomerUser,
+      customerId: customerId ?? this.customerId,
+      customerCompanyName: customerCompanyName ?? this.customerCompanyName,
+      canCreateTickets: canCreateTickets ?? this.canCreateTickets,
+      canViewReports: canViewReports ?? this.canViewReports,
+      canViewInvoices: canViewInvoices ?? this.canViewInvoices,
+      canEditProfile: canEditProfile ?? this.canEditProfile,
+      canManageSensitiveInfo: canManageSensitiveInfo ?? this.canManageSensitiveInfo,
     );
   }
 }

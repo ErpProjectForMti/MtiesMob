@@ -94,13 +94,17 @@ class CustomerProjectModel {
 
   factory CustomerProjectModel.fromJson(Map<String, dynamic> json) {
     return CustomerProjectModel(
-      id: json['id']?.toString() ?? '',
-      code: json['code']?.toString(),
-      name: json['name']?.toString() ?? 'مشروع إنشائي',
+      id: json['id']?.toString() ?? json['projectId']?.toString() ?? '',
+      code: json['code']?.toString() ?? json['projectCode']?.toString(),
+      name: json['name']?.toString() ?? json['projectName']?.toString() ?? 'مشروع إنشائي',
       description: json['description']?.toString(),
       status: json['status']?.toString() ?? 'Active',
-      sitesCount: (json['sitesCount'] as num?)?.toInt() ?? 0,
-      openTicketsCount: (json['openTicketsCount'] as num?)?.toInt() ?? 0,
+      sitesCount: (json['siteCount'] as num?)?.toInt() ??
+          (json['sitesCount'] as num?)?.toInt() ??
+          0,
+      openTicketsCount: (json['openTicketCount'] as num?)?.toInt() ??
+          (json['openTicketsCount'] as num?)?.toInt() ??
+          0,
       createdAt:
           json['createdAt'] != null
               ? DateTime.tryParse(json['createdAt'].toString())
