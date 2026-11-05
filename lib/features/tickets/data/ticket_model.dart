@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants/api_constants.dart';
 import '../../../core/theme/app_colors.dart';
 
 class TicketAttachment {
@@ -19,16 +20,28 @@ class TicketAttachment {
   });
 
   factory TicketAttachment.fromJson(Map<String, dynamic> json) {
+    final rawUrl =
+        json['fileUrl']?.toString() ??
+        json['url']?.toString() ??
+        json['downloadUrl']?.toString();
+    final id = json['id']?.toString() ?? '';
+    String? resolvedUrl = rawUrl;
+    if (resolvedUrl != null &&
+        resolvedUrl.isNotEmpty &&
+        !resolvedUrl.startsWith('http')) {
+      resolvedUrl = '${ApiConstants.baseUrl}$resolvedUrl';
+    } else if ((resolvedUrl == null || resolvedUrl.isEmpty) && id.isNotEmpty) {
+      resolvedUrl = '${ApiConstants.baseUrl}/api/media/$id/download';
+    }
+
     return TicketAttachment(
-      id: json['id']?.toString() ?? '',
+      id: id,
       fileName:
+          json['originalFileName']?.toString() ??
           json['fileName']?.toString() ??
           json['name']?.toString() ??
           'ملف مرفق',
-      fileUrl:
-          json['fileUrl']?.toString() ??
-          json['url']?.toString() ??
-          json['downloadUrl']?.toString(),
+      fileUrl: resolvedUrl,
       fileType: json['fileType']?.toString() ?? json['contentType']?.toString(),
       fileSize: (json['fileSize'] as num?)?.toInt(),
       uploadedAt:
@@ -233,6 +246,8 @@ class TicketModel {
     if (val is num) return val.toInt().clamp(0, 3);
     if (val is String) {
       final s = val.toLowerCase().trim();
+      final parsed = int.tryParse(s);
+      if (parsed != null) return parsed.clamp(0, 3);
       if (s == 'low') return 0;
       if (s == 'medium' || s == 'normal') return 1;
       if (s == 'high') return 2;
@@ -322,7 +337,8 @@ class TicketModel {
       attachments: atts,
       messages: msgs,
       auditLogs: logs,
-      aiSuggestions: (json['aiSuggestions'] as List<dynamic>?)
+      aiSuggestions:
+          (json['aiSuggestions'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           (json['suggestions'] as List<dynamic>?)

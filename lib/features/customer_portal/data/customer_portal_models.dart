@@ -1,4 +1,5 @@
 import '../../../core/constants/api_constants.dart';
+
 class CustomerDashboardModel {
   final List<CustomerProjectModel> myProjects;
   final List<CustomerSiteModel> mySites;
@@ -96,13 +97,18 @@ class CustomerProjectModel {
     return CustomerProjectModel(
       id: json['id']?.toString() ?? json['projectId']?.toString() ?? '',
       code: json['code']?.toString() ?? json['projectCode']?.toString(),
-      name: json['name']?.toString() ?? json['projectName']?.toString() ?? 'مشروع إنشائي',
+      name:
+          json['name']?.toString() ??
+          json['projectName']?.toString() ??
+          'مشروع إنشائي',
       description: json['description']?.toString(),
       status: json['status']?.toString() ?? 'Active',
-      sitesCount: (json['siteCount'] as num?)?.toInt() ??
+      sitesCount:
+          (json['siteCount'] as num?)?.toInt() ??
           (json['sitesCount'] as num?)?.toInt() ??
           0,
-      openTicketsCount: (json['openTicketCount'] as num?)?.toInt() ??
+      openTicketsCount:
+          (json['openTicketCount'] as num?)?.toInt() ??
           (json['openTicketsCount'] as num?)?.toInt() ??
           0,
       createdAt:
@@ -242,12 +248,11 @@ class CustomerTicketSummaryModel {
   }
 
   String get priorityText {
-    if (priority == 0 || priority == 'Low' || priority == '0') return 'منخفض';
-    if (priority == 1 || priority == 'Medium' || priority == '1') {
-      return 'متوسط';
-    }
-    if (priority == 2 || priority == 'High' || priority == '2') return 'مرتفع';
-    if (priority == 3 || priority == 'Urgent' || priority == '3') {
+    final p = priority?.toString().toLowerCase().trim();
+    if (p == '0' || p == 'low') return 'منخفض';
+    if (p == '1' || p == 'medium') return 'متوسط';
+    if (p == '2' || p == 'high') return 'مرتفع';
+    if (p == '3' || p == '4' || p == 'urgent' || p == 'critical') {
       return 'عاجل طارئ';
     }
     return priority?.toString() ?? 'متوسط';
@@ -274,7 +279,6 @@ class CustomerTicketSummaryModel {
     );
   }
 }
-
 
 class UnifiedCustomerModel {
   final String id;
@@ -314,7 +318,8 @@ class UnifiedCustomerModel {
   factory UnifiedCustomerModel.fromJson(Map<String, dynamic> json) {
     return UnifiedCustomerModel(
       id: json['id']?.toString() ?? '',
-      primaryUserId: json['primaryUserId']?.toString() ?? json['userId']?.toString(),
+      primaryUserId:
+          json['primaryUserId']?.toString() ?? json['userId']?.toString(),
       companyName: json['companyName']?.toString() ?? '',
       contactPerson: json['contactPerson']?.toString() ?? '',
       jobTitle: json['jobTitle']?.toString(),
@@ -334,7 +339,8 @@ class UnifiedCustomerModel {
       if (jobTitle != null && jobTitle!.isNotEmpty) 'jobTitle': jobTitle,
       if (projectId != null && projectId!.isNotEmpty) 'projectId': projectId,
       if (email != null && email!.isNotEmpty) 'email': email,
-      if (phoneNumber != null && phoneNumber!.isNotEmpty) 'phoneNumber': phoneNumber,
+      if (phoneNumber != null && phoneNumber!.isNotEmpty)
+        'phoneNumber': phoneNumber,
       if (username != null && username!.isNotEmpty) 'username': username,
       if (address != null && address!.isNotEmpty) 'address': address,
     };
