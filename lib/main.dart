@@ -11,6 +11,7 @@ import 'features/auth/logic/auth_cubit.dart';
 import 'features/auth/logic/auth_state.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/chat/logic/chat_cubit.dart';
+import 'features/customer_portal/logic/customer_portal_cubit.dart';
 import 'features/daily_reports/logic/daily_reports_cubit.dart';
 import 'features/dashboard/logic/dashboard_cubit.dart';
 import 'features/documents/logic/documents_cubit.dart';
@@ -51,6 +52,7 @@ class MtiEngineeringApp extends StatelessWidget {
         BlocProvider<NotificationsCubit>(create: (_) => NotificationsCubit()),
         BlocProvider<AttendanceCubit>(create: (_) => AttendanceCubit()),
         BlocProvider<ProfileCubit>(create: (_) => ProfileCubit()),
+        BlocProvider<CustomerPortalCubit>(create: (_) => CustomerPortalCubit()),
         BlocProvider<AiChatCubit>(create: (_) => AiChatCubit()),
         BlocProvider<KnowledgeContributionCubit>(
           create: (_) => KnowledgeContributionCubit(),
