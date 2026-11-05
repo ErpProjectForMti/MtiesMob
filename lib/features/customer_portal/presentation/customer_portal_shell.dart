@@ -176,10 +176,29 @@ class _CustomerPortalShellState extends State<CustomerPortalShell> {
                   IconButton(
                     tooltip: 'الملف الشخصي',
                     icon: user?.avatarUrl.isNotEmpty == true
-                        ? CircleAvatar(
-                            radius: 14,
-                            backgroundImage: CachedNetworkImageProvider(user!.avatarUrl),
-                            backgroundColor: AppColors.royalBlue.withValues(alpha: 0.1),
+                        ? ClipOval(
+                            child: CachedNetworkImage(
+                              imageUrl: user!.avatarUrl,
+                              width: 28,
+                              height: 28,
+                              fit: BoxFit.cover,
+                              placeholder: (_, __) => const Icon(
+                                Icons.account_circle_outlined,
+                                size: 28,
+                              ),
+                              errorWidget: (_, __, ___) => CircleAvatar(
+                                radius: 14,
+                                backgroundColor: AppColors.royalBlue.withValues(alpha: 0.15),
+                                child: Text(
+                                  user.fullName.isNotEmpty ? user.fullName[0].toUpperCase() : 'U',
+                                  style: GoogleFonts.outfit(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                    color: AppColors.royalBlue,
+                                  ),
+                                ),
+                              ),
+                            ),
                           )
                         : const Icon(Icons.account_circle_outlined),
                     onPressed: () {

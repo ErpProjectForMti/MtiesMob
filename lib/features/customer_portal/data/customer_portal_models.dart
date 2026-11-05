@@ -304,9 +304,6 @@ class UnifiedCustomerModel {
       if (avatarUrl!.startsWith('http')) return avatarUrl!;
       return '${ApiConstants.baseUrl}${avatarUrl!.startsWith('/') ? '' : '/'}$avatarUrl';
     }
-    if (primaryUserId != null && primaryUserId!.isNotEmpty) {
-      return ApiConstants.userAvatar(primaryUserId!);
-    }
     return '';
   }
 

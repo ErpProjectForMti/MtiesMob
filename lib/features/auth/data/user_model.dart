@@ -82,9 +82,6 @@ class UserModel {
       if (profilePictureUrl!.startsWith('http')) return profilePictureUrl!;
       return '${ApiConstants.baseUrl}${profilePictureUrl!.startsWith('/') ? '' : '/'}$profilePictureUrl';
     }
-    if (id.isNotEmpty) {
-      return ApiConstants.userAvatar(id);
-    }
     return '';
   }
 
