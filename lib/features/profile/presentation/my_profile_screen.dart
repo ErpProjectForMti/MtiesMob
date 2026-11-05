@@ -183,7 +183,6 @@ class _MyProfileScreenState extends State<MyProfileScreen>
   ) {
     final fullNameCtrl = TextEditingController(text: profile.fullName);
     final jobTitleCtrl = TextEditingController(text: profile.jobTitle ?? '');
-    final emailCtrl = TextEditingController(text: profile.email);
     final phoneCtrl = TextEditingController(text: profile.phoneNumber ?? '');
     final bioCtrl = TextEditingController(text: profile.bio ?? '');
     final phone2Ctrl = TextEditingController(text: profile.phoneNumber2 ?? '');
@@ -348,14 +347,53 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                     ),
                     const SizedBox(height: 14),
 
-                    // Email (Editable)
-                    TextField(
-                      controller: emailCtrl,
-                      keyboardType: TextInputType.emailAddress,
-                      style: GoogleFonts.cairo(fontSize: 12),
-                      decoration: const InputDecoration(
-                        labelText: 'البريد الإلكتروني',
-                        prefixIcon: Icon(Icons.email_outlined, size: 18),
+                    // Email (Fixed / Tied to Identity authentication)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.card.withValues(alpha: 0.4),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.email_outlined,
+                            size: 20,
+                            color: AppColors.textMuted,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'البريد الإلكتروني الرسمي (مرتبط بالحساب ولا يعدل إلا عبر إدارة النظام)',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 10,
+                                    color: AppColors.textMuted,
+                                  ),
+                                ),
+                                Text(
+                                  profile.email,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.lock_outline,
+                            size: 16,
+                            color: AppColors.textMuted,
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -513,7 +551,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
 
                         await cubit.updateSelfProfile(
                           fullName: fullNameCtrl.text.trim(),
-                          email: emailCtrl.text.trim(),
+                          email: profile.email,
                           jobTitle: jobTitleCtrl.text.trim(),
                           phoneNumber: phoneCtrl.text.trim(),
                           phoneNumber2: phone2Ctrl.text.trim(),
@@ -523,10 +561,28 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                           emergencyContact: emergencyCtrl.text.trim(),
                         );
 
+                        if (context.mounted) {
+                          final authUser = context.read<AuthCubit>().currentUser;
+                          if (authUser != null) {
+                            final parts = fullNameCtrl.text.trim().split(RegExp(r'\s+'));
+                            final first = parts.isNotEmpty ? parts.first : authUser.firstName;
+                            final last = parts.length > 1 ? parts.sublist(1).join(' ') : authUser.lastName;
+                            context.read<AuthCubit>().updateUser(
+                              authUser.copyWith(
+                                fullName: fullNameCtrl.text.trim(),
+                                firstName: first,
+                                lastName: last,
+                                jobTitle: jobTitleCtrl.text.trim(),
+                                phoneNumber: phoneCtrl.text.trim(),
+                              ),
+                            );
+                          }
+                        }
+
                         messenger.showSnackBar(
                           SnackBar(
                             content: Text(
-                              'تم حفظ التعديلات بنجاح!',
+                              'تم حفظ كافة التعديلات وتثبيتها بنجاح!',
                               style: GoogleFonts.cairo(),
                             ),
                             backgroundColor: AppColors.emerald,

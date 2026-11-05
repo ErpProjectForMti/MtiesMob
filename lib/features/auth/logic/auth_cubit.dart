@@ -98,6 +98,12 @@ class AuthCubit extends Cubit<AuthState> {
     emit(Unauthenticated());
   }
 
+  void updateUser(UserModel updatedUser) {
+    if (state is Authenticated) {
+      emit(Authenticated(updatedUser));
+    }
+  }
+
   @override
   Future<void> close() {
     if (instance == this) instance = null;

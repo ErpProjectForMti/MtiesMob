@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../auth/data/user_model.dart';
+import '../../auth/logic/auth_cubit.dart';
 import '../data/profile_models.dart';
 import '../data/profile_repository.dart';
 import 'profile_state.dart';
@@ -221,6 +222,10 @@ class ProfileCubit extends Cubit<ProfileState> {
         profilePictureUrl: newUrl,
         lastCachedAt: DateTime.now(),
       );
+      final authUser = AuthCubit.instance?.currentUser;
+      if (authUser != null) {
+        AuthCubit.instance?.updateUser(authUser.copyWith(profilePictureUrl: newUrl));
+      }
       emit(
         ProfileLoaded(
           profile: updated,
@@ -260,6 +265,10 @@ class ProfileCubit extends Cubit<ProfileState> {
         profilePictureUrl: '',
         lastCachedAt: DateTime.now(),
       );
+      final authUser = AuthCubit.instance?.currentUser;
+      if (authUser != null) {
+        AuthCubit.instance?.updateUser(authUser.copyWith(profilePictureUrl: ''));
+      }
       emit(
         ProfileLoaded(
           profile: updated,

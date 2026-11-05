@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -38,6 +39,27 @@ class ProfileRepository {
                 : null;
 
         if (data is Map<String, dynamic>) {
+          // Merge extended contact details from /api/user/profile
+          try {
+            final upResp = await _dioClient.dio.get('/api/user/profile');
+            if (upResp.statusCode == 200 && upResp.data != null) {
+              final upData = upResp.data is Map ? (upResp.data['data'] ?? upResp.data) : null;
+              if (upData is Map<String, dynamic>) {
+                if (upData['phoneNumber2'] != null) data['phoneNumber2'] = upData['phoneNumber2'];
+                if (upData['address'] != null) data['address'] = upData['address'];
+                if (upData['emergencyContact'] != null) data['emergencyContact'] = upData['emergencyContact'];
+                if (upData['nationalId'] != null) data['nationalId'] = upData['nationalId'];
+                if (upData['birthDate'] != null) data['birthDate'] = upData['birthDate'];
+                if ((data['bio'] == null || data['bio'].toString().isEmpty) && upData['bio'] != null) {
+                  data['bio'] = upData['bio'];
+                }
+                if ((data['skills'] == null || (data['skills'] is List && (data['skills'] as List).isEmpty)) && upData['skillsJson'] != null) {
+                  data['skillsJson'] = upData['skillsJson'];
+                }
+              }
+            }
+          } catch (_) {}
+
           final profile = UserProfileModel.fromJson(data);
 
           await _storage.saveCachedProfile(profile.toJson());
@@ -191,6 +213,8 @@ class ProfileRepository {
     }
 
     bool serverUpdated = false;
+
+    // 1. Primary Profile Update (PUT /api/profile)
     try {
       final response = await _dioClient.dio.put(
         ApiConstants.profile,
@@ -201,47 +225,63 @@ class ProfileRepository {
         serverUpdated = true;
       }
     } catch (e) {
-      debugPrint('[ProfileRepository] updateProfile PUT /api/profile error: $e -> trying /api/user/profile');
+      debugPrint('[ProfileRepository] updateProfile PUT /api/profile error: $e');
+    }
+
+    // 2. Personal & Extended Contact Update (PUT /api/user/profile)
+    // Always call this so phoneNumber2, address, and emergencyContact are saved to DB
+    final userProfilePayload = <String, dynamic>{
+      if (bio != null) 'bio': bio,
+      if (profilePictureUrl != null) 'profilePictureUrl': profilePictureUrl,
+      if (phoneNumber2 != null) 'phoneNumber2': phoneNumber2,
+      if (address != null) 'address': address,
+      if (emergencyContact != null) 'emergencyContact': emergencyContact,
+      if (skills != null) 'skillsJson': jsonEncode(skills),
+    };
+    if (userProfilePayload.isNotEmpty) {
       try {
-        final userProfilePayload = <String, dynamic>{
-          if (bio != null) 'bio': bio,
-          if (profilePictureUrl != null) 'profilePictureUrl': profilePictureUrl,
-          if (phoneNumber2 != null) 'phoneNumber2': phoneNumber2,
-          if (address != null) 'address': address,
-          if (emergencyContact != null) 'emergencyContact': emergencyContact,
-        };
-        if (userProfilePayload.isNotEmpty) {
-          final upResponse = await _dioClient.dio.put(
-            '/api/user/profile',
-            data: userProfilePayload,
-          );
-          if (upResponse.statusCode == 200 || upResponse.statusCode == 204) {
-            serverUpdated = true;
-          }
+        final upResponse = await _dioClient.dio.put(
+          '/api/user/profile',
+          data: userProfilePayload,
+        );
+        if (upResponse.statusCode == 200 || upResponse.statusCode == 204) {
+          serverUpdated = true;
         }
       } catch (err) {
-        debugPrint('[ProfileRepository] updateProfile fallback /api/user/profile error: $err');
+        debugPrint('[ProfileRepository] /api/user/profile error: $err');
       }
     }
 
-    // Also attempt updating user record if userId is provided
-    if (userId != null && userId.isNotEmpty) {
+    // 3. Update User Profile Entity (PUT /api/Users/$effectiveUserId/profile)
+    // Saves jobTitle, firstName, and lastName persistently across the system
+    final cached = await _storage.getCachedProfile();
+    final effectiveUserId = userId ?? cached?['id'] ?? cached?['userId'];
+    if (effectiveUserId != null && effectiveUserId.toString().isNotEmpty) {
       try {
-        final userUpdateData = <String, dynamic>{
-          if (payload['firstName'] != null) 'firstName': payload['firstName'],
-          if (payload['lastName'] != null) 'lastName': payload['lastName'],
+        final userAdminPayload = <String, dynamic>{
+          'firstName': resolvedFirst ?? '',
+          'lastName': resolvedLast ?? '',
+          'isActive': true,
+          if (jobTitle != null && jobTitle.isNotEmpty) 'jobTitle': jobTitle,
           if (phoneNumber != null) 'phoneNumber': phoneNumber,
-          if (jobTitle != null) 'jobTitle': jobTitle,
           if (bio != null) 'bio': bio,
           if (skills != null) 'skills': skills,
           if (specializations != null) 'specializations': specializations,
+          if (bio != null) 'professionalSummary': bio,
         };
-        await _dioClient.dio.put('/api/Users/$userId', data: userUpdateData);
-      } catch (_) {}
+        final upAdminResp = await _dioClient.dio.put(
+          ApiConstants.userProfileById(effectiveUserId.toString()),
+          data: userAdminPayload,
+        );
+        if (upAdminResp.statusCode == 200 || upAdminResp.statusCode == 204) {
+          serverUpdated = true;
+        }
+      } catch (err) {
+        debugPrint('[ProfileRepository] userProfileById error: $err');
+      }
     }
 
     // Update local cache
-    final cached = await _storage.getCachedProfile();
     if (cached != null) {
       final updated = UserProfileModel.fromJson(cached).copyWith(
         fullName: fullName,
@@ -271,7 +311,13 @@ class ProfileRepository {
       if (resolvedLast != null) localUserMap['lastName'] = resolvedLast;
       if (fullName != null) localUserMap['fullName'] = fullName;
       if (email != null) localUserMap['email'] = email;
-      if (phoneNumber != null) localUserMap['phone'] = phoneNumber;
+      if (phoneNumber != null) {
+        localUserMap['phone'] = phoneNumber;
+        localUserMap['phoneNumber'] = phoneNumber;
+      }
+      if (jobTitle != null && jobTitle.isNotEmpty) {
+        localUserMap['jobTitle'] = jobTitle;
+      }
       await _storage.saveUser(localUserMap);
     }
 
@@ -296,17 +342,79 @@ class ProfileRepository {
     }
   }
 
-  /// Section 3, 9: Profile Photo upload via Backblaze B2 (POST /api/profile/avatar)
+  /// Section 3, 9: Profile Photo upload (POST /api/profile/avatar)
   Future<String?> uploadProfilePhoto({
     required File file,
     required String userId,
   }) async {
     final fileName = file.path.split(Platform.pathSeparator).last;
-    final fileBytes = await file.readAsBytes();
-    final contentType = _getContentType(fileName);
 
-    // 1. Primary Strategy: Presigned Backblaze B2 Direct Upload (Prompt 08)
+    // 1. Primary Strategy: Direct avatar endpoint (POST /api/profile/avatar)
     try {
+      final multipart = await MultipartFile.fromFile(
+        file.path,
+        filename: fileName,
+      );
+      final formData = FormData.fromMap({
+        'file': multipart,
+        'File': multipart,
+      });
+
+      final response = await _dioClient.dio.post(
+        ApiConstants.profileAvatar,
+        data: formData,
+        options: Options(contentType: 'multipart/form-data'),
+      );
+
+      if (response.statusCode == 200 && response.data != null) {
+        final dynamic rawData =
+            response.data is Map
+                ? (response.data['data'] ?? response.data)
+                : response.data;
+
+        String? uploadedUrl;
+        if (rawData is String && rawData.isNotEmpty) {
+          uploadedUrl = rawData;
+        } else if (rawData is Map) {
+          uploadedUrl =
+              rawData['profileImageUrl']?.toString() ??
+              rawData['url']?.toString() ??
+              rawData['mediaUrl']?.toString();
+        }
+
+        if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
+          if (!uploadedUrl.startsWith('http')) {
+            final base = ApiConstants.baseUrl.replaceAll(RegExp(r'/+$'), '');
+            final path = uploadedUrl.startsWith('/') ? uploadedUrl : '/$uploadedUrl';
+            uploadedUrl = '$base$path';
+          }
+
+          final cached = await _storage.getCachedProfile();
+          if (cached != null) {
+            final updated = UserProfileModel.fromJson(cached).copyWith(
+              profilePictureUrl: uploadedUrl,
+              lastCachedAt: DateTime.now(),
+            );
+            await _storage.saveCachedProfile(updated.toJson());
+          }
+
+          final localUser = await _storage.getUser();
+          if (localUser != null) {
+            localUser['profilePictureUrl'] = uploadedUrl;
+            await _storage.saveUser(localUser);
+          }
+
+          return uploadedUrl;
+        }
+      }
+    } catch (e) {
+      debugPrint('[ProfileRepository] Direct POST /api/profile/avatar error: $e -> trying B2 fallback');
+    }
+
+    // 2. Secondary Strategy: Presigned Backblaze B2 Direct Upload (Prompt 08)
+    try {
+      final fileBytes = await file.readAsBytes();
+      final contentType = _getContentType(fileName);
       final urlResponse = await _dioClient.dio.post(
         ApiConstants.mediaUploadUrl,
         data: {
@@ -325,7 +433,6 @@ class ProfileRepository {
         final downloadUrl = raw?['downloadUrl']?.toString();
 
         if (uploadUrl != null && downloadUrl != null) {
-          // Direct HTTP PUT to B2 S3 storage using clean Dio instance (no app Auth headers)
           final b2Dio = Dio();
           final putResponse = await b2Dio.put(
             uploadUrl,
@@ -339,7 +446,6 @@ class ProfileRepository {
           );
 
           if (putResponse.statusCode == 200 || putResponse.statusCode == 204) {
-            // Register download URL with avatar endpoint
             String? resolvedAvatarUrl = downloadUrl;
             try {
               final avatarResponse = await _dioClient.dio.post(
@@ -355,9 +461,7 @@ class ProfileRepository {
                   resolvedAvatarUrl = aData['profileImageUrl'].toString();
                 }
               }
-            } catch (e) {
-              debugPrint('[ProfileRepository] Note: POST /api/profile/avatar registered via fallback: $e');
-            }
+            } catch (_) {}
 
             final cached = await _storage.getCachedProfile();
             if (cached != null) {
@@ -368,60 +472,18 @@ class ProfileRepository {
               await _storage.saveCachedProfile(updated.toJson());
             }
 
+            final localUser = await _storage.getUser();
+            if (localUser != null) {
+              localUser['profilePictureUrl'] = resolvedAvatarUrl;
+              await _storage.saveUser(localUser);
+            }
+
             return resolvedAvatarUrl;
           }
         }
       }
     } catch (e) {
-      debugPrint('[ProfileRepository] B2 presigned avatar upload error: $e -> trying multipart fallback');
-    }
-
-    // 2. Secondary Strategy: Direct avatar endpoint with single file multipart
-    try {
-      final multipart = await MultipartFile.fromFile(
-        file.path,
-        filename: fileName,
-      );
-      final formData = FormData.fromMap({'File': multipart});
-
-      final response = await _dioClient.dio.post(
-        ApiConstants.profileAvatar,
-        data: formData,
-        options: Options(contentType: 'multipart/form-data'),
-      );
-
-      if (response.statusCode == 200) {
-        final dynamic rawData =
-            response.data is Map
-                ? (response.data['data'] ?? response.data)
-                : response.data;
-
-        String? uploadedUrl;
-        if (rawData is String && rawData.isNotEmpty) {
-          uploadedUrl = rawData;
-        } else if (rawData is Map) {
-          uploadedUrl =
-              rawData['url']?.toString() ??
-              rawData['mediaUrl']?.toString() ??
-              rawData['profileImageUrl']?.toString();
-        }
-
-        if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
-          final cached = await _storage.getCachedProfile();
-          if (cached != null) {
-            final updated = UserProfileModel.fromJson(cached).copyWith(
-              profilePictureUrl: uploadedUrl,
-              lastCachedAt: DateTime.now(),
-            );
-            await _storage.saveCachedProfile(updated.toJson());
-          }
-          return uploadedUrl;
-        }
-      }
-    } catch (e) {
-      debugPrint(
-        '[ProfileRepository] POST /api/profile/avatar error: $e -> trying fallback Media upload',
-      );
+      debugPrint('[ProfileRepository] B2 presigned avatar upload error: $e');
     }
 
     // 3. Fallback to /api/Media/upload with single file

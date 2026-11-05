@@ -73,6 +73,7 @@ class SignalRService {
   final _aiMessageStreamController =
       StreamController<Map<String, dynamic>>.broadcast();
   final _aiQuotaController = StreamController<Map<String, dynamic>>.broadcast();
+  final _aiImageGeneratingController = StreamController<Map<String, dynamic>>.broadcast();
   final _aiKnowledgeController =
       StreamController<Map<String, dynamic>>.broadcast();
   final _realtimeSyncController =
@@ -122,6 +123,7 @@ class SignalRService {
   Stream<Map<String, dynamic>> get onAiMessage =>
       _aiMessageStreamController.stream;
   Stream<Map<String, dynamic>> get onAiQuota => _aiQuotaController.stream;
+  Stream<Map<String, dynamic>> get onAiImageGenerating => _aiImageGeneratingController.stream;
   Stream<Map<String, dynamic>> get onAiKnowledge =>
       _aiKnowledgeController.stream;
   Stream<Map<String, dynamic>> get onRealtimeSync =>
@@ -836,6 +838,19 @@ class SignalRService {
     _hubConnection?.on('aiMessageCompleted', handleAiMessage);
     _hubConnection?.on('AIMessageFailed', handleAiMessage);
     _hubConnection?.on('aiMessageFailed', handleAiMessage);
+
+    void handleAiImageGenerating(List<dynamic>? arguments) {
+      if (arguments != null && arguments.isNotEmpty) {
+        final data = _safeMap(arguments[0]);
+        if (data.isNotEmpty) {
+          _aiImageGeneratingController.add(data);
+          _realtimeSyncController.add({'type': 'ai_image_generating', ...data});
+        }
+      }
+    }
+
+    _hubConnection?.on('AIImageGenerating', handleAiImageGenerating);
+    _hubConnection?.on('aiImageGenerating', handleAiImageGenerating);
 
     void handleAiQuota(List<dynamic>? arguments) {
       if (arguments != null && arguments.isNotEmpty) {

@@ -36,7 +36,8 @@ class _AiGeneratingImageCardState extends State<AiGeneratingImageCard> {
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      constraints: const BoxConstraints(maxWidth: 420),
       decoration: BoxDecoration(
         color: const Color(0xFF0F172A),
         borderRadius: BorderRadius.circular(14),
@@ -52,6 +53,7 @@ class _AiGeneratingImageCardState extends State<AiGeneratingImageCard> {
         ],
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(
             width: 18,
@@ -61,17 +63,19 @@ class _AiGeneratingImageCardState extends State<AiGeneratingImageCard> {
               color: Color(0xFF38BDF8),
             ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
+          const SizedBox(width: 12),
+          Flexible(
             child: Text(
-              widget.message ?? "جاري تعديل وتوليد الصورة بالذكاء الاصطناعي...",
+              widget.message ?? "جاري معالجة وتعديل الصورة بالذكاء الاصطناعي...",
               style: GoogleFonts.cairo(
                 fontSize: 12,
                 color: Colors.white70,
                 fontWeight: FontWeight.w500,
               ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
+          const SizedBox(width: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
@@ -92,4 +96,3 @@ class _AiGeneratingImageCardState extends State<AiGeneratingImageCard> {
     );
   }
 }
-

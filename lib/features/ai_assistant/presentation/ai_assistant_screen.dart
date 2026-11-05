@@ -1228,13 +1228,18 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           ((state.isLoading || state.isGenerating || state.isUploadingAttachment) && !state.isStreaming ? 1 : 0),
       itemBuilder: (ctx, idx) {
         if (idx == state.messages.length) {
-          if (state.isGeneratingImage) {
-            return const Align(
-              alignment: Alignment.centerRight,
-              child: AiGeneratingImageCard(),
-            );
+          if (state.isUploadingAttachment) {
+            return _buildLoadingBubble(state);
           }
-          return _buildLoadingBubble(state);
+          final isImage = state.isGeneratingImage;
+          return Align(
+            alignment: Alignment.centerRight,
+            child: AiGeneratingImageCard(
+              message: isImage
+                  ? "جاري معالجة وتعديل الصورة بالذكاء الاصطناعي..."
+                  : "جاري تحليل الاستفسار وإعداد الرد الهندسي...",
+            ),
+          );
         }
         final msg = state.messages[idx];
         return _buildMessageItem(msg);
@@ -1388,6 +1393,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                               builder: (_) => FullScreenImageViewer(
                                 imageUrl: directUrl,
                                 title: imgAtt.fileName,
+                                fileName: imgAtt.fileName,
                               ),
                             ),
                           ),
@@ -1429,10 +1435,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       );
                     }),
                   ],
-                  // 2. Markdown text body with Markdown images support
-                  if (msg.content.isNotEmpty)
+                  // 2. Markdown text body with Markdown images support (Cleaned from raw SVG & duplicate images)
+                  if (msg.displayContent.isNotEmpty)
                     MarkdownBody(
-                      data: msg.content.replaceAll('\t', ' | '),
+                      data: msg.displayContent.replaceAll('\t', ' | '),
                       selectable: true,
                       sizedImageBuilder: (config) {
                         final rawUri = config.uri.toString();

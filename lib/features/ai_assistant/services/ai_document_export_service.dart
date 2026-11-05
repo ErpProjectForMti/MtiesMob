@@ -22,23 +22,6 @@ class AiDocumentExportService {
     final dio = _dioClient.dio;
 
     try {
-      // 1. طلب التصدير والحفظ في قاعدة البيانات
-      final response = await dio.post(
-        ApiConstants.aiMessageExport(messageId),
-        data: {
-          'format': format,
-          if (customTitle != null && customTitle.isNotEmpty)
-            'customTitle': customTitle,
-        },
-        options: Options(
-          headers: {
-            if (effectiveToken != null)
-              'Authorization': 'Bearer $effectiveToken',
-          },
-        ),
-      );
-
-      String downloadUrl;
       final String extension = format == 'pdf'
           ? 'pdf'
           : (format == 'excel'
@@ -50,22 +33,38 @@ class AiDocumentExportService {
       String fileName =
           '${prefix}_${DateTime.now().millisecondsSinceEpoch}.$extension';
 
-      if (response.statusCode == 200 && response.data != null) {
-        final data = response.data['data'] ?? response.data;
-        if (data is Map<String, dynamic>) {
-          downloadUrl =
-              data['downloadUrl']?.toString() ??
-              ApiConstants.aiMessageExportDownload(messageId, format);
-          if (data['fileName'] != null &&
-              data['fileName'].toString().isNotEmpty) {
-            fileName = data['fileName'].toString();
+      String downloadUrl = ApiConstants.aiMessageExportDownload(messageId, format);
+
+      // 1. Try optional export registration if supported, fallback directly to download
+      try {
+        final response = await dio.post(
+          ApiConstants.aiMessageExport(messageId),
+          data: {
+            'format': format,
+            if (customTitle != null && customTitle.isNotEmpty)
+              'customTitle': customTitle,
+          },
+          options: Options(
+            headers: {
+              if (effectiveToken != null)
+                'Authorization': 'Bearer $effectiveToken',
+            },
+          ),
+        );
+
+        if (response.statusCode == 200 && response.data != null) {
+          final data = response.data['data'] ?? response.data;
+          if (data is Map<String, dynamic>) {
+            if (data['downloadUrl'] != null && data['downloadUrl'].toString().isNotEmpty) {
+              downloadUrl = data['downloadUrl'].toString();
+            }
+            if (data['fileName'] != null && data['fileName'].toString().isNotEmpty) {
+              fileName = data['fileName'].toString();
+            }
           }
-        } else {
-          downloadUrl = ApiConstants.aiMessageExportDownload(messageId, format);
         }
-      } else {
-        // Direct streaming fallback
-        downloadUrl = ApiConstants.aiMessageExportDownload(messageId, format);
+      } catch (postErr) {
+        debugPrint('[AiExport] Direct download fallback triggered: $postErr');
       }
 
       if (!downloadUrl.startsWith('http')) {
@@ -75,7 +74,7 @@ class AiDocumentExportService {
         downloadUrl = '$base$path';
       }
 
-      // 2. تنزيل الملف وحفظه محلياً على هاتف المستخدم
+      // 2. Download binary file (%PDF binary or OpenXML .pptx)
       final tempDir = await getApplicationDocumentsDirectory();
       final filePath = '${tempDir.path}/$fileName';
 
@@ -84,6 +83,7 @@ class AiDocumentExportService {
         filePath,
         onReceiveProgress: onProgress,
         options: Options(
+          responseType: ResponseType.bytes,
           headers: {
             if (effectiveToken != null)
               'Authorization': 'Bearer $effectiveToken',

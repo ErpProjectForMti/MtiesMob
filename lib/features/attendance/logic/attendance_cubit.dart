@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants/api_constants.dart';
@@ -69,19 +70,40 @@ class AttendanceCubit extends Cubit<AttendanceState> {
         _records =
             rawList.map((j) => AttendanceRecordModel.fromJson(j)).toList();
 
-        // Check if user checked in today
+        // Check if user checked in today or has an active shift
         final now = DateTime.now();
-        final todayMatches =
-            _records.where((r) {
-              if (r.date == null && r.checkInTime == null) return false;
-              final d = r.date ?? r.checkInTime!;
-              return d.year == now.year &&
-                  d.month == now.month &&
-                  d.day == now.day;
-            }).toList();
 
-        if (todayMatches.isNotEmpty) {
-          _todayRecord = todayMatches.first;
+        // 1. Look for an active open shift within the last 24 hours
+        AttendanceRecordModel? activeShift;
+        for (final r in _records) {
+          if (r.checkInTime != null && r.checkOutTime == null) {
+            final diff = now.difference(r.checkInTime!).inHours.abs();
+            if (diff < 24) {
+              activeShift = r;
+              break;
+            }
+          }
+        }
+
+        // 2. Look for today's record (same local calendar day)
+        AttendanceRecordModel? todayRecord;
+        for (final r in _records) {
+          final targetDate = r.checkInTime ?? r.date;
+          if (targetDate != null) {
+            if (targetDate.year == now.year &&
+                targetDate.month == now.month &&
+                targetDate.day == now.day) {
+              todayRecord = r;
+              break;
+            }
+          }
+        }
+
+        if (activeShift != null) {
+          _todayRecord = activeShift;
+          _isCheckedIn = true;
+        } else if (todayRecord != null) {
+          _todayRecord = todayRecord;
           _isCheckedIn = _todayRecord?.checkOutTime == null;
         } else {
           _todayRecord = null;
@@ -147,9 +169,9 @@ class AttendanceCubit extends Cubit<AttendanceState> {
           id: 'rec-1',
           userId: 'user-current',
           userName: 'مهندس الموقع',
-          checkInTime: DateTime(now.year, now.month, now.day, 8, 30),
-          checkOutTime: DateTime(now.year, now.month, now.day, 17, 0),
-          date: now,
+          checkInTime: DateTime(now.year, now.month, now.day - 1, 8, 30),
+          checkOutTime: DateTime(now.year, now.month, now.day - 1, 17, 0),
+          date: now.subtract(const Duration(days: 1)),
           status: 'Present',
           workingHours: 8.5,
           overtimeHours: 1.5,
@@ -197,40 +219,103 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     final clientOpId = const Uuid().v4();
     final deviceId = await StorageService().getOrCreateDeviceId();
 
+    // Validate UUID format strictly for backend Guid model binder
+    final uuidRegex = RegExp(
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+    );
+    final validProjectId =
+        (projectId != null && uuidRegex.hasMatch(projectId.trim()))
+            ? projectId.trim()
+            : null;
+    final validSiteId =
+        (siteId != null && uuidRegex.hasMatch(siteId.trim()))
+            ? siteId.trim()
+            : null;
+
     try {
       final res = await _dio.dio.post(
         ApiConstants.attendanceCheckIn,
         data: {
-          if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
-          if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
-          if (notes != null && notes.isNotEmpty) 'notes': notes,
+          if (validProjectId != null) 'projectId': validProjectId,
+          if (validSiteId != null) 'siteId': validSiteId,
+          if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
           'deviceId': deviceId,
           'clientOperationId': clientOpId,
         },
       );
 
       final now = DateTime.now();
-      _isCheckedIn = true;
-      _todayRecord = AttendanceRecordModel(
-        id:
-            (res.data is Map && res.data['id'] != null)
-                ? res.data['id'].toString()
-                : 'punch-${now.millisecondsSinceEpoch}',
+      String? backendMsg;
+      if (res.data is Map) {
+        backendMsg = res.data['message']?.toString();
+        final rawData = res.data['data'];
+        if (rawData is Map) {
+          _todayRecord = AttendanceRecordModel.fromJson(
+            Map<String, dynamic>.from(rawData),
+          );
+        }
+      }
+
+      _todayRecord ??= AttendanceRecordModel(
+        id: 'punch-${now.millisecondsSinceEpoch}',
         userId: 'current',
         checkInTime: now,
         date: now,
         status: 'Present',
         workingHours: 0.0,
         notes: notes,
-        projectId: projectId,
-        siteId: siteId,
+        projectId: validProjectId,
+        siteId: validSiteId,
       );
 
-      _records.insert(0, _todayRecord!);
+      _isCheckedIn = _todayRecord?.checkOutTime == null;
+
+      final existingIndex = _records.indexWhere((r) => r.id == _todayRecord!.id);
+      if (existingIndex != -1) {
+        _records[existingIndex] = _todayRecord!;
+      } else {
+        _records.insert(0, _todayRecord!);
+      }
+
+      emit(
+        AttendanceOperationSuccess(
+          backendMsg ?? 'تم تسجيل حضورك اليوم بنجاح وفتح عداد الدوام 🚀',
+        ),
+      );
       _emitLoaded();
       return true;
-    } catch (e) {
-      // Offline Queue Fallback
+    } on DioException catch (dioErr) {
+      final statusCode = dioErr.response?.statusCode;
+      final resData = dioErr.response?.data;
+      String? serverMsg;
+      if (resData is Map && resData['message'] != null) {
+        serverMsg = resData['message'].toString();
+      }
+
+      if (statusCode == 403) {
+        final errorMsg =
+            serverMsg ??
+            'حسابك الحالي غير مصرح له بتسجيل حضور الموظفين. تسجيل الحضور مخصص لمهندسي وفنيي الشركة فقط.';
+        emit(AttendanceError(errorMsg));
+        _emitLoaded();
+        return false;
+      }
+
+      if (statusCode == 401) {
+        emit(AttendanceError('انتهت صلاحية الجلسة، يرجى إعادة تسجيل الدخول'));
+        _emitLoaded();
+        return false;
+      }
+
+      if (statusCode == 400) {
+        final errorMsg =
+            serverMsg ?? 'بيانات الحضور غير صالحة، يرجى التحقق من المشروع والموقع.';
+        emit(AttendanceError(errorMsg));
+        _emitLoaded();
+        return false;
+      }
+
+      // Offline Queue Fallback only for network disconnection
       final now = DateTime.now();
       try {
         await OfflineSyncService().queueAttendance(
@@ -238,8 +323,8 @@ class AttendanceCubit extends Cubit<AttendanceState> {
             clientPunchId: clientOpId,
             punchTime: now.toIso8601String(),
             punchType: 'CheckIn',
-            projectId: projectId,
-            siteId: siteId,
+            projectId: validProjectId,
+            siteId: validSiteId,
             deviceId: deviceId,
             notes: notes,
           ),
@@ -255,12 +340,21 @@ class AttendanceCubit extends Cubit<AttendanceState> {
         status: 'Present',
         workingHours: 0.0,
         notes: notes,
-        projectId: projectId,
-        siteId: siteId,
+        projectId: validProjectId,
+        siteId: validSiteId,
       );
       _records.insert(0, _todayRecord!);
+      emit(
+        AttendanceOperationSuccess(
+          'تم حفظ الحضور محلياً (وضع عدم الاتصال). ستتم المزامنة تلقائياً عند عودة الإنترنت 📡',
+        ),
+      );
       _emitLoaded();
       return true;
+    } catch (e) {
+      emit(AttendanceError('تعذر تسجيل الحضور: ${e.toString()}'));
+      _emitLoaded();
+      return false;
     }
   }
 
@@ -269,17 +363,28 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     final deviceId = await StorageService().getOrCreateDeviceId();
 
     try {
-      await _dio.dio.post(
+      final res = await _dio.dio.post(
         ApiConstants.attendanceCheckOut,
         data: {
-          if (_todayRecord != null) 'attendanceId': _todayRecord!.id,
-          if (notes != null && notes.isNotEmpty) 'notes': notes,
+          // Strictly conform to CheckOutRequest (no attendanceId because additionalProperties is false)
+          if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
           'deviceId': deviceId,
           'clientOperationId': clientOpId,
         },
       );
 
       final now = DateTime.now();
+      String? backendMsg;
+      if (res.data is Map) {
+        backendMsg = res.data['message']?.toString();
+        final rawData = res.data['data'];
+        if (rawData is Map) {
+          _todayRecord = AttendanceRecordModel.fromJson(
+            Map<String, dynamic>.from(rawData),
+          );
+        }
+      }
+
       _isCheckedIn = false;
       if (_todayRecord != null) {
         final hours =
@@ -291,10 +396,11 @@ class AttendanceCubit extends Cubit<AttendanceState> {
           id: _todayRecord!.id,
           userId: _todayRecord!.userId,
           checkInTime: _todayRecord!.checkInTime,
-          checkOutTime: now,
-          date: _todayRecord!.date,
+          checkOutTime: _todayRecord!.checkOutTime ?? now,
+          date: _todayRecord!.date ?? now,
           status: 'Present',
-          workingHours: hours,
+          workingHours:
+              _todayRecord!.workingHours > 0 ? _todayRecord!.workingHours : hours,
           notes: notes ?? _todayRecord!.notes,
           projectId: _todayRecord!.projectId,
           siteId: _todayRecord!.siteId,
@@ -303,11 +409,42 @@ class AttendanceCubit extends Cubit<AttendanceState> {
         final idx = _records.indexWhere((r) => r.id == _todayRecord!.id);
         if (idx != -1) {
           _records[idx] = _todayRecord!;
+        } else {
+          _records.insert(0, _todayRecord!);
         }
       }
+
+      emit(
+        AttendanceOperationSuccess(
+          backendMsg ?? 'تم تسجيل الانصراف وحساب ساعات العمل بنجاح ⏱️',
+        ),
+      );
       _emitLoaded();
       return true;
-    } catch (e) {
+    } on DioException catch (dioErr) {
+      final statusCode = dioErr.response?.statusCode;
+      final resData = dioErr.response?.data;
+      String? serverMsg;
+      if (resData is Map && resData['message'] != null) {
+        serverMsg = resData['message'].toString();
+      }
+
+      if (statusCode == 403) {
+        emit(AttendanceError(serverMsg ?? 'غير مصرح بتسجيل الانصراف'));
+        _emitLoaded();
+        return false;
+      }
+      if (statusCode == 401) {
+        emit(AttendanceError('انتهت صلاحية الجلسة، يرجى إعادة تسجيل الدخول'));
+        _emitLoaded();
+        return false;
+      }
+      if (statusCode == 400) {
+        emit(AttendanceError(serverMsg ?? 'تعذر تسجيل الانصراف، يرجى المحاولة مرة أخرى'));
+        _emitLoaded();
+        return false;
+      }
+
       final now = DateTime.now();
       try {
         await OfflineSyncService().queueAttendance(
@@ -342,8 +479,13 @@ class AttendanceCubit extends Cubit<AttendanceState> {
           _records[idx] = _todayRecord!;
         }
       }
+      emit(AttendanceOperationSuccess('تم حفظ الانصراف محلياً (وضع عدم الاتصال) 📡'));
       _emitLoaded();
       return true;
+    } catch (e) {
+      emit(AttendanceError('تعذر تسجيل الانصراف: ${e.toString()}'));
+      _emitLoaded();
+      return false;
     }
   }
 

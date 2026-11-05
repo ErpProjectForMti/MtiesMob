@@ -17,6 +17,7 @@ class AiChatCubit extends Cubit<AiChatState> {
 
   StreamSubscription? _msgSub;
   StreamSubscription? _quotaSub;
+  StreamSubscription? _imgGenSub;
   String? _currentUserId;
 
   AiChatCubit() : super(AiChatInitial()) {
@@ -29,6 +30,10 @@ class AiChatCubit extends Cubit<AiChatState> {
     _quotaSub = SignalRService().onAiQuota.listen((data) {
       _handleRealtimeAiQuota(data);
     });
+
+    _imgGenSub = SignalRService().onAiImageGenerating.listen((data) {
+      _handleRealtimeAiImageGenerating(data);
+    });
   }
 
   @override
@@ -36,6 +41,7 @@ class AiChatCubit extends Cubit<AiChatState> {
     if (instance == this) instance = null;
     _msgSub?.cancel();
     _quotaSub?.cancel();
+    _imgGenSub?.cancel();
     return super.close();
   }
 
@@ -114,6 +120,35 @@ class AiChatCubit extends Cubit<AiChatState> {
         );
         emit(current.copyWith(messages: updatedList, isGenerating: false, isGeneratingImage: false));
       }
+    }
+  }
+
+
+  void _handleRealtimeAiImageGenerating(Map<String, dynamic> data) {
+    final current = state;
+    if (current is! AiChatLoaded) return;
+
+    final conversationId = data['conversationId']?.toString();
+    if (conversationId != null &&
+        current.activeConversation != null &&
+        conversationId != current.activeConversation!.id) {
+      return;
+    }
+
+    final status = data['status']?.toString().toLowerCase();
+    if (status == 'generating' || status == 'inprogress' || status == 'started') {
+      emit(
+        current.copyWith(
+          isGenerating: true,
+          isGeneratingImage: true,
+        ),
+      );
+    } else if (status == 'completed' || status == 'failed') {
+      emit(
+        current.copyWith(
+          isGeneratingImage: false,
+        ),
+      );
     }
   }
 
@@ -249,6 +284,97 @@ class AiChatCubit extends Cubit<AiChatState> {
     );
   }
 
+  /// Robust detection of image generation / editing prompts in Arabic & English
+  static bool isImagePrompt(
+    String text, {
+    bool hasImageAttachment = false,
+    bool conversationHasImages = false,
+  }) {
+    if (hasImageAttachment) return true;
+    if (text.trim().isEmpty) return false;
+
+    // Normalize Arabic text
+    String norm = text.trim().toLowerCase();
+    // 1. Strip diacritics
+    norm = norm.replaceAll(RegExp(r'[ً-ٰٟ]'), '');
+    // 2. Normalize alef variations
+    norm = norm.replaceAll(RegExp(r'[أإآ]'), 'ا');
+    // 3. Normalize teh marbuta & alef maksura
+    norm = norm.replaceAll('ة', 'ه');
+    norm = norm.replaceAll('ى', 'ي');
+
+    final keywords = [
+      'صوره',
+      'تعديل',
+      'عدل',
+      'توليد',
+      'ولد',
+      'ارسم',
+      'رسم',
+      'تصميم',
+      'صمم',
+      'انشئ',
+      'اعمل صوره',
+      'صوره لي',
+      'تخيل',
+      'مخطط',
+      'كروكي',
+      'لوجو',
+      'شعار',
+      'دياجرام',
+      'كاميرا',
+      'image',
+      'photo',
+      'picture',
+      'draw',
+      'generate',
+      'sketch',
+      'visualize',
+      'render',
+      'blueprint',
+      'diagram',
+      'illustration',
+    ];
+
+    for (final kw in keywords) {
+      if (norm.contains(kw)) return true;
+    }
+
+    // Follow-up image edits in conversational memory without re-attaching
+    if (conversationHasImages) {
+      final followUpKeywords = [
+        'غير',
+        'بدل',
+        'لون',
+        'اضاءه',
+        'خلفيه',
+        'شيل',
+        'حط',
+        'امسح',
+        'ضيف',
+        'عايزها',
+        'خليها',
+        'خلى',
+        'مكتب',
+        'ازرق',
+        'اصفر',
+        'احمر',
+        'اخضر',
+        'ابيض',
+        'اسود',
+        'png',
+        'jpg',
+        'jpeg',
+        'webp',
+      ];
+      for (final kw in followUpKeywords) {
+        if (norm.contains(kw)) return true;
+      }
+    }
+
+    return false;
+  }
+
   Future<void> sendMessage(
     String text, {
     String? category,
@@ -289,22 +415,14 @@ class AiChatCubit extends Cubit<AiChatState> {
       convo = current.activeConversation!;
     }
 
-    final trimmedLower = text.trim().toLowerCase();
     final bool hasAttachedImage = current.pendingAttachments.any((a) => a.isImage) ||
         (localImagePath != null && localImagePath.isNotEmpty);
-    final bool isImageGenPrompt = hasAttachedImage ||
-        trimmedLower.contains('صورة') ||
-        trimmedLower.contains('صوره') ||
-        trimmedLower.contains('تعديل') ||
-        trimmedLower.contains('عدل') ||
-        trimmedLower.contains('توليد') ||
-        trimmedLower.contains('ارسم') ||
-        trimmedLower.contains('رسم') ||
-        trimmedLower.contains('تصميم') ||
-        trimmedLower.contains('image') ||
-        trimmedLower.contains('photo') ||
-        trimmedLower.contains('draw') ||
-        trimmedLower.contains('generate');
+    final bool convoHasImages = current.messages.any((m) => m.hasImage || m.imageAttachments.isNotEmpty);
+    final bool isImageGenPrompt = isImagePrompt(
+      text,
+      hasImageAttachment: hasAttachedImage,
+      conversationHasImages: convoHasImages,
+    );
 
     String? effectiveLocalImagePath = localImagePath;
     if (effectiveLocalImagePath == null) {
@@ -315,6 +433,19 @@ class AiChatCubit extends Cubit<AiChatState> {
       effectiveLocalImagePath = imgAtt?.localPath;
     }
 
+    List<AiAttachmentModel> userAttachments = List.from(current.pendingAttachments);
+    if (localImagePath != null && localImagePath.isNotEmpty) {
+      final alreadyUploaded = userAttachments.any((a) => a.localPath == localImagePath);
+      if (!alreadyUploaded && File(localImagePath).existsSync()) {
+        try {
+          final up = await _repository.uploadAttachment(File(localImagePath), convo.id);
+          if (up != null) {
+            userAttachments.add(up.copyWith(localPath: localImagePath));
+          }
+        } catch (_) {}
+      }
+    }
+
     final replying = current.replyingToMessage;
     final userMsg = AiMessageModel(
       id: 'usr-${DateTime.now().millisecondsSinceEpoch}',
@@ -323,7 +454,7 @@ class AiChatCubit extends Cubit<AiChatState> {
       content: text.trim(),
       createdAt: DateTime.now(),
       localImagePath: effectiveLocalImagePath,
-      attachments: List.from(current.pendingAttachments),
+      attachments: userAttachments,
       replyToMessageId: replying?.id,
       replyToContent: replying?.content,
     );
@@ -473,9 +604,11 @@ class AiChatCubit extends Cubit<AiChatState> {
     final targetMsg = truncatedList[msgIndex];
     truncatedList[msgIndex] = targetMsg.copyWith(content: newContent.trim());
 
+    final bool isImageGenPrompt = isImagePrompt(newContent);
     emit(current.copyWith(
       messages: truncatedList,
       isGenerating: true,
+      isGeneratingImage: isImageGenPrompt,
       errorMessage: null,
       clearEditingMessage: true,
     ));

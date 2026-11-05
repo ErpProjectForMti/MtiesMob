@@ -34,22 +34,35 @@ class AttendanceRecordModel {
   factory AttendanceRecordModel.fromJson(Map<String, dynamic> json) {
     DateTime? parseDate(dynamic val) {
       if (val == null) return null;
-      return DateTime.tryParse(val.toString());
+      final s = val.toString().trim();
+      if (s.isEmpty) return null;
+      // If server sends UTC timestamp without timezone offset/Z, append Z and convert toLocal()
+      if (!s.endsWith('Z') && !s.contains('+') && !RegExp(r'-\d{2}:\d{2}').hasMatch(s)) {
+        final dt = DateTime.tryParse('${s}Z');
+        if (dt != null) return dt.toLocal();
+      }
+      return DateTime.tryParse(s)?.toLocal();
     }
 
     return AttendanceRecordModel(
       id: json['id']?.toString() ?? '',
       userId: json['userId']?.toString() ?? '',
       userName:
-          json['userName']?.toString() ?? json['userFullName']?.toString(),
-      checkInTime: parseDate(json['checkInTime'] ?? json['checkIn']),
-      checkOutTime: parseDate(json['checkOutTime'] ?? json['checkOut']),
+          json['userName']?.toString() ??
+          json['userFullName']?.toString() ??
+          json['employeeName']?.toString(),
+      checkInTime: parseDate(
+        json['checkInTime'] ?? json['checkIn'] ?? json['checkInUtc'],
+      ),
+      checkOutTime: parseDate(
+        json['checkOutTime'] ?? json['checkOut'] ?? json['checkOutUtc'],
+      ),
       date: parseDate(json['date'] ?? json['attendanceDate']),
       status: json['status']?.toString() ?? 'Present',
       workingHours:
           ((json['workingHours'] ?? json['regularHours']) as num?)
               ?.toDouble() ??
-          8.0,
+          0.0,
       overtimeHours: (json['overtimeHours'] as num?)?.toDouble() ?? 0.0,
       notes: json['notes']?.toString(),
       projectId: json['projectId']?.toString(),

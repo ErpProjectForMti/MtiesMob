@@ -182,4 +182,50 @@ class UserModel {
       'hireDate': hireDate?.toIso8601String(),
     };
   }
+
+  UserModel copyWith({
+    String? id,
+    String? email,
+    String? firstName,
+    String? lastName,
+    String? fullName,
+    String? phoneNumber,
+    String? jobTitle,
+    bool? isActive,
+    List<String>? roles,
+    List<String>? permissions,
+    List<String>? assignedProjectIds,
+    List<String>? assignedSiteIds,
+    bool? isCustomerUser,
+    String? customerId,
+    String? departmentId,
+    String? departmentName,
+    String? profilePictureUrl,
+    String? employeeCode,
+    DateTime? createdAt,
+    DateTime? hireDate,
+  }) {
+    return UserModel(
+      id: id ?? this.id,
+      email: email ?? this.email,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      fullName: fullName ?? this.fullName,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      jobTitle: jobTitle ?? this.jobTitle,
+      isActive: isActive ?? this.isActive,
+      roles: roles ?? this.roles,
+      permissions: permissions ?? this.permissions,
+      assignedProjectIds: assignedProjectIds ?? this.assignedProjectIds,
+      assignedSiteIds: assignedSiteIds ?? this.assignedSiteIds,
+      isCustomerUser: isCustomerUser ?? this.isCustomerUser,
+      customerId: customerId ?? this.customerId,
+      departmentId: departmentId ?? this.departmentId,
+      departmentName: departmentName ?? this.departmentName,
+      profilePictureUrl: profilePictureUrl ?? this.profilePictureUrl,
+      employeeCode: employeeCode ?? this.employeeCode,
+      createdAt: createdAt ?? this.createdAt,
+      hireDate: hireDate ?? this.hireDate,
+    );
+  }
 }

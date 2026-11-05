@@ -1,26 +1,111 @@
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
-class FullScreenImageViewer extends StatelessWidget {
+class FullScreenImageViewer extends StatefulWidget {
   final String? imageUrl;
   final String? imagePath;
   final String? title;
+  final String? fileName;
 
   const FullScreenImageViewer({
     super.key,
     this.imageUrl,
     this.imagePath,
     this.title,
+    this.fileName,
   });
 
   @override
+  State<FullScreenImageViewer> createState() => _FullScreenImageViewerState();
+}
+
+class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
+  bool _isSaving = false;
+
+  Future<void> _saveImage() async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+
+    try {
+      final isLocal = widget.imagePath != null &&
+          widget.imagePath!.isNotEmpty &&
+          File(widget.imagePath!).existsSync();
+
+      // Determine extension
+      String ext = 'png';
+      final sourceName = widget.fileName ?? widget.title ?? '';
+      if (sourceName.contains('.')) {
+        ext = sourceName.split('.').last.toLowerCase();
+      } else if (widget.imageUrl != null && widget.imageUrl!.contains('.')) {
+        final clean = widget.imageUrl!.split('?').first;
+        final candidate = clean.split('.').last.toLowerCase();
+        if (['png', 'jpg', 'jpeg', 'webp'].contains(candidate)) {
+          ext = candidate;
+        }
+      }
+
+      final outFileName = sourceName.isNotEmpty && sourceName.endsWith('.$ext')
+          ? sourceName
+          : 'mti_ai_${DateTime.now().millisecondsSinceEpoch}.$ext';
+
+      final dir = await getApplicationDocumentsDirectory();
+      final targetPath = '${dir.path}/$outFileName';
+
+      if (isLocal) {
+        await File(widget.imagePath!).copy(targetPath);
+      } else if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty) {
+        final dio = Dio();
+        await dio.download(widget.imageUrl!, targetPath);
+      } else {
+        throw Exception('لا يوجد مسار صورة صالح للحفظ.');
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: const Color(0xFF059669),
+            content: Text(
+              'تم حفظ الصورة بنجاح: $outFileName 💾',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+            ),
+            action: SnackBarAction(
+              label: 'فتح',
+              textColor: Colors.white,
+              onPressed: () {
+                OpenFilex.open(targetPath);
+              },
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: const Color(0xFFE11D48),
+            content: Text(
+              'تعذر حفظ الصورة: $e',
+              style: GoogleFonts.cairo(),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final bool isLocalFile = imagePath != null &&
-        imagePath!.isNotEmpty &&
-        File(imagePath!).existsSync();
+    final bool isLocalFile = widget.imagePath != null &&
+        widget.imagePath!.isNotEmpty &&
+        File(widget.imagePath!).existsSync();
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -29,20 +114,36 @@ class FullScreenImageViewer extends StatelessWidget {
         foregroundColor: Colors.white,
         elevation: 0,
         title: Text(
-          title ?? 'معاينة الصورة',
+          widget.title ?? widget.fileName ?? 'معاينة الصورة',
           style: GoogleFonts.cairo(
             fontSize: 14,
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         actions: [
-          if (imageUrl != null && imageUrl!.startsWith('http'))
+          IconButton(
+            icon: _isSaving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.download_rounded, color: Colors.white),
+            tooltip: 'حفظ الصورة بالجهاز',
+            onPressed: _isSaving ? null : _saveImage,
+          ),
+          if (widget.imageUrl != null && widget.imageUrl!.startsWith('http'))
             IconButton(
               icon: const Icon(Icons.open_in_browser_rounded, color: Colors.white),
               tooltip: 'فتح في المتصفح',
               onPressed: () => launchUrlString(
-                imageUrl!,
+                widget.imageUrl!,
                 mode: LaunchMode.externalApplication,
               ),
             ),
@@ -56,12 +157,12 @@ class FullScreenImageViewer extends StatelessWidget {
           maxScale: 4.0,
           child: isLocalFile
               ? Image.file(
-                  File(imagePath!),
+                  File(widget.imagePath!),
                   fit: BoxFit.contain,
                 )
-              : (imageUrl != null && imageUrl!.isNotEmpty)
+              : (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
                   ? CachedNetworkImage(
-                      imageUrl: imageUrl!,
+                      imageUrl: widget.imageUrl!,
                       fit: BoxFit.contain,
                       placeholder: (ctx, url) => const Center(
                         child: CircularProgressIndicator(
@@ -102,4 +203,3 @@ class FullScreenImageViewer extends StatelessWidget {
     );
   }
 }
-

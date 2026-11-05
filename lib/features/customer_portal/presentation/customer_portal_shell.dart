@@ -1,3 +1,5 @@
+import '../../profile/presentation/my_profile_screen.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -171,6 +173,24 @@ class _CustomerPortalShellState extends State<CustomerPortalShell> {
                         SecuritySettingsDialog.show(context, user);
                       },
                     ),
+                  IconButton(
+                    tooltip: 'الملف الشخصي',
+                    icon: user?.avatarUrl.isNotEmpty == true
+                        ? CircleAvatar(
+                            radius: 14,
+                            backgroundImage: CachedNetworkImageProvider(user!.avatarUrl),
+                            backgroundColor: AppColors.royalBlue.withValues(alpha: 0.1),
+                          )
+                        : const Icon(Icons.account_circle_outlined),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const MyProfileScreen(),
+                        ),
+                      );
+                    },
+                  ),
                   IconButton(
                     tooltip: 'تسجيل الخروج',
                     icon: const Icon(Icons.logout_rounded),

@@ -1,3 +1,4 @@
+import '../../../profile/presentation/my_profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -59,44 +60,55 @@ class CustomerDashboardScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.white,
-                      width: 2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
+                InkWell(
+                  borderRadius: BorderRadius.circular(26),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MyProfileScreen(),
                       ),
-                    ],
-                  ),
-                  child: ClipOval(
-                    child: avatarUrl.isNotEmpty
-                        ? CachedNetworkImage(
-                            imageUrl: avatarUrl,
-                            fit: BoxFit.cover,
-                            placeholder: (_, __) => Container(
-                              color: AppColors.royalBlue.withValues(alpha: 0.1),
-                              child: const Center(
-                                child: SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: AppColors.royalBlue,
+                    );
+                  },
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white,
+                        width: 2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: ClipOval(
+                      child: avatarUrl.isNotEmpty
+                          ? CachedNetworkImage(
+                              imageUrl: avatarUrl,
+                              fit: BoxFit.cover,
+                              placeholder: (_, __) => Container(
+                                color: AppColors.royalBlue.withValues(alpha: 0.1),
+                                child: const Center(
+                                  child: SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.royalBlue,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            errorWidget: (_, __, ___) => _buildAvatarFallback(userName),
-                          )
-                        : _buildAvatarFallback(userName),
+                              errorWidget: (_, __, ___) => _buildAvatarFallback(userName),
+                            )
+                          : _buildAvatarFallback(userName),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -149,6 +161,22 @@ class CustomerDashboardScreen extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+                IconButton(
+                  tooltip: 'تعديل الملف الشخصي والصورة',
+                  icon: const Icon(
+                    Icons.edit_note_rounded,
+                    color: AppColors.royalBlue,
+                    size: 24,
+                  ),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MyProfileScreen(),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),

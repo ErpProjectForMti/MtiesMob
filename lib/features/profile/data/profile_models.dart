@@ -576,14 +576,14 @@ class UserProfileModel {
       username: json['username']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
       phoneNumber: json['phone']?.toString() ?? json['phoneNumber']?.toString(),
-      phoneNumber2: json['phoneNumber2']?.toString(),
-      address: json['address']?.toString(),
+      phoneNumber2: json['phoneNumber2']?.toString() ?? json['phone2']?.toString(),
+      address: json['address']?.toString() ?? json['location']?.toString(),
       nationalId: json['nationalId']?.toString(),
       birthDate:
           json['birthDate'] != null
               ? DateTime.tryParse(json['birthDate'].toString())
               : null,
-      jobTitle: json['jobTitle']?.toString(),
+      jobTitle: json['jobTitle']?.toString() ?? json['title']?.toString() ?? json['profession']?.toString(),
       departmentId: json['departmentId']?.toString() ?? dept?.id,
       department: dept,
       departmentName: dName,
@@ -608,7 +608,7 @@ class UserProfileModel {
               ?.map((e) => e.toString())
               .toList() ??
           [],
-      emergencyContact: json['emergencyContact']?.toString(),
+      emergencyContact: json['emergencyContact']?.toString() ?? json['emergencyPhone']?.toString(),
       role:
           json['role']?.toString() ??
           ((json['roles'] as List<dynamic>?)?.isNotEmpty == true

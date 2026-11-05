@@ -267,15 +267,21 @@ class AiAttachmentModel {
 
   String get extension =>
       fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
-  bool get isImage =>
-      ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic'].contains(extension.toLowerCase()) ||
-      contentType.toLowerCase().startsWith('image/');
+  bool get isImage {
+    final ext = extension.toLowerCase();
+    if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'bmp', 'svg'].contains(ext)) return true;
+    if (contentType.toLowerCase().startsWith('image/')) return true;
+    final u = (downloadUrl ?? url ?? '').toLowerCase();
+    if (u.contains('/media/') && (u.contains('/view') || u.contains('/download'))) return true;
+    if (u.contains('.png') || u.contains('.jpg') || u.contains('.jpeg') || u.contains('.webp')) return true;
+    return false;
+  }
 
   String get effectiveUrl {
-    if (downloadUrl != null && downloadUrl!.isNotEmpty) return downloadUrl!;
-    if (url != null && url!.isNotEmpty) {
-      if (url!.startsWith('http://') || url!.startsWith('https://')) return url!;
-      return '${ApiConstants.baseUrl}$url';
+    final raw = downloadUrl ?? url ?? '';
+    if (raw.isNotEmpty) {
+      if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
+      return '${ApiConstants.baseUrl}${raw.startsWith('/') ? '' : '/'}$raw';
     }
     if (id.isNotEmpty) return ApiConstants.mediaView(id);
     return '';
@@ -318,10 +324,10 @@ class AiAttachmentModel {
   }
 
   factory AiAttachmentModel.fromJson(Map<String, dynamic> json) {
-    final id = json['id']?.toString() ?? json['mediaFileId']?.toString() ?? '';
-    final rawUrl = json['downloadUrl']?.toString() ?? json['url']?.toString();
+    final id = json['id']?.toString() ?? json['mediaFileId']?.toString() ?? json['mediaId']?.toString() ?? '';
+    final rawUrl = json['fileUrl']?.toString() ?? json['downloadUrl']?.toString() ?? json['url']?.toString();
     final dlUrl = (rawUrl != null && rawUrl.isNotEmpty)
-        ? rawUrl
+        ? (rawUrl.startsWith('http') ? rawUrl : '${ApiConstants.baseUrl}${rawUrl.startsWith('/') ? '' : '/'}$rawUrl')
         : (id.isNotEmpty ? ApiConstants.mediaView(id) : null);
 
     return AiAttachmentModel(
@@ -416,6 +422,46 @@ class AiMessageModel {
       attachments.any((a) => a.isImage && a.effectiveUrl.isNotEmpty);
   List<AiAttachmentModel> get imageAttachments =>
       attachments.where((a) => a.isImage).toList();
+
+  /// Extract any direct image URLs contained in the content (in case Markdown syntax ![] was omitted)
+  List<String> get extractedImageUrls {
+    final urls = <String>{};
+    for (final att in imageAttachments) {
+      if (att.effectiveUrl.isNotEmpty) urls.add(att.effectiveUrl);
+    }
+    final regex = RegExp(
+      r'https?://[^\s\)"<>]+\.(?:png|jpg|jpeg|webp|gif)(?:\?[^\s\)"<>]*)?|https?://[^\s\)"<>]+/api/media/[a-f0-9\-]+/view',
+      caseSensitive: false,
+    );
+    for (final match in regex.allMatches(content)) {
+      final u = match.group(0);
+      if (u != null && u.isNotEmpty) urls.add(u);
+    }
+    return urls.toList();
+  }
+
+  /// Clean display content that strips raw SVG codes and redundant Markdown image tags
+  String get displayContent {
+    var c = content;
+    // 1. Strip raw SVG code blocks and XML tags (No SVG / Code shown)
+    c = c.replaceAll(RegExp(r'```(?:xml|svg|html)?\s*<svg[\s\S]*?<\/svg>\s*```', caseSensitive: false), '');
+    c = c.replaceAll(RegExp(r'<svg[\s\S]*?<\/svg>', caseSensitive: false), '');
+
+    // 2. If message has image attachments rendered as cards, strip duplicate Markdown image tags
+    if (imageAttachments.isNotEmpty) {
+      for (final att in imageAttachments) {
+        if (att.id.isNotEmpty) {
+          c = c.replaceAll(RegExp(r'!\[.*?\]\([^\)]*' + RegExp.escape(att.id) + r'[^\)]*\)'), '');
+        }
+        if (att.fileName.isNotEmpty) {
+          c = c.replaceAll(RegExp(r'!\[.*?\]\([^\)]*' + RegExp.escape(att.fileName) + r'[^\)]*\)'), '');
+        }
+      }
+      c = c.replaceAll(RegExp(r'!\[.*?\]\(\/api\/media\/[a-f0-9\-]+\/view\)', caseSensitive: false), '');
+      c = c.replaceAll(RegExp(r'!\[.*?\]\(https?:\/\/[^\s\)]*\/api\/media\/[a-f0-9\-]+\/view\)', caseSensitive: false), '');
+    }
+    return c.trim();
+  }
   bool get isAssistant => role == 'assistant' || senderType == 'Assistant';
   bool get isHelpful => feedback?.toLowerCase() == 'helpful';
   bool get isUnhelpful =>
@@ -493,11 +539,50 @@ class AiMessageModel {
               .toList();
     }
 
-    final attachList =
-        (json['attachments'] as List<dynamic>?)
+    final rawAttach = json['attachments'] ??
+        json['mediaAttachments'] ??
+        json['images'] ??
+        json['outputMedia'];
+    final attachList = (rawAttach as List<dynamic>?)
             ?.map((e) => AiAttachmentModel.fromJson(e as Map<String, dynamic>))
             .toList() ??
         [];
+
+    final singleImageUrl = json['imageUrl']?.toString() ??
+        json['generatedImageUrl']?.toString() ??
+        json['mediaUrl']?.toString();
+    if (singleImageUrl != null && singleImageUrl.isNotEmpty) {
+      final exists = attachList.any((a) => a.effectiveUrl == singleImageUrl);
+      if (!exists) {
+        attachList.add(
+          AiAttachmentModel(
+            id: 'generated-img-${DateTime.now().millisecondsSinceEpoch}',
+            fileName: 'generated_image.png',
+            fileSize: 0,
+            contentType: 'image/png',
+            downloadUrl: singleImageUrl,
+          ),
+        );
+      }
+    }
+
+    final mediaIds = json['mediaAttachmentIds'] as List<dynamic>?;
+    if (mediaIds != null && mediaIds.isNotEmpty) {
+      for (final mid in mediaIds) {
+        final idStr = mid.toString();
+        if (idStr.isNotEmpty && !attachList.any((a) => a.id == idStr)) {
+          attachList.add(
+            AiAttachmentModel(
+              id: idStr,
+              fileName: 'image_$idStr.png',
+              fileSize: 0,
+              contentType: 'image/png',
+              downloadUrl: ApiConstants.mediaView(idStr),
+            ),
+          );
+        }
+      }
+    }
 
     return AiMessageModel(
       id: json['id']?.toString() ?? '',

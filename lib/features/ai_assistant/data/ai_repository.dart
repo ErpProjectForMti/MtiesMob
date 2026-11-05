@@ -199,7 +199,7 @@ class AiRepository {
       'stream': stream,
       if (attachmentIds != null && attachmentIds.isNotEmpty)
         'mediaAttachmentIds': attachmentIds
-            .where((id) => RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$').hasMatch(id))
+            .where((id) => id.trim().isNotEmpty)
             .toList(),
     };
 
@@ -217,6 +217,7 @@ class AiRepository {
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = response.data['data'] ?? response.data;
+        debugPrint('[AiRepository] Raw AI message response: $data');
         if (data is Map<String, dynamic>) {
           return AiMessageModel.fromJson(data);
         }
@@ -389,7 +390,9 @@ class AiRepository {
     // 1. Direct Multipart upload to /api/Media/upload
     try {
       final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(file.path, filename: fileName),
         'File': await MultipartFile.fromFile(file.path, filename: fileName),
+        'entityType': 'AiAttachment',
         'EntityType': 'AiAttachment',
         if (isConvoUuid) 'EntityId': conversationId,
       });
@@ -407,16 +410,26 @@ class AiRepository {
             (raw is Map && raw['data'] is Map)
                 ? Map<String, dynamic>.from(raw['data'] as Map)
                 : (raw is Map ? Map<String, dynamic>.from(raw) : {});
-        final id = data['id']?.toString() ?? data['mediaFileId']?.toString();
+        final id = data['id']?.toString() ??
+            data['mediaFileId']?.toString() ??
+            data['mediaId']?.toString();
         if (id != null && id.isNotEmpty) {
-          final dl = data['downloadUrl']?.toString() ?? data['url']?.toString() ?? ApiConstants.mediaView(id);
+          final dl = data['downloadUrl']?.toString() ??
+              data['fileUrl']?.toString() ??
+              data['url']?.toString() ??
+              ApiConstants.mediaView(id);
+          final finalUrl = (dl.startsWith('http') || dl.startsWith('https'))
+              ? dl
+              : '${ApiConstants.baseUrl}${dl.startsWith('/') ? '' : '/'}$dl';
           return AiAttachmentModel(
             id: id,
-            fileName: fileName,
-            fileSize: fileSize,
-            contentType: data['contentType']?.toString() ?? 'application/$extension',
-            url: data['downloadUrl']?.toString() ?? data['url']?.toString(),
-            downloadUrl: dl,
+            fileName: data['originalFileName']?.toString() ??
+                data['fileName']?.toString() ??
+                fileName,
+            fileSize: (data['fileSize'] as num?)?.toInt() ?? fileSize,
+            contentType: data['contentType']?.toString() ?? 'image/$extension',
+            url: finalUrl,
+            downloadUrl: finalUrl,
             localPath: file.path,
             uploadStatus: 'uploaded',
             indexingStatus: 'indexed',

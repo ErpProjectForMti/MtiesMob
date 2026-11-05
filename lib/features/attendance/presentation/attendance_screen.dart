@@ -1,3 +1,4 @@
+import '../../auth/logic/auth_cubit.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/theme/app_theme.dart';
 import 'dart:async';
@@ -273,6 +274,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     final minutes = _currentTime.minute.toString().padLeft(2, '0');
     final seconds = _currentTime.second.toString().padLeft(2, '0');
 
+    final currentUser = context.watch<AuthCubit>().currentUser;
+    final isCustomer = currentUser?.isCustomer ?? false;
+
     final projectsState = context.watch<ProjectsCubit>().state;
     final projects =
         projectsState is ProjectsLoaded
@@ -282,6 +286,36 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (isCustomer)
+          Container(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.rose.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.rose.withValues(alpha: 0.3)),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.info_outline_rounded,
+                  color: AppColors.rose,
+                  size: 22,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'تنبيه: حسابك الحالي مسجل كـ "عميل" (Customer). تسجيل الحضور وسجلات الدوام مخصصة لمهندسي وفنيي شركة MTI الميدانيين.',
+                    style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      color: AppColors.rose,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         // Hero Clock Card
         Container(
           padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
@@ -381,7 +415,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  onPressed: () => _handleQuickPunch(isCheckedIn, projects),
+                  onPressed: () => _handleQuickPunch(isCheckedIn, projects, isCustomer),
                 ),
               ),
               const SizedBox(height: 8),
@@ -472,7 +506,23 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     );
   }
 
-  void _handleQuickPunch(bool isCheckedIn, List<ProjectModel> projects) {
+  void _handleQuickPunch(
+    bool isCheckedIn,
+    List<ProjectModel> projects,
+    bool isCustomer,
+  ) {
+    if (isCustomer) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'عفواً، تسجيل الحضور والانصراف مخصص لمهندسي وفنيي الشركة فقط ولا ينطبق على حسابات العملاء.',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.rose,
+        ),
+      );
+      return;
+    }
     if (isCheckedIn) {
       // Check-out dialog with optional notes
       final notesCtrl = TextEditingController();
@@ -543,23 +593,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     foregroundColor: Colors.white,
                   ),
                   onPressed: () async {
-                    final messenger = ScaffoldMessenger.of(context);
                     final cubit = context.read<AttendanceCubit>();
                     Navigator.pop(ctx);
-                    final ok = await cubit.checkOut(
+                    await cubit.checkOut(
                       notes: notesCtrl.text.trim(),
                     );
-                    if (mounted && ok) {
-                      messenger.showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'تم تسجيل الانصراف وحساب ساعات العمل بنجاح ⏱️',
-                            style: GoogleFonts.cairo(),
-                          ),
-                          backgroundColor: AppColors.emerald,
-                        ),
-                      );
-                    }
                   },
                   child: Text(
                     'تأكيد الانصراف',
@@ -678,24 +716,12 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () async {
-                        final messenger = ScaffoldMessenger.of(context);
                         final cubit = context.read<AttendanceCubit>();
                         Navigator.pop(ctx);
-                        final ok = await cubit.checkIn(
+                        await cubit.checkIn(
                           projectId: selectedProject,
                           notes: notesCtrl.text.trim(),
                         );
-                        if (mounted && ok) {
-                          messenger.showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'تم تسجيل حضورك اليوم بنجاح وفتح عداد الدوام 🚀',
-                                style: GoogleFonts.cairo(),
-                              ),
-                              backgroundColor: AppColors.emerald,
-                            ),
-                          );
-                        }
                       },
                       child: Text(
                         'تسجيل الحضور الآن',
