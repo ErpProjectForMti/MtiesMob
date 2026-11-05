@@ -136,8 +136,13 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                       color: AppColors.royalBlue,
                     ),
                   )
-                  : SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
+                  : RefreshIndicator(
+                      color: AppColors.royalBlue,
+                      backgroundColor: Colors.white,
+                      onRefresh: _loadFullDetails,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -690,6 +695,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                   ],
                 ),
               ),
+            ),
         ),
       ),
     );

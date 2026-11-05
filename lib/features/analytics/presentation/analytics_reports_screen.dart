@@ -69,7 +69,15 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen> {
           ],
         ),
         body: CorporateGlassBackground(
-          child: ListView(
+          child: RefreshIndicator(
+            color: AppColors.royalBlue,
+            backgroundColor: Colors.white,
+            onRefresh: () async {
+              await Future.delayed(const Duration(milliseconds: 600));
+              if (mounted) setState(() {});
+            },
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
               // Filter card
@@ -340,6 +348,7 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen> {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),

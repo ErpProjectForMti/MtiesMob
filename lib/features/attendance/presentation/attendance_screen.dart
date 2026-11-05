@@ -251,9 +251,39 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           return TabBarView(
             controller: _tabController,
             children: [
-              _buildOneClickPunchTab(isCheckedIn, records),
-              _buildDailyDispatchTab(),
-              _buildMonthlyCycleTab(sheets, records),
+              RefreshIndicator(
+                color: AppColors.royalBlue,
+                backgroundColor: Colors.white,
+                onRefresh: () async {
+                  final attCubit = context.read<AttendanceCubit>();
+                  final projCubit = context.read<ProjectsCubit>();
+                  await attCubit.loadAllData();
+                  await projCubit.loadProjects();
+                },
+                child: _buildOneClickPunchTab(isCheckedIn, records),
+              ),
+              RefreshIndicator(
+                color: AppColors.royalBlue,
+                backgroundColor: Colors.white,
+                onRefresh: () async {
+                  final attCubit = context.read<AttendanceCubit>();
+                  final projCubit = context.read<ProjectsCubit>();
+                  await attCubit.loadAllData();
+                  await projCubit.loadProjects();
+                },
+                child: _buildDailyDispatchTab(),
+              ),
+              RefreshIndicator(
+                color: AppColors.royalBlue,
+                backgroundColor: Colors.white,
+                onRefresh: () async {
+                  final attCubit = context.read<AttendanceCubit>();
+                  final projCubit = context.read<ProjectsCubit>();
+                  await attCubit.loadAllData();
+                  await projCubit.loadProjects();
+                },
+                child: _buildMonthlyCycleTab(sheets, records),
+              ),
             ],
           );
         },

@@ -390,9 +390,7 @@ class AiRepository {
     // 1. Direct Multipart upload to /api/Media/upload
     try {
       final formData = FormData.fromMap({
-        'file': await MultipartFile.fromFile(file.path, filename: fileName),
         'File': await MultipartFile.fromFile(file.path, filename: fileName),
-        'entityType': 'AiAttachment',
         'EntityType': 'AiAttachment',
         if (isConvoUuid) 'EntityId': conversationId,
       });

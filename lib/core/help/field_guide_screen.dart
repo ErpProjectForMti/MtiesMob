@@ -207,8 +207,16 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                         ),
                       ),
                     )
-                    : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                    : RefreshIndicator(
+                        color: AppColors.royalBlue,
+                        backgroundColor: Colors.white,
+                        onRefresh: () async {
+                          await Future.delayed(const Duration(milliseconds: 400));
+                          if (mounted) setState(() {});
+                        },
+                        child: ListView.separated(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
                       itemCount: filtered.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
@@ -389,6 +397,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                         );
                       },
                     ),
+                  ),
           ),
         ],
       ),

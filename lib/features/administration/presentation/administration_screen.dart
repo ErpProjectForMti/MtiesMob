@@ -133,9 +133,24 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                   : TabBarView(
                     controller: _tabController,
                     children: [
-                      _buildUsersTab(),
-                      _buildMasterDataTab(),
-                      _buildAuditTab(),
+                      RefreshIndicator(
+                        color: AppColors.royalBlue,
+                        backgroundColor: Colors.white,
+                        onRefresh: _loadData,
+                        child: _buildUsersTab(),
+                      ),
+                      RefreshIndicator(
+                        color: AppColors.royalBlue,
+                        backgroundColor: Colors.white,
+                        onRefresh: _loadData,
+                        child: _buildMasterDataTab(),
+                      ),
+                      RefreshIndicator(
+                        color: AppColors.royalBlue,
+                        backgroundColor: Colors.white,
+                        onRefresh: _loadData,
+                        child: _buildAuditTab(),
+                      ),
                     ],
                   ),
         ),

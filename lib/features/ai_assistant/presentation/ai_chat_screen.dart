@@ -223,15 +223,24 @@ class _AiChatScreenState extends State<AiChatScreen> {
           children: [
             // قائمة الرسائل
             Expanded(
-              child: ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.all(12),
-                itemCount: _messages.length,
-                itemBuilder: (context, index) {
-                  final msg = _messages[index];
-                  final isAssistant = msg['senderType'] == 'Assistant';
-                  return _buildMessageBubble(msg, isAssistant);
+              child: RefreshIndicator(
+                color: const Color(0xFF1E3A8A),
+                backgroundColor: Colors.white,
+                onRefresh: () async {
+                  await Future.delayed(const Duration(milliseconds: 500));
+                  if (mounted) setState(() {});
                 },
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  controller: _scrollController,
+                  padding: const EdgeInsets.all(12),
+                  itemCount: _messages.length,
+                  itemBuilder: (context, index) {
+                    final msg = _messages[index];
+                    final isAssistant = msg['senderType'] == 'Assistant';
+                    return _buildMessageBubble(msg, isAssistant);
+                  },
+                ),
               ),
             ),
             // مؤشر التفكير / التحميل اللحظي

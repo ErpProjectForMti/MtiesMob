@@ -313,7 +313,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                             ),
                           ),
                         )
-                        : ListView.builder(
+                        : RefreshIndicator(
+                            color: AppColors.royalBlue,
+                            backgroundColor: Colors.white,
+                            onRefresh: () => _performSearch(_searchController.text),
+                            child: ListView.builder(
+                              physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(16),
                       itemCount: _results.length,
                       itemBuilder: (context, index) {
@@ -398,11 +403,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                         );
                       },
                     ),
+                  ),
           ),
         ],
       ),
     ),
-    ),
-    );
+  ),
+);
   }
 }

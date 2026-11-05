@@ -852,8 +852,16 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           ),
                         ),
                       )
-                      : ListView.separated(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                      : RefreshIndicator(
+                          color: AppColors.royalBlue,
+                          backgroundColor: Colors.white,
+                          onRefresh: () async {
+                            final user = context.read<AuthCubit>().currentUser;
+                            await context.read<AiChatCubit>().init(user);
+                          },
+                          child: ListView.separated(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
                         itemCount: state.conversations.length,
                         separatorBuilder:
                             (_, __) => const Divider(
@@ -960,6 +968,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           );
                         },
                       ),
+                    ),
             ),
           ],
         ),
@@ -1220,7 +1229,20 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   }
 
   Widget _buildMessagesList(AiChatState state) {
-    return ListView.builder(
+    return RefreshIndicator(
+      color: AppColors.royalBlue,
+      backgroundColor: Colors.white,
+      onRefresh: () async {
+        final conv = state.currentConversation;
+        if (conv != null) {
+          await context.read<AiChatCubit>().selectConversation(conv);
+        } else {
+          final user = context.read<AuthCubit>().currentUser;
+          await context.read<AiChatCubit>().init(user);
+        }
+      },
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
       controller: _scrollController,
       padding: const EdgeInsets.all(16),
       itemCount:
@@ -1244,7 +1266,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         final msg = state.messages[idx];
         return _buildMessageItem(msg);
       },
-    );
+    ),
+  );
   }
 
   Widget _buildLoadingBubble(AiChatState state) {

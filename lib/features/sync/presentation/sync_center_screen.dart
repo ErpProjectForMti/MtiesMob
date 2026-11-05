@@ -210,8 +210,13 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
           ),
         ),
         body: CorporateGlassBackground(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+          child: RefreshIndicator(
+            color: AppColors.royalBlue,
+            backgroundColor: Colors.white,
+            onRefresh: _loadQueueData,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -438,7 +443,8 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
       ),
     ),
     ),
-    );
+  ),
+);
   }
 
   Widget _buildMetricCard(

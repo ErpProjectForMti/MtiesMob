@@ -94,9 +94,33 @@ class _OrganizationScreenState extends State<OrganizationScreen>
           child: TabBarView(
             controller: _tabController,
             children: [
-              _buildDepartmentsTab(),
-              _buildRaciTab(),
-              _buildWorkloadTab(),
+              RefreshIndicator(
+                color: AppColors.royalBlue,
+                backgroundColor: Colors.white,
+                onRefresh: () async {
+                  await Future.delayed(const Duration(milliseconds: 600));
+                  if (mounted) setState(() {});
+                },
+                child: _buildDepartmentsTab(),
+              ),
+              RefreshIndicator(
+                color: AppColors.royalBlue,
+                backgroundColor: Colors.white,
+                onRefresh: () async {
+                  await Future.delayed(const Duration(milliseconds: 600));
+                  if (mounted) setState(() {});
+                },
+                child: _buildRaciTab(),
+              ),
+              RefreshIndicator(
+                color: AppColors.royalBlue,
+                backgroundColor: Colors.white,
+                onRefresh: () async {
+                  await Future.delayed(const Duration(milliseconds: 600));
+                  if (mounted) setState(() {});
+                },
+                child: _buildWorkloadTab(),
+              ),
             ],
           ),
         ),

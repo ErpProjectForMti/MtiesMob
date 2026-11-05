@@ -703,7 +703,11 @@ class _MyProfileScreenState extends State<MyProfileScreen>
           data: AppTheme.lightTheme,
           child: Scaffold(
             backgroundColor: Colors.transparent,
-            body: NestedScrollView(
+            body: RefreshIndicator(
+              color: AppColors.royalBlue,
+              backgroundColor: Colors.white,
+              onRefresh: () => context.read<ProfileCubit>().loadProfile(fallbackUser: user),
+              child: NestedScrollView(
               headerSliverBuilder: (context, innerBoxIsScrolled) {
                 return [
                   SliverAppBar(
@@ -1118,6 +1122,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                   ],
                 ),
               ),
+            ),
             ),
           ),
         );

@@ -163,7 +163,26 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
         body: CorporateGlassBackground(
           child: TabBarView(
             controller: _tabController,
-            children: [_buildDrawingsTab(), _buildDataSheetsTab(), _buildBoqTab()],
+            children: [
+              RefreshIndicator(
+                color: AppColors.royalBlue,
+                backgroundColor: Colors.white,
+                onRefresh: _loadAll,
+                child: _buildDrawingsTab(),
+              ),
+              RefreshIndicator(
+                color: AppColors.royalBlue,
+                backgroundColor: Colors.white,
+                onRefresh: _loadAll,
+                child: _buildDataSheetsTab(),
+              ),
+              RefreshIndicator(
+                color: AppColors.royalBlue,
+                backgroundColor: Colors.white,
+                onRefresh: _loadAll,
+                child: _buildBoqTab(),
+              ),
+            ],
           ),
         ),
       ),

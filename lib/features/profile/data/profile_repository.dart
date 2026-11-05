@@ -356,7 +356,6 @@ class ProfileRepository {
         filename: fileName,
       );
       final formData = FormData.fromMap({
-        'file': multipart,
         'File': multipart,
       });
 
@@ -388,6 +387,10 @@ class ProfileRepository {
             final path = uploadedUrl.startsWith('/') ? uploadedUrl : '/$uploadedUrl';
             uploadedUrl = '$base$path';
           }
+
+          uploadedUrl = uploadedUrl.contains('?')
+              ? '$uploadedUrl&t=${DateTime.now().millisecondsSinceEpoch}'
+              : '$uploadedUrl?t=${DateTime.now().millisecondsSinceEpoch}';
 
           final cached = await _storage.getCachedProfile();
           if (cached != null) {
