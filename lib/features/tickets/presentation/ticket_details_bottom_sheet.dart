@@ -186,90 +186,177 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
   }
 
   void _showReassignDialog() {
-    final engineers = [
-      {'id': 'eng-01', 'name': 'م. عبد الحميد اسماعيل (مهندس الموقع)'},
-      {'id': 'eng-02', 'name': 'م. خالد جمال (مهندس النظم والشبكات)'},
-      {'id': 'eng-03', 'name': 'م. أحمد محمود (مدير مشروعات CCTV)'},
-      {'id': 'eng-04', 'name': 'م. حسام الدين (مدير العمليات والصيانة)'},
-    ];
-
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder:
-          (ctx) => Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'إعادة إسناد التذكرة لمهندس آخر',
-                  style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ...engineers.map(
-                  (eng) => ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: AppColors.primary.withValues(
-                        alpha: 0.15,
-                      ),
-                      child: const Icon(
-                        Icons.person_outline_rounded,
+      builder: (ctx) {
+        return FutureBuilder<List<Map<String, String>>>(
+          future: _repo.fetchEngineers(),
+          builder: (sheetContext, snapshot) {
+            final fallbackEngineers = [
+              {
+                'id': 'bfa8e758-0eb4-4797-a7e6-b25344f2ade7',
+                'name': 'م. خالد جمال',
+                'jobTitle': 'مهندس النظم والشبكات',
+              },
+              {
+                'id': 'e4a770a0-6218-4a57-b0a6-c0cf42e2a048',
+                'name': 'م. عبد الحميد اسماعيل',
+                'jobTitle': 'مهندس الموقع الميداني',
+              },
+              {
+                'id': '7bf3cd8a-0d7e-4d4e-8629-64db9f2a08c1',
+                'name': 'م. أحمد محمود',
+                'jobTitle': 'مدير مشروعات CCTV',
+              },
+            ];
+            final list =
+                (snapshot.hasData && snapshot.data!.isNotEmpty)
+                    ? snapshot.data!
+                    : fallbackEngineers;
+
+            return Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.engineering_rounded,
                         color: AppColors.primary,
-                        size: 20,
                       ),
-                    ),
-                    title: Text(
-                      eng['name']!,
-                      style: GoogleFonts.cairo(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
+                      const SizedBox(width: 8),
+                      Text(
+                        'إعادة إسناد التذكرة لمهندس آخر',
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
                       ),
-                    ),
-                    trailing: const Icon(
-                      Icons.chevron_left_rounded,
-                      color: AppColors.textMuted,
-                    ),
-                    onTap: () async {
-                      Navigator.pop(ctx);
-                      final success = await _repo.reassignTicket(
-                        _currentTicket.id,
-                        newEngineerUserId: eng['id']!,
-                      );
-                      if (success) {
-                        setState(() {
-                          _currentTicket = _currentTicket.copyWith(
-                            status: 1, // Assigned
-                            assignedToUserId: eng['id'],
-                            assignedToUserName: eng['name'],
-                          );
-                        });
-                        widget.onTicketUpdated();
-                        if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'تم إسناد التذكرة إلى: ${eng['name']} وإرسال إشعار فوري 🚀',
-                                style: GoogleFonts.cairo(),
-                              ),
-                              backgroundColor: AppColors.emerald,
-                            ),
-                          );
-                        }
-                      }
-                    },
+                      const Spacer(),
+                      if (snapshot.connectionState == ConnectionState.waiting)
+                        const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-              ],
-            ),
-          ),
+                  const SizedBox(height: 12),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(context).size.height * 0.45,
+                    ),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: list.length,
+                      itemBuilder: (c, idx) {
+                        final eng = list[idx];
+                        final isAssigned =
+                            _currentTicket.assignedToUserId == eng['id'];
+                        return ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor:
+                                isAssigned
+                                    ? AppColors.emerald.withValues(alpha: 0.15)
+                                    : AppColors.primary.withValues(alpha: 0.15),
+                            child: Icon(
+                              Icons.person_outline_rounded,
+                              color:
+                                  isAssigned
+                                      ? AppColors.emerald
+                                      : AppColors.primary,
+                              size: 20,
+                            ),
+                          ),
+                          title: Text(
+                            eng['name']!,
+                            style: GoogleFonts.cairo(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color:
+                                  isAssigned
+                                      ? AppColors.emerald
+                                      : AppColors.textPrimary,
+                            ),
+                          ),
+                          subtitle: Text(
+                            eng['jobTitle'] ?? 'مهندس مشاريع ونظم',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          trailing:
+                              isAssigned
+                                  ? const Icon(
+                                    Icons.check_circle_rounded,
+                                    color: AppColors.emerald,
+                                    size: 20,
+                                  )
+                                  : const Icon(
+                                    Icons.chevron_left_rounded,
+                                    color: AppColors.textMuted,
+                                  ),
+                          onTap: () async {
+                            Navigator.pop(ctx);
+                            final success = await _repo.reassignTicket(
+                              _currentTicket.id,
+                              newEngineerUserId: eng['id']!,
+                              role: eng['jobTitle'],
+                            );
+                            if (success) {
+                              setState(() {
+                                _currentTicket = _currentTicket.copyWith(
+                                  status: 1, // Assigned
+                                  assignedToUserId: eng['id'],
+                                  assignedToUserName: eng['name'],
+                                );
+                              });
+                              widget.onTicketUpdated();
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'تم إسناد التذكرة إلى: ${eng['name']} بنجاح 🚀',
+                                      style: GoogleFonts.cairo(),
+                                    ),
+                                    backgroundColor: AppColors.emerald,
+                                  ),
+                                );
+                              }
+                            } else {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'تعذر إسناد التذكرة عبر السيرفر',
+                                      style: GoogleFonts.cairo(),
+                                    ),
+                                    backgroundColor: AppColors.rose,
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -906,6 +993,30 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                           ),
                         ),
                         onPressed: () => _updateStatus(5),
+                      ),
+                      const SizedBox(width: 8),
+                    ] else if (_currentTicket.status == 5) ...[
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF0284C7),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        icon: const Icon(Icons.refresh_rounded, size: 16),
+                        label: Text(
+                          'إعادة فتح التذكرة (Reopen)',
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        onPressed: () => _updateStatus(0),
                       ),
                       const SizedBox(width: 8),
                     ],

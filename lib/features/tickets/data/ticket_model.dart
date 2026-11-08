@@ -86,9 +86,10 @@ class TicketMessage {
 
   factory TicketMessage.fromJson(Map<String, dynamic> json) {
     List<TicketAttachment> atts = [];
-    if (json['attachments'] is List) {
+    final rawAtts = json['attachments'] ?? json['mediaFiles'];
+    if (rawAtts is List) {
       atts =
-          (json['attachments'] as List)
+          rawAtts
               .map(
                 (a) => TicketAttachment.fromJson(
                   Map<String, dynamic>.from(a as Map),
@@ -99,8 +100,12 @@ class TicketMessage {
     return TicketMessage(
       id: json['id']?.toString() ?? '',
       senderId:
-          json['senderId']?.toString() ?? json['userId']?.toString() ?? '',
+          json['senderUserId']?.toString() ??
+          json['senderId']?.toString() ??
+          json['userId']?.toString() ??
+          '',
       senderName:
+          json['senderUserName']?.toString() ??
           json['senderName']?.toString() ??
           json['userName']?.toString() ??
           'مستخدم',
@@ -111,6 +116,7 @@ class TicketMessage {
               ? DateTime.tryParse(json['createdAt'].toString())
               : null,
       isFromCustomer:
+          json['isCustomerMessage'] == true ||
           json['isFromCustomer'] == true ||
           (json['senderRole']?.toString().toLowerCase().contains('customer') ??
               false),
@@ -258,9 +264,10 @@ class TicketModel {
 
   factory TicketModel.fromJson(Map<String, dynamic> json) {
     List<TicketAttachment> atts = [];
-    if (json['attachments'] is List) {
+    final rawAtts = json['attachments'] ?? json['mediaFiles'];
+    if (rawAtts is List) {
       atts =
-          (json['attachments'] as List)
+          rawAtts
               .map(
                 (a) => TicketAttachment.fromJson(
                   Map<String, dynamic>.from(a as Map),
@@ -270,9 +277,10 @@ class TicketModel {
     }
 
     List<TicketMessage> msgs = [];
-    if (json['messages'] is List) {
+    final rawMsgs = json['recentMessages'] ?? json['messages'];
+    if (rawMsgs is List) {
       msgs =
-          (json['messages'] as List)
+          rawMsgs
               .map(
                 (m) =>
                     TicketMessage.fromJson(Map<String, dynamic>.from(m as Map)),
@@ -302,10 +310,16 @@ class TicketModel {
           json['subject']?.toString() ??
           json['title']?.toString() ??
           'تذكرة دعم فني',
-      description: json['description']?.toString(),
-      category: json['category']?.toString() ?? 'CCTV Cameras',
+      description:
+          json['description']?.toString() ?? json['details']?.toString(),
+      category:
+          json['categoryName']?.toString() ??
+          json['category']?.toString() ??
+          'CCTV Cameras',
       status: parseStatus(json['status']),
-      priority: parsePriority(json['priority']),
+      priority: parsePriority(
+        json['priority'] ?? json['ticketPriority'] ?? json['priorityLevel'],
+      ),
       projectId: json['projectId']?.toString(),
       projectName:
           json['projectName']?.toString() ?? json['project']?.toString(),
@@ -333,7 +347,10 @@ class TicketModel {
               ? DateTime.tryParse(json['updatedAt'].toString())
               : null,
       resolutionNotes:
-          json['resolutionNotes']?.toString() ?? json['notes']?.toString(),
+          json['resolutionNotes']?.toString() ??
+          json['resolution']?.toString() ??
+          json['reason']?.toString() ??
+          json['notes']?.toString(),
       attachments: atts,
       messages: msgs,
       auditLogs: logs,
@@ -345,7 +362,8 @@ class TicketModel {
               ?.map((e) => e.toString())
               .toList() ??
           const [],
-      isAiResolved: json['isAiResolved'] == true,
+      isAiResolved:
+          json['isAiResolved'] == true || json['resolvedByAi'] == true,
     );
   }
 
