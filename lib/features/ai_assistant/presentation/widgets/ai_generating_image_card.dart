@@ -66,7 +66,8 @@ class _AiGeneratingImageCardState extends State<AiGeneratingImageCard> {
           const SizedBox(width: 12),
           Flexible(
             child: Text(
-              widget.message ?? "جاري معالجة وتعديل الصورة بالذكاء الاصطناعي...",
+              widget.message ??
+                  "جاري معالجة وتعديل الصورة بالذكاء الاصطناعي...",
               style: GoogleFonts.cairo(
                 fontSize: 12,
                 color: Colors.white70,

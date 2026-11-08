@@ -92,43 +92,57 @@ class _AiChatScreenState extends State<AiChatScreen> {
   // إرسال الرسالة مع رفع المرفقات وحساب العداد
   Future<void> _handleSend() async {
     final text = _textController.text.trim();
-    if (text.isEmpty && _selectedImages.isEmpty && _selectedDocs.isEmpty) return;
+    if (text.isEmpty && _selectedImages.isEmpty && _selectedDocs.isEmpty) {
+      return;
+    }
 
     // Client-side Security Pre-check
     if (AiSecurityGuard.containsSensitiveKeywords(text)) {
       final bool? proceed = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1014),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: Colors.redAccent, width: 1.5),
-          ),
-          title: Row(
-            children: const [
-              Icon(Icons.shield_outlined, color: Colors.redAccent, size: 22),
-              SizedBox(width: 8),
-              Text(
-                'تنبيه أمان MTI',
+        builder:
+            (ctx) => AlertDialog(
+              backgroundColor: const Color(0xFF1E1014),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: const BorderSide(color: Colors.redAccent, width: 1.5),
+              ),
+              title: Row(
+                children: const [
+                  Icon(
+                    Icons.shield_outlined,
+                    color: Colors.redAccent,
+                    size: 22,
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    'تنبيه أمان MTI',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              content: const Text(
+                AiSecurityGuard.localWarningMessage,
                 style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
+                  color: Color(0xFFFCA5A5),
+                  fontSize: 13,
+                  height: 1.5,
                 ),
               ),
-            ],
-          ),
-          content: const Text(
-            AiSecurityGuard.localWarningMessage,
-            style: TextStyle(color: Color(0xFFFCA5A5), fontSize: 13, height: 1.5),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('إلغاء وتعديل النص', style: TextStyle(color: Colors.white70)),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text(
+                    'إلغاء وتعديل النص',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
       );
       if (proceed != true) return;
     }
@@ -138,7 +152,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
       _isLoading = true;
       _messages.add({
         'senderType': 'User',
-        'content': text.isNotEmpty ? text : '[تم إرفاق ملفات للمعاينة الهندسية]',
+        'content':
+            text.isNotEmpty ? text : '[تم إرفاق ملفات للمعاينة الهندسية]',
         if (replyTarget != null) 'replyToContent': replyTarget['content'],
         if (replyTarget != null) 'replyToMessageId': replyTarget['id'],
       });
@@ -250,16 +265,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   horizontal: 16,
                   vertical: 8,
                 ),
-                margin: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 4,
-                ),
+                margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFF0F172A),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.cyan.withValues(alpha: 0.3),
-                  ),
+                  border: Border.all(color: Colors.cyan.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
@@ -360,23 +370,38 @@ class _AiChatScreenState extends State<AiChatScreen> {
             // شريط الاقتباس والرد
             if (_replyingToMessage != null)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 color: const Color(0xFF1E293B),
                 child: Row(
                   children: [
-                    const Icon(Icons.reply_rounded, size: 16, color: Colors.cyanAccent),
+                    const Icon(
+                      Icons.reply_rounded,
+                      size: 16,
+                      color: Colors.cyanAccent,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'رد على: ${_replyingToMessage!['content']}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white70, fontSize: 11),
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                        ),
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, size: 16, color: Colors.white38),
-                      onPressed: () => setState(() => _replyingToMessage = null),
+                      icon: const Icon(
+                        Icons.close,
+                        size: 16,
+                        color: Colors.white38,
+                      ),
+                      onPressed:
+                          () => setState(() => _replyingToMessage = null),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
@@ -453,10 +478,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   Expanded(
                     child: TextField(
                       controller: _textController,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                      ),
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
                       decoration: InputDecoration(
                         hintText: 'اكتب سؤالك، أو اطلب شيت أو تقرير...',
                         hintStyle: const TextStyle(
@@ -494,7 +516,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
   // كارت الرسالة مع أزرار تصدير Excel / Word / PowerPoint
   Widget _buildMessageBubble(Map<String, dynamic> msg, bool isAssistant) {
     final content = msg['content']?.toString() ?? '';
-    final isSecurityAlert = content.contains('تنبيه أمني - سياسة الخصوصية وحماية بيانات شركة MTI') ||
+    final isSecurityAlert =
+        content.contains(
+          'تنبيه أمني - سياسة الخصوصية وحماية بيانات شركة MTI',
+        ) ||
         content.contains('سياسة أمان MTI') ||
         content.contains('تنبيه أمني');
     final messageId = msg['id'] ?? '';
@@ -508,16 +533,20 @@ class _AiChatScreenState extends State<AiChatScreen> {
           maxWidth: MediaQuery.of(context).size.width * 0.88,
         ),
         decoration: BoxDecoration(
-          color: isSecurityAlert
-              ? const Color(0xFF2A1215)
-              : (isAssistant ? const Color(0xFF131B2E) : Colors.cyan.shade900),
+          color:
+              isSecurityAlert
+                  ? const Color(0xFF2A1215)
+                  : (isAssistant
+                      ? const Color(0xFF131B2E)
+                      : Colors.cyan.shade900),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSecurityAlert
-                ? Colors.redAccent.withValues(alpha: 0.6)
-                : (isAssistant
-                    ? Colors.white12
-                    : Colors.cyan.withValues(alpha: 0.4)),
+            color:
+                isSecurityAlert
+                    ? Colors.redAccent.withValues(alpha: 0.6)
+                    : (isAssistant
+                        ? Colors.white12
+                        : Colors.cyan.withValues(alpha: 0.4)),
             width: isSecurityAlert ? 1.5 : 1.0,
           ),
         ),
@@ -585,13 +614,19 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   onTap: () => setState(() => _replyingToMessage = msg),
                   child: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    child: Icon(Icons.reply_rounded, size: 14, color: Colors.white54),
+                    child: Icon(
+                      Icons.reply_rounded,
+                      size: 14,
+                      color: Colors.white54,
+                    ),
                   ),
                 ),
               ],
             ),
             // إظهار أزرار التصدير فقط إذا لم تكن الرسالة تنبيهاً أمنياً
-            if (isAssistant && !isSecurityAlert && messageId.toString().isNotEmpty) ...[
+            if (isAssistant &&
+                !isSecurityAlert &&
+                messageId.toString().isNotEmpty) ...[
               const Divider(color: Colors.white12, height: 16),
               const Text(
                 'تصدير التقرير أو الشيت فوراً:',
@@ -611,12 +646,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       'PDF (.pdf)',
                       style: TextStyle(fontSize: 10, color: Colors.white),
                     ),
-                    backgroundColor: Colors.red.shade900.withValues(
-                      alpha: 0.4,
-                    ),
+                    backgroundColor: Colors.red.shade900.withValues(alpha: 0.4),
                     onPressed: () async {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('جارٍ تنزيل وحفظ مستند PDF...')),
+                        const SnackBar(
+                          content: Text('جارٍ تنزيل وحفظ مستند PDF...'),
+                        ),
                       );
                       await _chatService.exportAndOpenFile(
                         messageId: messageId.toString(),

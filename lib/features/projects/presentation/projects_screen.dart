@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/storage/storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_assets.dart';
@@ -53,134 +54,137 @@ class _ProjectsScreenState extends State<ProjectsScreen>
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           title: Text(
-          'المشروعات والمواقع الميدانية',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          const HelpAppBarAction(topicId: 'projects_overview'),
-          IconButton(
-            tooltip: 'تحديث البيانات',
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed:
-                () => context.read<ProjectsCubit>().loadProjectsAndSites(),
+            'المشروعات والمواقع الميدانية',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: AppColors.primary,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.textMuted,
-          indicatorWeight: 3,
-          labelStyle: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
-            fontSize: 13,
-          ),
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.apartment_rounded, size: 20),
-              text: 'المشروعات الهندسية',
-            ),
-            Tab(
-              icon: Icon(Icons.location_on_rounded, size: 20),
-              text: 'المواقع الميدانية',
+          actions: [
+            const HelpAppBarAction(topicId: 'projects_overview'),
+            IconButton(
+              tooltip: 'تحديث البيانات',
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed:
+                  () => context.read<ProjectsCubit>().loadProjectsAndSites(),
             ),
           ],
+          bottom: TabBar(
+            controller: _tabController,
+            indicatorColor: AppColors.primary,
+            labelColor: AppColors.primary,
+            unselectedLabelColor: AppColors.textMuted,
+            indicatorWeight: 3,
+            labelStyle: GoogleFonts.cairo(
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+            tabs: const [
+              Tab(
+                icon: Icon(Icons.apartment_rounded, size: 20),
+                text: 'المشروعات الهندسية',
+              ),
+              Tab(
+                icon: Icon(Icons.location_on_rounded, size: 20),
+                text: 'المواقع الميدانية',
+              ),
+            ],
+          ),
         ),
-      ),
-      body: CorporateGlassBackground(
-        child: RefreshIndicator(
-        onRefresh: () => context.read<ProjectsCubit>().loadProjectsAndSites(),
-        color: AppColors.primary,
-        backgroundColor: AppColors.surface,
-        child: BlocBuilder<ProjectsCubit, ProjectsState>(
-          builder: (context, state) {
-            if (state is ProjectsLoading) {
-              return const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              );
-            }
+        body: CorporateGlassBackground(
+          child: RefreshIndicator(
+            onRefresh:
+                () => context.read<ProjectsCubit>().loadProjectsAndSites(),
+            color: AppColors.primary,
+            backgroundColor: AppColors.surface,
+            child: BlocBuilder<ProjectsCubit, ProjectsState>(
+              builder: (context, state) {
+                if (state is ProjectsLoading) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  );
+                }
 
-            if (state is ProjectsError) {
-              return LayoutBuilder(
-                builder:
-                    (context, constraints) => SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.error_outline_rounded,
-                                  size: 52,
-                                  color: AppColors.rose,
-                                ),
-                                const SizedBox(height: 14),
-                                Text(
-                                  state.message,
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.cairo(
-                                    color: const Color(0xFF0F172A),
-                                  ),
-                                ),
-                                const SizedBox(height: 18),
-                                ElevatedButton.icon(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
-                                    foregroundColor: Colors.black87,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
+                if (state is ProjectsError) {
+                  return LayoutBuilder(
+                    builder:
+                        (context, constraints) => SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.error_outline_rounded,
+                                      size: 52,
+                                      color: AppColors.rose,
                                     ),
-                                  ),
-                                  icon: const Icon(
-                                    Icons.refresh_rounded,
-                                    size: 18,
-                                  ),
-                                  onPressed:
-                                      () =>
-                                          context
-                                              .read<ProjectsCubit>()
-                                              .loadProjectsAndSites(),
-                                  label: Text(
-                                    'إعادة المحاولة',
-                                    style: GoogleFonts.cairo(
-                                      fontWeight: FontWeight.bold,
+                                    const SizedBox(height: 14),
+                                    Text(
+                                      state.message,
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.cairo(
+                                        color: const Color(0xFF0F172A),
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(height: 18),
+                                    ElevatedButton.icon(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: Colors.black87,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.refresh_rounded,
+                                        size: 18,
+                                      ),
+                                      onPressed:
+                                          () =>
+                                              context
+                                                  .read<ProjectsCubit>()
+                                                  .loadProjectsAndSites(),
+                                      label: Text(
+                                        'إعادة المحاولة',
+                                        style: GoogleFonts.cairo(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-              );
-            }
+                  );
+                }
 
-            if (state is ProjectsLoaded) {
-              return TabBarView(
-                controller: _tabController,
-                children: [
-                  _buildProjectsTab(state.projects),
-                  _buildSitesTab(state.sites),
-                ],
-              );
-            }
+                if (state is ProjectsLoaded) {
+                  return TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _buildProjectsTab(state.projects),
+                      _buildSitesTab(state.sites),
+                    ],
+                  );
+                }
 
-            return const SizedBox.shrink();
-          },
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
         ),
       ),
-        ),
-    ),
-  );
+    );
   }
 
   // ==========================
@@ -299,11 +303,17 @@ class _ProjectsScreenState extends State<ProjectsScreen>
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
+              borderSide: const BorderSide(
+                color: Color(0xFFCBD5E1),
+                width: 1.5,
+              ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
+              borderSide: const BorderSide(
+                color: Color(0xFFCBD5E1),
+                width: 1.5,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -483,7 +493,10 @@ class _ProjectsScreenState extends State<ProjectsScreen>
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
+        side: BorderSide(
+          color: Colors.white.withValues(alpha: 0.9),
+          width: 1.2,
+        ),
       ),
       child: InkWell(
         onTap: () {
@@ -504,6 +517,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                     project.coverImageUrl!.isNotEmpty)
                   Image.network(
                     project.coverImageUrl!,
+                    headers: StorageService.authHeaders,
                     height: 120,
                     width: double.infinity,
                     fit: BoxFit.cover,

@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../core/storage/storage_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
@@ -336,10 +337,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                           height: 52,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2,
-                            ),
+                            border: Border.all(color: Colors.white, width: 2),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withValues(alpha: 0.08),
@@ -354,6 +352,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                                         emp.profilePictureUrl!.isNotEmpty
                                     ? CachedNetworkImage(
                                       imageUrl: emp.profilePictureUrl!,
+                                      httpHeaders: StorageService.authHeaders,
                                       fit: BoxFit.cover,
                                       errorWidget:
                                           (_, __, ___) =>
@@ -376,10 +375,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                                       ? AppColors.emerald
                                       : Colors.grey,
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 2,
-                              ),
+                              border: Border.all(color: Colors.white, width: 2),
                             ),
                           ),
                         ),
@@ -497,7 +493,8 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                         ],
                       ),
                     ),
-                    if (emp.phoneNumber != null && emp.phoneNumber!.isNotEmpty) ...[
+                    if (emp.phoneNumber != null &&
+                        emp.phoneNumber!.isNotEmpty) ...[
                       const SizedBox(width: 8),
                       Text(
                         emp.phoneNumber!,

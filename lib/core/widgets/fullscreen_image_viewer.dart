@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../storage/storage_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -33,7 +34,8 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
     setState(() => _isSaving = true);
 
     try {
-      final isLocal = widget.imagePath != null &&
+      final isLocal =
+          widget.imagePath != null &&
           widget.imagePath!.isNotEmpty &&
           File(widget.imagePath!).existsSync();
 
@@ -50,9 +52,10 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
         }
       }
 
-      final outFileName = sourceName.isNotEmpty && sourceName.endsWith('.$ext')
-          ? sourceName
-          : 'mti_ai_${DateTime.now().millisecondsSinceEpoch}.$ext';
+      final outFileName =
+          sourceName.isNotEmpty && sourceName.endsWith('.$ext')
+              ? sourceName
+              : 'mti_ai_${DateTime.now().millisecondsSinceEpoch}.$ext';
 
       final dir = await getApplicationDocumentsDirectory();
       final targetPath = '${dir.path}/$outFileName';
@@ -89,10 +92,7 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: const Color(0xFFE11D48),
-            content: Text(
-              'تعذر حفظ الصورة: $e',
-              style: GoogleFonts.cairo(),
-            ),
+            content: Text('تعذر حفظ الصورة: $e', style: GoogleFonts.cairo()),
           ),
         );
       }
@@ -103,7 +103,8 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isLocalFile = widget.imagePath != null &&
+    final bool isLocalFile =
+        widget.imagePath != null &&
         widget.imagePath!.isNotEmpty &&
         File(widget.imagePath!).existsSync();
 
@@ -125,27 +126,32 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
         ),
         actions: [
           IconButton(
-            icon: _isSaving
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.download_rounded, color: Colors.white),
+            icon:
+                _isSaving
+                    ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                    : const Icon(Icons.download_rounded, color: Colors.white),
             tooltip: 'حفظ الصورة بالجهاز',
             onPressed: _isSaving ? null : _saveImage,
           ),
           if (widget.imageUrl != null && widget.imageUrl!.startsWith('http'))
             IconButton(
-              icon: const Icon(Icons.open_in_browser_rounded, color: Colors.white),
-              tooltip: 'فتح في المتصفح',
-              onPressed: () => launchUrlString(
-                widget.imageUrl!,
-                mode: LaunchMode.externalApplication,
+              icon: const Icon(
+                Icons.open_in_browser_rounded,
+                color: Colors.white,
               ),
+              tooltip: 'فتح في المتصفح',
+              onPressed:
+                  () => launchUrlString(
+                    widget.imageUrl!,
+                    mode: LaunchMode.externalApplication,
+                  ),
             ),
         ],
       ),
@@ -155,49 +161,50 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
           boundaryMargin: const EdgeInsets.all(20),
           minScale: 0.5,
           maxScale: 4.0,
-          child: isLocalFile
-              ? Image.file(
-                  File(widget.imagePath!),
-                  fit: BoxFit.contain,
-                )
-              : (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
+          child:
+              isLocalFile
+                  ? Image.file(File(widget.imagePath!), fit: BoxFit.contain)
+                  : (widget.imageUrl != null && widget.imageUrl!.isNotEmpty)
                   ? CachedNetworkImage(
-                      imageUrl: widget.imageUrl!,
-                      fit: BoxFit.contain,
-                      placeholder: (ctx, url) => const Center(
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
+                    imageUrl: widget.imageUrl!,
+                    httpHeaders: StorageService.authHeaders,
+                    fit: BoxFit.contain,
+                    placeholder:
+                        (ctx, url) => const Center(
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         ),
-                      ),
-                      errorWidget: (ctx, url, error) => Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.broken_image_rounded,
-                              color: Colors.white54,
-                              size: 48,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'تعذر تحميل الصورة من الخادم',
-                              style: GoogleFonts.cairo(
-                                color: Colors.white70,
-                                fontSize: 13,
+                    errorWidget:
+                        (ctx, url, error) => Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.broken_image_rounded,
+                                color: Colors.white54,
+                                size: 48,
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 12),
+                              Text(
+                                'تعذر تحميل الصورة من الخادم',
+                                style: GoogleFonts.cairo(
+                                  color: Colors.white70,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    )
+                  )
                   : const Center(
-                      child: Icon(
-                        Icons.image_not_supported_rounded,
-                        color: Colors.white54,
-                        size: 48,
-                      ),
+                    child: Icon(
+                      Icons.image_not_supported_rounded,
+                      color: Colors.white54,
+                      size: 48,
                     ),
+                  ),
         ),
       ),
     );

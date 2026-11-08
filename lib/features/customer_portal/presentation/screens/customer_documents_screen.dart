@@ -63,9 +63,7 @@ class CustomerDocumentsScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.95),
-              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.03),

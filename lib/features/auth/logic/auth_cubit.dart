@@ -6,6 +6,7 @@ import '../../../core/services/sync_service.dart';
 import '../../ai_assistant/logic/ai_chat_cubit.dart';
 import '../../ai_assistant/services/ai_access_manager.dart';
 import '../../chat/logic/chat_cubit.dart';
+import '../../tickets/logic/tickets_cubit.dart';
 import '../data/auth_repository.dart';
 import '../data/user_model.dart';
 import '../services/app_lock_manager.dart';
@@ -82,8 +83,9 @@ class AuthCubit extends Cubit<AuthState> {
   void _onAuthenticated() {
     _signalRService.connect();
     _syncService.syncDelta();
-    NotificationService().registerDeviceWithBackend();
+    NotificationService().registerDeviceWithBackend(force: true);
     AiAccessManager.checkUserAiAccess();
+    TicketsCubit.instance?.resetAndReload();
   }
 
   Future<void> logout() async {
@@ -91,6 +93,7 @@ class AuthCubit extends Cubit<AuthState> {
     AiAccessManager.isAiFeatureVisible = false;
     AiChatCubit.instance?.resetState();
     ChatCubit.instance?.resetState();
+    TicketsCubit.instance?.reset();
     await NotificationService().unregisterDeviceFromBackend();
     await _signalRService.disconnect();
     await _authRepository.logout();

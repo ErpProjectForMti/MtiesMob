@@ -22,18 +22,23 @@ class AiDocumentExportService {
     final dio = _dioClient.dio;
 
     try {
-      final String extension = format == 'pdf'
-          ? 'pdf'
-          : (format == 'excel'
-              ? 'xlsx'
-              : (format == 'word' ? 'docx' : 'pptx'));
-      final prefix = customTitle != null && customTitle.isNotEmpty
-          ? customTitle.replaceAll(RegExp(r'[^\w\s\u0600-\u06FF-]'), '_')
-          : 'MTI_Report_$format';
+      final String extension =
+          format == 'pdf'
+              ? 'pdf'
+              : (format == 'excel'
+                  ? 'xlsx'
+                  : (format == 'word' ? 'docx' : 'pptx'));
+      final prefix =
+          customTitle != null && customTitle.isNotEmpty
+              ? customTitle.replaceAll(RegExp(r'[^\w\s\u0600-\u06FF-]'), '_')
+              : 'MTI_Report_$format';
       String fileName =
           '${prefix}_${DateTime.now().millisecondsSinceEpoch}.$extension';
 
-      String downloadUrl = ApiConstants.aiMessageExportDownload(messageId, format);
+      String downloadUrl = ApiConstants.aiMessageExportDownload(
+        messageId,
+        format,
+      );
 
       // 1. Try optional export registration if supported, fallback directly to download
       try {
@@ -55,10 +60,12 @@ class AiDocumentExportService {
         if (response.statusCode == 200 && response.data != null) {
           final data = response.data['data'] ?? response.data;
           if (data is Map<String, dynamic>) {
-            if (data['downloadUrl'] != null && data['downloadUrl'].toString().isNotEmpty) {
+            if (data['downloadUrl'] != null &&
+                data['downloadUrl'].toString().isNotEmpty) {
               downloadUrl = data['downloadUrl'].toString();
             }
-            if (data['fileName'] != null && data['fileName'].toString().isNotEmpty) {
+            if (data['fileName'] != null &&
+                data['fileName'].toString().isNotEmpty) {
               fileName = data['fileName'].toString();
             }
           }
@@ -121,5 +128,3 @@ Future<void> exportAndDownloadAiMessage({
     onProgress: onProgress,
   );
 }
-
-

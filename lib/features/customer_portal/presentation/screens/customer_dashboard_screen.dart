@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/date_helper.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/storage/storage_service.dart';
 import '../../../auth/logic/auth_cubit.dart';
 import '../../data/customer_portal_models.dart';
 
@@ -27,12 +28,14 @@ class CustomerDashboardScreen extends StatelessWidget {
     final openTickets = dashboard?.openTickets ?? [];
     final recentDocs = dashboard?.recentDocuments ?? [];
     final user = context.watch<AuthCubit>().currentUser;
-    final userName = user?.fullName.trim().isNotEmpty == true
-        ? user!.fullName
-        : 'العميل الكريم';
-    final userJob = (user?.jobTitle?.trim().isNotEmpty == true)
-        ? user!.jobTitle!.trim()
-        : 'عميل معتمد';
+    final userName =
+        user?.fullName.trim().isNotEmpty == true
+            ? user!.fullName
+            : 'العميل الكريم';
+    final userJob =
+        (user?.jobTitle?.trim().isNotEmpty == true)
+            ? user!.jobTitle!.trim()
+            : 'عميل معتمد';
     final avatarUrl = user?.avatarUrl ?? '';
 
     return RefreshIndicator(
@@ -47,9 +50,7 @@ class CustomerDashboardScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.95),
-              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
@@ -75,10 +76,7 @@ class CustomerDashboardScreen extends StatelessWidget {
                     height: 52,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white,
-                        width: 2,
-                      ),
+                      border: Border.all(color: Colors.white, width: 2),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.08),
@@ -88,26 +86,33 @@ class CustomerDashboardScreen extends StatelessWidget {
                       ],
                     ),
                     child: ClipOval(
-                      child: avatarUrl.isNotEmpty
-                          ? CachedNetworkImage(
-                              imageUrl: avatarUrl,
-                              fit: BoxFit.cover,
-                              placeholder: (_, __) => Container(
-                                color: AppColors.royalBlue.withValues(alpha: 0.1),
-                                child: const Center(
-                                  child: SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: AppColors.royalBlue,
+                      child:
+                          avatarUrl.isNotEmpty
+                              ? CachedNetworkImage(
+                                imageUrl: avatarUrl,
+                                httpHeaders: StorageService.authHeaders,
+                                fit: BoxFit.cover,
+                                placeholder:
+                                    (_, __) => Container(
+                                      color: AppColors.royalBlue.withValues(
+                                        alpha: 0.1,
+                                      ),
+                                      child: const Center(
+                                        child: SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: AppColors.royalBlue,
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ),
-                              ),
-                              errorWidget: (_, __, ___) => _buildAvatarFallback(userName),
-                            )
-                          : _buildAvatarFallback(userName),
+                                errorWidget:
+                                    (_, __, ___) =>
+                                        _buildAvatarFallback(userName),
+                              )
+                              : _buildAvatarFallback(userName),
                     ),
                   ),
                 ),
@@ -299,7 +304,9 @@ class CustomerDashboardScreen extends StatelessWidget {
                     ),
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: AppColors.royalBlue.withValues(alpha: 0.12),
+                        backgroundColor: AppColors.royalBlue.withValues(
+                          alpha: 0.12,
+                        ),
                         child: const Icon(
                           Icons.apartment_rounded,
                           color: AppColors.royalBlue,
@@ -413,7 +420,9 @@ class CustomerDashboardScreen extends StatelessWidget {
                     ),
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: AppColors.emerald.withValues(alpha: 0.12),
+                        backgroundColor: AppColors.emerald.withValues(
+                          alpha: 0.12,
+                        ),
                         child: const Icon(
                           Icons.verified_rounded,
                           color: AppColors.emerald,

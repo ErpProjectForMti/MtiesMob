@@ -7,28 +7,42 @@ class AppColors {
   static const Color primaryLight = Color(0xFFFDE68A);
 
   // Modern Apple Light Engineering System Palette (UI/UX Redesign)
-  static const Color royalBlue = Color(0xFF1D4ED8); // Royal Blue for crisp engineering authority
+  static const Color royalBlue = Color(
+    0xFF1D4ED8,
+  ); // Royal Blue for crisp engineering authority
   static const Color royalBlueDark = Color(0xFF1E40AF);
   static const Color royalBlue50 = Color(0xFFEFF6FF);
 
   // Secondary Accents
-  static const Color secondary = Color(0xFF0284C7); // Sky Blue (Higher contrast than 0EA5E9)
+  static const Color secondary = Color(
+    0xFF0284C7,
+  ); // Sky Blue (Higher contrast than 0EA5E9)
   static const Color teal = Color(0xFF0D9488);
-  static const Color emerald = Color(0xFF059669); // High-contrast Success / Completed
+  static const Color emerald = Color(
+    0xFF059669,
+  ); // High-contrast Success / Completed
   static const Color rose = Color(0xFFDC2626); // High-contrast Danger / Overdue
   static const Color purple = Color(0xFF7C3AED);
 
   // Surfaces & Backgrounds (Apple Light Engineering System Defaults)
-  static const Color background = Color(0xFFF8FAFC); // Crisp Light Slate Background
+  static const Color background = Color(
+    0xFFF8FAFC,
+  ); // Crisp Light Slate Background
   static const Color surface = Color(0xFFFFFFFF); // Pure White Surface
   static const Color card = Color(0xFFFFFFFF); // Pure White Card
   static const Color cardBorder = Color(0xFFE2E8F0); // Subtle Crisp Border
-  static const Color inputBackground = Color(0xFFFFFFFF); // Pure White Input Fill
+  static const Color inputBackground = Color(
+    0xFFFFFFFF,
+  ); // Pure White Input Fill
 
   // Text Colors (High-Contrast Guaranteed Legibility for Outdoor Sunlight)
-  static const Color textPrimary = Color(0xFF0F172A); // Ultra-Dark Navy Slate (Never White!)
+  static const Color textPrimary = Color(
+    0xFF0F172A,
+  ); // Ultra-Dark Navy Slate (Never White!)
   static const Color textSecondary = Color(0xFF334155); // Dark Charcoal Slate
-  static const Color textMuted = Color(0xFF64748B); // Accessible Slate (Never Faint/Invisible)
+  static const Color textMuted = Color(
+    0xFF64748B,
+  ); // Accessible Slate (Never Faint/Invisible)
 
   // Status Colors
   static const Color statusPending = Color(0xFFD97706);
@@ -67,7 +81,11 @@ class AppColors {
 
   // Apple Frosted Glass / Glassmorphism Identity Tokens
   static Color glassSurface = Colors.white.withValues(alpha: 0.88);
-  static Color glassSurfaceSub = const Color(0xFFF1F5F9).withValues(alpha: 0.82);
+  static Color glassSurfaceSub = const Color(
+    0xFFF1F5F9,
+  ).withValues(alpha: 0.82);
   static Color glassBorder = Colors.white.withValues(alpha: 0.85);
-  static Color glassBorderSubtle = const Color(0xFFCBD5E1).withValues(alpha: 0.6);
+  static Color glassBorderSubtle = const Color(
+    0xFFCBD5E1,
+  ).withValues(alpha: 0.6);
 }

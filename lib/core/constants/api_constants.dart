@@ -19,7 +19,8 @@ class ApiConstants {
   static String profileById(String id) => '/api/Profile/$id';
   static String userProfileById(String id) => '/api/Users/$id/profile';
   static String userAssignmentsById(String id) => '/api/Users/$id/assignments';
-  static String userAvatar(String userId) => '$baseUrl/api/users/$userId/avatar';
+  static String userAvatar(String userId) =>
+      '$baseUrl/api/users/$userId/avatar';
   static String userAvatarUpload(String userId) => '/api/users/$userId/avatar';
   static const String customersUnified = '/api/customers/unified';
 

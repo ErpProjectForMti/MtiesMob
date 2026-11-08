@@ -70,7 +70,8 @@ class ProjectsRepository {
       );
       if (response.statusCode == 200 && response.data != null) {
         final raw = response.data;
-        final resData = (raw is Map) ? (raw['data'] ?? raw['Data'] ?? raw) : raw;
+        final resData =
+            (raw is Map) ? (raw['data'] ?? raw['Data'] ?? raw) : raw;
         if (resData is Map) {
           return ProjectModel.fromJson(Map<String, dynamic>.from(resData));
         }

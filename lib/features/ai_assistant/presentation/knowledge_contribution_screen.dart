@@ -267,7 +267,10 @@ class _KnowledgeContributionScreenState
           ),
         ),
         body: CorporateGlassBackground(
-          child: BlocConsumer<KnowledgeContributionCubit, KnowledgeContributionState>(
+          child: BlocConsumer<
+            KnowledgeContributionCubit,
+            KnowledgeContributionState
+          >(
             listener: (context, state) {
               if (state.errorMessage != null) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -400,7 +403,11 @@ class _KnowledgeContributionScreenState
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.school_rounded, color: AppColors.royalBlue, size: 22),
+          const Icon(
+            Icons.school_rounded,
+            color: AppColors.royalBlue,
+            size: 22,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

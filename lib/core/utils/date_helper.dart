@@ -33,10 +33,7 @@ class DateHelper {
       return DateTime.fromMillisecondsSinceEpoch(ms).toLocal();
     }
 
-    str = str.replaceAllMapped(
-      RegExp(r'\.(\d{6})\d+'),
-      (m) => '.${m[1]}',
-    );
+    str = str.replaceAllMapped(RegExp(r'\.(\d{6})\d+'), (m) => '.${m[1]}');
 
     try {
       final dt = DateTime.parse(str).toLocal();

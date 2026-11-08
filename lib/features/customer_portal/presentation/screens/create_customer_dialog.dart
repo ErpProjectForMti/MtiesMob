@@ -20,7 +20,8 @@ class CreateCustomerDialog extends StatefulWidget {
     return showDialog<UnifiedCustomerModel>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => CreateCustomerDialog(onCustomerCreated: onCustomerCreated),
+      builder:
+          (_) => CreateCustomerDialog(onCustomerCreated: onCustomerCreated),
     );
   }
 
@@ -92,41 +93,54 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'اختيار صورة البروفايل للعميل',
-                style: GoogleFonts.cairo(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F172A),
-                ),
+      builder:
+          (ctx) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'اختيار صورة البروفايل للعميل',
+                    style: GoogleFonts.cairo(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF0F172A),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: Color(0xFFE0F2FE),
+                      child: Icon(
+                        Icons.camera_alt_rounded,
+                        color: Color(0xFF0284C7),
+                      ),
+                    ),
+                    title: Text(
+                      'التقاط بالكاميرا',
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () => Navigator.pop(ctx, ImageSource.camera),
+                  ),
+                  ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: Color(0xFFEDE9FE),
+                      child: Icon(
+                        Icons.photo_library_rounded,
+                        color: AppColors.royalBlue,
+                      ),
+                    ),
+                    title: Text(
+                      'اختيار من المعرض',
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFE0F2FE),
-                  child: Icon(Icons.camera_alt_rounded, color: Color(0xFF0284C7)),
-                ),
-                title: Text('التقاط بالكاميرا', style: GoogleFonts.cairo(fontWeight: FontWeight.w600)),
-                onTap: () => Navigator.pop(ctx, ImageSource.camera),
-              ),
-              ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFEDE9FE),
-                  child: Icon(Icons.photo_library_rounded, color: AppColors.royalBlue),
-                ),
-                title: Text('اختيار من المعرض', style: GoogleFonts.cairo(fontWeight: FontWeight.w600)),
-                onTap: () => Navigator.pop(ctx, ImageSource.gallery),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
 
     if (source == null) return;
@@ -178,7 +192,11 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
             duration: const Duration(seconds: 4),
             content: Row(
               children: [
-                const Icon(Icons.check_circle_rounded, color: Colors.white, size: 22),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -194,7 +212,10 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: AppColors.rose,
-            content: Text('تعذر إنشاء حساب العميل، يرجى مراجعة البيانات.', style: GoogleFonts.cairo()),
+            content: Text(
+              'تعذر إنشاء حساب العميل، يرجى مراجعة البيانات.',
+              style: GoogleFonts.cairo(),
+            ),
           ),
         );
       }
@@ -292,16 +313,18 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                               child: CircleAvatar(
                                 radius: 40,
                                 backgroundColor: Colors.indigo.shade50,
-                                backgroundImage: _avatarFile != null
-                                    ? FileImage(_avatarFile!)
-                                    : null,
-                                child: _avatarFile == null
-                                    ? const Icon(
-                                        Icons.person_outline_rounded,
-                                        size: 40,
-                                        color: AppColors.royalBlue,
-                                      )
-                                    : null,
+                                backgroundImage:
+                                    _avatarFile != null
+                                        ? FileImage(_avatarFile!)
+                                        : null,
+                                child:
+                                    _avatarFile == null
+                                        ? const Icon(
+                                          Icons.person_outline_rounded,
+                                          size: 40,
+                                          color: AppColors.royalBlue,
+                                        )
+                                        : null,
                               ),
                             ),
                             Positioned(
@@ -343,12 +366,27 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                           labelText: 'اسم جهة الاتصال / الشخص المسؤول *',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
                           hintText: 'مثال: م. أحمد فؤاد',
-                          hintStyle: GoogleFonts.cairo(fontSize: 11, color: Colors.grey),
-                          prefixIcon: const Icon(Icons.badge_outlined, size: 20),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          hintStyle: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: Colors.grey,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.badge_outlined,
+                            size: 20,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                         ),
-                        validator: (v) => (v == null || v.trim().isEmpty) ? 'مطلوب إدخال الاسم' : null,
+                        validator:
+                            (v) =>
+                                (v == null || v.trim().isEmpty)
+                                    ? 'مطلوب إدخال الاسم'
+                                    : null,
                       ),
                       const SizedBox(height: 12),
 
@@ -359,12 +397,27 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                           labelText: 'اسم الشركة / المؤسسة *',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
                           hintText: 'مثال: شركة أوراسكوم للإنشاءات',
-                          hintStyle: GoogleFonts.cairo(fontSize: 11, color: Colors.grey),
-                          prefixIcon: const Icon(Icons.business_outlined, size: 20),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          hintStyle: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: Colors.grey,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.business_outlined,
+                            size: 20,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                         ),
-                        validator: (v) => (v == null || v.trim().isEmpty) ? 'مطلوب إدخال اسم الشركة' : null,
+                        validator:
+                            (v) =>
+                                (v == null || v.trim().isEmpty)
+                                    ? 'مطلوب إدخال اسم الشركة'
+                                    : null,
                       ),
                       const SizedBox(height: 12),
 
@@ -375,40 +428,66 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                           labelText: 'المسمى الوظيفي / المهنة (jobTitle)',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
                           hintText: 'مثال: استشاري معماري / مدير مشروعات',
-                          hintStyle: GoogleFonts.cairo(fontSize: 11, color: Colors.grey),
-                          prefixIcon: const Icon(Icons.work_outline_rounded, size: 20),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          hintStyle: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: Colors.grey,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.work_outline_rounded,
+                            size: 20,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
 
                       // Project Selection
                       if (_isLoadingProjects)
-                        const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator(strokeWidth: 2)))
+                        const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(8),
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
                       else if (_projects.isNotEmpty)
                         DropdownButtonFormField<String>(
                           value: _selectedProjectId,
                           decoration: InputDecoration(
                             labelText: 'المشروع المرتبط بالعميل',
                             labelStyle: GoogleFonts.cairo(fontSize: 12),
-                            prefixIcon: const Icon(Icons.apartment_rounded, size: 20),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            prefixIcon: const Icon(
+                              Icons.apartment_rounded,
+                              size: 20,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
                           ),
-                          items: _projects
-                              .map(
-                                (p) => DropdownMenuItem(
-                                  value: p.id,
-                                  child: Text(
-                                    p.name,
-                                    style: GoogleFonts.cairo(fontSize: 12),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (val) => setState(() => _selectedProjectId = val),
+                          items:
+                              _projects
+                                  .map(
+                                    (p) => DropdownMenuItem(
+                                      value: p.id,
+                                      child: Text(
+                                        p.name,
+                                        style: GoogleFonts.cairo(fontSize: 12),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                          onChanged:
+                              (val) => setState(() => _selectedProjectId = val),
                         ),
                       const SizedBox(height: 12),
 
@@ -422,9 +501,17 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                               decoration: InputDecoration(
                                 labelText: 'البريد الإلكتروني',
                                 labelStyle: GoogleFonts.cairo(fontSize: 11),
-                                prefixIcon: const Icon(Icons.email_outlined, size: 18),
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                                prefixIcon: const Icon(
+                                  Icons.email_outlined,
+                                  size: 18,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 12,
+                                ),
                               ),
                             ),
                           ),
@@ -436,9 +523,17 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                               decoration: InputDecoration(
                                 labelText: 'رقم الهاتف',
                                 labelStyle: GoogleFonts.cairo(fontSize: 11),
-                                prefixIcon: const Icon(Icons.phone_outlined, size: 18),
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                                prefixIcon: const Icon(
+                                  Icons.phone_outlined,
+                                  size: 18,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 12,
+                                ),
                               ),
                             ),
                           ),
@@ -456,11 +551,23 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                                 labelText: 'اسم المستخدم للعميل *',
                                 labelStyle: GoogleFonts.cairo(fontSize: 11),
                                 hintText: 'مثال: ahmed.fouad',
-                                prefixIcon: const Icon(Icons.account_circle_outlined, size: 18),
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                                prefixIcon: const Icon(
+                                  Icons.account_circle_outlined,
+                                  size: 18,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 12,
+                                ),
                               ),
-                              validator: (v) => (v == null || v.trim().isEmpty) ? 'مطلوب' : null,
+                              validator:
+                                  (v) =>
+                                      (v == null || v.trim().isEmpty)
+                                          ? 'مطلوب'
+                                          : null,
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -471,15 +578,37 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                               decoration: InputDecoration(
                                 labelText: 'كلمة المرور *',
                                 labelStyle: GoogleFonts.cairo(fontSize: 11),
-                                prefixIcon: const Icon(Icons.lock_outline_rounded, size: 18),
-                                suffixIcon: IconButton(
-                                  icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, size: 18),
-                                  onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                                prefixIcon: const Icon(
+                                  Icons.lock_outline_rounded,
+                                  size: 18,
                                 ),
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_off
+                                        : Icons.visibility,
+                                    size: 18,
+                                  ),
+                                  onPressed:
+                                      () => setState(
+                                        () =>
+                                            _obscurePassword =
+                                                !_obscurePassword,
+                                      ),
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 12,
+                                ),
                               ),
-                              validator: (v) => (v == null || v.length < 6) ? '6 خانات على الأقل' : null,
+                              validator:
+                                  (v) =>
+                                      (v == null || v.length < 6)
+                                          ? '6 خانات على الأقل'
+                                          : null,
                             ),
                           ),
                         ],
@@ -493,9 +622,17 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                           labelText: 'العنوان / المقر',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
                           hintText: 'مثال: التجمع الخامس، القاهرة',
-                          prefixIcon: const Icon(Icons.location_on_outlined, size: 20),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          prefixIcon: const Icon(
+                            Icons.location_on_outlined,
+                            size: 20,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                         ),
                       ),
                     ],
@@ -511,10 +648,16 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
-                      onPressed: _isLoading ? null : () => Navigator.pop(context),
-                      child: Text('إلغاء', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                      onPressed:
+                          _isLoading ? null : () => Navigator.pop(context),
+                      child: Text(
+                        'إلغاء',
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -525,16 +668,22 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                         backgroundColor: AppColors.royalBlue,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                       onPressed: _isLoading ? null : _submit,
-                      icon: _isLoading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                            )
-                          : const Icon(Icons.check_rounded, size: 18),
+                      icon:
+                          _isLoading
+                              ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                              : const Icon(Icons.check_rounded, size: 18),
                       label: Text(
                         _isLoading ? 'جاري الإنشاء...' : 'إنشاء وتفعيل الحساب',
                         style: GoogleFonts.cairo(fontWeight: FontWeight.bold),

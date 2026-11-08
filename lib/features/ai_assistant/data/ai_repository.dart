@@ -198,9 +198,8 @@ class AiRepository {
       'useKnowledgeBase': useKnowledgeBase,
       'stream': stream,
       if (attachmentIds != null && attachmentIds.isNotEmpty)
-        'mediaAttachmentIds': attachmentIds
-            .where((id) => id.trim().isNotEmpty)
-            .toList(),
+        'mediaAttachmentIds':
+            attachmentIds.where((id) => id.trim().isNotEmpty).toList(),
     };
 
     try {
@@ -211,9 +210,7 @@ class AiRepository {
       final response = await _dioClient.dio.post(
         '${ApiConstants.aiConversations}/$conversationId/messages',
         data: payload,
-        options: Options(
-          receiveTimeout: const Duration(seconds: 90),
-        ),
+        options: Options(receiveTimeout: const Duration(seconds: 90)),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = response.data['data'] ?? response.data;
@@ -224,8 +221,7 @@ class AiRepository {
       }
     } on DioException catch (dioErr) {
       final errData = dioErr.response?.data;
-      if (errData is Map<String, dynamic> &&
-          errData['code'] == 'AI_DISABLED') {
+      if (errData is Map<String, dynamic> && errData['code'] == 'AI_DISABLED') {
         AiAccessManager.isAiFeatureVisible = false;
         throw AiDisabledException.fromJson(errData);
       }
@@ -253,10 +249,13 @@ class AiRepository {
       debugPrint(
         '[AiRepository] Send message dio error: $dioErr | data: ${dioErr.response?.data}',
       );
-      final errMsg = errData is Map<String, dynamic>
-          ? (errData['messageAr'] ?? errData['message'] ?? dioErr.message)
-          : dioErr.message;
-      throw Exception(errMsg ?? 'حدث خطأ أثناء التواصل مع خادم الذكاء الاصطناعي');
+      final errMsg =
+          errData is Map<String, dynamic>
+              ? (errData['messageAr'] ?? errData['message'] ?? dioErr.message)
+              : dioErr.message;
+      throw Exception(
+        errMsg ?? 'حدث خطأ أثناء التواصل مع خادم الذكاء الاصطناعي',
+      );
     } catch (e) {
       if (e is AiQuotaExceededException ||
           e is AiProviderUnconfiguredException ||
@@ -297,9 +296,7 @@ class AiRepository {
       final response = await _dioClient.dio.put(
         ApiConstants.aiConversationMessageEdit(conversationId, messageId),
         data: payload,
-        options: Options(
-          receiveTimeout: const Duration(seconds: 90),
-        ),
+        options: Options(receiveTimeout: const Duration(seconds: 90)),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         final data = response.data['data'] ?? response.data;
@@ -309,8 +306,7 @@ class AiRepository {
       }
     } on DioException catch (dioErr) {
       final errData = dioErr.response?.data;
-      if (errData is Map<String, dynamic> &&
-          errData['code'] == 'AI_DISABLED') {
+      if (errData is Map<String, dynamic> && errData['code'] == 'AI_DISABLED') {
         AiAccessManager.isAiFeatureVisible = false;
         throw AiDisabledException.fromJson(errData);
       }
@@ -326,9 +322,10 @@ class AiRepository {
           hoursUntilReset: 24,
         );
       }
-      final errMsg = errData is Map<String, dynamic>
-          ? (errData['messageAr'] ?? errData['message'] ?? dioErr.message)
-          : dioErr.message;
+      final errMsg =
+          errData is Map<String, dynamic>
+              ? (errData['messageAr'] ?? errData['message'] ?? dioErr.message)
+              : dioErr.message;
       throw Exception('تعذر تعديل الرسالة وإعادة إرسالها: $errMsg');
     } catch (e) {
       debugPrint('[AiRepository] editMessage error: $e');
@@ -354,7 +351,8 @@ class AiRepository {
     }
 
     final fileName = file.path.replaceAll('\\', '/').split('/').last;
-    final extension = fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
+    final extension =
+        fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
 
     // Allowed file extensions
     const allowed = {
@@ -384,7 +382,9 @@ class AiRepository {
       );
     }
 
-    final uuidRegex = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
+    final uuidRegex = RegExp(
+      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+    );
     final isConvoUuid = uuidRegex.hasMatch(conversationId);
 
     // 1. Direct Multipart upload to /api/Media/upload
@@ -408,20 +408,24 @@ class AiRepository {
             (raw is Map && raw['data'] is Map)
                 ? Map<String, dynamic>.from(raw['data'] as Map)
                 : (raw is Map ? Map<String, dynamic>.from(raw) : {});
-        final id = data['id']?.toString() ??
+        final id =
+            data['id']?.toString() ??
             data['mediaFileId']?.toString() ??
             data['mediaId']?.toString();
         if (id != null && id.isNotEmpty) {
-          final dl = data['downloadUrl']?.toString() ??
+          final dl =
+              data['downloadUrl']?.toString() ??
               data['fileUrl']?.toString() ??
               data['url']?.toString() ??
               ApiConstants.mediaView(id);
-          final finalUrl = (dl.startsWith('http') || dl.startsWith('https'))
-              ? dl
-              : '${ApiConstants.baseUrl}${dl.startsWith('/') ? '' : '/'}$dl';
+          final finalUrl =
+              (dl.startsWith('http') || dl.startsWith('https'))
+                  ? dl
+                  : '${ApiConstants.baseUrl}${dl.startsWith('/') ? '' : '/'}$dl';
           return AiAttachmentModel(
             id: id,
-            fileName: data['originalFileName']?.toString() ??
+            fileName:
+                data['originalFileName']?.toString() ??
                 data['fileName']?.toString() ??
                 fileName,
             fileSize: (data['fileSize'] as num?)?.toInt() ?? fileSize,
@@ -435,7 +439,9 @@ class AiRepository {
         }
       }
     } catch (e) {
-      debugPrint('[AiRepository] Direct multipart upload error: $e, trying MediaService B2 pipeline...');
+      debugPrint(
+        '[AiRepository] Direct multipart upload error: $e, trying MediaService B2 pipeline...',
+      );
     }
 
     // 2. Secondary Strategy: Backblaze B2 Direct Upload Pipeline

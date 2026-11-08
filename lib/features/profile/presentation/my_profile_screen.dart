@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../core/storage/storage_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -562,11 +563,20 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                         );
 
                         if (context.mounted) {
-                          final authUser = context.read<AuthCubit>().currentUser;
+                          final authUser =
+                              context.read<AuthCubit>().currentUser;
                           if (authUser != null) {
-                            final parts = fullNameCtrl.text.trim().split(RegExp(r'\s+'));
-                            final first = parts.isNotEmpty ? parts.first : authUser.firstName;
-                            final last = parts.length > 1 ? parts.sublist(1).join(' ') : authUser.lastName;
+                            final parts = fullNameCtrl.text.trim().split(
+                              RegExp(r'\s+'),
+                            );
+                            final first =
+                                parts.isNotEmpty
+                                    ? parts.first
+                                    : authUser.firstName;
+                            final last =
+                                parts.length > 1
+                                    ? parts.sublist(1).join(' ')
+                                    : authUser.lastName;
                             context.read<AuthCubit>().updateUser(
                               authUser.copyWith(
                                 fullName: fullNameCtrl.text.trim(),
@@ -706,327 +716,441 @@ class _MyProfileScreenState extends State<MyProfileScreen>
             body: RefreshIndicator(
               color: AppColors.royalBlue,
               backgroundColor: Colors.white,
-              onRefresh: () => context.read<ProfileCubit>().loadProfile(fallbackUser: user),
+              onRefresh:
+                  () => context.read<ProfileCubit>().loadProfile(
+                    fallbackUser: user,
+                  ),
               child: NestedScrollView(
-              headerSliverBuilder: (context, innerBoxIsScrolled) {
-                return [
-                  SliverAppBar(
-                    expandedHeight: 320,
-                    pinned: true,
-                    backgroundColor: Colors.white.withValues(alpha: 0.85),
-                    surfaceTintColor: Colors.transparent,
-                    elevation: 0,
-                    iconTheme: const IconThemeData(color: AppColors.royalBlue),
-                    title: Text(
-                      innerBoxIsScrolled
-                          ? profile.fullName
-                          : 'الملف المهني الميداني',
-                      style: GoogleFonts.cairo(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: const Color(0xFF0F172A),
+                headerSliverBuilder: (context, innerBoxIsScrolled) {
+                  return [
+                    SliverAppBar(
+                      expandedHeight: 320,
+                      pinned: true,
+                      backgroundColor: Colors.white.withValues(alpha: 0.85),
+                      surfaceTintColor: Colors.transparent,
+                      elevation: 0,
+                      iconTheme: const IconThemeData(
+                        color: AppColors.royalBlue,
                       ),
-                    ),
-                    actions: [
-                      IconButton(
-                        tooltip: 'دليل الزملاء والموظفين',
-                        icon: const Icon(Icons.people_alt_outlined),
-                        onPressed:
-                            () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const PeopleDirectoryScreen(),
+                      title: Text(
+                        innerBoxIsScrolled
+                            ? profile.fullName
+                            : 'الملف المهني الميداني',
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                      actions: [
+                        IconButton(
+                          tooltip: 'دليل الزملاء والموظفين',
+                          icon: const Icon(Icons.people_alt_outlined),
+                          onPressed:
+                              () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const PeopleDirectoryScreen(),
+                                ),
                               ),
-                            ),
-                      ),
-                      IconButton(
-                        tooltip: 'الأمان وإدارة الأجهزة',
-                        icon: const Icon(Icons.security_rounded),
-                        onPressed: () {
-                          if (user != null) {
-                            SecuritySettingsDialog.show(context, user);
-                          }
-                        },
-                      ),
-                      const HelpAppBarAction(topicId: 'profile_overview'),
-                    ],
-                    flexibleSpace: FlexibleSpaceBar(
-                      background: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          // 1. Cover Image
-                          Positioned(
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            height: 190,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                if (profile.coverImageUrl != null &&
-                                    profile.coverImageUrl!.isNotEmpty)
-                                  CachedNetworkImage(
-                                    imageUrl: profile.coverImageUrl!,
-                                    fit: BoxFit.cover,
-                                    placeholder:
-                                        (_, __) =>
-                                            Container(color: AppColors.card),
-                                    errorWidget:
-                                        (_, __, ___) => _buildDefaultCover(),
-                                  )
-                                else
-                                  _buildDefaultCover(),
-                                Positioned(
-                                  top: 40,
-                                  left: 16,
-                                  child: InkWell(
-                                    onTap:
-                                        () =>
-                                            _showImagePickerSheet(isCover: true),
-                                    borderRadius: BorderRadius.circular(20),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.black54,
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(color: Colors.white24),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            Icons.camera_alt_outlined,
-                                            color: Colors.white,
-                                            size: 14,
+                        ),
+                        IconButton(
+                          tooltip: 'الأمان وإدارة الأجهزة',
+                          icon: const Icon(Icons.security_rounded),
+                          onPressed: () {
+                            if (user != null) {
+                              SecuritySettingsDialog.show(context, user);
+                            }
+                          },
+                        ),
+                        const HelpAppBarAction(topicId: 'profile_overview'),
+                      ],
+                      flexibleSpace: FlexibleSpaceBar(
+                        background: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            // 1. Cover Image
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              height: 190,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  if (profile.coverImageUrl != null &&
+                                      profile.coverImageUrl!.isNotEmpty)
+                                    CachedNetworkImage(
+                                      imageUrl: profile.coverImageUrl!,
+                                      httpHeaders: StorageService.authHeaders,
+                                      fit: BoxFit.cover,
+                                      placeholder:
+                                          (_, __) =>
+                                              Container(color: AppColors.card),
+                                      errorWidget:
+                                          (_, __, ___) => _buildDefaultCover(),
+                                    )
+                                  else
+                                    _buildDefaultCover(),
+                                  Positioned(
+                                    top: 40,
+                                    left: 16,
+                                    child: InkWell(
+                                      onTap:
+                                          () => _showImagePickerSheet(
+                                            isCover: true,
                                           ),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            'تغيير الغلاف',
-                                            style: GoogleFonts.cairo(
+                                      borderRadius: BorderRadius.circular(20),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.black54,
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.white24,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Icons.camera_alt_outlined,
                                               color: Colors.white,
-                                              fontSize: 11,
+                                              size: 14,
                                             ),
-                                          ),
-                                        ],
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              'تغيير الغلاف',
+                                              style: GoogleFonts.cairo(
+                                                color: Colors.white,
+                                                fontSize: 11,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
 
-                          // 2. Avatar & Info Header
-                          Positioned(
-                            top: 135,
-                            left: 16,
-                            right: 16,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    // Profile Photo
-                                    Stack(
-                                      children: [
-                                        Container(
-                                          width: 88,
-                                          height: 88,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: Colors.white,
-                                              width: 3.5,
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.black.withValues(
-                                                  alpha: 0.15,
-                                                ),
-                                                blurRadius: 10,
-                                                offset: const Offset(0, 4),
+                            // 2. Avatar & Info Header
+                            Positioned(
+                              top: 135,
+                              left: 16,
+                              right: 16,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      // Profile Photo
+                                      Stack(
+                                        children: [
+                                          Container(
+                                            width: 88,
+                                            height: 88,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: Colors.white,
+                                                width: 3.5,
                                               ),
-                                            ],
-                                          ),
-                                          child: ClipOval(
-                                            child:
-                                                profile.profilePictureUrl !=
-                                                            null &&
-                                                        profile
-                                                            .profilePictureUrl!
-                                                            .isNotEmpty
-                                                    ? CachedNetworkImage(
-                                                      imageUrl:
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black
+                                                      .withValues(alpha: 0.15),
+                                                  blurRadius: 10,
+                                                  offset: const Offset(0, 4),
+                                                ),
+                                              ],
+                                            ),
+                                            child: ClipOval(
+                                              child:
+                                                  profile.profilePictureUrl !=
+                                                              null &&
                                                           profile
-                                                              .profilePictureUrl!,
-                                                      fit: BoxFit.cover,
-                                                      placeholder:
-                                                          (_, __) => Container(
-                                                            color: AppColors.card,
-                                                            child: const Center(
-                                                              child: SizedBox(
-                                                                width: 20,
-                                                                height: 20,
-                                                                child: CircularProgressIndicator(
-                                                                  strokeWidth: 2,
-                                                                  color:
-                                                                      AppColors
-                                                                          .royalBlue,
+                                                              .profilePictureUrl!
+                                                              .isNotEmpty
+                                                      ? CachedNetworkImage(
+                                                        imageUrl:
+                                                            profile
+                                                                .profilePictureUrl!,
+                                                        httpHeaders:
+                                                            StorageService
+                                                                .authHeaders,
+                                                        fit: BoxFit.cover,
+                                                        placeholder:
+                                                            (
+                                                              _,
+                                                              __,
+                                                            ) => Container(
+                                                              color:
+                                                                  AppColors
+                                                                      .card,
+                                                              child: const Center(
+                                                                child: SizedBox(
+                                                                  width: 20,
+                                                                  height: 20,
+                                                                  child: CircularProgressIndicator(
+                                                                    strokeWidth:
+                                                                        2,
+                                                                    color:
+                                                                        AppColors
+                                                                            .royalBlue,
+                                                                  ),
                                                                 ),
                                                               ),
                                                             ),
-                                                          ),
-                                                      errorWidget:
-                                                          (_, __, ___) =>
-                                                              _buildAvatarFallback(
-                                                                profile,
-                                                              ),
-                                                    )
-                                                    : _buildAvatarFallback(
-                                                      profile,
-                                                    ),
-                                          ),
-                                        ),
-                                        Positioned(
-                                          bottom: 2,
-                                          right: 2,
-                                          child: InkWell(
-                                            onTap:
-                                                () => _showImagePickerSheet(
-                                                  isCover: false,
-                                                ),
-                                            child: Container(
-                                              padding: const EdgeInsets.all(6),
-                                              decoration: const BoxDecoration(
-                                                color: AppColors.royalBlue,
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: const Icon(
-                                                Icons.camera_alt_rounded,
-                                                size: 14,
-                                                color: Colors.white,
-                                              ),
+                                                        errorWidget:
+                                                            (_, __, ___) =>
+                                                                _buildAvatarFallback(
+                                                                  profile,
+                                                                ),
+                                                      )
+                                                      : _buildAvatarFallback(
+                                                        profile,
+                                                      ),
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Flexible(
-                                                child: Text(
-                                                  profile.fullName,
-                                                  style: GoogleFonts.cairo(
-                                                    fontSize: 17,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: const Color(0xFF0F172A),
+                                          Positioned(
+                                            bottom: 2,
+                                            right: 2,
+                                            child: InkWell(
+                                              onTap:
+                                                  () => _showImagePickerSheet(
+                                                    isCover: false,
                                                   ),
-                                                  maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
+                                              child: Container(
+                                                padding: const EdgeInsets.all(
+                                                  6,
+                                                ),
+                                                decoration: const BoxDecoration(
+                                                  color: AppColors.royalBlue,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                child: const Icon(
+                                                  Icons.camera_alt_rounded,
+                                                  size: 14,
+                                                  color: Colors.white,
                                                 ),
                                               ),
-                                              const SizedBox(width: 4),
-                                              const Icon(
-                                                Icons.verified_rounded,
-                                                color: AppColors.royalBlue,
-                                                size: 16,
-                                              ),
-                                            ],
-                                          ),
-                                          Text(
-                                            profile.jobTitle ??
-                                                'مهندس نظم أمنية ميدانية',
-                                            style: GoogleFonts.cairo(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                              color: const Color(0xFF334155),
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          Row(
-                                            children: [
-                                              Expanded(
-                                                child: Text(
-                                                  '${profile.departmentName} • ${profile.companyName}',
-                                                  style: GoogleFonts.cairo(
-                                                    fontSize: 11,
-                                                    color: const Color(0xFF64748B),
-                                                  ),
-                                                  maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ],
                                           ),
                                         ],
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Flexible(
+                                                  child: Text(
+                                                    profile.fullName,
+                                                    style: GoogleFonts.cairo(
+                                                      fontSize: 17,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: const Color(
+                                                        0xFF0F172A,
+                                                      ),
+                                                    ),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 4),
+                                                const Icon(
+                                                  Icons.verified_rounded,
+                                                  color: AppColors.royalBlue,
+                                                  size: 16,
+                                                ),
+                                              ],
+                                            ),
+                                            Text(
+                                              profile.jobTitle ??
+                                                  'مهندس نظم أمنية ميدانية',
+                                              style: GoogleFonts.cairo(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                                color: const Color(0xFF334155),
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    '${profile.departmentName} • ${profile.companyName}',
+                                                    style: GoogleFonts.cairo(
+                                                      fontSize: 11,
+                                                      color: const Color(
+                                                        0xFF64748B,
+                                                      ),
+                                                    ),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
+                          ],
+                        ),
+                      ),
+                      bottom: TabBar(
+                        controller: _tabController,
+                        isScrollable: true,
+                        labelColor: AppColors.royalBlue,
+                        unselectedLabelColor: const Color(0xFF64748B),
+                        indicatorColor: AppColors.royalBlue,
+                        indicatorWeight: 3,
+                        labelStyle: GoogleFonts.cairo(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        tabs: const [
+                          Tab(text: 'البيانات الوظيفية'),
+                          Tab(text: 'معلومات الاتصال'),
+                          Tab(text: 'المهارات والخبرات'),
+                          Tab(text: 'المشاريع والمواقع'),
                         ],
                       ),
                     ),
-                    bottom: TabBar(
-                      controller: _tabController,
-                      isScrollable: true,
-                      labelColor: AppColors.royalBlue,
-                      unselectedLabelColor: const Color(0xFF64748B),
-                      indicatorColor: AppColors.royalBlue,
-                      indicatorWeight: 3,
-                      labelStyle: GoogleFonts.cairo(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      tabs: const [
-                        Tab(text: 'البيانات الوظيفية'),
-                        Tab(text: 'معلومات الاتصال'),
-                        Tab(text: 'المهارات والخبرات'),
-                        Tab(text: 'المشاريع والمواقع'),
-                      ],
-                    ),
-                  ),
-                ];
-              },
-              body: CorporateGlassBackground(
-                child: Column(
-                  children: [
-                    // Section 11: Offline Cache Banner
-                    if (isOffline)
-                      Container(
-                        width: double.infinity,
+                  ];
+                },
+                body: CorporateGlassBackground(
+                  child: Column(
+                    children: [
+                      // Section 11: Offline Cache Banner
+                      if (isOffline)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          color: AppColors.rose.withValues(alpha: 0.15),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.cloud_off_rounded,
+                                size: 16,
+                                color: AppColors.rose,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'أنت تعمل حالياً بدون اتصال إنترنت (Offline). يتم عرض النسخة المحفوظة محلياً • آخر تحديث: ${lastCachedAt != null ? DateFormat('yyyy-MM-dd HH:mm').format(lastCachedAt) : "غير محدد"}',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 11,
+                                    color: AppColors.rose,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      // Quick Action Bar
+                      Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 8,
+                          vertical: 10,
                         ),
-                        color: AppColors.rose.withValues(alpha: 0.15),
                         child: Row(
                           children: [
-                            const Icon(
-                              Icons.cloud_off_rounded,
-                              size: 16,
-                              color: AppColors.rose,
-                            ),
-                            const SizedBox(width: 8),
                             Expanded(
-                              child: Text(
-                                'أنت تعمل حالياً بدون اتصال إنترنت (Offline). يتم عرض النسخة المحفوظة محلياً • آخر تحديث: ${lastCachedAt != null ? DateFormat('yyyy-MM-dd HH:mm').format(lastCachedAt) : "غير محدد"}',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 11,
-                                  color: AppColors.rose,
+                              child: OutlinedButton.icon(
+                                onPressed:
+                                    () => _showEditProfileModal(
+                                      context,
+                                      profile,
+                                      user,
+                                    ),
+                                style: OutlinedButton.styleFrom(
+                                  backgroundColor: Colors.white.withValues(
+                                    alpha: 0.8,
+                                  ),
+                                  side: const BorderSide(
+                                    color: AppColors.royalBlue,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                icon: const Icon(
+                                  Icons.edit_note_rounded,
+                                  size: 18,
+                                  color: AppColors.royalBlue,
+                                ),
+                                label: Text(
+                                  'تعديل الملف',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    color: AppColors.royalBlue,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () {
+                                  if (user != null) {
+                                    SecuritySettingsDialog.show(context, user);
+                                  }
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  backgroundColor: Colors.white.withValues(
+                                    alpha: 0.8,
+                                  ),
+                                  side: BorderSide(
+                                    color: Colors.white.withValues(alpha: 0.95),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                icon: const Icon(
+                                  Icons.fingerprint_rounded,
+                                  size: 18,
+                                  color: AppColors.emerald,
+                                ),
+                                label: Text(
+                                  'الأمان والبصمة',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF0F172A),
+                                  ),
                                 ),
                               ),
                             ),
@@ -1034,95 +1158,22 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                         ),
                       ),
 
-                    // Quick Action Bar
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
+                      // Tab Views
+                      Expanded(
+                        child: TabBarView(
+                          controller: _tabController,
+                          children: [
+                            _buildEmploymentTab(profile),
+                            _buildContactTab(profile),
+                            _buildSkillsTab(profile),
+                            _buildWorkTab(profile),
+                          ],
+                        ),
                       ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed:
-                                  () =>
-                                      _showEditProfileModal(context, profile, user),
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: Colors.white.withValues(alpha: 0.8),
-                                side: const BorderSide(color: AppColors.royalBlue),
-                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              icon: const Icon(
-                                Icons.edit_note_rounded,
-                                size: 18,
-                                color: AppColors.royalBlue,
-                              ),
-                              label: Text(
-                                'تعديل الملف',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 12,
-                                  color: AppColors.royalBlue,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                if (user != null) {
-                                  SecuritySettingsDialog.show(context, user);
-                                }
-                              },
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: Colors.white.withValues(alpha: 0.8),
-                                side: BorderSide(
-                                  color: Colors.white.withValues(alpha: 0.95),
-                                ),
-                                padding: const EdgeInsets.symmetric(vertical: 8),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              icon: const Icon(
-                                Icons.fingerprint_rounded,
-                                size: 18,
-                                color: AppColors.emerald,
-                              ),
-                              label: Text(
-                                'الأمان والبصمة',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: const Color(0xFF0F172A),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Tab Views
-                    Expanded(
-                      child: TabBarView(
-                        controller: _tabController,
-                        children: [
-                          _buildEmploymentTab(profile),
-                          _buildContactTab(profile),
-                          _buildSkillsTab(profile),
-                          _buildWorkTab(profile),
-                        ],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
             ),
           ),
         );

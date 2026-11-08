@@ -165,10 +165,14 @@ class AiCitation {
 
   bool get isWebSource {
     final t = articleType?.toLowerCase() ?? '';
-    if (t == 'websource' || t == 'web_source' || t == 'web' || t == 'google_search') {
+    if (t == 'websource' ||
+        t == 'web_source' ||
+        t == 'web' ||
+        t == 'google_search') {
       return true;
     }
-    if (url != null && (url!.startsWith('http://') || url!.startsWith('https://'))) {
+    if (url != null &&
+        (url!.startsWith('http://') || url!.startsWith('https://'))) {
       return true;
     }
     if (snippet.startsWith('http://') || snippet.startsWith('https://')) {
@@ -179,19 +183,25 @@ class AiCitation {
 
   String get targetUrl {
     if (url != null && url!.isNotEmpty) return url!;
-    if (snippet.startsWith('http://') || snippet.startsWith('https://')) return snippet;
+    if (snippet.startsWith('http://') || snippet.startsWith('https://')) {
+      return snippet;
+    }
     return '';
   }
 
   factory AiCitation.fromJson(Map<String, dynamic> json) {
     final rawSnippet = json['snippet']?.toString() ?? '';
-    final rawUrl = json['url']?.toString() ??
-        (rawSnippet.startsWith('http://') || rawSnippet.startsWith('https://') ? rawSnippet : null);
+    final rawUrl =
+        json['url']?.toString() ??
+        (rawSnippet.startsWith('http://') || rawSnippet.startsWith('https://')
+            ? rawSnippet
+            : null);
 
     return AiCitation(
       articleId: json['articleId']?.toString() ?? json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
-      categoryName: json['categoryName']?.toString() ??
+      categoryName:
+          json['categoryName']?.toString() ??
           (json['articleType']?.toString() == 'WebSource' ? 'مصدر ويب حي' : ''),
       articleType: json['articleType']?.toString(),
       versionNumber: json['versionNumber']?.toString(),
@@ -269,11 +279,30 @@ class AiAttachmentModel {
       fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
   bool get isImage {
     final ext = extension.toLowerCase();
-    if (['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'bmp', 'svg'].contains(ext)) return true;
+    if ([
+      'jpg',
+      'jpeg',
+      'png',
+      'webp',
+      'gif',
+      'heic',
+      'bmp',
+      'svg',
+    ].contains(ext)) {
+      return true;
+    }
     if (contentType.toLowerCase().startsWith('image/')) return true;
     final u = (downloadUrl ?? url ?? '').toLowerCase();
-    if (u.contains('/media/') && (u.contains('/view') || u.contains('/download'))) return true;
-    if (u.contains('.png') || u.contains('.jpg') || u.contains('.jpeg') || u.contains('.webp')) return true;
+    if (u.contains('/media/') &&
+        (u.contains('/view') || u.contains('/download'))) {
+      return true;
+    }
+    if (u.contains('.png') ||
+        u.contains('.jpg') ||
+        u.contains('.jpeg') ||
+        u.contains('.webp')) {
+      return true;
+    }
     return false;
   }
 
@@ -324,11 +353,21 @@ class AiAttachmentModel {
   }
 
   factory AiAttachmentModel.fromJson(Map<String, dynamic> json) {
-    final id = json['id']?.toString() ?? json['mediaFileId']?.toString() ?? json['mediaId']?.toString() ?? '';
-    final rawUrl = json['fileUrl']?.toString() ?? json['downloadUrl']?.toString() ?? json['url']?.toString();
-    final dlUrl = (rawUrl != null && rawUrl.isNotEmpty)
-        ? (rawUrl.startsWith('http') ? rawUrl : '${ApiConstants.baseUrl}${rawUrl.startsWith('/') ? '' : '/'}$rawUrl')
-        : (id.isNotEmpty ? ApiConstants.mediaView(id) : null);
+    final id =
+        json['id']?.toString() ??
+        json['mediaFileId']?.toString() ??
+        json['mediaId']?.toString() ??
+        '';
+    final rawUrl =
+        json['fileUrl']?.toString() ??
+        json['downloadUrl']?.toString() ??
+        json['url']?.toString();
+    final dlUrl =
+        (rawUrl != null && rawUrl.isNotEmpty)
+            ? (rawUrl.startsWith('http')
+                ? rawUrl
+                : '${ApiConstants.baseUrl}${rawUrl.startsWith('/') ? '' : '/'}$rawUrl')
+            : (id.isNotEmpty ? ApiConstants.mediaView(id) : null);
 
     return AiAttachmentModel(
       id: id,
@@ -444,24 +483,51 @@ class AiMessageModel {
   String get displayContent {
     var c = content;
     // 1. Strip raw SVG code blocks and XML tags (No SVG / Code shown)
-    c = c.replaceAll(RegExp(r'```(?:xml|svg|html)?\s*<svg[\s\S]*?<\/svg>\s*```', caseSensitive: false), '');
+    c = c.replaceAll(
+      RegExp(
+        r'```(?:xml|svg|html)?\s*<svg[\s\S]*?<\/svg>\s*```',
+        caseSensitive: false,
+      ),
+      '',
+    );
     c = c.replaceAll(RegExp(r'<svg[\s\S]*?<\/svg>', caseSensitive: false), '');
 
     // 2. If message has image attachments rendered as cards, strip duplicate Markdown image tags
     if (imageAttachments.isNotEmpty) {
       for (final att in imageAttachments) {
         if (att.id.isNotEmpty) {
-          c = c.replaceAll(RegExp(r'!\[.*?\]\([^\)]*' + RegExp.escape(att.id) + r'[^\)]*\)'), '');
+          c = c.replaceAll(
+            RegExp(r'!\[.*?\]\([^\)]*' + RegExp.escape(att.id) + r'[^\)]*\)'),
+            '',
+          );
         }
         if (att.fileName.isNotEmpty) {
-          c = c.replaceAll(RegExp(r'!\[.*?\]\([^\)]*' + RegExp.escape(att.fileName) + r'[^\)]*\)'), '');
+          c = c.replaceAll(
+            RegExp(
+              r'!\[.*?\]\([^\)]*' + RegExp.escape(att.fileName) + r'[^\)]*\)',
+            ),
+            '',
+          );
         }
       }
-      c = c.replaceAll(RegExp(r'!\[.*?\]\(\/api\/media\/[a-f0-9\-]+\/view\)', caseSensitive: false), '');
-      c = c.replaceAll(RegExp(r'!\[.*?\]\(https?:\/\/[^\s\)]*\/api\/media\/[a-f0-9\-]+\/view\)', caseSensitive: false), '');
+      c = c.replaceAll(
+        RegExp(
+          r'!\[.*?\]\(\/api\/media\/[a-f0-9\-]+\/view\)',
+          caseSensitive: false,
+        ),
+        '',
+      );
+      c = c.replaceAll(
+        RegExp(
+          r'!\[.*?\]\(https?:\/\/[^\s\)]*\/api\/media\/[a-f0-9\-]+\/view\)',
+          caseSensitive: false,
+        ),
+        '',
+      );
     }
     return c.trim();
   }
+
   bool get isAssistant => role == 'assistant' || senderType == 'Assistant';
   bool get isHelpful => feedback?.toLowerCase() == 'helpful';
   bool get isUnhelpful =>
@@ -469,7 +535,8 @@ class AiMessageModel {
       feedback?.toLowerCase() == 'unhelpful';
 
   String? get action => actionPayload?['action']?.toString();
-  Map<String, dynamic>? get actionData => actionPayload?['data'] as Map<String, dynamic>?;
+  Map<String, dynamic>? get actionData =>
+      actionPayload?['data'] as Map<String, dynamic>?;
   bool get hasAction => action != null && action!.isNotEmpty;
   bool get isSecurityRestricted {
     final c = content.toLowerCase();
@@ -539,16 +606,19 @@ class AiMessageModel {
               .toList();
     }
 
-    final rawAttach = json['attachments'] ??
+    final rawAttach =
+        json['attachments'] ??
         json['mediaAttachments'] ??
         json['images'] ??
         json['outputMedia'];
-    final attachList = (rawAttach as List<dynamic>?)
+    final attachList =
+        (rawAttach as List<dynamic>?)
             ?.map((e) => AiAttachmentModel.fromJson(e as Map<String, dynamic>))
             .toList() ??
         [];
 
-    final singleImageUrl = json['imageUrl']?.toString() ??
+    final singleImageUrl =
+        json['imageUrl']?.toString() ??
         json['generatedImageUrl']?.toString() ??
         json['mediaUrl']?.toString();
     if (singleImageUrl != null && singleImageUrl.isNotEmpty) {
@@ -610,7 +680,8 @@ class AiMessageModel {
       attachments: attachList,
       feedback: json['feedback']?.toString(),
       replyToMessageId: json['replyToMessageId']?.toString(),
-      replyToContent: json['replyToContent']?.toString() ??
+      replyToContent:
+          json['replyToContent']?.toString() ??
           (json['replyToMessage'] is Map
               ? json['replyToMessage']['content']?.toString()
               : null),
@@ -628,13 +699,19 @@ class AiMessageModel {
         if (json['action'] != null) {
           return {
             'action': json['action'].toString(),
-            'data': json['data'] is Map ? Map<String, dynamic>.from(json['data'] as Map) : <String, dynamic>{},
+            'data':
+                json['data'] is Map
+                    ? Map<String, dynamic>.from(json['data'] as Map)
+                    : <String, dynamic>{},
           };
         }
         if (json['data'] is Map && json['data']['action'] != null) {
           return {
             'action': json['data']['action'].toString(),
-            'data': json['data']['data'] is Map ? Map<String, dynamic>.from(json['data']['data'] as Map) : <String, dynamic>{},
+            'data':
+                json['data']['data'] is Map
+                    ? Map<String, dynamic>.from(json['data']['data'] as Map)
+                    : <String, dynamic>{},
           };
         }
         return null;
@@ -1245,7 +1322,8 @@ class AiDisabledException implements Exception {
   const AiDisabledException({
     this.code = 'AI_DISABLED',
     this.message = 'AI is disabled for this user or company',
-    this.messageAr = 'منظومة الذكاء الاصطناعي معطلة حالياً لحسابك أو على مستوى الشركة.',
+    this.messageAr =
+        'منظومة الذكاء الاصطناعي معطلة حالياً لحسابك أو على مستوى الشركة.',
   });
 
   factory AiDisabledException.fromJson(Map<String, dynamic> json) {

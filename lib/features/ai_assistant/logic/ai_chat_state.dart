@@ -158,15 +158,19 @@ class AiChatLoaded extends AiChatState {
       errorMessage: errorMessage,
       selectedCategory: selectedCategory ?? this.selectedCategory,
       replyingToMessage:
-          clearReplyingTo ? null : (replyingToMessage ?? this.replyingToMessage),
+          clearReplyingTo
+              ? null
+              : (replyingToMessage ?? this.replyingToMessage),
       editingMessage:
           clearEditingMessage ? null : (editingMessage ?? this.editingMessage),
-      uploadPercentage: clearUploadPercentage
-          ? null
-          : (uploadPercentage ?? this.uploadPercentage),
-      downloadPercentage: clearDownloadPercentage
-          ? null
-          : (downloadPercentage ?? this.downloadPercentage),
+      uploadPercentage:
+          clearUploadPercentage
+              ? null
+              : (uploadPercentage ?? this.uploadPercentage),
+      downloadPercentage:
+          clearDownloadPercentage
+              ? null
+              : (downloadPercentage ?? this.downloadPercentage),
     );
   }
 

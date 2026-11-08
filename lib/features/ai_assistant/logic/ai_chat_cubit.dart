@@ -91,7 +91,13 @@ class AiChatCubit extends Cubit<AiChatState> {
           ),
         );
       }
-      emit(current.copyWith(messages: updatedList, isGenerating: !isFinal, isGeneratingImage: !isFinal ? current.isGeneratingImage : false));
+      emit(
+        current.copyWith(
+          messages: updatedList,
+          isGenerating: !isFinal,
+          isGeneratingImage: !isFinal ? current.isGeneratingImage : false,
+        ),
+      );
     } else if (isFinal ||
         data.containsKey('message') ||
         data.containsKey('citations')) {
@@ -118,11 +124,16 @@ class AiChatCubit extends Cubit<AiChatState> {
           totalTokens:
               (data['totalTokens'] as num?)?.toInt() ?? lastMsg.totalTokens,
         );
-        emit(current.copyWith(messages: updatedList, isGenerating: false, isGeneratingImage: false));
+        emit(
+          current.copyWith(
+            messages: updatedList,
+            isGenerating: false,
+            isGeneratingImage: false,
+          ),
+        );
       }
     }
   }
-
 
   void _handleRealtimeAiImageGenerating(Map<String, dynamic> data) {
     final current = state;
@@ -136,19 +147,12 @@ class AiChatCubit extends Cubit<AiChatState> {
     }
 
     final status = data['status']?.toString().toLowerCase();
-    if (status == 'generating' || status == 'inprogress' || status == 'started') {
-      emit(
-        current.copyWith(
-          isGenerating: true,
-          isGeneratingImage: true,
-        ),
-      );
+    if (status == 'generating' ||
+        status == 'inprogress' ||
+        status == 'started') {
+      emit(current.copyWith(isGenerating: true, isGeneratingImage: true));
     } else if (status == 'completed' || status == 'failed') {
-      emit(
-        current.copyWith(
-          isGeneratingImage: false,
-        ),
-      );
+      emit(current.copyWith(isGeneratingImage: false));
     }
   }
 
@@ -384,7 +388,11 @@ class AiChatCubit extends Cubit<AiChatState> {
   }) async {
     final current = state;
     if (current is! AiChatLoaded) return;
-    if (text.trim().isEmpty && current.pendingAttachments.isEmpty && localImagePath == null) return;
+    if (text.trim().isEmpty &&
+        current.pendingAttachments.isEmpty &&
+        localImagePath == null) {
+      return;
+    }
 
     // Check quota before sending (Section 7)
     if (current.isDailyQuotaExceeded) {
@@ -406,7 +414,10 @@ class AiChatCubit extends Cubit<AiChatState> {
         current.activeConversation!.id.isEmpty ||
         current.activeConversation!.id.startsWith('convo-')) {
       convo = await _repository.createConversation(
-        title: text.length > 30 ? '${text.substring(0, 30)}...' : (text.isNotEmpty ? text : 'طلب معالجة صورة'),
+        title:
+            text.length > 30
+                ? '${text.substring(0, 30)}...'
+                : (text.isNotEmpty ? text : 'طلب معالجة صورة'),
         category: selectedCat,
         projectId: projectId,
         siteId: siteId,
@@ -415,9 +426,12 @@ class AiChatCubit extends Cubit<AiChatState> {
       convo = current.activeConversation!;
     }
 
-    final bool hasAttachedImage = current.pendingAttachments.any((a) => a.isImage) ||
+    final bool hasAttachedImage =
+        current.pendingAttachments.any((a) => a.isImage) ||
         (localImagePath != null && localImagePath.isNotEmpty);
-    final bool convoHasImages = current.messages.any((m) => m.hasImage || m.imageAttachments.isNotEmpty);
+    final bool convoHasImages = current.messages.any(
+      (m) => m.hasImage || m.imageAttachments.isNotEmpty,
+    );
     final bool isImageGenPrompt = isImagePrompt(
       text,
       hasImageAttachment: hasAttachedImage,
@@ -426,19 +440,32 @@ class AiChatCubit extends Cubit<AiChatState> {
 
     String? effectiveLocalImagePath = localImagePath;
     if (effectiveLocalImagePath == null) {
-      final imgAtt = current.pendingAttachments.cast<AiAttachmentModel?>().firstWhere(
-        (a) => a != null && a.isImage && a.localPath != null && a.localPath!.isNotEmpty,
-        orElse: () => null,
-      );
+      final imgAtt = current.pendingAttachments
+          .cast<AiAttachmentModel?>()
+          .firstWhere(
+            (a) =>
+                a != null &&
+                a.isImage &&
+                a.localPath != null &&
+                a.localPath!.isNotEmpty,
+            orElse: () => null,
+          );
       effectiveLocalImagePath = imgAtt?.localPath;
     }
 
-    List<AiAttachmentModel> userAttachments = List.from(current.pendingAttachments);
+    List<AiAttachmentModel> userAttachments = List.from(
+      current.pendingAttachments,
+    );
     if (localImagePath != null && localImagePath.isNotEmpty) {
-      final alreadyUploaded = userAttachments.any((a) => a.localPath == localImagePath);
+      final alreadyUploaded = userAttachments.any(
+        (a) => a.localPath == localImagePath,
+      );
       if (!alreadyUploaded && File(localImagePath).existsSync()) {
         try {
-          final up = await _repository.uploadAttachment(File(localImagePath), convo.id);
+          final up = await _repository.uploadAttachment(
+            File(localImagePath),
+            convo.id,
+          );
           if (up != null) {
             userAttachments.add(up.copyWith(localPath: localImagePath));
           }
@@ -460,9 +487,10 @@ class AiChatCubit extends Cubit<AiChatState> {
     );
 
     final updatedMessages = [...current.messages, userMsg];
-    final updatedConvos = current.conversations.any((c) => c.id == convo.id)
-        ? current.conversations
-        : [convo, ...current.conversations];
+    final updatedConvos =
+        current.conversations.any((c) => c.id == convo.id)
+            ? current.conversations
+            : [convo, ...current.conversations];
 
     emit(
       current.copyWith(
@@ -492,9 +520,8 @@ class AiChatCubit extends Cubit<AiChatState> {
       );
 
       final latestState = state;
-      final currentList = latestState is AiChatLoaded
-          ? latestState.messages
-          : updatedMessages;
+      final currentList =
+          latestState is AiChatLoaded ? latestState.messages : updatedMessages;
       final withAssistant = [...currentList, assistantMsg];
 
       if (state is AiChatLoaded) {
@@ -545,12 +572,7 @@ class AiChatCubit extends Cubit<AiChatState> {
         return;
       }
       if (e is AiProviderUnconfiguredException) {
-        emit(
-          current.copyWith(
-            isGenerating: false,
-            errorMessage: e.messageAr,
-          ),
-        );
+        emit(current.copyWith(isGenerating: false, errorMessage: e.messageAr));
         return;
       }
       String cleanMsg = e.toString().replaceAll('Exception: ', '').trim();
@@ -561,9 +583,10 @@ class AiChatCubit extends Cubit<AiChatState> {
         current.copyWith(
           isGenerating: false,
           isGeneratingImage: false,
-          errorMessage: cleanMsg.startsWith('تعذر')
-              ? cleanMsg
-              : 'تعذر الحصول على رد المساعد الذكي: $cleanMsg',
+          errorMessage:
+              cleanMsg.startsWith('تعذر')
+                  ? cleanMsg
+                  : 'تعذر الحصول على رد المساعد الذكي: $cleanMsg',
         ),
       );
     }
@@ -572,19 +595,23 @@ class AiChatCubit extends Cubit<AiChatState> {
   void setReplyingTo(AiMessageModel? message) {
     final current = state;
     if (current is! AiChatLoaded) return;
-    emit(current.copyWith(
-      replyingToMessage: message,
-      clearReplyingTo: message == null,
-    ));
+    emit(
+      current.copyWith(
+        replyingToMessage: message,
+        clearReplyingTo: message == null,
+      ),
+    );
   }
 
   void setEditingMessage(AiMessageModel? message) {
     final current = state;
     if (current is! AiChatLoaded) return;
-    emit(current.copyWith(
-      editingMessage: message,
-      clearEditingMessage: message == null,
-    ));
+    emit(
+      current.copyWith(
+        editingMessage: message,
+        clearEditingMessage: message == null,
+      ),
+    );
   }
 
   /// Section 2: Edit previous message and resend (ChatGPT branching)
@@ -605,13 +632,15 @@ class AiChatCubit extends Cubit<AiChatState> {
     truncatedList[msgIndex] = targetMsg.copyWith(content: newContent.trim());
 
     final bool isImageGenPrompt = isImagePrompt(newContent);
-    emit(current.copyWith(
-      messages: truncatedList,
-      isGenerating: true,
-      isGeneratingImage: isImageGenPrompt,
-      errorMessage: null,
-      clearEditingMessage: true,
-    ));
+    emit(
+      current.copyWith(
+        messages: truncatedList,
+        isGenerating: true,
+        isGeneratingImage: isImageGenPrompt,
+        errorMessage: null,
+        clearEditingMessage: true,
+      ),
+    );
 
     try {
       final assistantMsg = await _repository.editMessage(
@@ -622,9 +651,8 @@ class AiChatCubit extends Cubit<AiChatState> {
       );
 
       final latestState = state;
-      final currentList = latestState is AiChatLoaded
-          ? latestState.messages
-          : truncatedList;
+      final currentList =
+          latestState is AiChatLoaded ? latestState.messages : truncatedList;
       final withAssistant = [...currentList, assistantMsg];
 
       if (state is AiChatLoaded) {
@@ -648,7 +676,8 @@ class AiChatCubit extends Cubit<AiChatState> {
         emit(
           (state as AiChatLoaded).copyWith(
             isGenerating: false,
-            errorMessage: 'تعذر تعديل الرسالة: ${e.toString().replaceAll('Exception: ', '').trim()}',
+            errorMessage:
+                'تعذر تعديل الرسالة: ${e.toString().replaceAll('Exception: ', '').trim()}',
           ),
         );
       }
@@ -723,8 +752,9 @@ class AiChatCubit extends Cubit<AiChatState> {
     if (current is! AiChatLoaded || files.isEmpty) return;
 
     final convoId = current.activeConversation?.id ?? 'temp';
-    final uploadedList =
-        List<AiAttachmentModel>.from(current.pendingAttachments);
+    final uploadedList = List<AiAttachmentModel>.from(
+      current.pendingAttachments,
+    );
 
     for (int i = 0; i < files.length; i++) {
       emit(
@@ -757,19 +787,11 @@ class AiChatCubit extends Cubit<AiChatState> {
         if (attachment != null) {
           final withLocal = attachment.copyWith(localPath: files[i].path);
           uploadedList.add(withLocal);
-          emit(
-            current.copyWith(
-              pendingAttachments: List.from(uploadedList),
-            ),
-          );
+          emit(current.copyWith(pendingAttachments: List.from(uploadedList)));
         }
       } catch (e) {
         debugPrint('[AiChatCubit] uploadAttachments error: $e');
-        emit(
-          current.copyWith(
-            errorMessage: 'تنبيه أثناء الرفع: $e',
-          ),
-        );
+        emit(current.copyWith(errorMessage: 'تنبيه أثناء الرفع: $e'));
       }
     }
 

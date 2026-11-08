@@ -66,7 +66,10 @@ class AppTheme {
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.rose),
         ),
-        hintStyle: GoogleFonts.cairo(color: AppColors.darkTextMuted, fontSize: 14),
+        hintStyle: GoogleFonts.cairo(
+          color: AppColors.darkTextMuted,
+          fontSize: 14,
+        ),
         labelStyle: GoogleFonts.cairo(
           color: AppColors.darkTextSecondary,
           fontSize: 14,
@@ -217,7 +220,10 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.lightDanger, width: 1.5),
+          borderSide: const BorderSide(
+            color: AppColors.lightDanger,
+            width: 1.5,
+          ),
         ),
         hintStyle: GoogleFonts.cairo(
           color: const Color(0xFF64748B),

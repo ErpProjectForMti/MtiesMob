@@ -120,15 +120,17 @@ class AiChatService {
     Function(int received, int total)? onProgress,
   }) async {
     final tempDir = await getTemporaryDirectory();
-    final ext = format == 'pdf'
-        ? 'pdf'
-        : (format == 'excel'
-            ? 'xlsx'
-            : (format == 'word' ? 'docx' : 'pptx'));
+    final ext =
+        format == 'pdf'
+            ? 'pdf'
+            : (format == 'excel'
+                ? 'xlsx'
+                : (format == 'word' ? 'docx' : 'pptx'));
 
-    final fileName = customTitle != null && customTitle.isNotEmpty
-        ? '${customTitle.replaceAll(RegExp(r'[^\w\s\u0600-\u06FF-]'), '_')}_${DateTime.now().millisecondsSinceEpoch}.$ext'
-        : 'MTI_Export_${DateTime.now().millisecondsSinceEpoch}.$ext';
+    final fileName =
+        customTitle != null && customTitle.isNotEmpty
+            ? '${customTitle.replaceAll(RegExp(r'[^\w\s\u0600-\u06FF-]'), '_')}_${DateTime.now().millisecondsSinceEpoch}.$ext'
+            : 'MTI_Export_${DateTime.now().millisecondsSinceEpoch}.$ext';
     final savePath = '${tempDir.path}/$fileName';
 
     String downloadUrl;
@@ -143,7 +145,8 @@ class AiChatService {
       );
       if (res.statusCode == 200 && res.data != null) {
         final d = res.data['data'] ?? res.data;
-        downloadUrl = d['downloadUrl']?.toString() ??
+        downloadUrl =
+            d['downloadUrl']?.toString() ??
             ApiConstants.aiMessageExportDownload(messageId, format);
       } else {
         downloadUrl = ApiConstants.aiMessageExportDownload(messageId, format);
@@ -158,12 +161,7 @@ class AiChatService {
       downloadUrl = '$base$path';
     }
 
-    await _dio.download(
-      downloadUrl,
-      savePath,
-      onReceiveProgress: onProgress,
-    );
+    await _dio.download(downloadUrl, savePath, onReceiveProgress: onProgress);
     await OpenFilex.open(savePath);
   }
 }
-

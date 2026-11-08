@@ -8,6 +8,7 @@ import '../data/ticket_repository.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../core/storage/storage_service.dart';
 import '../../../core/services/media_service.dart';
 import '../../../core/widgets/fullscreen_image_viewer.dart';
 
@@ -1951,6 +1952,9 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                                                 )
                                                 : CachedNetworkImage(
                                                   imageUrl: att.fileUrl ?? '',
+                                                  httpHeaders:
+                                                      StorageService
+                                                          .authHeaders,
                                                   height: 160,
                                                   width: double.infinity,
                                                   fit: BoxFit.cover,

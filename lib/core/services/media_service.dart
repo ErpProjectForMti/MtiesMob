@@ -131,8 +131,7 @@ class MediaService {
 
     // 2. Secondary Fallback: Multi-part direct upload to /api/Media/upload
     try {
-      final multipart =
-          MultipartFile.fromBytes(fileBytes, filename: fileName);
+      final multipart = MultipartFile.fromBytes(fileBytes, filename: fileName);
       final formData = FormData.fromMap({
         'File': multipart,
         'entityType': entityType,
@@ -219,7 +218,7 @@ class MediaService {
   }
 
   /// Displays bottom sheet to choose between Camera, Gallery, or Document
-    /// Upload an audio recording (Voice Note) to Backblaze B2
+  /// Upload an audio recording (Voice Note) to Backblaze B2
   Future<String?> uploadAudioFile({
     required String filePath,
     String entityType = 'ChatMessage',
@@ -269,24 +268,26 @@ class MediaService {
       final guidMatch = RegExp(
         r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}',
       ).firstMatch(rawInput);
-      final cleanId = guidMatch != null
-          ? guidMatch.group(0)!.toLowerCase()
-          : rawInput.replaceAll(RegExp(r'[^a-zA-Z0-9_\-]'), '_');
+      final cleanId =
+          guidMatch != null
+              ? guidMatch.group(0)!.toLowerCase()
+              : rawInput.replaceAll(RegExp(r'[^a-zA-Z0-9_\-]'), '_');
 
       // Look for any existing cached file with this ID
       try {
-        final candidateFiles = tempDir
-            .listSync()
-            .whereType<File>()
-            .where((f) => f.path.contains('cached_$cleanId'));
-        if (candidateFiles.isNotEmpty && candidateFiles.first.lengthSync() > 0) {
+        final candidateFiles = tempDir.listSync().whereType<File>().where(
+          (f) => f.path.contains('cached_$cleanId'),
+        );
+        if (candidateFiles.isNotEmpty &&
+            candidateFiles.first.lengthSync() > 0) {
           return candidateFiles.first.path;
         }
       } catch (_) {}
 
-      final downloadUrl = rawInput.startsWith('http')
-          ? rawInput
-          : ApiConstants.mediaDownload(cleanId);
+      final downloadUrl =
+          rawInput.startsWith('http')
+              ? rawInput
+              : ApiConstants.mediaDownload(cleanId);
 
       final response = await _dioClient.dio.get<List<int>>(
         downloadUrl,

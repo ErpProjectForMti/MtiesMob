@@ -224,7 +224,9 @@ class ProfileCubit extends Cubit<ProfileState> {
       );
       final authUser = AuthCubit.instance?.currentUser;
       if (authUser != null) {
-        AuthCubit.instance?.updateUser(authUser.copyWith(profilePictureUrl: newUrl));
+        AuthCubit.instance?.updateUser(
+          authUser.copyWith(profilePictureUrl: newUrl),
+        );
       }
       emit(
         ProfileLoaded(
@@ -267,7 +269,9 @@ class ProfileCubit extends Cubit<ProfileState> {
       );
       final authUser = AuthCubit.instance?.currentUser;
       if (authUser != null) {
-        AuthCubit.instance?.updateUser(authUser.copyWith(profilePictureUrl: ''));
+        AuthCubit.instance?.updateUser(
+          authUser.copyWith(profilePictureUrl: ''),
+        );
       }
       emit(
         ProfileLoaded(

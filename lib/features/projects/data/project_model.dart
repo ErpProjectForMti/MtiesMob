@@ -72,9 +72,7 @@ class ProjectModel {
       for (final s in json['sites'] as List) {
         if (s is Map) {
           try {
-            parsedSites.add(
-              SiteModel.fromJson(Map<String, dynamic>.from(s)),
-            );
+            parsedSites.add(SiteModel.fromJson(Map<String, dynamic>.from(s)));
           } catch (_) {}
         }
       }

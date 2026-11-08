@@ -15,9 +15,19 @@ class StorageService {
     ),
   );
   SharedPreferences? _prefs;
+  static String? _cachedAccessToken;
+  static String? get cachedAccessToken => _cachedAccessToken;
+
+  static Map<String, String> get authHeaders {
+    if (_cachedAccessToken != null && _cachedAccessToken!.isNotEmpty) {
+      return {'Authorization': 'Bearer $_cachedAccessToken'};
+    }
+    return {};
+  }
 
   Future<void> init() async {
     _prefs ??= await SharedPreferences.getInstance();
+    _cachedAccessToken ??= await getAccessToken();
   }
 
   // Token Keys
@@ -42,6 +52,7 @@ class StorageService {
 
   // Access Token
   Future<void> saveAccessToken(String token) async {
+    _cachedAccessToken = token;
     try {
       await _secureStorage.write(key: _keyAccessToken, value: token);
     } catch (_) {
@@ -142,9 +153,10 @@ class StorageService {
   }) async {
     await init();
     final uid = userId ?? await getCurrentUserId();
-    final key = (uid != null && uid.trim().isNotEmpty)
-        ? 'ai_conversations_${uid.trim().toLowerCase()}'
-        : _keyAiConversations;
+    final key =
+        (uid != null && uid.trim().isNotEmpty)
+            ? 'ai_conversations_${uid.trim().toLowerCase()}'
+            : _keyAiConversations;
     await _prefs?.setString(key, jsonEncode(convos));
   }
 
@@ -153,9 +165,10 @@ class StorageService {
   }) async {
     await init();
     final uid = userId ?? await getCurrentUserId();
-    final key = (uid != null && uid.trim().isNotEmpty)
-        ? 'ai_conversations_${uid.trim().toLowerCase()}'
-        : _keyAiConversations;
+    final key =
+        (uid != null && uid.trim().isNotEmpty)
+            ? 'ai_conversations_${uid.trim().toLowerCase()}'
+            : _keyAiConversations;
     final data = _prefs?.getString(key);
     if (data == null) return null;
     try {
@@ -191,7 +204,8 @@ class StorageService {
     }
     final keys = _prefs?.getKeys() ?? {};
     for (final k in keys) {
-      if (k.startsWith(_keyAiDraftPrefix) || k.startsWith('ai_conversations_')) {
+      if (k.startsWith(_keyAiDraftPrefix) ||
+          k.startsWith('ai_conversations_')) {
         await _prefs?.remove(k);
       }
     }
@@ -386,6 +400,7 @@ class StorageService {
 
   // Clear Session on Logout (Preserves Device ID & Biometrics Registration)
   Future<void> clearSessionKeepBiometrics() async {
+    _cachedAccessToken = null;
     await init();
     try {
       await _secureStorage.delete(key: _keyAccessToken);

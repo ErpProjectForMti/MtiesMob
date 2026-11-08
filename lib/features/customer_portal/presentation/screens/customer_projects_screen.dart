@@ -88,7 +88,9 @@ class CustomerProjectsScreen extends StatelessWidget {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.royalBlue.withValues(alpha: 0.12),
+                              color: AppColors.royalBlue.withValues(
+                                alpha: 0.12,
+                              ),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -113,7 +115,10 @@ class CustomerProjectsScreen extends StatelessWidget {
                           ),
                         ),
                       ],
-                      Divider(height: 20, color: Colors.grey.withValues(alpha: 0.2)),
+                      Divider(
+                        height: 20,
+                        color: Colors.grey.withValues(alpha: 0.2),
+                      ),
 
                       Row(
                         children: [

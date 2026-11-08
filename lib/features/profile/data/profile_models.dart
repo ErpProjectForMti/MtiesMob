@@ -130,16 +130,19 @@ class ProfileAssignmentItem {
 
   factory ProfileAssignmentItem.fromJson(dynamic data) {
     if (data is Map<String, dynamic>) {
-      final id = data['id']?.toString() ??
+      final id =
+          data['id']?.toString() ??
           data['projectId']?.toString() ??
           data['siteId']?.toString() ??
           '';
-      final name = data['name']?.toString() ??
+      final name =
+          data['name']?.toString() ??
           data['projectName']?.toString() ??
           data['siteName']?.toString() ??
           data['title']?.toString() ??
           '';
-      final code = data['code']?.toString() ??
+      final code =
+          data['code']?.toString() ??
           data['projectCode']?.toString() ??
           data['siteCode']?.toString();
       return ProfileAssignmentItem(
@@ -571,7 +574,8 @@ class UserProfileModel {
     }
 
     // 4. Assigned Projects
-    final rawProjects = (json['currentProjects'] as List<dynamic>?) ??
+    final rawProjects =
+        (json['currentProjects'] as List<dynamic>?) ??
         (json['assignedProjects'] as List<dynamic>?) ??
         [];
     final List<ProfileAssignmentItem> projectItems = [];
@@ -589,7 +593,8 @@ class UserProfileModel {
     }
 
     // 5. Assigned Sites
-    final rawSites = (json['currentSites'] as List<dynamic>?) ??
+    final rawSites =
+        (json['currentSites'] as List<dynamic>?) ??
         (json['assignedSites'] as List<dynamic>?) ??
         [];
     final List<ProfileAssignmentItem> siteItems = [];
@@ -607,7 +612,8 @@ class UserProfileModel {
     }
 
     // 6. Employment Histories
-    final rawHistories = (json['employmentHistories'] as List<dynamic>?) ??
+    final rawHistories =
+        (json['employmentHistories'] as List<dynamic>?) ??
         (json['employmentHistory'] as List<dynamic>?) ??
         [];
     final List<EmploymentHistoryItem> histories =
@@ -630,14 +636,18 @@ class UserProfileModel {
       username: json['username']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
       phoneNumber: json['phone']?.toString() ?? json['phoneNumber']?.toString(),
-      phoneNumber2: json['phoneNumber2']?.toString() ?? json['phone2']?.toString(),
+      phoneNumber2:
+          json['phoneNumber2']?.toString() ?? json['phone2']?.toString(),
       address: json['address']?.toString() ?? json['location']?.toString(),
       nationalId: json['nationalId']?.toString(),
       birthDate:
           json['birthDate'] != null
               ? DateTime.tryParse(json['birthDate'].toString())
               : null,
-      jobTitle: json['jobTitle']?.toString() ?? json['title']?.toString() ?? json['profession']?.toString(),
+      jobTitle:
+          json['jobTitle']?.toString() ??
+          json['title']?.toString() ??
+          json['profession']?.toString(),
       departmentId: json['departmentId']?.toString() ?? dept?.id,
       department: dept,
       departmentName: dName,
@@ -662,7 +672,9 @@ class UserProfileModel {
               ?.map((e) => e.toString())
               .toList() ??
           [],
-      emergencyContact: json['emergencyContact']?.toString() ?? json['emergencyPhone']?.toString(),
+      emergencyContact:
+          json['emergencyContact']?.toString() ??
+          json['emergencyPhone']?.toString(),
       role:
           json['role']?.toString() ??
           ((json['roles'] as List<dynamic>?)?.isNotEmpty == true
@@ -693,16 +705,22 @@ class UserProfileModel {
           json['lastCachedAt'] != null
               ? DateTime.tryParse(json['lastCachedAt'].toString())
               : null,
-      isCustomerUser: json['isCustomerUser'] == true ||
+      isCustomerUser:
+          json['isCustomerUser'] == true ||
           json['role'] == 'CustomerUser' ||
           (json['roles'] as List<dynamic>?)?.contains('CustomerUser') == true,
       customerId: json['customerId']?.toString(),
-      customerCompanyName: json['customerCompanyName']?.toString() ??
+      customerCompanyName:
+          json['customerCompanyName']?.toString() ??
           (comp != null && comp.nameAr.isNotEmpty ? comp.nameAr : comp?.name),
-      canCreateTickets: json['canCreateTickets'] == true ||
-          (json['permissions'] as List<dynamic>?)?.contains('Tickets.Create') == true,
-      canViewReports: json['canViewReports'] == true ||
-          (json['permissions'] as List<dynamic>?)?.contains('Projects.View') == true,
+      canCreateTickets:
+          json['canCreateTickets'] == true ||
+          (json['permissions'] as List<dynamic>?)?.contains('Tickets.Create') ==
+              true,
+      canViewReports:
+          json['canViewReports'] == true ||
+          (json['permissions'] as List<dynamic>?)?.contains('Projects.View') ==
+              true,
       canViewInvoices: json['canViewInvoices'] == true,
       canEditProfile: json['canEditProfile'] ?? true,
       canManageSensitiveInfo: json['canManageSensitiveInfo'] ?? false,
@@ -847,7 +865,8 @@ class UserProfileModel {
       canViewReports: canViewReports ?? this.canViewReports,
       canViewInvoices: canViewInvoices ?? this.canViewInvoices,
       canEditProfile: canEditProfile ?? this.canEditProfile,
-      canManageSensitiveInfo: canManageSensitiveInfo ?? this.canManageSensitiveInfo,
+      canManageSensitiveInfo:
+          canManageSensitiveInfo ?? this.canManageSensitiveInfo,
     );
   }
 }

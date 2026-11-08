@@ -1,6 +1,7 @@
 import '../../../core/widgets/corporate_glass_background.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../../../core/storage/storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_assets.dart';
@@ -159,7 +160,11 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF0F172A)),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 20,
+            color: Color(0xFF0F172A),
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -178,17 +183,22 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
         actions: [
           IconButton(
             tooltip: 'تحديث بيانات المشروع',
-            icon: (_isLoadingDetails || _isUpdating)
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.royalBlue,
+            icon:
+                (_isLoadingDetails || _isUpdating)
+                    ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.royalBlue,
+                      ),
+                    )
+                    : const Icon(
+                      Icons.refresh_rounded,
+                      color: Color(0xFF475569),
                     ),
-                  )
-                : const Icon(Icons.refresh_rounded, color: Color(0xFF475569)),
-            onPressed: (_isLoadingDetails || _isUpdating) ? null : _fetchLatestDetails,
+            onPressed:
+                (_isLoadingDetails || _isUpdating) ? null : _fetchLatestDetails,
           ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF475569)),
@@ -204,103 +214,105 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                 _showStatusDialog();
               }
             },
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: 'progress',
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.trending_up_rounded,
-                      size: 18,
-                      color: AppColors.royalBlue,
+            itemBuilder:
+                (_) => [
+                  PopupMenuItem(
+                    value: 'progress',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.trending_up_rounded,
+                          size: 18,
+                          color: AppColors.royalBlue,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'تعديل نسبة الإنجاز',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'تعديل نسبة الإنجاز',
-                      style: GoogleFonts.cairo(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF0F172A),
-                      ),
+                  ),
+                  PopupMenuItem(
+                    value: 'status',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.flag_rounded,
+                          size: 18,
+                          color: Color(0xFF0EA5E9),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'تغيير حالة المشروع',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
-                value: 'status',
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.flag_rounded,
-                      size: 18,
-                      color: Color(0xFF0EA5E9),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'تغيير حالة المشروع',
-                      style: GoogleFonts.cairo(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF0F172A),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                  ),
+                ],
           ),
         ],
       ),
       body: CorporateGlassBackground(
         logoOpacity: 0.12,
         child: RefreshIndicator(
-        onRefresh: _fetchLatestDetails,
-        color: AppColors.royalBlue,
-        backgroundColor: Colors.white,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Project Header Card with Cover Image & Status
-              _buildHeaderCard(statusColor, statusLabel),
-              const SizedBox(height: 16),
+          onRefresh: _fetchLatestDetails,
+          color: AppColors.royalBlue,
+          backgroundColor: Colors.white,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Project Header Card with Cover Image & Status
+                _buildHeaderCard(statusColor, statusLabel),
+                const SizedBox(height: 16),
 
-              // Interactive Progress Cockpit
-              _buildProgressCockpitCard(),
-              const SizedBox(height: 18),
+                // Interactive Progress Cockpit
+                _buildProgressCockpitCard(),
+                const SizedBox(height: 18),
 
-              // Quick Actions Hub
-              _buildSectionTitle(
-                'لوحة التحكم والإجراءات السريعة للمشروع',
-                Icons.dashboard_customize_rounded,
-              ),
-              const SizedBox(height: 12),
-              _buildQuickActionsGrid(),
-              const SizedBox(height: 20),
+                // Quick Actions Hub
+                _buildSectionTitle(
+                  'لوحة التحكم والإجراءات السريعة للمشروع',
+                  Icons.dashboard_customize_rounded,
+                ),
+                const SizedBox(height: 12),
+                _buildQuickActionsGrid(),
+                const SizedBox(height: 20),
 
-              // Sub-sites List
-              _buildSectionTitle(
-                'المواقع الميدانية التابعة للمشروع (${_sites.length})',
-                Icons.location_on_rounded,
-              ),
-              const SizedBox(height: 12),
-              _buildSitesList(),
-              const SizedBox(height: 20),
+                // Sub-sites List
+                _buildSectionTitle(
+                  'المواقع الميدانية التابعة للمشروع (${_sites.length})',
+                  Icons.location_on_rounded,
+                ),
+                const SizedBox(height: 12),
+                _buildSitesList(),
+                const SizedBox(height: 20),
 
-              // Project Contract & Meta Info
-              _buildSectionTitle(
-                'بيانات وتفاصيل العقد الهندسي',
-                Icons.info_outline_rounded,
-              ),
-              const SizedBox(height: 12),
-              _buildProjectDetailsMetaCard(),
-            ],
+                // Project Contract & Meta Info
+                _buildSectionTitle(
+                  'بيانات وتفاصيل العقد الهندسي',
+                  Icons.info_outline_rounded,
+                ),
+                const SizedBox(height: 12),
+                _buildProjectDetailsMetaCard(),
+              ],
+            ),
           ),
         ),
       ),
-      ),    );
+    );
   }
 
   Widget _buildSectionTitle(String title, IconData icon) {
@@ -351,6 +363,7 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                   _project.coverImageUrl!.isNotEmpty)
                 Image.network(
                   _project.coverImageUrl!,
+                  headers: StorageService.authHeaders,
                   height: 150,
                   width: double.infinity,
                   fit: BoxFit.cover,

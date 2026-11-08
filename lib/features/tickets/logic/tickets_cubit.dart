@@ -19,13 +19,12 @@ class TicketsLoaded extends TicketsState {
   final List<TicketModel> tickets;
   final int unreadCount;
 
-  const TicketsLoaded({
-    required this.tickets,
-    required this.unreadCount,
-  });
+  const TicketsLoaded({required this.tickets, required this.unreadCount});
 
   int get openTicketsCount =>
-      tickets.where((t) => t.status == 0 || t.status == 1 || t.status == 2).length;
+      tickets
+          .where((t) => t.status == 0 || t.status == 1 || t.status == 2)
+          .length;
 
   @override
   List<Object?> get props => [tickets, unreadCount];
@@ -39,11 +38,14 @@ class TicketsError extends TicketsState {
 }
 
 class TicketsCubit extends Cubit<TicketsState> {
+  static TicketsCubit? instance;
+
   final TicketRepository _repository = TicketRepository();
   StreamSubscription? _ticketSub;
   final Set<String> _seenTicketIds = {};
 
   TicketsCubit() : super(TicketsInitial()) {
+    instance = this;
     _ticketSub = SignalRService().onTicketUpdated.listen((data) {
       final eventType = data['eventType']?.toString().toLowerCase() ?? '';
       if (eventType == 'ticketcreated' ||
@@ -58,8 +60,19 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   @override
   Future<void> close() {
+    if (instance == this) instance = null;
     _ticketSub?.cancel();
     return super.close();
+  }
+
+  void reset() {
+    _seenTicketIds.clear();
+    emit(TicketsInitial());
+  }
+
+  void resetAndReload() {
+    _seenTicketIds.clear();
+    loadTickets();
   }
 
   Future<void> loadTickets({
@@ -108,4 +121,3 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
   }
 }
-

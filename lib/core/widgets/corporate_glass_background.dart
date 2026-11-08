@@ -21,11 +21,7 @@ class CorporateGlassBackground extends StatelessWidget {
     return Stack(
       children: [
         // Layer 1: Base Clean Foundation
-        Positioned.fill(
-          child: Container(
-            color: const Color(0xFFF1F5F9),
-          ),
-        ),
+        Positioned.fill(child: Container(color: const Color(0xFFF1F5F9))),
 
         // Layer 2: Centered MTI Factory / Building Image (Crisp, Full Width, Feathered Edges)
         if (showFactoryBackground)

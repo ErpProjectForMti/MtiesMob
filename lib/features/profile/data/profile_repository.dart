@@ -43,17 +43,34 @@ class ProfileRepository {
           try {
             final upResp = await _dioClient.dio.get('/api/user/profile');
             if (upResp.statusCode == 200 && upResp.data != null) {
-              final upData = upResp.data is Map ? (upResp.data['data'] ?? upResp.data) : null;
+              final upData =
+                  upResp.data is Map
+                      ? (upResp.data['data'] ?? upResp.data)
+                      : null;
               if (upData is Map<String, dynamic>) {
-                if (upData['phoneNumber2'] != null) data['phoneNumber2'] = upData['phoneNumber2'];
-                if (upData['address'] != null) data['address'] = upData['address'];
-                if (upData['emergencyContact'] != null) data['emergencyContact'] = upData['emergencyContact'];
-                if (upData['nationalId'] != null) data['nationalId'] = upData['nationalId'];
-                if (upData['birthDate'] != null) data['birthDate'] = upData['birthDate'];
-                if ((data['bio'] == null || data['bio'].toString().isEmpty) && upData['bio'] != null) {
+                if (upData['phoneNumber2'] != null) {
+                  data['phoneNumber2'] = upData['phoneNumber2'];
+                }
+                if (upData['address'] != null) {
+                  data['address'] = upData['address'];
+                }
+                if (upData['emergencyContact'] != null) {
+                  data['emergencyContact'] = upData['emergencyContact'];
+                }
+                if (upData['nationalId'] != null) {
+                  data['nationalId'] = upData['nationalId'];
+                }
+                if (upData['birthDate'] != null) {
+                  data['birthDate'] = upData['birthDate'];
+                }
+                if ((data['bio'] == null || data['bio'].toString().isEmpty) &&
+                    upData['bio'] != null) {
                   data['bio'] = upData['bio'];
                 }
-                if ((data['skills'] == null || (data['skills'] is List && (data['skills'] as List).isEmpty)) && upData['skillsJson'] != null) {
+                if ((data['skills'] == null ||
+                        (data['skills'] is List &&
+                            (data['skills'] as List).isEmpty)) &&
+                    upData['skillsJson'] != null) {
                   data['skillsJson'] = upData['skillsJson'];
                 }
               }
@@ -225,7 +242,9 @@ class ProfileRepository {
         serverUpdated = true;
       }
     } catch (e) {
-      debugPrint('[ProfileRepository] updateProfile PUT /api/profile error: $e');
+      debugPrint(
+        '[ProfileRepository] updateProfile PUT /api/profile error: $e',
+      );
     }
 
     // 2. Personal & Extended Contact Update (PUT /api/user/profile)
@@ -355,9 +374,7 @@ class ProfileRepository {
         file.path,
         filename: fileName,
       );
-      final formData = FormData.fromMap({
-        'File': multipart,
-      });
+      final formData = FormData.fromMap({'File': multipart});
 
       final response = await _dioClient.dio.post(
         ApiConstants.profileAvatar,
@@ -384,13 +401,15 @@ class ProfileRepository {
         if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
           if (!uploadedUrl.startsWith('http')) {
             final base = ApiConstants.baseUrl.replaceAll(RegExp(r'/+$'), '');
-            final path = uploadedUrl.startsWith('/') ? uploadedUrl : '/$uploadedUrl';
+            final path =
+                uploadedUrl.startsWith('/') ? uploadedUrl : '/$uploadedUrl';
             uploadedUrl = '$base$path';
           }
 
-          uploadedUrl = uploadedUrl.contains('?')
-              ? '$uploadedUrl&t=${DateTime.now().millisecondsSinceEpoch}'
-              : '$uploadedUrl?t=${DateTime.now().millisecondsSinceEpoch}';
+          uploadedUrl =
+              uploadedUrl.contains('?')
+                  ? '$uploadedUrl&t=${DateTime.now().millisecondsSinceEpoch}'
+                  : '$uploadedUrl?t=${DateTime.now().millisecondsSinceEpoch}';
 
           final cached = await _storage.getCachedProfile();
           if (cached != null) {
@@ -411,7 +430,9 @@ class ProfileRepository {
         }
       }
     } catch (e) {
-      debugPrint('[ProfileRepository] Direct POST /api/profile/avatar error: $e -> trying B2 fallback');
+      debugPrint(
+        '[ProfileRepository] Direct POST /api/profile/avatar error: $e -> trying B2 fallback',
+      );
     }
 
     // 2. Secondary Strategy: Presigned Backblaze B2 Direct Upload (Prompt 08)
@@ -429,9 +450,10 @@ class ProfileRepository {
       );
 
       if (urlResponse.statusCode == 200 && urlResponse.data != null) {
-        final raw = urlResponse.data is Map
-            ? (urlResponse.data['data'] ?? urlResponse.data)
-            : null;
+        final raw =
+            urlResponse.data is Map
+                ? (urlResponse.data['data'] ?? urlResponse.data)
+                : null;
         final uploadUrl = raw?['uploadUrl']?.toString();
         final downloadUrl = raw?['downloadUrl']?.toString();
 
@@ -456,10 +478,12 @@ class ProfileRepository {
                 data: FormData.fromMap({'ImageUrl': downloadUrl}),
                 options: Options(contentType: 'multipart/form-data'),
               );
-              if (avatarResponse.statusCode == 200 && avatarResponse.data != null) {
-                final aData = avatarResponse.data is Map
-                    ? (avatarResponse.data['data'] ?? avatarResponse.data)
-                    : avatarResponse.data;
+              if (avatarResponse.statusCode == 200 &&
+                  avatarResponse.data != null) {
+                final aData =
+                    avatarResponse.data is Map
+                        ? (avatarResponse.data['data'] ?? avatarResponse.data)
+                        : avatarResponse.data;
                 if (aData is Map && aData['profileImageUrl'] != null) {
                   resolvedAvatarUrl = aData['profileImageUrl'].toString();
                 }
@@ -491,8 +515,10 @@ class ProfileRepository {
 
     // 3. Fallback to /api/Media/upload with single file
     try {
-      final multipart =
-          await MultipartFile.fromFile(file.path, filename: fileName);
+      final multipart = await MultipartFile.fromFile(
+        file.path,
+        filename: fileName,
+      );
       final formData = FormData.fromMap({
         'File': multipart,
         'EntityType': 'UserProfile',
@@ -578,9 +604,10 @@ class ProfileRepository {
       );
 
       if (urlResponse.statusCode == 200 && urlResponse.data != null) {
-        final raw = urlResponse.data is Map
-            ? (urlResponse.data['data'] ?? urlResponse.data)
-            : null;
+        final raw =
+            urlResponse.data is Map
+                ? (urlResponse.data['data'] ?? urlResponse.data)
+                : null;
         final uploadUrl = raw?['uploadUrl']?.toString();
         final downloadUrl = raw?['downloadUrl']?.toString();
 
@@ -607,16 +634,20 @@ class ProfileRepository {
                 data: FormData.fromMap({'CoverUrl': downloadUrl}),
                 options: Options(contentType: 'multipart/form-data'),
               );
-              if (coverResponse.statusCode == 200 && coverResponse.data != null) {
-                final cData = coverResponse.data is Map
-                    ? (coverResponse.data['data'] ?? coverResponse.data)
-                    : coverResponse.data;
+              if (coverResponse.statusCode == 200 &&
+                  coverResponse.data != null) {
+                final cData =
+                    coverResponse.data is Map
+                        ? (coverResponse.data['data'] ?? coverResponse.data)
+                        : coverResponse.data;
                 if (cData is Map && cData['coverImageUrl'] != null) {
                   resolvedCoverUrl = cData['coverImageUrl'].toString();
                 }
               }
             } catch (e) {
-              debugPrint('[ProfileRepository] Note: POST /api/profile/cover registered via fallback: $e');
+              debugPrint(
+                '[ProfileRepository] Note: POST /api/profile/cover registered via fallback: $e',
+              );
             }
 
             final cached = await _storage.getCachedProfile();
@@ -633,7 +664,9 @@ class ProfileRepository {
         }
       }
     } catch (e) {
-      debugPrint('[ProfileRepository] B2 presigned cover upload error: $e -> trying multipart fallback');
+      debugPrint(
+        '[ProfileRepository] B2 presigned cover upload error: $e -> trying multipart fallback',
+      );
     }
 
     // 2. Secondary Strategy: Direct cover endpoint with single file multipart
@@ -833,21 +866,27 @@ class ProfileRepository {
 
       return null;
     } catch (e) {
-      debugPrint('[ProfileRepository] GET /api/Profile/$userId error: $e, trying fallback...');
+      debugPrint(
+        '[ProfileRepository] GET /api/Profile/$userId error: $e, trying fallback...',
+      );
       try {
         final fallbackResponse = await _dioClient.dio.get(
           ApiConstants.userProfileById(userId),
         );
-        if (fallbackResponse.statusCode == 200 && fallbackResponse.data != null) {
-          final data = fallbackResponse.data is Map
-              ? (fallbackResponse.data['data'] ?? fallbackResponse.data)
-              : null;
+        if (fallbackResponse.statusCode == 200 &&
+            fallbackResponse.data != null) {
+          final data =
+              fallbackResponse.data is Map
+                  ? (fallbackResponse.data['data'] ?? fallbackResponse.data)
+                  : null;
           if (data is Map<String, dynamic>) {
             return UserProfileModel.fromJson(data);
           }
         }
       } catch (e2) {
-        debugPrint('[ProfileRepository] Fallback getEmployeeProfile error: $e2');
+        debugPrint(
+          '[ProfileRepository] Fallback getEmployeeProfile error: $e2',
+        );
       }
 
       return null;

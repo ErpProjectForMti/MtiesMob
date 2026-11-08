@@ -170,4 +170,3 @@ class _AiTypingIndicatorState extends State<AiTypingIndicator>
     );
   }
 }
-

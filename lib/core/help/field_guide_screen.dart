@@ -170,11 +170,15 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.2)),
+                  borderSide: BorderSide(
+                    color: Colors.grey.withValues(alpha: 0.2),
+                  ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.2)),
+                  borderSide: BorderSide(
+                    color: Colors.grey.withValues(alpha: 0.2),
+                  ),
                 ),
               ),
             ),
@@ -208,160 +212,129 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                       ),
                     )
                     : RefreshIndicator(
-                        color: AppColors.royalBlue,
-                        backgroundColor: Colors.white,
-                        onRefresh: () async {
-                          await Future.delayed(const Duration(milliseconds: 400));
-                          if (mounted) setState(() {});
-                        },
-                        child: ListView.separated(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-                      itemCount: filtered.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final topic = filtered[index];
-                        final accent = topic.accentColor ?? AppColors.primary;
+                      color: AppColors.royalBlue,
+                      backgroundColor: Colors.white,
+                      onRefresh: () async {
+                        await Future.delayed(const Duration(milliseconds: 400));
+                        if (mounted) setState(() {});
+                      },
+                      child: ListView.separated(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                        itemCount: filtered.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final topic = filtered[index];
+                          final accent = topic.accentColor ?? AppColors.primary;
 
-                        return Container(
-                          margin: EdgeInsets.zero,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.02),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
+                          return Container(
+                            margin: EdgeInsets.zero,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: Colors.grey.withValues(alpha: 0.2),
                               ),
-                            ],
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                InkWell(
-                                  onTap:
-                                      () => AppHelpBottomSheet.show(
-                                        context,
-                                        topic,
-                                      ),
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(10),
-                                        decoration: BoxDecoration(
-                                          color: accent.withValues(alpha: 0.14),
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                          border: Border.all(
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.02),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  InkWell(
+                                    onTap:
+                                        () => AppHelpBottomSheet.show(
+                                          context,
+                                          topic,
+                                        ),
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(10),
+                                          decoration: BoxDecoration(
                                             color: accent.withValues(
-                                              alpha: 0.3,
+                                              alpha: 0.14,
                                             ),
-                                          ),
-                                        ),
-                                        child: Icon(
-                                          topic.icon,
-                                          color: accent,
-                                          size: 22,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              topic.title,
-                                              style: GoogleFonts.cairo(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 13,
-                                                color: const Color(0xFF0F172A),
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              topic.subtitle,
-                                              style: GoogleFonts.cairo(
-                                                fontSize: 11,
-                                                color: const Color(0xFF64748B),
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const Icon(
-                                        Icons.info_outline_rounded,
-                                        size: 18,
-                                        color: AppColors.textMuted,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                const Divider(
-                                  height: 1,
-                                  color: AppColors.cardBorder,
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: OutlinedButton.icon(
-                                        style: OutlinedButton.styleFrom(
-                                          foregroundColor:
-                                              AppColors.textSecondary,
-                                          side: const BorderSide(
-                                            color: AppColors.cardBorder,
-                                          ),
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 8,
-                                            horizontal: 10,
-                                          ),
-                                          shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(
-                                              8,
+                                              10,
+                                            ),
+                                            border: Border.all(
+                                              color: accent.withValues(
+                                                alpha: 0.3,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                        onPressed:
-                                            () => AppHelpBottomSheet.show(
-                                              context,
-                                              topic,
-                                            ),
-                                        icon: const Icon(
-                                          Icons.menu_book_rounded,
-                                          size: 15,
-                                        ),
-                                        label: Text(
-                                          'عرض الشرح الكامل',
-                                          style: GoogleFonts.cairo(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
+                                          child: Icon(
+                                            topic.icon,
+                                            color: accent,
+                                            size: 22,
                                           ),
                                         ),
-                                      ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                topic.title,
+                                                style: GoogleFonts.cairo(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13,
+                                                  color: const Color(
+                                                    0xFF0F172A,
+                                                  ),
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                topic.subtitle,
+                                                style: GoogleFonts.cairo(
+                                                  fontSize: 11,
+                                                  color: const Color(
+                                                    0xFF64748B,
+                                                  ),
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.info_outline_rounded,
+                                          size: 18,
+                                          color: AppColors.textMuted,
+                                        ),
+                                      ],
                                     ),
-                                    if (topic.hasNavigationTarget) ...[
-                                      const SizedBox(width: 8),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  const Divider(
+                                    height: 1,
+                                    color: AppColors.cardBorder,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
                                       Expanded(
-                                        child: ElevatedButton.icon(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: accent,
+                                        child: OutlinedButton.icon(
+                                          style: OutlinedButton.styleFrom(
                                             foregroundColor:
-                                                accent == AppColors.primary
-                                                    ? Colors.black87
-                                                    : Colors.white,
-                                            elevation: 0,
+                                                AppColors.textSecondary,
+                                            side: const BorderSide(
+                                              color: AppColors.cardBorder,
+                                            ),
                                             padding: const EdgeInsets.symmetric(
                                               vertical: 8,
                                               horizontal: 10,
@@ -372,32 +345,71 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                                             ),
                                           ),
                                           onPressed:
-                                              () => topic.navigateToTarget(
+                                              () => AppHelpBottomSheet.show(
                                                 context,
+                                                topic,
                                               ),
                                           icon: const Icon(
-                                            Icons.arrow_outward_rounded,
+                                            Icons.menu_book_rounded,
                                             size: 15,
                                           ),
                                           label: Text(
-                                            'انتقال للصفحة ➔',
+                                            'عرض الشرح الكامل',
                                             style: GoogleFonts.cairo(
                                               fontSize: 11,
-                                              fontWeight: FontWeight.bold,
+                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
                                         ),
                                       ),
+                                      if (topic.hasNavigationTarget) ...[
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: ElevatedButton.icon(
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: accent,
+                                              foregroundColor:
+                                                  accent == AppColors.primary
+                                                      ? Colors.black87
+                                                      : Colors.white,
+                                              elevation: 0,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    vertical: 8,
+                                                    horizontal: 10,
+                                                  ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                            ),
+                                            onPressed:
+                                                () => topic.navigateToTarget(
+                                                  context,
+                                                ),
+                                            icon: const Icon(
+                                              Icons.arrow_outward_rounded,
+                                              size: 15,
+                                            ),
+                                            label: Text(
+                                              'انتقال للصفحة ➔',
+                                              style: GoogleFonts.cairo(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ],
-                                  ],
-                                ),
-                              ],
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
-                  ),
           ),
         ],
       ),
