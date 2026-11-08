@@ -397,12 +397,15 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                           ),
                           Switch(
                             value: _isAppLockEnabled,
-                            onChanged: _isHardwareSupported
-                                ? (val) async {
-                                    await _storage.setAppLockEnabled(val);
-                                    if (mounted) setState(() => _isAppLockEnabled = val);
-                                  }
-                                : null,
+                            onChanged:
+                                _isHardwareSupported
+                                    ? (val) async {
+                                      await _storage.setAppLockEnabled(val);
+                                      if (mounted) {
+                                        setState(() => _isAppLockEnabled = val);
+                                      }
+                                    }
+                                    : null,
                             activeColor: AppColors.secondary,
                           ),
                         ],

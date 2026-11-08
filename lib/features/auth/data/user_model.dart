@@ -1,4 +1,5 @@
 import '../../../core/constants/api_constants.dart';
+
 class UserModel {
   final String id;
   final String email;

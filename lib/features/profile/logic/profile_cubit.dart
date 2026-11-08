@@ -11,6 +11,9 @@ import 'profile_state.dart';
 class ProfileCubit extends Cubit<ProfileState> {
   final ProfileRepository _repository = ProfileRepository();
   StreamSubscription? _signalRSub;
+  DateTime? _lastLocalAvatarUpload;
+  DateTime? _lastLocalCoverUpload;
+  DateTime? _lastLocalProfileUpdate;
 
   ProfileCubit() : super(ProfileInitial()) {
     // Section 4: Listen to real-time SignalR profile updates from Web and Backend
@@ -23,6 +26,13 @@ class ProfileCubit extends Cubit<ProfileState> {
   Future<void> close() {
     _signalRSub?.cancel();
     return super.close();
+  }
+
+  void clearActionMessage() {
+    final current = state;
+    if (current is ProfileLoaded && current.actionMessage != null) {
+      emit(current.copyWith(actionMessage: null));
+    }
   }
 
   void _handleRealtimeProfileEvent(Map<String, dynamic> data) {
@@ -41,10 +51,13 @@ class ProfileCubit extends Cubit<ProfileState> {
         profilePictureUrl: newUrl,
         lastCachedAt: DateTime.now(),
       );
+      final isSelfEcho =
+          _lastLocalAvatarUpload != null &&
+          DateTime.now().difference(_lastLocalAvatarUpload!).inSeconds < 15;
       emit(
         current.copyWith(
           profile: updated,
-          actionMessage: 'تم تحديث الصورة الشخصية حياً ⚡',
+          actionMessage: isSelfEcho ? null : 'تم تحديث الصورة الشخصية حياً ⚡',
         ),
       );
     } else if (eventType == 'CoverImageChanged') {
@@ -53,10 +66,13 @@ class ProfileCubit extends Cubit<ProfileState> {
         coverImageUrl: newUrl,
         lastCachedAt: DateTime.now(),
       );
+      final isSelfEcho =
+          _lastLocalCoverUpload != null &&
+          DateTime.now().difference(_lastLocalCoverUpload!).inSeconds < 15;
       emit(
         current.copyWith(
           profile: updated,
-          actionMessage: 'تم تحديث صورة الغلاف حياً ⚡',
+          actionMessage: isSelfEcho ? null : 'تم تحديث صورة الغلاف حياً ⚡',
         ),
       );
     } else if (data.containsKey('employeeCode') ||
@@ -65,12 +81,14 @@ class ProfileCubit extends Cubit<ProfileState> {
       // Received complete DetailedUserProfileDto object
       try {
         final profile = UserProfileModel.fromJson(data);
+        final isSelfEcho = _lastLocalProfileUpdate != null &&
+            DateTime.now().difference(_lastLocalProfileUpdate!).inSeconds < 15;
         emit(
           ProfileLoaded(
             profile: profile,
             isOffline: false,
             lastCachedAt: DateTime.now(),
-            actionMessage: 'تمت مزامنة الملف الوظيفي حياً ⚡',
+            actionMessage: isSelfEcho ? null : 'تمت مزامنة الملف الوظيفي حياً ⚡',
           ),
         );
       } catch (_) {
@@ -121,9 +139,8 @@ class ProfileCubit extends Cubit<ProfileState> {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    emit(
-      current.copyWith(isSaving: true, actionMessage: 'جاري حفظ التعديلات...'),
-    );
+    _lastLocalProfileUpdate = DateTime.now();
+    emit(current.copyWith(isSaving: true, actionMessage: null));
     final success = await _repository.updateProfile(
       userId: current.profile.userId,
       fullName: fullName,
@@ -206,12 +223,8 @@ class ProfileCubit extends Cubit<ProfileState> {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    emit(
-      current.copyWith(
-        isSaving: true,
-        actionMessage: 'جاري رفع الصورة الشخصية إلى Backblaze B2...',
-      ),
-    );
+    _lastLocalAvatarUpload = DateTime.now();
+    emit(current.copyWith(isSaving: true, actionMessage: null));
     final newUrl = await _repository.uploadProfilePhoto(
       file: imageFile,
       userId: current.profile.userId,
@@ -294,12 +307,8 @@ class ProfileCubit extends Cubit<ProfileState> {
     final current = state;
     if (current is! ProfileLoaded) return false;
 
-    emit(
-      current.copyWith(
-        isSaving: true,
-        actionMessage: 'جاري رفع صورة الغلاف إلى Backblaze B2...',
-      ),
-    );
+    _lastLocalCoverUpload = DateTime.now();
+    emit(current.copyWith(isSaving: true, actionMessage: null));
     final newUrl = await _repository.uploadCoverImage(
       file: imageFile,
       userId: current.profile.userId,

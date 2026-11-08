@@ -15,14 +15,10 @@ class AppLockGate extends StatelessWidget {
         return Stack(
           children: [
             child,
-            if (isLocked)
-              const Positioned.fill(
-                child: AppLockScreen(),
-              ),
+            if (isLocked) const Positioned.fill(child: AppLockScreen()),
           ],
         );
       },
     );
   }
 }
-

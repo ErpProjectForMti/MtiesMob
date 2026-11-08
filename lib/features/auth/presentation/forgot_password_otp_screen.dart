@@ -119,7 +119,9 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
             ),
             backgroundColor: AppColors.lightSuccess,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
       }
@@ -150,7 +152,9 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
             ),
             backgroundColor: AppColors.lightDanger,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
       }
@@ -320,7 +324,10 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 10,
+                      ),
                     ),
                     onPressed: () {
                       Navigator.pop(ctx);
@@ -378,510 +385,540 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
         body: CorporateGlassBackground(
           child: SafeArea(
             child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0xFFCBD5E1), width: 1.5),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x0C0F172A),
-                        blurRadius: 28,
-                        offset: Offset(0, 8),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 24,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 28,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: const Color(0xFFCBD5E1),
+                        width: 1.5,
                       ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Top Icon & WhatsApp Badge
-                      Center(
-                        child: Container(
-                          width: 68,
-                          height: 68,
-                          decoration: BoxDecoration(
-                            color: AppColors.lightSuccess50,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: const Color(0xFFBBF7D0),
-                              width: 1.5,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.lightSuccess.withValues(alpha: 0.15),
-                                blurRadius: 16,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.chat_bubble_rounded,
-                            color: AppColors.lightSuccess,
-                            size: 32,
-                          ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x0C0F172A),
+                          blurRadius: 28,
+                          offset: Offset(0, 8),
                         ),
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        'استعادة كلمة المرور عبر OTP',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.cairo(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          color: const Color(0xFF0F172A),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'خدمة التحقق الفوري الآمن المدعومة برمز WhatsApp أو SMS',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.cairo(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: const Color(0xFF475569),
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-
-                      // Step Progress Indicator
-                      Row(
-                        children: [
-                          _buildStepCircle(1, 'الهاتف'),
-                          Expanded(
-                            child: Container(
-                              height: 2,
-                              color: _currentStep >= 2
-                                  ? AppColors.royalBlue
-                                  : const Color(0xFFCBD5E1),
-                            ),
-                          ),
-                          _buildStepCircle(2, 'رمز التحقق'),
-                          Expanded(
-                            child: Container(
-                              height: 2,
-                              color: _currentStep >= 3
-                                  ? AppColors.royalBlue
-                                  : const Color(0xFFCBD5E1),
-                            ),
-                          ),
-                          _buildStepCircle(3, 'كلمة المرور'),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Error Display
-                      if (_errorMessage != null) ...[
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.lightDanger50,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: AppColors.lightDanger.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.error_outline_rounded,
-                                color: AppColors.lightDanger,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _errorMessage!,
-                                  style: GoogleFonts.cairo(
-                                    color: AppColors.lightDanger,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 18),
                       ],
-
-                      // STEP 1: Phone Number (High Contrast)
-                      if (_currentStep == 1) ...[
-                        Text(
-                          'رقم الهاتف المعتمد بالحساب',
-                          style: GoogleFonts.cairo(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF0F172A),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: _phoneController,
-                          keyboardType: TextInputType.phone,
-                          textDirection: TextDirection.ltr,
-                          cursorColor: AppColors.royalBlue,
-                          style: GoogleFonts.cairo(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0F172A),
-                          ),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
-                            hintText: '+201012345678',
-                            hintStyle: GoogleFonts.cairo(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF64748B),
-                            ),
-                            prefixIcon: const Icon(
-                              Icons.phone_iphone_rounded,
-                              size: 22,
-                              color: Color(0xFF1E293B),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 15,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(
-                                color: Color(0xFF94A3B8),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Top Icon & WhatsApp Badge
+                        Center(
+                          child: Container(
+                            width: 68,
+                            height: 68,
+                            decoration: BoxDecoration(
+                              color: AppColors.lightSuccess50,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: const Color(0xFFBBF7D0),
                                 width: 1.5,
                               ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.lightSuccess.withValues(
+                                    alpha: 0.15,
+                                  ),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(
-                                color: AppColors.royalBlue,
-                                width: 2.0,
-                              ),
+                            child: const Icon(
+                              Icons.chat_bubble_rounded,
+                              color: AppColors.lightSuccess,
+                              size: 32,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 14),
                         Text(
-                          'سيصلك رمز التحقق المكون من 6 أرقام عبر WhatsApp فوراً لتفادي مشاكل الشبكة.',
+                          'استعادة كلمة المرور عبر OTP',
+                          textAlign: TextAlign.center,
                           style: GoogleFonts.cairo(
-                            fontSize: 11,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFF0F172A),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'خدمة التحقق الفوري الآمن المدعومة برمز WhatsApp أو SMS',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: const Color(0xFF475569),
                           ),
                         ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          height: 52,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.royalBlue,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shadowColor: AppColors.royalBlue.withValues(alpha: 0.35),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                            onPressed: _isLoading ? null : _sendOtp,
-                            child: _isLoading
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : Text(
-                                    'إرسال رمز التحقق عبر WhatsApp 📲',
-                                    style: GoogleFonts.cairo(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ],
+                        const SizedBox(height: 22),
 
-                      // STEP 2: Enter OTP Code (High Contrast)
-                      if (_currentStep == 2) ...[
-                        Text(
-                          'أدخل كود التحقق (6 أرقام)',
-                          style: GoogleFonts.cairo(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF0F172A),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: _otpController,
-                          keyboardType: TextInputType.number,
-                          maxLength: 6,
-                          textAlign: TextAlign.center,
-                          cursorColor: AppColors.royalBlue,
-                          style: GoogleFonts.outfit(
-                            fontSize: 26,
-                            letterSpacing: 8,
-                            fontWeight: FontWeight.w900,
-                            color: const Color(0xFF0F172A),
-                          ),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
-                            hintText: '000000',
-                            hintStyle: GoogleFonts.outfit(
-                              fontSize: 24,
-                              letterSpacing: 8,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF64748B),
-                            ),
-                            counterText: '',
-                            prefixIcon: const Icon(
-                              Icons.pin_rounded,
-                              size: 22,
-                              color: Color(0xFF1E293B),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 15,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(
-                                color: Color(0xFF94A3B8),
-                                width: 1.5,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(
-                                color: AppColors.royalBlue,
-                                width: 2.0,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
+                        // Step Progress Indicator
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'صلاحية الكود: ${_formatTimer()}',
-                              style: GoogleFonts.cairo(
-                                fontSize: 12,
-                                color: AppColors.royalBlue,
-                                fontWeight: FontWeight.w800,
+                            _buildStepCircle(1, 'الهاتف'),
+                            Expanded(
+                              child: Container(
+                                height: 2,
+                                color:
+                                    _currentStep >= 2
+                                        ? AppColors.royalBlue
+                                        : const Color(0xFFCBD5E1),
                               ),
                             ),
-                            TextButton(
-                              onPressed: _secondsRemaining <= 0 ? _sendOtp : null,
-                              child: Text(
-                                'إعادة إرسال الكود',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  color: _secondsRemaining <= 0
-                                      ? AppColors.royalBlue
-                                      : const Color(0xFF94A3B8),
+                            _buildStepCircle(2, 'رمز التحقق'),
+                            Expanded(
+                              child: Container(
+                                height: 2,
+                                color:
+                                    _currentStep >= 3
+                                        ? AppColors.royalBlue
+                                        : const Color(0xFFCBD5E1),
+                              ),
+                            ),
+                            _buildStepCircle(3, 'كلمة المرور'),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+
+                        // Error Display
+                        if (_errorMessage != null) ...[
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppColors.lightDanger50,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.lightDanger.withValues(
+                                  alpha: 0.3,
                                 ),
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-                        SizedBox(
-                          height: 52,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.lightSuccess,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shadowColor: AppColors.lightSuccess.withValues(alpha: 0.35),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                            onPressed: _isLoading ? null : _verifyOtp,
-                            child: _isLoading
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : Text(
-                                    'التحقق والمتابعة ✓',
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.error_outline_rounded,
+                                  color: AppColors.lightDanger,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _errorMessage!,
                                     style: GoogleFonts.cairo(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w900,
+                                      color: AppColors.lightDanger,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 18),
+                        ],
 
-                      // STEP 3: New Password (High Contrast)
-                      if (_currentStep == 3) ...[
-                        Text(
-                          'كلمة المرور الجديدة',
-                          style: GoogleFonts.cairo(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF0F172A),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: _newPasswordController,
-                          obscureText: _obscurePassword,
-                          cursorColor: AppColors.royalBlue,
-                          style: GoogleFonts.cairo(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0F172A),
-                            letterSpacing: _obscurePassword ? 2.0 : 0.0,
-                          ),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
-                            hintText: 'أدخل كلمة مرور قوية (6 خانات على الأقل)',
-                            hintStyle: GoogleFonts.cairo(
+                        // STEP 1: Phone Number (High Contrast)
+                        if (_currentStep == 1) ...[
+                          Text(
+                            'رقم الهاتف المعتمد بالحساب',
+                            style: GoogleFonts.cairo(
                               fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF64748B),
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF0F172A),
                             ),
-                            prefixIcon: const Icon(
-                              Icons.lock_rounded,
-                              size: 22,
-                              color: Color(0xFF1E293B),
+                          ),
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: _phoneController,
+                            keyboardType: TextInputType.phone,
+                            textDirection: TextDirection.ltr,
+                            cursorColor: AppColors.royalBlue,
+                            style: GoogleFonts.cairo(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF0F172A),
                             ),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
+                            decoration: InputDecoration(
+                              filled: true,
+                              fillColor: const Color(0xFFF8FAFC),
+                              hintText: '+201012345678',
+                              hintStyle: GoogleFonts.cairo(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF64748B),
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.phone_iphone_rounded,
                                 size: 22,
-                                color: const Color(0xFF1E293B),
+                                color: Color(0xFF1E293B),
                               ),
-                              onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 15,
                               ),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 15,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(
-                                color: Color(0xFF94A3B8),
-                                width: 1.5,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(
-                                color: AppColors.royalBlue,
-                                width: 2.0,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'تأكيد كلمة المرور الجديدة',
-                          style: GoogleFonts.cairo(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: const Color(0xFF0F172A),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: _confirmPasswordController,
-                          obscureText: _obscurePassword,
-                          cursorColor: AppColors.royalBlue,
-                          style: GoogleFonts.cairo(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0F172A),
-                            letterSpacing: _obscurePassword ? 2.0 : 0.0,
-                          ),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
-                            hintText: 'أعد كتابة كلمة المرور للتأكيد',
-                            hintStyle: GoogleFonts.cairo(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF64748B),
-                            ),
-                            prefixIcon: const Icon(
-                              Icons.lock_outline_rounded,
-                              size: 22,
-                              color: Color(0xFF1E293B),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 15,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(
-                                color: Color(0xFF94A3B8),
-                                width: 1.5,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: const BorderSide(
-                                color: AppColors.royalBlue,
-                                width: 2.0,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          height: 52,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.royalBlue,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shadowColor: AppColors.royalBlue.withValues(alpha: 0.35),
-                              shape: RoundedRectangleBorder(
+                              enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF94A3B8),
+                                  width: 1.5,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(
+                                  color: AppColors.royalBlue,
+                                  width: 2.0,
+                                ),
                               ),
                             ),
-                            onPressed: _isLoading ? null : _resetPassword,
-                            child: _isLoading
-                                ? const SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : Text(
-                                    'حفظ كلمة المرور الجديدة',
-                                    style: GoogleFonts.cairo(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                                  ),
                           ),
-                        ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'سيصلك رمز التحقق المكون من 6 أرقام عبر WhatsApp فوراً لتفادي مشاكل الشبكة.',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF475569),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          SizedBox(
+                            height: 52,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.royalBlue,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shadowColor: AppColors.royalBlue.withValues(
+                                  alpha: 0.35,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              onPressed: _isLoading ? null : _sendOtp,
+                              child:
+                                  _isLoading
+                                      ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                      : Text(
+                                        'إرسال رمز التحقق عبر WhatsApp 📲',
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                            ),
+                          ),
+                        ],
+
+                        // STEP 2: Enter OTP Code (High Contrast)
+                        if (_currentStep == 2) ...[
+                          Text(
+                            'أدخل كود التحقق (6 أرقام)',
+                            style: GoogleFonts.cairo(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF0F172A),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: _otpController,
+                            keyboardType: TextInputType.number,
+                            maxLength: 6,
+                            textAlign: TextAlign.center,
+                            cursorColor: AppColors.royalBlue,
+                            style: GoogleFonts.outfit(
+                              fontSize: 26,
+                              letterSpacing: 8,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFF0F172A),
+                            ),
+                            decoration: InputDecoration(
+                              filled: true,
+                              fillColor: const Color(0xFFF8FAFC),
+                              hintText: '000000',
+                              hintStyle: GoogleFonts.outfit(
+                                fontSize: 24,
+                                letterSpacing: 8,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF64748B),
+                              ),
+                              counterText: '',
+                              prefixIcon: const Icon(
+                                Icons.pin_rounded,
+                                size: 22,
+                                color: Color(0xFF1E293B),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 15,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF94A3B8),
+                                  width: 1.5,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(
+                                  color: AppColors.royalBlue,
+                                  width: 2.0,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'صلاحية الكود: ${_formatTimer()}',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 12,
+                                  color: AppColors.royalBlue,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              TextButton(
+                                onPressed:
+                                    _secondsRemaining <= 0 ? _sendOtp : null,
+                                child: Text(
+                                  'إعادة إرسال الكود',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color:
+                                        _secondsRemaining <= 0
+                                            ? AppColors.royalBlue
+                                            : const Color(0xFF94A3B8),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          SizedBox(
+                            height: 52,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.lightSuccess,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shadowColor: AppColors.lightSuccess.withValues(
+                                  alpha: 0.35,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              onPressed: _isLoading ? null : _verifyOtp,
+                              child:
+                                  _isLoading
+                                      ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                      : Text(
+                                        'التحقق والمتابعة ✓',
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                            ),
+                          ),
+                        ],
+
+                        // STEP 3: New Password (High Contrast)
+                        if (_currentStep == 3) ...[
+                          Text(
+                            'كلمة المرور الجديدة',
+                            style: GoogleFonts.cairo(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF0F172A),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: _newPasswordController,
+                            obscureText: _obscurePassword,
+                            cursorColor: AppColors.royalBlue,
+                            style: GoogleFonts.cairo(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF0F172A),
+                              letterSpacing: _obscurePassword ? 2.0 : 0.0,
+                            ),
+                            decoration: InputDecoration(
+                              filled: true,
+                              fillColor: const Color(0xFFF8FAFC),
+                              hintText:
+                                  'أدخل كلمة مرور قوية (6 خانات على الأقل)',
+                              hintStyle: GoogleFonts.cairo(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF64748B),
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.lock_rounded,
+                                size: 22,
+                                color: Color(0xFF1E293B),
+                              ),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                  size: 22,
+                                  color: const Color(0xFF1E293B),
+                                ),
+                                onPressed:
+                                    () => setState(
+                                      () =>
+                                          _obscurePassword = !_obscurePassword,
+                                    ),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 15,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF94A3B8),
+                                  width: 1.5,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(
+                                  color: AppColors.royalBlue,
+                                  width: 2.0,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'تأكيد كلمة المرور الجديدة',
+                            style: GoogleFonts.cairo(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF0F172A),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: _confirmPasswordController,
+                            obscureText: _obscurePassword,
+                            cursorColor: AppColors.royalBlue,
+                            style: GoogleFonts.cairo(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF0F172A),
+                              letterSpacing: _obscurePassword ? 2.0 : 0.0,
+                            ),
+                            decoration: InputDecoration(
+                              filled: true,
+                              fillColor: const Color(0xFFF8FAFC),
+                              hintText: 'أعد كتابة كلمة المرور للتأكيد',
+                              hintStyle: GoogleFonts.cairo(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF64748B),
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.lock_outline_rounded,
+                                size: 22,
+                                color: Color(0xFF1E293B),
+                              ),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 15,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFF94A3B8),
+                                  width: 1.5,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(
+                                  color: AppColors.royalBlue,
+                                  width: 2.0,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          SizedBox(
+                            height: 52,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.royalBlue,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shadowColor: AppColors.royalBlue.withValues(
+                                  alpha: 0.35,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              onPressed: _isLoading ? null : _resetPassword,
+                              child:
+                                  _isLoading
+                                      ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                      : Text(
+                                        'حفظ كلمة المرور الجديدة',
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -889,8 +926,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
           ),
         ),
       ),
-    ),
-  );
+    );
   }
 
   Widget _buildStepCircle(int step, String label) {
@@ -903,39 +939,48 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
           width: 32,
           height: 32,
           decoration: BoxDecoration(
-            color: isDone
-                ? AppColors.lightSuccess
-                : isActive
+            color:
+                isDone
+                    ? AppColors.lightSuccess
+                    : isActive
                     ? AppColors.royalBlue
                     : const Color(0xFFF1F5F9),
             shape: BoxShape.circle,
             border: Border.all(
-              color: isActive || isDone
-                  ? Colors.transparent
-                  : const Color(0xFF94A3B8),
+              color:
+                  isActive || isDone
+                      ? Colors.transparent
+                      : const Color(0xFF94A3B8),
               width: 1.5,
             ),
-            boxShadow: isActive
-                ? [
-                    BoxShadow(
-                      color: AppColors.royalBlue.withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
+            boxShadow:
+                isActive
+                    ? [
+                      BoxShadow(
+                        color: AppColors.royalBlue.withValues(alpha: 0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                    : null,
           ),
           child: Center(
-            child: isDone
-                ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
-                : Text(
-                    '$step',
-                    style: GoogleFonts.cairo(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                      color: isActive ? Colors.white : const Color(0xFF475569),
+            child:
+                isDone
+                    ? const Icon(
+                      Icons.check_rounded,
+                      size: 18,
+                      color: Colors.white,
+                    )
+                    : Text(
+                      '$step',
+                      style: GoogleFonts.cairo(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        color:
+                            isActive ? Colors.white : const Color(0xFF475569),
+                      ),
                     ),
-                  ),
           ),
         ),
         const SizedBox(height: 4),

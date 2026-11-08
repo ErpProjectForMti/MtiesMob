@@ -272,6 +272,10 @@ class SignalRService {
       _hubConnection?.onreconnected(({connectionId}) async {
         debugPrint('SignalR Reconnected: $connectionId');
         _connectionStateController.add(true);
+        _realtimeSyncController.add({
+          'type': 'reconnected',
+          'connectionId': connectionId,
+        });
 
         // Rejoin active groups after reconnect
         final cId = _currentJoinedConversationId;
@@ -333,6 +337,16 @@ class SignalRService {
       } else {
         _scheduleReconnect();
       }
+    }
+  }
+
+  Future<void> ensureConnected() async {
+    if (!isConnected &&
+        _hubConnection?.state != HubConnectionState.Connecting) {
+      debugPrint(
+        '[SignalRService] ensureConnected: Triggering connection check/restart',
+      );
+      await connect();
     }
   }
 
@@ -683,14 +697,40 @@ class SignalRService {
       _hubConnection?.on(event, (args) => handleReport(args, event));
     }
 
-    _hubConnection?.on('DocumentPublished', (arguments) {
+    void handleDocumentEvent(List<dynamic>? arguments, String eventType) {
       if (arguments != null && arguments.isNotEmpty) {
         final data = _safeMap(arguments[0]);
         if (data.isNotEmpty && !_isDuplicateEvent(data)) {
+          data['eventType'] ??= eventType;
           _realtimeSyncController.add({'type': 'document_published', ...data});
         }
       }
-    });
+    }
+
+    _hubConnection?.on(
+      'DocumentPublished',
+      (args) => handleDocumentEvent(args, 'DocumentPublished'),
+    );
+    _hubConnection?.on(
+      'documentPublished',
+      (args) => handleDocumentEvent(args, 'documentPublished'),
+    );
+    _hubConnection?.on(
+      'DocumentCreated',
+      (args) => handleDocumentEvent(args, 'DocumentCreated'),
+    );
+    _hubConnection?.on(
+      'documentCreated',
+      (args) => handleDocumentEvent(args, 'documentCreated'),
+    );
+    _hubConnection?.on(
+      'DocumentUploaded',
+      (args) => handleDocumentEvent(args, 'DocumentUploaded'),
+    );
+    _hubConnection?.on(
+      'documentUploaded',
+      (args) => handleDocumentEvent(args, 'documentUploaded'),
+    );
 
     // 9. Real-time Attendance Events
     void handleAttendancePunch(List<dynamic>? arguments) {
@@ -750,6 +790,10 @@ class SignalRService {
       'customerTicketUpdated',
       'CustomerTicketReplied',
       'customerTicketReplied',
+      'TicketReopened',
+      'ticketReopened',
+      'TicketClosed',
+      'ticketClosed',
     ]) {
       _hubConnection?.on(event, (args) => handleTicket(args, event));
     }
@@ -834,6 +878,12 @@ class SignalRService {
     _hubConnection?.on('projectAccessChanged', handleProfile);
     _hubConnection?.on('SiteAccessChanged', handleProfile);
     _hubConnection?.on('siteAccessChanged', handleProfile);
+    _hubConnection?.on('UserUpdated', handleProfile);
+    _hubConnection?.on('userUpdated', handleProfile);
+    _hubConnection?.on('UserRoleChanged', handleProfile);
+    _hubConnection?.on('userRoleChanged', handleProfile);
+    _hubConnection?.on('PermissionsUpdated', handleProfile);
+    _hubConnection?.on('permissionsUpdated', handleProfile);
 
     // 12. Real-time MTI Intelligence (AI & Knowledge Contribution) Events (Section 10)
     void handleAiMessage(List<dynamic>? arguments) {

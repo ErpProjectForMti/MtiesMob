@@ -1,3 +1,4 @@
+import '../../../core/network/signalr_service.dart';
 import '../../profile/presentation/my_profile_screen.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -40,18 +41,37 @@ class CustomerPortalShell extends StatefulWidget {
   State<CustomerPortalShell> createState() => _CustomerPortalShellState();
 }
 
-class _CustomerPortalShellState extends State<CustomerPortalShell> {
+class _CustomerPortalShellState extends State<CustomerPortalShell>
+    with WidgetsBindingObserver {
   int _currentIndex = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<CustomerPortalCubit>().loadPortalData();
       }
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      SignalRService().ensureConnected();
+      context.read<CustomerPortalCubit>().loadPortalData(silent: true);
+      try {
+        context.read<AuthCubit>().refreshCurrentUser(silent: true);
+      } catch (_) {}
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   @override

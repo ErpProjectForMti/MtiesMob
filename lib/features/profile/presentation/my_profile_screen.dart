@@ -547,7 +547,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                     ElevatedButton(
                       onPressed: () async {
                         Navigator.pop(modalContext);
-                        final messenger = ScaffoldMessenger.of(context);
+                        // messenger removed to avoid duplicate snackbars
                         final cubit = context.read<ProfileCubit>();
 
                         await cubit.updateSelfProfile(
@@ -589,15 +589,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                           }
                         }
 
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'تم حفظ كافة التعديلات وتثبيتها بنجاح!',
-                              style: GoogleFonts.cairo(),
-                            ),
-                            backgroundColor: AppColors.emerald,
-                          ),
-                        );
+                        // Handled centrally by ProfileCubit listener to prevent repeated popups
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
@@ -631,18 +623,35 @@ class _MyProfileScreenState extends State<MyProfileScreen>
     final user = context.watch<AuthCubit>().currentUser;
 
     return BlocConsumer<ProfileCubit, ProfileState>(
+      listenWhen: (previous, current) {
+        if (current is ProfileLoaded && current.actionMessage != null) {
+          if (previous is ProfileLoaded) {
+            return previous.actionMessage != current.actionMessage;
+          }
+          return true;
+        }
+        return false;
+      },
       listener: (context, state) {
         if (state is ProfileLoaded && state.actionMessage != null) {
+          final msg = state.actionMessage!;
+          ScaffoldMessenger.of(context).clearSnackBars();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.actionMessage!, style: GoogleFonts.cairo()),
+              content: Text(
+                msg,
+                style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+              ),
               backgroundColor:
-                  state.actionMessage!.contains('❌')
-                      ? AppColors.rose
-                      : AppColors.emerald,
+                  msg.contains('❌') ? AppColors.rose : AppColors.emerald,
               duration: const Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           );
+          context.read<ProfileCubit>().clearActionMessage();
         }
       },
       builder: (context, state) {

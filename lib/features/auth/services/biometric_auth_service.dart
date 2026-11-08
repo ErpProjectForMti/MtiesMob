@@ -129,11 +129,14 @@ class BiometricAuthService {
       if (!isSupported) return false;
 
       final isEnabled = await _storage.isBiometricEnabled();
+      final hasSavedCreds = await _storage.hasSavedBiometricCredentials();
       final user = await _storage.getUser();
       final token = await _storage.getAccessToken();
 
-      // Show biometric login if enabled OR if a user previously logged in on this device
-      return isEnabled || (user != null && token != null && token.isNotEmpty);
+      // Show biometric login if user has saved credentials OR active session OR biometric enabled
+      return hasSavedCreds ||
+          (isEnabled && (user != null || hasSavedCreds)) ||
+          (user != null && token != null && token.isNotEmpty);
     } catch (e) {
       debugPrint('[BiometricAuthService] Error in canShowBiometricLogin: $e');
       return false;
@@ -223,7 +226,9 @@ class BiometricAuthService {
         }
       }
     } catch (e) {
-      debugPrint('[BiometricAuthService] Note: Backend key registration note: $e');
+      debugPrint(
+        '[BiometricAuthService] Note: Backend key registration note: $e',
+      );
     }
 
     return true;
@@ -261,8 +266,11 @@ class BiometricAuthService {
           if (meUser != null) {
             final freshUser = UserModel.fromJson(
               meUser,
-              assignedProjects: meResp.data['data']['assignedProjects'] ?? user.assignedProjectIds,
-              assignedSites: meResp.data['data']['assignedSites'] ?? user.assignedSiteIds,
+              assignedProjects:
+                  meResp.data['data']['assignedProjects'] ??
+                  user.assignedProjectIds,
+              assignedSites:
+                  meResp.data['data']['assignedSites'] ?? user.assignedSiteIds,
             );
             await _storage.saveUser(freshUser.toJson());
             return freshUser;
@@ -273,11 +281,68 @@ class BiometricAuthService {
       return user;
     }
 
-    // 3. Fallback: Request Biometric Challenge from Backend if key exists
+    // 3. Authenticate using Saved Biometric Vault Credentials (Local Keystore)
+    final savedCreds = await _storage.getBiometricCredentials();
+    if (savedCreds != null &&
+        savedCreds['email'] != null &&
+        savedCreds['password'] != null) {
+      try {
+        final response = await _dioClient.dio.post(
+          ApiConstants.login,
+          data: {
+            'email': savedCreds['email'],
+            'password': savedCreds['password'],
+          },
+        );
+
+        if (response.statusCode == 200 && response.data != null) {
+          final data = response.data['data'];
+          final accessToken = data['accessToken'] as String;
+          final refreshToken = data['refreshToken'] as String?;
+          final userJson = data['user'] as Map<String, dynamic>;
+          final assignedProjects =
+              data['assignedProjectIds'] ?? data['assignedProjects'] ?? [];
+          final assignedSites =
+              data['assignedSiteIds'] ?? data['assignedSites'] ?? [];
+
+          await _storage.saveAccessToken(accessToken);
+          if (refreshToken != null) {
+            await _storage.saveRefreshToken(refreshToken);
+          }
+
+          final user = UserModel.fromJson(
+            userJson,
+            assignedProjects: assignedProjects,
+            assignedSites: assignedSites,
+          );
+          await _storage.saveUser(user.toJson());
+          await _storage.setBiometricUserId(user.id);
+          await _storage.setBiometricUserName(user.fullName);
+          await _storage.setBiometricEnabled(true);
+          await _storage.setAppLockEnabled(true);
+
+          return user;
+        }
+      } on DioException catch (e) {
+        final code = e.response?.statusCode;
+        if (code == 401 || code == 400) {
+          // Password was changed or credentials invalidated
+          await _storage.clearBiometricCredentials();
+          throw Exception(
+            'تم تعديل كلمة المرور، يرجى تسجيل الدخول باسم المستخدم وكلمة المرور لتحديث البصمة.',
+          );
+        }
+        rethrow;
+      }
+    }
+
+    // 4. Fallback: Request Biometric Challenge from Backend if key exists
     try {
       final deviceId = await _storage.getOrCreateDeviceId();
       final keyId = await _storage.getBiometricKeyId();
-      final keyExists = await _biometricSignature.biometricKeyExists(keyAlias: keyId);
+      final keyExists = await _biometricSignature.biometricKeyExists(
+        keyAlias: keyId,
+      );
 
       if (keyExists) {
         final challengeResponse = await _dioClient.dio.post(
@@ -285,7 +350,8 @@ class BiometricAuthService {
           data: {'deviceId': deviceId},
         );
 
-        if (challengeResponse.statusCode == 200 && challengeResponse.data != null) {
+        if (challengeResponse.statusCode == 200 &&
+            challengeResponse.data != null) {
           final body = challengeResponse.data['data'] ?? challengeResponse.data;
           final challengeId = body['challengeId']?.toString() ?? '';
           final challengePayload = body['challenge']?.toString() ?? '';
@@ -314,8 +380,12 @@ class BiometricAuthService {
                 final accessToken = data['accessToken'] as String;
                 final refreshToken = data['refreshToken'] as String?;
                 final userJson = data['user'] as Map<String, dynamic>;
-                final assignedProjects = data['assignedProjectIds'] ?? data['assignedProjects'] ?? [];
-                final assignedSites = data['assignedSiteIds'] ?? data['assignedSites'] ?? [];
+                final assignedProjects =
+                    data['assignedProjectIds'] ??
+                    data['assignedProjects'] ??
+                    [];
+                final assignedSites =
+                    data['assignedSiteIds'] ?? data['assignedSites'] ?? [];
 
                 await _storage.saveAccessToken(accessToken);
                 if (refreshToken != null) {

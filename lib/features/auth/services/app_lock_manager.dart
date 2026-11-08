@@ -53,7 +53,6 @@ class AppLockManager with WidgetsBindingObserver {
     unlock();
   }
 
-
   /// Check whether the app should be locked on initial launch
   Future<void> checkInitialLock() async {
     // If user authenticated recently (within grace period), do NOT lock
@@ -86,7 +85,8 @@ class AppLockManager with WidgetsBindingObserver {
       return;
     }
 
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
       _pausedAt = DateTime.now();
     } else if (state == AppLifecycleState.resumed) {
       _handleAppResumed();
@@ -123,7 +123,8 @@ class AppLockManager with WidgetsBindingObserver {
       final hasUser = (await _storage.getUser()) != null;
       final token = await _storage.getAccessToken();
       if (hasUser && token != null && token.isNotEmpty) {
-        final supported = await _biometricService.isBiometricsSupportedOnDevice();
+        final supported =
+            await _biometricService.isBiometricsSupportedOnDevice();
         final enabled = await _storage.isBiometricEnabled();
         final appLock = await _storage.isAppLockEnabled();
 

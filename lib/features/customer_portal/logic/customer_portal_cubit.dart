@@ -61,15 +61,32 @@ class CustomerPortalCubit extends Cubit<CustomerPortalState> {
   final CustomerPortalRepository _repository = CustomerPortalRepository();
   StreamSubscription? _ticketSub;
 
+  StreamSubscription? _projectSub;
+  StreamSubscription? _realtimeSub;
+
   CustomerPortalCubit() : super(CustomerPortalInitial()) {
     _ticketSub = SignalRService().onTicketUpdated.listen((_) {
       loadPortalData(silent: true);
+    });
+    _projectSub = SignalRService().onProjectUpdated.listen((_) {
+      loadPortalData(silent: true);
+    });
+    _realtimeSub = SignalRService().onRealtimeSync.listen((data) {
+      final type = data['type']?.toString().toLowerCase() ?? '';
+      if (type == 'ticket' ||
+          type == 'document_published' ||
+          type == 'project' ||
+          type == 'reconnected') {
+        loadPortalData(silent: true);
+      }
     });
   }
 
   @override
   Future<void> close() {
     _ticketSub?.cancel();
+    _projectSub?.cancel();
+    _realtimeSub?.cancel();
     return super.close();
   }
 

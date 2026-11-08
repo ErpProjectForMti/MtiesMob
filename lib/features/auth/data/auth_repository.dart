@@ -57,6 +57,7 @@ class AuthRepository {
           assignedSites: assignedSites,
         );
         await _storage.saveUser(user.toJson());
+        await _storage.saveBiometricCredentials(email, password);
         await _storage.setBiometricUserId(user.id);
         await _storage.setBiometricUserName(user.fullName);
         await _storage.setBiometricEnabled(true);
@@ -103,8 +104,9 @@ class AuthRepository {
       final resp = utf8.decode(base64Url.decode(normalized));
       final data = json.decode(resp);
       if (data is Map<String, dynamic> && data['exp'] != null) {
-        final exp =
-            DateTime.fromMillisecondsSinceEpoch((data['exp'] as int) * 1000);
+        final exp = DateTime.fromMillisecondsSinceEpoch(
+          (data['exp'] as int) * 1000,
+        );
         // If expired or expires within next 2 minutes
         return DateTime.now().isAfter(exp.subtract(const Duration(minutes: 2)));
       }
@@ -134,8 +136,7 @@ class AuthRepository {
           );
           if (refreshResponse.statusCode == 200 &&
               refreshResponse.data['success'] == true) {
-            final newAccessToken =
-                refreshResponse.data['data']['accessToken'];
+            final newAccessToken = refreshResponse.data['data']['accessToken'];
             final newRefreshToken =
                 refreshResponse.data['data']['refreshToken'];
             await _storage.saveAccessToken(newAccessToken);

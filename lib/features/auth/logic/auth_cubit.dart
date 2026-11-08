@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/network/signalr_service.dart';
@@ -18,6 +19,8 @@ class AuthCubit extends Cubit<AuthState> {
   final AuthRepository _authRepository = AuthRepository();
   final SignalRService _signalRService = SignalRService();
   final SyncService _syncService = SyncService();
+  StreamSubscription? _profileSub;
+  StreamSubscription? _realtimeSub;
 
   AuthCubit() : super(AuthInitial()) {
     instance = this;
@@ -86,10 +89,48 @@ class AuthCubit extends Cubit<AuthState> {
     NotificationService().registerDeviceWithBackend(force: true);
     AiAccessManager.checkUserAiAccess();
     TicketsCubit.instance?.resetAndReload();
+
+    _profileSub?.cancel();
+    _realtimeSub?.cancel();
+    _profileSub = _signalRService.onProfileUpdated.listen((data) {
+      _handleRealtimeUserUpdate(data);
+    });
+    _realtimeSub = _signalRService.onRealtimeSync.listen((data) {
+      final type = data['type']?.toString().toLowerCase();
+      if (type == 'profile' || type == 'user' || type == 'reconnected') {
+        _handleRealtimeUserUpdate(data);
+      }
+    });
+  }
+
+  Future<void> _handleRealtimeUserUpdate(Map<String, dynamic> data) async {
+    final active = currentUser;
+    if (active == null) return;
+
+    final targetUserId = data['userId']?.toString() ?? data['id']?.toString();
+    if (targetUserId != null &&
+        targetUserId.isNotEmpty &&
+        targetUserId.toLowerCase() != active.id.toLowerCase()) {
+      return;
+    }
+
+    await refreshCurrentUser(silent: true);
+  }
+
+  Future<void> refreshCurrentUser({bool silent = true}) async {
+    try {
+      final freshUser = await _authRepository.checkAuth();
+      if (freshUser != null) {
+        emit(Authenticated(freshUser));
+        AiAccessManager.checkUserAiAccess();
+      }
+    } catch (_) {}
   }
 
   Future<void> logout() async {
     emit(AuthLoading());
+    _profileSub?.cancel();
+    _realtimeSub?.cancel();
     AiAccessManager.isAiFeatureVisible = false;
     AiChatCubit.instance?.resetState();
     ChatCubit.instance?.resetState();
@@ -111,6 +152,8 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> close() {
     if (instance == this) instance = null;
     DioClient.onSessionExpired = null;
+    _profileSub?.cancel();
+    _realtimeSub?.cancel();
     return super.close();
   }
 }

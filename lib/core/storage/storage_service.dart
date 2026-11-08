@@ -49,6 +49,9 @@ class StorageService {
   static const String _keyBiometricType = 'mti_biometric_type';
   static const String _keyBiometricKeyId = 'mti_biometric_key_id';
   static const String _keyBiometricDismissed = 'mti_biometric_dismissed';
+  static const String _keyBiometricLoginEmail = 'mti_biometric_login_email';
+  static const String _keyBiometricLoginPassword =
+      'mti_biometric_login_password';
 
   // Access Token
   Future<void> saveAccessToken(String token) async {
@@ -398,6 +401,54 @@ class StorageService {
     await _prefs?.setBool(_keyBiometricDismissed, dismissed);
   }
 
+  // Biometric Credential Vault (Secure Keystore Storage)
+  Future<void> saveBiometricCredentials(String email, String password) async {
+    try {
+      await _secureStorage.write(
+        key: _keyBiometricLoginEmail,
+        value: email.trim(),
+      );
+      await _secureStorage.write(
+        key: _keyBiometricLoginPassword,
+        value: password,
+      );
+    } catch (_) {
+      try {
+        await _secureStorage.delete(key: _keyBiometricLoginEmail);
+        await _secureStorage.delete(key: _keyBiometricLoginPassword);
+        await _secureStorage.write(
+          key: _keyBiometricLoginEmail,
+          value: email.trim(),
+        );
+        await _secureStorage.write(
+          key: _keyBiometricLoginPassword,
+          value: password,
+        );
+      } catch (_) {}
+    }
+  }
+
+  Future<Map<String, String>?> getBiometricCredentials() async {
+    try {
+      final email = await _secureStorage.read(key: _keyBiometricLoginEmail);
+      final password = await _secureStorage.read(
+        key: _keyBiometricLoginPassword,
+      );
+      if (email != null &&
+          email.isNotEmpty &&
+          password != null &&
+          password.isNotEmpty) {
+        return {'email': email, 'password': password};
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<bool> hasSavedBiometricCredentials() async {
+    final creds = await getBiometricCredentials();
+    return creds != null;
+  }
+
   // Clear Session on Logout (Preserves Device ID & Biometrics Registration)
   Future<void> clearSessionKeepBiometrics() async {
     _cachedAccessToken = null;
@@ -419,6 +470,10 @@ class StorageService {
     await setBiometricUserName(null);
     await setBiometricType(null);
     await _prefs?.remove(_keyBiometricKeyId);
+    try {
+      await _secureStorage.delete(key: _keyBiometricLoginEmail);
+      await _secureStorage.delete(key: _keyBiometricLoginPassword);
+    } catch (_) {}
     try {
       await _secureStorage.delete(key: _keyBiometricKeyId);
     } catch (_) {}
