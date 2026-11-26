@@ -533,7 +533,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       items = items.where((it) => it.index != 19).toList();
     }
 
-    if (user == null || user.isAdmin) return items;
+    if (user == null) {
+      return items.where((item) => item.allowedRoles.isEmpty).toList();
+    }
+    if (user.isAdmin) return items;
 
     return items.where((item) {
       if (item.allowedRoles.isEmpty) return true;
@@ -553,15 +556,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       return false;
     }
 
-    if (user == null) return true;
-
-    if (user.isAdmin) return true;
-
     final item = _allNavigationItems.firstWhere(
       (it) => it.index == moduleIndex,
 
       orElse: () => _allNavigationItems[0],
     );
+
+    if (user == null) return item.allowedRoles.isEmpty;
+
+    if (user.isAdmin) return true;
 
     if (item.allowedRoles.isEmpty) return true;
 

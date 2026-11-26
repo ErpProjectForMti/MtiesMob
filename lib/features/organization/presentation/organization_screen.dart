@@ -61,9 +61,7 @@ class _OrganizationScreenState extends State<OrganizationScreen>
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          actions: const [
-            HelpAppBarAction(topicId: 'organization_overview'),
-          ],
+          actions: const [HelpAppBarAction(topicId: 'organization_overview')],
           bottom: TabBar(
             controller: _tabController,
             labelColor: AppColors.royalBlue,
@@ -91,35 +89,71 @@ class _OrganizationScreenState extends State<OrganizationScreen>
           ),
         ),
         body: CorporateGlassBackground(
-          child: TabBarView(
-            controller: _tabController,
+          child: Column(
             children: [
-              RefreshIndicator(
-                color: AppColors.royalBlue,
-                backgroundColor: Colors.white,
-                onRefresh: () async {
-                  await Future.delayed(const Duration(milliseconds: 600));
-                  if (mounted) setState(() {});
-                },
-                child: _buildDepartmentsTab(),
+              Container(
+                margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD97706).withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: const Color(0xFFD97706).withValues(alpha: 0.6),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      color: Color(0xFFD97706),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'بيانات توضيحية (قيد التطوير) — الهيكل ومصفوفة RACI وأحمال الفرق غير مرتبطة بالخادم حالياً ولا تُعتمد رسمياً.',
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF92400E),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              RefreshIndicator(
-                color: AppColors.royalBlue,
-                backgroundColor: Colors.white,
-                onRefresh: () async {
-                  await Future.delayed(const Duration(milliseconds: 600));
-                  if (mounted) setState(() {});
-                },
-                child: _buildRaciTab(),
-              ),
-              RefreshIndicator(
-                color: AppColors.royalBlue,
-                backgroundColor: Colors.white,
-                onRefresh: () async {
-                  await Future.delayed(const Duration(milliseconds: 600));
-                  if (mounted) setState(() {});
-                },
-                child: _buildWorkloadTab(),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    RefreshIndicator(
+                      color: AppColors.royalBlue,
+                      backgroundColor: Colors.white,
+                      onRefresh: () async {
+                        await Future.delayed(const Duration(milliseconds: 600));
+                        if (mounted) setState(() {});
+                      },
+                      child: _buildDepartmentsTab(),
+                    ),
+                    RefreshIndicator(
+                      color: AppColors.royalBlue,
+                      backgroundColor: Colors.white,
+                      onRefresh: () async {
+                        await Future.delayed(const Duration(milliseconds: 600));
+                        if (mounted) setState(() {});
+                      },
+                      child: _buildRaciTab(),
+                    ),
+                    RefreshIndicator(
+                      color: AppColors.royalBlue,
+                      backgroundColor: Colors.white,
+                      onRefresh: () async {
+                        await Future.delayed(const Duration(milliseconds: 600));
+                        if (mounted) setState(() {});
+                      },
+                      child: _buildWorkloadTab(),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

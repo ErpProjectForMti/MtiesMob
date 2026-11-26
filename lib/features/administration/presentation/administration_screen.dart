@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/api_constants.dart';
@@ -49,7 +50,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     } catch (_) {}
 
     try {
-      final auditRes = await _dio.dio.get('/api/Audit');
+      final auditRes = await _dio.dio.get(ApiConstants.auditLogs);
       if (auditRes.statusCode == 200 && auditRes.data is List) {
         _auditLogs = auditRes.data;
       }
@@ -657,6 +658,10 @@ class _AdministrationScreenState extends State<AdministrationScreen>
       {'key': 'SiteEngineer', 'label': 'مهندس موقع (Site Engineer)'},
       {'key': 'ProjectManager', 'label': 'مدير مشروع (Project Manager)'},
       {'key': 'TechnicalOffice', 'label': 'مهندس مكتب فني (Technical Office)'},
+      {'key': 'Accounting', 'label': 'محاسبة ومالية (Accounting)'},
+      {'key': 'HR', 'label': 'موارد بشرية (HR)'},
+      {'key': 'Procurement', 'label': 'مشتريات ومخازن (Procurement)'},
+      {'key': 'Maintenance', 'label': 'صيانة ودعم فني (Maintenance)'},
       {'key': 'Admin', 'label': 'مدير نظام (System Admin)'},
     ];
 
@@ -796,9 +801,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                             setDialogState(() => isSaving = true);
                             final messenger = ScaffoldMessenger.of(context);
                             final nav = Navigator.of(ctx);
-                            final newUser = {
-                              'id':
-                                  'usr-${DateTime.now().millisecondsSinceEpoch}',
+                            final payload = {
                               'fullName': nameController.text.trim(),
                               'email': emailController.text.trim(),
                               'phoneNumber': phoneController.text.trim(),
@@ -806,24 +809,83 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                             };
 
                             try {
-                              await _dio.dio.post(
+                              final res = await _dio.dio.post(
                                 ApiConstants.users,
-                                data: newUser,
+                                data: payload,
                               );
-                            } catch (_) {}
-
-                            if (mounted) {
-                              setState(() {
-                                _users.insert(0, newUser);
-                              });
-                              nav.pop();
+                              if (res.statusCode == 200 ||
+                                  res.statusCode == 201) {
+                                final d = res.data;
+                                Map<String, dynamic> createdUser =
+                                    Map<String, dynamic>.from(payload);
+                                if (d is Map) {
+                                  final inner =
+                                      d['data'] is Map ? d['data'] : d;
+                                  if (inner is Map) {
+                                    createdUser = {
+                                      ...payload,
+                                      ...Map<String, dynamic>.from(inner),
+                                    };
+                                  }
+                                }
+                                if (mounted) {
+                                  setState(() {
+                                    _users.insert(0, createdUser);
+                                  });
+                                  nav.pop();
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'تم إنشاء وتفعيل حساب ${nameController.text.trim()} بنجاح ✅',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: AppColors.emerald,
+                                    ),
+                                  );
+                                }
+                              } else {
+                                if (ctx.mounted) {
+                                  setDialogState(() => isSaving = false);
+                                }
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'تعذر إنشاء الحساب (رمز: ${res.statusCode ?? 'غير معروف'}).',
+                                      style: GoogleFonts.cairo(),
+                                    ),
+                                    backgroundColor: AppColors.rose,
+                                  ),
+                                );
+                              }
+                            } on DioException catch (e) {
+                              if (ctx.mounted) {
+                                setDialogState(() => isSaving = false);
+                              }
+                              final serverMsg = (e.response?.data is Map)
+                                  ? e.response?.data['message']?.toString()
+                                  : null;
                               messenger.showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'تم إنشاء وتفعيل حساب ${nameController.text} بنجاح ✅',
+                                    serverMsg?.isNotEmpty == true
+                                        ? serverMsg!
+                                        : 'فشل إنشاء المستخدم: تعذر الاتصال بالخادم أو البيانات غير صالحة.',
                                     style: GoogleFonts.cairo(),
                                   ),
-                                  backgroundColor: AppColors.emerald,
+                                  backgroundColor: AppColors.rose,
+                                ),
+                              );
+                            } catch (e) {
+                              if (ctx.mounted) {
+                                setDialogState(() => isSaving = false);
+                              }
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'حدث خطأ غير متوقع أثناء إنشاء المستخدم.',
+                                    style: GoogleFonts.cairo(),
+                                  ),
+                                  backgroundColor: AppColors.rose,
                                 ),
                               );
                             }

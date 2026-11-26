@@ -196,4 +196,10 @@ class ApiConstants {
   static const String aiKnowledgeArticles = '/api/ai/knowledge/articles';
   static String aiKnowledgeArticleById(String id) =>
       '/api/ai/knowledge/articles/$id';
+
+  // Search & Audit
+  static const String search = '/api/search';
+  static const String auditLogs = '/api/Audit';
+  static String ticketAiFeedback(String ticketId) =>
+      '/api/tickets/$ticketId/ai-feedback';
 }

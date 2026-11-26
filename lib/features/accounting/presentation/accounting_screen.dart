@@ -155,7 +155,7 @@ class _AccountingScreenState extends State<AccountingScreen>
 
   Future<void> _loadInvoices() async {
     try {
-      final res = await DioClient().dio.get('/api/accounting/invoices');
+      final res = await DioClient().dio.get(ApiConstants.accountingInvoices);
       if (res.statusCode == 200 && res.data != null) {
         final d = res.data;
         List raw = [];

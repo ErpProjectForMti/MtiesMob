@@ -18,8 +18,15 @@ class TicketsLoading extends TicketsState {}
 class TicketsLoaded extends TicketsState {
   final List<TicketModel> tickets;
   final int unreadCount;
+  final bool isStale;
+  final String? staleMessage;
 
-  const TicketsLoaded({required this.tickets, required this.unreadCount});
+  const TicketsLoaded({
+    required this.tickets,
+    required this.unreadCount,
+    this.isStale = false,
+    this.staleMessage,
+  });
 
   int get openTicketsCount =>
       tickets
@@ -27,7 +34,7 @@ class TicketsLoaded extends TicketsState {
           .length;
 
   @override
-  List<Object?> get props => [tickets, unreadCount];
+  List<Object?> get props => [tickets, unreadCount, isStale, staleMessage];
 }
 
 class TicketsError extends TicketsState {
@@ -40,11 +47,23 @@ class TicketsError extends TicketsState {
 class TicketsCubit extends Cubit<TicketsState> {
   static TicketsCubit? instance;
 
-  final TicketRepository _repository = TicketRepository();
+  final TicketRepository _repository;
   StreamSubscription? _ticketSub;
   final Set<String> _seenTicketIds = {};
+  String? _cachedUserId;
 
-  TicketsCubit() : super(TicketsInitial()) {
+  // Active server-side filters
+  String? _searchTerm;
+  int? _status;
+  int? _priority;
+  String? _projectId;
+  bool? _unassignedOnly;
+  String? _fromDate;
+  String? _toDate;
+
+  TicketsCubit({TicketRepository? repository})
+      : _repository = repository ?? TicketRepository(),
+        super(TicketsInitial()) {
     instance = this;
     _ticketSub = SignalRService().onTicketUpdated.listen((data) {
       final eventType = data['eventType']?.toString().toLowerCase() ?? '';
@@ -67,6 +86,14 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   void reset() {
     _seenTicketIds.clear();
+    _cachedUserId = null;
+    _searchTerm = null;
+    _status = null;
+    _priority = null;
+    _projectId = null;
+    _unassignedOnly = null;
+    _fromDate = null;
+    _toDate = null;
     emit(TicketsInitial());
   }
 
@@ -75,15 +102,53 @@ class TicketsCubit extends Cubit<TicketsState> {
     loadTickets();
   }
 
+  Future<void> applyFilters({
+    String? searchTerm,
+    int? status,
+    int? priority,
+    String? projectId,
+    bool? unassignedOnly,
+    String? fromDate,
+    String? toDate,
+    String? userId,
+  }) async {
+    _searchTerm = searchTerm;
+    _status = status;
+    _priority = priority;
+    _projectId = projectId;
+    _unassignedOnly = unassignedOnly;
+    _fromDate = fromDate;
+    _toDate = toDate;
+    await loadTickets(userId: userId);
+  }
+
   Future<void> loadTickets({
     bool silent = false,
     bool isNewTicketArrival = false,
+    String? userId,
   }) async {
+    // Isolate cache per user session
+    if (userId != null && _cachedUserId != null && _cachedUserId != userId) {
+      _seenTicketIds.clear();
+      emit(TicketsInitial());
+    }
+    if (userId != null) {
+      _cachedUserId = userId;
+    }
+
     if (!silent || state is! TicketsLoaded) {
       emit(TicketsLoading());
     }
     try {
-      final tickets = await _repository.fetchTickets();
+      final tickets = await _repository.fetchTickets(
+        searchTerm: _searchTerm,
+        status: _status,
+        priority: _priority,
+        projectId: _projectId,
+        unassignedOnly: _unassignedOnly,
+        fromDate: _fromDate,
+        toDate: _toDate,
+      );
 
       // Open / New tickets (status 0: Open, 1: Assigned)
       final activeTickets =
@@ -105,7 +170,17 @@ class TicketsCubit extends Cubit<TicketsState> {
 
       emit(TicketsLoaded(tickets: tickets, unreadCount: unread));
     } catch (e) {
-      if (state is! TicketsLoaded) {
+      if (state is TicketsLoaded) {
+        final current = state as TicketsLoaded;
+        emit(
+          TicketsLoaded(
+            tickets: current.tickets,
+            unreadCount: current.unreadCount,
+            isStale: true,
+            staleMessage: 'بيانات محفوظة — تعذر التحديث من الخادم',
+          ),
+        );
+      } else {
         emit(TicketsError(e.toString()));
       }
     }

@@ -45,38 +45,41 @@ class UserModel {
     this.hireDate,
   });
 
-  bool get isEngineer => roles.any(
-    (r) =>
-        ['engineer', 'siteengineer', 'fieldengineer'].contains(r.toLowerCase()),
-  );
-  bool get isProjectManager => roles.any(
-    (r) => ['projectmanager', 'pm', 'manager'].contains(r.toLowerCase()),
-  );
-  bool get isAdmin => roles.any(
-    (r) => ['admin', 'superadmin', 'systemadmin'].contains(r.toLowerCase()),
-  );
-  bool get isTechnicalOffice => roles.any(
-    (r) => ['technicaloffice', 'to', 'caddesigner'].contains(r.toLowerCase()),
-  );
-  bool get isAccounting => roles.any(
-    (r) => ['accounting', 'accountant', 'finance'].contains(r.toLowerCase()),
-  );
-  bool get isHR => roles.any(
-    (r) => ['hr', 'generalmanager', 'gm'].contains(r.toLowerCase()),
-  );
-  bool get isProcurement => roles.any(
-    (r) => ['procurement', 'warehouse', 'materials'].contains(r.toLowerCase()),
-  );
+  static const Map<String, Set<String>> _roleGroups = {
+    'engineer': {'engineer', 'siteengineer', 'fieldengineer'},
+    'projectmanager': {'projectmanager', 'pm', 'manager'},
+    'admin': {'admin', 'superadmin', 'systemadmin'},
+    'technicaloffice': {'technicaloffice', 'to', 'caddesigner'},
+    'accounting': {'accounting', 'accountant', 'finance'},
+    'hr': {'hr'},
+    'generalmanager': {'generalmanager', 'gm'},
+    'procurement': {'procurement', 'warehouse', 'materials'},
+    'maintenance': {'maintenance'},
+    'customer': {'customer', 'client', 'customeradmin', 'customeruser'},
+  };
+
+  static String _canonicalRole(String role) {
+    final lower = role.trim().toLowerCase();
+    for (final entry in _roleGroups.entries) {
+      if (entry.value.contains(lower)) return entry.key;
+    }
+    return lower;
+  }
+
+  bool get isEngineer => roles.any((r) => _canonicalRole(r) == 'engineer');
+  bool get isProjectManager =>
+      roles.any((r) => _canonicalRole(r) == 'projectmanager');
+  bool get isAdmin => roles.any((r) => _canonicalRole(r) == 'admin');
+  bool get isTechnicalOffice =>
+      roles.any((r) => _canonicalRole(r) == 'technicaloffice');
+  bool get isAccounting => roles.any((r) => _canonicalRole(r) == 'accounting');
+  bool get isHR => roles.any((r) => _canonicalRole(r) == 'hr');
+  bool get isGeneralManager =>
+      roles.any((r) => _canonicalRole(r) == 'generalmanager');
+  bool get isProcurement =>
+      roles.any((r) => _canonicalRole(r) == 'procurement');
   bool get isCustomer =>
-      isCustomerUser ||
-      roles.any(
-        (r) => [
-          'customer',
-          'client',
-          'customeradmin',
-          'customeruser',
-        ].contains(r.toLowerCase()),
-      );
+      isCustomerUser || roles.any((r) => _canonicalRole(r) == 'customer');
 
   String get avatarUrl {
     if (profilePictureUrl != null && profilePictureUrl!.isNotEmpty) {
@@ -89,8 +92,10 @@ class UserModel {
   bool hasAnyRole(List<String> targetRoles) {
     if (isAdmin) return true;
     if (targetRoles.isEmpty) return true;
-    final lowerUserRoles = roles.map((r) => r.toLowerCase()).toSet();
-    return targetRoles.any((r) => lowerUserRoles.contains(r.toLowerCase()));
+    final canonicalUserRoles = roles.map(_canonicalRole).toSet();
+    return targetRoles.any(
+      (r) => canonicalUserRoles.contains(_canonicalRole(r)),
+    );
   }
 
   bool hasPermission(String permission) {

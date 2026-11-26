@@ -503,7 +503,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                                     );
                                     setModalState(() => isSubmitting = true);
                                     try {
-                                      await _dio.dio.post(
+                                      final res = await _dio.dio.post(
                                         ApiConstants.materialsRequests,
                                         data: {
                                           'materialName':
@@ -519,32 +519,75 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                                           'notes': notesController.text.trim(),
                                         },
                                       );
-                                    } catch (_) {}
 
-                                    setState(() {
-                                      _requests.insert(0, {
-                                        'code':
-                                            'REQ-MTI-2026-${_requests.length + 90}',
-                                        'material':
-                                            '${materialController.text} (${quantityController.text} ${unitController.text})',
-                                        'project': projectController.text,
-                                        'date':
-                                            DateTime.now().toString().split(
-                                              ' ',
-                                            )[0],
-                                        'status': 'قيد التوريد والشحن',
-                                        'color': AppColors.secondary,
-                                      });
-                                    });
+                                      if (res.statusCode == 200 ||
+                                          res.statusCode == 201) {
+                                        final d = res.data;
+                                        final inner =
+                                            (d is Map && d['data'] is Map)
+                                                ? d['data'] as Map
+                                                : (d is Map ? d : const {});
+                                        final serverCode =
+                                            inner['code']?.toString() ??
+                                            inner['requestNumber']
+                                                ?.toString() ??
+                                            inner['id']?.toString() ??
+                                            'مسجل بالخادم';
 
-                                    if (mounted) {
-                                      navigator.pop();
+                                        if (mounted) {
+                                          setState(() {
+                                            _requests.insert(0, {
+                                              'code': serverCode,
+                                              'material':
+                                                  '${materialController.text} (${quantityController.text} ${unitController.text})',
+                                              'project':
+                                                  projectController.text,
+                                              'date':
+                                                  DateTime.now()
+                                                      .toString()
+                                                      .split(' ')[0],
+                                              'status': 'قيد التوريد والشحن',
+                                              'color': AppColors.secondary,
+                                            });
+                                          });
+                                          navigator.pop();
+                                          messenger.showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                'تم إرسال طلب التوريد بنجاح للمستودع وإدارة المشتريات 📦',
+                                              ),
+                                              backgroundColor:
+                                                  AppColors.emerald,
+                                            ),
+                                          );
+                                        }
+                                      } else {
+                                        if (modalContext.mounted) {
+                                          setModalState(
+                                            () => isSubmitting = false,
+                                          );
+                                        }
+                                        messenger.showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'تعذر إرسال طلب التوريد (رمز: ${res.statusCode ?? 'غير معروف'}).',
+                                            ),
+                                            backgroundColor: AppColors.rose,
+                                          ),
+                                        );
+                                      }
+                                    } catch (e) {
+                                      if (modalContext.mounted) {
+                                        setModalState(
+                                          () => isSubmitting = false,
+                                        );
+                                      }
                                       messenger.showSnackBar(
                                         const SnackBar(
                                           content: Text(
-                                            'تم إرسال طلب التوريد بنجاح للمستودع وإدارة المشتريات 📦',
+                                            'فشل إرسال طلب التوريد: تعذر الاتصال بالخادم أو البيانات غير صالحة.',
                                           ),
-                                          backgroundColor: AppColors.emerald,
+                                          backgroundColor: AppColors.rose,
                                         ),
                                       );
                                     }

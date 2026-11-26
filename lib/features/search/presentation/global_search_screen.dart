@@ -27,6 +27,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   List<SearchResultItemModel> _results = [];
   int _totalCount = 0;
   bool _hasSearched = false;
+  String? _errorMessage;
 
   final List<Map<String, String>> _categories = const [
     {'key': 'All', 'label': 'الكل'},
@@ -70,6 +71,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         _totalCount = 0;
         _isLoading = false;
         _hasSearched = false;
+        _errorMessage = null;
       });
       return;
     }
@@ -77,16 +79,28 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     setState(() {
       _isLoading = true;
       _hasSearched = true;
+      _errorMessage = null;
     });
 
-    final res = await _repo.search(query: query, entityType: _selectedType);
-
-    if (mounted) {
-      setState(() {
-        _results = res.results;
-        _totalCount = res.totalResults;
-        _isLoading = false;
-      });
+    try {
+      final res = await _repo.search(query: query, entityType: _selectedType);
+      if (mounted) {
+        setState(() {
+          _results = res.results;
+          _totalCount = res.totalResults;
+          _isLoading = false;
+          _errorMessage = null;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _results = [];
+          _totalCount = 0;
+          _isLoading = false;
+          _errorMessage = e.toString();
+        });
+      }
     }
   }
 
@@ -274,6 +288,50 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                                   style: GoogleFonts.cairo(
                                     fontSize: 12,
                                     color: const Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                        : _errorMessage != null && !_isLoading
+                        ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.cloud_off_rounded,
+                                  size: 48,
+                                  color: AppColors.rose,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  _errorMessage!,
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.cairo(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    color: const Color(0xFF0F172A),
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                ElevatedButton.icon(
+                                  onPressed:
+                                      () => _performSearch(
+                                        _searchController.text,
+                                      ),
+                                  icon: const Icon(Icons.refresh_rounded),
+                                  label: Text(
+                                    'إعادة المحاولة',
+                                    style: GoogleFonts.cairo(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.royalBlue,
+                                    foregroundColor: Colors.white,
                                   ),
                                 ),
                               ],

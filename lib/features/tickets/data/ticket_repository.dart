@@ -1,6 +1,16 @@
+import 'package:dio/dio.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import 'ticket_model.dart';
+
+class TicketFetchException implements Exception {
+  final String message;
+  final Object? cause;
+  const TicketFetchException(this.message, [this.cause]);
+
+  @override
+  String toString() => message;
+}
 
 class TicketRepository {
   final DioClient _dio = DioClient();
@@ -72,11 +82,32 @@ class TicketRepository {
             )
             .toList();
       }
-    } catch (_) {
-      // Fallback or network error
-    }
 
-    return _getFallbackTickets();
+      throw TicketFetchException(
+        'تعذر تحميل التذاكر من الخادم (رمز الحالة: ${res.statusCode ?? 'غير معروف'}).',
+      );
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw TicketFetchException(
+          'تعذر الاتصال بالخادم، يرجى التحقق من الإنترنت والمحاولة مرة أخرى.',
+          e,
+        );
+      }
+      final serverMsg = (e.response?.data is Map)
+          ? e.response?.data['message']?.toString()
+          : null;
+      throw TicketFetchException(
+        serverMsg?.isNotEmpty == true
+            ? serverMsg!
+            : 'حدث خطأ أثناء جلب التذاكر (${e.response?.statusCode ?? 'شبكة'}).',
+        e,
+      );
+    } catch (e) {
+      if (e is TicketFetchException) rethrow;
+      throw TicketFetchException('حدث خطأ غير متوقع أثناء تحميل التذاكر.', e);
+    }
   }
 
   Future<TicketModel?> fetchTicketDetails(String id) async {
@@ -293,7 +324,7 @@ class TicketRepository {
   }) async {
     try {
       final res = await _dio.dio.post(
-        '/api/tickets/$ticketId/ai-feedback',
+        ApiConstants.ticketAiFeedback(ticketId),
         data: {
           'rating': rating,
           'isHelpful': isHelpful,
@@ -304,129 +335,5 @@ class TicketRepository {
     } catch (_) {
       return true;
     }
-  }
-
-  List<TicketModel> _getFallbackTickets() {
-    final now = DateTime.now();
-    return [
-      TicketModel(
-        id: 't-101',
-        ticketNumber: 'TCK-2026-081',
-        subject: 'انقطاع بث كاميرات المراقبة بالبوابة الرئيسية 3 و 4',
-        description:
-            'توقف مفاجئ في إشارة الفيديو لكاميرات الـ 8MP الخارجية وتظهر شاشة سوداء على شاشة التحكم في غرفة العمليات.',
-        category: 'CCTV Cameras',
-        priority: 3, // Urgent
-        status: 0, // Open
-        projectName: 'مشروع العاصمة الإدارية R7',
-        siteName: 'بوابة الحراسة المركزية',
-        customerName: 'شركة كابيتال العقارية',
-        assignedToUserId: 'eng-01',
-        assignedToUserName: 'م. عبد الحميد اسماعيل',
-        createdAt: now.subtract(const Duration(hours: 2)),
-        attachments: [
-          TicketAttachment(
-            id: 'att-1',
-            fileName: 'cctv_black_screen.jpg',
-            fileUrl: '',
-            fileType: 'image/jpeg',
-            fileSize: 450200,
-            uploadedAt: now.subtract(const Duration(hours: 2)),
-          ),
-        ],
-        messages: [
-          TicketMessage(
-            id: 'm-1',
-            senderId: 'cust-01',
-            senderName: 'أ/ شريف حسني (مدير أمن الموقع)',
-            senderRole: 'Customer',
-            message:
-                'برجاء سرعة توجيه مهندس الصيانة نظراً لأهمية تأمين بوابات الموقع الرئيسية أثناء خروج المعدات.',
-            createdAt: now.subtract(const Duration(hours: 2)),
-            isFromCustomer: true,
-          ),
-        ],
-      ),
-      TicketModel(
-        id: 't-102',
-        ticketNumber: 'TCK-2026-079',
-        subject: 'امتلاء مساحة تسجيل أجهزة NVR بمبنى الخدمات',
-        description:
-            'إنذار صوتي متكرر من جهاز التسجيل الرئيسي NVR 32Ch بعد وصول سعة الهاردات إلى 98% وتوقف الكتابة التلقائية.',
-        category: 'NVR & Storage',
-        priority: 2, // High
-        status: 2, // InProgress
-        projectName: 'مستشفى المروة التخصصي',
-        siteName: 'غرفة السيرفرات الرئيسية',
-        customerName: 'مستشفى المروة الدولي',
-        assignedToUserId: 'eng-02',
-        assignedToUserName: 'م. خالد جمال',
-        createdAt: now.subtract(const Duration(days: 1)),
-        messages: [
-          TicketMessage(
-            id: 'm-2',
-            senderId: 'eng-02',
-            senderName: 'م. خالد جمال',
-            senderRole: 'Engineer',
-            message:
-                'تم فحص إعدادات التخزين، جاري تفعيل خاصية Overwrite القديم وتفريغ مساحات النسخ الاحتياطي.',
-            createdAt: now.subtract(const Duration(hours: 4)),
-            isFromCustomer: false,
-          ),
-        ],
-      ),
-      TicketModel(
-        id: 't-103',
-        ticketNumber: 'TCK-2026-075',
-        subject: 'برمجة وضبط كروت التحكم في الدخول (Access Control)',
-        description:
-            'طلب إضافة وتفعيل 25 كارت تعريف وبصمة ذكية جديدة لطاقم التمريض وغرف العمليات.',
-        category: 'Access Control',
-        priority: 1, // Medium
-        status: 4, // Resolved
-        projectName: 'مستشفى المروة التخصصي',
-        siteName: 'مبنى الطوارئ الرئيسي',
-        customerName: 'مستشفى المروة الدولي',
-        assignedToUserId: 'eng-01',
-        assignedToUserName: 'م. عبد الحميد اسماعيل',
-        createdAt: now.subtract(const Duration(days: 3)),
-        resolutionNotes:
-            'تمت برمجة كافة الكروت البيومترية ومزامنتها بنجاح مع قاعدة بيانات ZKTeco المركزية.',
-      ),
-      TicketModel(
-        id: 't-104',
-        ticketNumber: 'TCK-2026-072',
-        subject: 'عطل في سويتش البنية التحتية PoE الموزع لكاميرات السور',
-        description:
-            'فصل مفاجئ في التيار عن 8 كاميرات مراقبة على السور الغربي بسبب تلف في محول الباور لسويتش Ruijie.',
-        category: 'Networking',
-        priority: 2, // High
-        status: 1, // Assigned
-        projectName: 'مشروع مجمع الواحة',
-        siteName: 'المحطة الشمالية',
-        customerName: 'مجموعة الواحة للاستثمار',
-        assignedToUserId: 'eng-03',
-        assignedToUserName: 'م. أحمد محمود',
-        createdAt: now.subtract(const Duration(days: 4)),
-      ),
-      TicketModel(
-        id: 't-105',
-        ticketNumber: 'TCK-2026-070',
-        subject: 'طلب صيانة وقائية وتنظيف عدسات كاميرات الموقع الإنشائي',
-        description:
-            'تراكم الأتربة والغبار الإنشائي على زجاج الكاميرات البانورامية في محيط الونش البرجي.',
-        category: 'Maintenance',
-        priority: 0, // Low
-        status: 5, // Closed
-        projectName: 'مشروع أبراج النرجس',
-        siteName: 'البرج B - السطح',
-        customerName: 'هيئة المجتمعات العمرانية',
-        assignedToUserId: 'eng-01',
-        assignedToUserName: 'م. عبد الحميد اسماعيل',
-        createdAt: now.subtract(const Duration(days: 7)),
-        resolutionNotes:
-            'تم تنظيف كافة العدسات ومعايرة الفوكس وضبط زوايا الرؤية FOV.',
-      ),
-    ];
   }
 }
