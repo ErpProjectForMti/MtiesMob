@@ -1,10 +1,23 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:dio/dio.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import 'task_model.dart';
 
 class TasksRepository {
   final DioClient _dioClient = DioClient();
+  static final Map<String, Map<String, dynamic>> _detailsCache = {};
+
+  static void clearDetailsCache([String? taskId]) {
+    if (taskId != null) {
+      _detailsCache.remove(taskId);
+    } else {
+      _detailsCache.clear();
+    }
+  }
+
+  Map<String, dynamic>? getCachedTaskDetails(String id) => _detailsCache[id];
 
   List<dynamic> _extractList(dynamic data) {
     if (data == null) return [];
@@ -91,7 +104,11 @@ class TasksRepository {
         },
       );
 
-      return response.statusCode == 200;
+      if (response.statusCode == 200) {
+        clearDetailsCache(id);
+        return true;
+      }
+      return false;
     } catch (e) {
       debugPrint('[TasksRepository] updateTaskStatus error: $e');
       return false;
@@ -124,6 +141,52 @@ class TasksRepository {
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
       debugPrint('[TasksRepository] createTask error: $e');
+      return false;
+    }
+  }
+
+  Future<Map<String, dynamic>?> getTaskDetails(
+    String id, {
+    bool forceRefresh = false,
+  }) async {
+    if (!forceRefresh && _detailsCache.containsKey(id)) {
+      return _detailsCache[id];
+    }
+    try {
+      final response = await _dioClient.dio.get('${ApiConstants.tasks}/$id');
+      if (response.statusCode == 200 && response.data != null) {
+        final raw = response.data;
+        final inner = (raw is Map && raw['data'] is Map) ? raw['data'] : raw;
+        if (inner is Map) {
+          final parsed = Map<String, dynamic>.from(inner);
+          _detailsCache[id] = parsed;
+          return parsed;
+        }
+      }
+    } catch (e) {
+      debugPrint('[TasksRepository] getTaskDetails error: $e');
+    }
+    return _detailsCache[id];
+  }
+
+  Future<bool> addTaskComment(String id, String content) async {
+    try {
+      final response = await _dioClient.dio.post(
+        '${ApiConstants.tasks}/$id/comments',
+        data: jsonEncode(content),
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        clearDetailsCache(id);
+        return true;
+      }
+      return false;
+    } on DioException catch (e) {
+      debugPrint(
+        '[TasksRepository] addTaskComment error: ${e.response?.statusCode} ${e.response?.data}',
+      );
+      return false;
+    } catch (e) {
+      debugPrint('[TasksRepository] addTaskComment error: $e');
       return false;
     }
   }

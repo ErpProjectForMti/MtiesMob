@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/signalr_service.dart';
@@ -32,6 +33,7 @@ class DailyReportsError extends DailyReportsState {
 class DailyReportsCubit extends Cubit<DailyReportsState> {
   final DailyReportsRepository _repository = DailyReportsRepository();
   StreamSubscription? _reportSub;
+  String? get lastError => _repository.lastError;
 
   DailyReportsCubit() : super(DailyReportsInitial()) {
     _reportSub = SignalRService().onReportUpdated.listen((event) {
@@ -143,5 +145,52 @@ class DailyReportsCubit extends Cubit<DailyReportsState> {
     } catch (_) {
       return false;
     }
+  }
+
+  Future<bool> updateReport(String reportId, Map<String, dynamic> data) async {
+    try {
+      final success = await _repository.updateReport(reportId, data);
+      if (success) {
+        await loadReports();
+      }
+      return success;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> deleteReport(String reportId) async {
+    try {
+      final success = await _repository.deleteReport(reportId);
+      if (success) {
+        await loadReports();
+      }
+      return success;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> createCorrection(
+    String reportId,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final success = await _repository.createCorrection(reportId, data);
+      if (success) {
+        await loadReports();
+      }
+      return success;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<DailyReportModel?> getReportDetails(String reportId) {
+    return _repository.getReportDetails(reportId);
+  }
+
+  Future<Uint8List?> downloadReportPdf(String reportId) {
+    return _repository.downloadReportPdf(reportId);
   }
 }

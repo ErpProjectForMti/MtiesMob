@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
@@ -23,8 +24,56 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   final TextEditingController _userSearchController = TextEditingController();
   List<dynamic> _users = [];
   List<dynamic> _auditLogs = [];
+  List<String> _availablePermissions = [];
+  List<dynamic> _masterDataItems = [];
   bool _isLoading = false;
   String _userSearchQuery = '';
+
+  static const List<Map<String, String>> _standardRoles = [
+    {'key': 'SiteEngineer', 'label': 'مهندس موقع (Site Engineer)'},
+    {'key': 'ProjectManager', 'label': 'مدير مشروع (Project Manager)'},
+    {'key': 'TechnicalOffice', 'label': 'مهندس مكتب فني (Technical Office)'},
+    {'key': 'Accounting', 'label': 'محاسبة ومالية (Accounting)'},
+    {'key': 'HR', 'label': 'موارد بشرية (HR)'},
+    {'key': 'Procurement', 'label': 'مشتريات ومخازن (Procurement)'},
+    {'key': 'Maintenance', 'label': 'صيانة ودعم فني (Maintenance)'},
+    {'key': 'Admin', 'label': 'مدير نظام (System Admin)'},
+  ];
+
+  List<dynamic> _extractList(dynamic data) {
+    if (data is List) return data;
+    if (data is Map) {
+      if (data['data'] is List) return data['data'] as List;
+      if (data['items'] is List) return data['items'] as List;
+    }
+    return [];
+  }
+
+  String _extractDioError(DioException e, String fallback) {
+    final errData = e.response?.data;
+    if (errData is Map) {
+      final msg =
+          errData['message']?.toString() ?? errData['title']?.toString();
+      if (msg != null && msg.isNotEmpty) return msg;
+      if (errData['errors'] is Map) {
+        final errs = errData['errors'] as Map;
+        final joined = errs.values
+            .expand((v) => v is List ? v : [v])
+            .join(' • ');
+        if (joined.isNotEmpty) return joined;
+      }
+    } else if (errData is String && errData.trim().isNotEmpty) {
+      return errData.trim();
+    }
+    if (e.response?.statusCode != null) {
+      return '$fallback (${e.response!.statusCode})';
+    }
+    if (e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.receiveTimeout) {
+      return '$fallback (انتهت مهلة الاتصال بالخادم)';
+    }
+    return '$fallback (${e.type.name})';
+  }
 
   @override
   void initState() {
@@ -42,19 +91,53 @@ class _AdministrationScreenState extends State<AdministrationScreen>
 
   Future<void> _loadData() async {
     setState(() => _isLoading = true);
-    try {
-      final userRes = await _dio.dio.get(ApiConstants.users);
-      if (userRes.statusCode == 200 && userRes.data is List) {
-        _users = userRes.data;
-      }
-    } catch (_) {}
 
-    try {
-      final auditRes = await _dio.dio.get(ApiConstants.auditLogs);
-      if (auditRes.statusCode == 200 && auditRes.data is List) {
-        _auditLogs = auditRes.data;
-      }
-    } catch (_) {}
+    await Future.wait([
+      () async {
+        try {
+          final userRes = await _dio.dio.get(ApiConstants.users);
+          if (userRes.statusCode == 200) {
+            _users = _extractList(userRes.data);
+          }
+        } catch (_) {}
+      }(),
+      () async {
+        try {
+          final auditRes = await _dio.dio.get(ApiConstants.auditLogs);
+          if (auditRes.statusCode == 200) {
+            _auditLogs = _extractList(auditRes.data);
+          }
+        } catch (_) {}
+      }(),
+      () async {
+        try {
+          final permRes = await _dio.dio.get(ApiConstants.adminPermissions);
+          if (permRes.statusCode == 200) {
+            final rawPerms = _extractList(permRes.data);
+            _availablePermissions = rawPerms
+                .map((p) {
+                  if (p is String) return p;
+                  if (p is Map) {
+                    return (p['code'] ?? p['name'] ?? p['key'] ?? '')
+                        .toString();
+                  }
+                  return '';
+                })
+                .where((p) => p.isNotEmpty)
+                .toSet()
+                .toList();
+          }
+        } catch (_) {}
+      }(),
+      () async {
+        try {
+          final mdRes = await _dio.dio.get(ApiConstants.adminMasterData);
+          if (mdRes.statusCode == 200) {
+            _masterDataItems = _extractList(mdRes.data);
+          }
+        } catch (_) {}
+      }(),
+    ]);
 
     if (mounted) setState(() => _isLoading = false);
   }
@@ -408,31 +491,35 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   }
 
   Widget _buildMasterDataTab() {
-    final categories = [
+    final baseCategories = [
       {
+        'key': 'ProjectCategory',
         'title': 'تصنيفات مشاريع المراقبة (CCTV & Security Solutions)',
-        'items':
+        'fallbackItems':
             'أنظمة كاميرات IP، منظومات التحكم بالدخول، غرف خوادم VMS، شبكات الألياف الضوئية',
         'icon': Icons.videocam_rounded,
         'color': AppColors.royalBlue,
       },
       {
+        'key': 'SiteType',
         'title': 'أنواع المواقع الميدانية (Site Types)',
-        'items':
+        'fallbackItems':
             'مواقع بنكية وحكومية، مراكز تجارية ومولات، مستودعات لوجستية، أبراج إدارية',
         'icon': Icons.business_rounded,
         'color': AppColors.secondary,
       },
       {
+        'key': 'DocumentCategory',
         'title': 'تصنيفات المستندات ومحاضر الفحص (Acceptance & Test Types)',
-        'items':
+        'fallbackItems':
             'محاضر اختبار فلوك (Fluke Tests)، مخططات CAD التنفيذية، لوائح فحص وتدقيق الجودة',
         'icon': Icons.assignment_turned_in_rounded,
         'color': AppColors.emerald,
       },
       {
+        'key': 'EngineeringUnit',
         'title': 'وحدات القياس والأجهزة الأمنية (Engineering Units)',
-        'items':
+        'fallbackItems':
             'كاميرا (عدد)، بكرة كابلات (305م)، سويتش PoE، راك 42U، حساس إنذار، ترخيص VMS',
         'icon': Icons.straighten_rounded,
         'color': AppColors.purple,
@@ -451,8 +538,33 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           ),
         ),
         const SizedBox(height: 12),
-        ...categories.map((c) {
+        ...baseCategories.map((c) {
           final color = c['color'] as Color;
+          final catKey = c['key'] as String;
+          final liveItems =
+              _masterDataItems
+                  .where(
+                    (it) =>
+                        it is Map &&
+                        (it['category']?.toString().toLowerCase() ==
+                            catKey.toLowerCase()),
+                  )
+                  .toList();
+          final previewText =
+              liveItems.isNotEmpty
+                  ? liveItems
+                      .map(
+                        (it) =>
+                            it['nameAr'] ??
+                            it['name'] ??
+                            it['nameEn'] ??
+                            it['code'] ??
+                            '',
+                      )
+                      .where((s) => s.toString().isNotEmpty)
+                      .join('، ')
+                  : 'لا توجد عناصر مضافة في الخادم بعد (${c['fallbackItems']})';
+
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
@@ -490,19 +602,43 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              c['title'] as String,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.cairo(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                color: const Color(0xFF0F172A),
-                              ),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    c['title'] as String,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.cairo(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                      color: const Color(0xFF0F172A),
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: color.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    '${liveItems.length}',
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: color,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              c['items'] as String,
+                              previewText,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.cairo(
@@ -649,10 +785,13 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   void _showAddUserDialog() {
     final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController();
+    final usernameController = TextEditingController();
     final emailController = TextEditingController();
+    final passwordController = TextEditingController();
     final phoneController = TextEditingController();
     String selectedRole = 'SiteEngineer';
     bool isSaving = false;
+    bool obscurePassword = true;
 
     final roles = [
       {'key': 'SiteEngineer', 'label': 'مهندس موقع (Site Engineer)'},
@@ -668,8 +807,37 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     showDialog(
       context: context,
       builder: (ctx) {
+        bool isUsernameTaken(String candidate) {
+          final normalized = candidate.trim().toLowerCase();
+          if (normalized.isEmpty) return false;
+          return _users.any((u) {
+            if (u is! Map) return false;
+            final existingUsername =
+                (u['username'] ?? u['userName'] ?? '')
+                    .toString()
+                    .trim()
+                    .toLowerCase();
+            final existingEmailPrefix =
+                (u['email']?.toString().split('@').first ?? '')
+                    .trim()
+                    .toLowerCase();
+            return existingUsername == normalized ||
+                (existingUsername.isEmpty && existingEmailPrefix == normalized);
+          });
+        }
+
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            final effectiveUsername =
+                usernameController.text.trim().isNotEmpty
+                    ? usernameController.text.trim()
+                    : emailController.text.trim().split('@').first.trim();
+            final hasUsernameInput = effectiveUsername.isNotEmpty;
+            final usernameTaken =
+                hasUsernameInput && isUsernameTaken(effectiveUsername);
+            final usernameBorderColor =
+                usernameTaken ? AppColors.rose : AppColors.emerald;
+
             return AlertDialog(
               backgroundColor: Colors.white.withValues(alpha: 0.95),
               shape: RoundedRectangleBorder(
@@ -719,7 +887,71 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
+                        controller: usernameController,
+                        onChanged: (_) => setDialogState(() {}),
+                        validator: (_) {
+                          if (usernameTaken) {
+                            return 'اسم المستخدم مستخدم بالفعل، اختر اسماً آخر';
+                          }
+                          return null;
+                        },
+                        style: GoogleFonts.outfit(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'اسم المستخدم (Username)',
+                          hintText: 'يُشتق من البريد إذا تُرك فارغاً',
+                          hintStyle: GoogleFonts.cairo(fontSize: 11),
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          helperText:
+                              hasUsernameInput
+                                  ? (usernameTaken
+                                      ? 'اسم المستخدم مسجل بالفعل'
+                                      : 'اسم المستخدم متاح')
+                                  : null,
+                          helperStyle: GoogleFonts.cairo(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: usernameBorderColor,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.alternate_email_rounded,
+                            size: 18,
+                          ),
+                          suffixIcon:
+                              hasUsernameInput
+                                  ? Icon(
+                                    usernameTaken
+                                        ? Icons.cancel_rounded
+                                        : Icons.check_circle_rounded,
+                                    color: usernameBorderColor,
+                                    size: 18,
+                                  )
+                                  : null,
+                          enabledBorder:
+                              hasUsernameInput
+                                  ? OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: BorderSide(
+                                      color: usernameBorderColor,
+                                      width: 1.5,
+                                    ),
+                                  )
+                                  : null,
+                          focusedBorder:
+                              hasUsernameInput
+                                  ? OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: BorderSide(
+                                      color: usernameBorderColor,
+                                      width: 2,
+                                    ),
+                                  )
+                                  : null,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
                         controller: emailController,
+                        onChanged: (_) => setDialogState(() {}),
                         validator:
                             (v) =>
                                 (v == null || !v.contains('@'))
@@ -737,7 +969,51 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
+                        controller: passwordController,
+                        obscureText: obscurePassword,
+                        validator:
+                            (v) =>
+                                (v == null || v.length < 6)
+                                    ? 'كلمة المرور مطلوبة (6 أحرف على الأقل)'
+                                    : null,
+                        style: GoogleFonts.outfit(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'كلمة المرور *',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          prefixIcon: const Icon(
+                            Icons.lock_outline_rounded,
+                            size: 18,
+                          ),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              obscurePassword
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              size: 18,
+                            ),
+                            onPressed: () {
+                              setDialogState(
+                                () => obscurePassword = !obscurePassword,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
                         controller: phoneController,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        validator: (v) {
+                          if (v != null &&
+                              v.trim().isNotEmpty &&
+                              !RegExp(r'^\d+$').hasMatch(v.trim())) {
+                            return 'رقم الموبايل يجب أن يحتوي على أرقام فقط';
+                          }
+                          return null;
+                        },
                         style: GoogleFonts.outfit(fontSize: 13),
                         decoration: InputDecoration(
                           labelText: 'رقم الموبايل',
@@ -801,11 +1077,36 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                             setDialogState(() => isSaving = true);
                             final messenger = ScaffoldMessenger.of(context);
                             final nav = Navigator.of(ctx);
+                            final fullName = nameController.text.trim();
+                            final nameParts = fullName.split(RegExp(r'\s+'));
+                            final firstName = nameParts.first;
+                            final lastName =
+                                nameParts.length > 1
+                                    ? nameParts.sublist(1).join(' ')
+                                    : '';
+                            final email = emailController.text.trim();
+                            final username =
+                                usernameController.text.trim().isNotEmpty
+                                    ? usernameController.text.trim()
+                                    : email.split('@').first;
                             final payload = {
-                              'fullName': nameController.text.trim(),
-                              'email': emailController.text.trim(),
+                              'fullName': fullName,
+                              'firstName': firstName,
+                              'lastName': lastName,
+                              'username': username,
+                              'email': email,
+                              'password': passwordController.text,
+                              'phoneNumber': phoneController.text.trim(),
+                              'role': selectedRole,
+                              'roles': [selectedRole],
+                              'isActive': true,
+                            };
+                            final displayFallback = {
+                              'fullName': fullName,
+                              'email': email,
                               'phoneNumber': phoneController.text.trim(),
                               'roles': [selectedRole],
+                              'isActive': true,
                             };
 
                             try {
@@ -817,13 +1118,13 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                   res.statusCode == 201) {
                                 final d = res.data;
                                 Map<String, dynamic> createdUser =
-                                    Map<String, dynamic>.from(payload);
+                                    Map<String, dynamic>.from(displayFallback);
                                 if (d is Map) {
                                   final inner =
                                       d['data'] is Map ? d['data'] : d;
                                   if (inner is Map) {
                                     createdUser = {
-                                      ...payload,
+                                      ...displayFallback,
                                       ...Map<String, dynamic>.from(inner),
                                     };
                                   }
@@ -861,15 +1162,25 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                               if (ctx.mounted) {
                                 setDialogState(() => isSaving = false);
                               }
-                              final serverMsg = (e.response?.data is Map)
-                                  ? e.response?.data['message']?.toString()
-                                  : null;
+                              String? serverMsg;
+                              final errData = e.response?.data;
+                              if (errData is Map) {
+                                serverMsg = errData['message']?.toString() ??
+                                    errData['title']?.toString();
+                                if ((serverMsg == null || serverMsg.isEmpty) &&
+                                    errData['errors'] is Map) {
+                                  final errs = errData['errors'] as Map;
+                                  serverMsg = errs.values
+                                      .expand((v) => v is List ? v : [v])
+                                      .join(' • ');
+                                }
+                              }
                               messenger.showSnackBar(
                                 SnackBar(
                                   content: Text(
                                     serverMsg?.isNotEmpty == true
                                         ? serverMsg!
-                                        : 'فشل إنشاء المستخدم: تعذر الاتصال بالخادم أو البيانات غير صالحة.',
+                                        : 'فشل إنشاء المستخدم (${e.response?.statusCode ?? 'شبكة'}): تعذر الاتصال بالخادم أو البيانات غير صالحة.',
                                     style: GoogleFonts.cairo(),
                                   ),
                                   backgroundColor: AppColors.rose,
@@ -1037,15 +1348,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                       ),
                       onPressed: () {
                         Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'تم إرسال رابط إعادة تعيين كلمة المرور إلى $email',
-                              style: GoogleFonts.cairo(),
-                            ),
-                            backgroundColor: AppColors.secondary,
-                          ),
-                        );
+                        _showResetPasswordDialog(u);
                       },
                     ),
                   ),
@@ -1067,15 +1370,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                       ),
                       onPressed: () {
                         Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'تم تحديث أذونات الدور لـ $name بنجاح',
-                              style: GoogleFonts.cairo(),
-                            ),
-                            backgroundColor: AppColors.emerald,
-                          ),
-                        );
+                        _showEditUserDialog(u);
                       },
                     ),
                   ),
@@ -1088,110 +1383,937 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     );
   }
 
+  void _showResetPasswordDialog(dynamic u) {
+    final userId = u['id']?.toString() ?? u['userId']?.toString() ?? '';
+    final name = u['fullName'] ?? u['email'] ?? 'المستخدم';
+    if (userId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'معرف المستخدم غير متاح لتنفيذ إعادة التعيين.',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.rose,
+        ),
+      );
+      return;
+    }
+
+    final formKey = GlobalKey<FormState>();
+    final passController = TextEditingController();
+    bool obscure = true;
+    bool isSaving = false;
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Text(
+                'إعادة تعيين كلمة مرور: $name',
+                style: GoogleFonts.cairo(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              content: Form(
+                key: formKey,
+                child: TextFormField(
+                  controller: passController,
+                  obscureText: obscure,
+                  validator:
+                      (v) =>
+                          (v == null || v.length < 6)
+                              ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل'
+                              : null,
+                  style: GoogleFonts.outfit(fontSize: 13),
+                  decoration: InputDecoration(
+                    labelText: 'كلمة المرور الجديدة *',
+                    labelStyle: GoogleFonts.cairo(fontSize: 12),
+                    prefixIcon: const Icon(Icons.lock_reset_rounded, size: 18),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        obscure
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        size: 18,
+                      ),
+                      onPressed: () => setDialogState(() => obscure = !obscure),
+                    ),
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSaving ? null : () => Navigator.pop(ctx),
+                  child: Text('إلغاء', style: GoogleFonts.cairo()),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.royalBlue,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed:
+                      isSaving
+                          ? null
+                          : () async {
+                            if (!formKey.currentState!.validate()) return;
+                            setDialogState(() => isSaving = true);
+                            final messenger = ScaffoldMessenger.of(this.context);
+                            final nav = Navigator.of(ctx);
+                            try {
+                              final res = await _dio.dio.post(
+                                ApiConstants.userResetPassword(userId),
+                                data: {'newPassword': passController.text},
+                              );
+                              if (res.statusCode == 200 ||
+                                  res.statusCode == 204) {
+                                nav.pop();
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'تم تحديث كلمة المرور بنجاح ✅',
+                                      style: GoogleFonts.cairo(),
+                                    ),
+                                    backgroundColor: AppColors.emerald,
+                                  ),
+                                );
+                              } else {
+                                if (ctx.mounted) {
+                                  setDialogState(() => isSaving = false);
+                                }
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'تعذر تحديث كلمة المرور (${res.statusCode}).',
+                                      style: GoogleFonts.cairo(),
+                                    ),
+                                    backgroundColor: AppColors.rose,
+                                  ),
+                                );
+                              }
+                            } on DioException catch (e) {
+                              debugPrint(
+                                '[AdminEditUser] PUT ${ApiConstants.userById(userId)} -> type=${e.type.name}, status=${e.response?.statusCode}, msg=${e.message}, data=${e.response?.data}',
+                              );
+                              if (ctx.mounted) {
+                                setDialogState(() => isSaving = false);
+                              }
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    _extractDioError(
+                                      e,
+                                      'فشل إعادة تعيين كلمة المرور',
+                                    ),
+                                    style: GoogleFonts.cairo(),
+                                  ),
+                                  backgroundColor: AppColors.rose,
+                                ),
+                              );
+                            }
+                          },
+                  child: Text(
+                    isSaving ? 'جاري الحفظ...' : 'حفظ كلمة المرور',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showEditUserDialog(dynamic u) {
+    final userId = u['id']?.toString() ?? u['userId']?.toString() ?? '';
+    if (userId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'معرف المستخدم غير متاح للتعديل.',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.rose,
+        ),
+      );
+      return;
+    }
+
+    final formKey = GlobalKey<FormState>();
+    final nameController = TextEditingController(
+      text: (u['fullName'] ?? '').toString(),
+    );
+    final phoneController = TextEditingController(
+      text: (u['phoneNumber'] ?? '').toString(),
+    );
+    final jobTitleController = TextEditingController(
+      text: (u['jobTitle'] ?? '').toString(),
+    );
+
+    final existingRoles =
+        (u['roles'] is List)
+            ? (u['roles'] as List).map((e) => e.toString()).toList()
+            : <String>[];
+    String selectedRole =
+        existingRoles.isNotEmpty &&
+                _standardRoles.any((r) => r['key'] == existingRoles.first)
+            ? existingRoles.first
+            : 'SiteEngineer';
+    bool isActive = u['isActive'] != false;
+
+    final userPerms =
+        (u['permissions'] is List)
+            ? (u['permissions'] as List).map((e) => e.toString()).toSet()
+            : <String>{};
+    final allPerms =
+        {..._availablePermissions, ...userPerms}.toList()..sort();
+    bool isSaving = false;
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Text(
+                'تعديل بيانات وصلاحيات المستخدم',
+                style: GoogleFonts.cairo(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              content: SizedBox(
+                width: MediaQuery.of(ctx).size.width * 0.85,
+                child: SingleChildScrollView(
+                  child: Form(
+                    key: formKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          controller: nameController,
+                          validator:
+                              (v) =>
+                                  (v == null || v.trim().isEmpty)
+                                      ? 'الاسم مطلوب'
+                                      : null,
+                          style: GoogleFonts.cairo(fontSize: 13),
+                          decoration: InputDecoration(
+                            labelText: 'الاسم الكامل *',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            prefixIcon: const Icon(
+                              Icons.badge_outlined,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        TextFormField(
+                          controller: phoneController,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          style: GoogleFonts.outfit(fontSize: 13),
+                          decoration: InputDecoration(
+                            labelText: 'رقم الموبايل',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            prefixIcon: const Icon(
+                              Icons.phone_outlined,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        TextFormField(
+                          controller: jobTitleController,
+                          style: GoogleFonts.cairo(fontSize: 13),
+                          decoration: InputDecoration(
+                            labelText: 'المسمى الوظيفي',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            prefixIcon: const Icon(
+                              Icons.work_outline_rounded,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        DropdownButtonFormField<String>(
+                          value: selectedRole,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: 'الدور الوظيفي',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            prefixIcon: const Icon(
+                              Icons.security_outlined,
+                              size: 18,
+                            ),
+                          ),
+                          items:
+                              _standardRoles
+                                  .map(
+                                    (r) => DropdownMenuItem(
+                                      value: r['key'],
+                                      child: Text(
+                                        r['label']!,
+                                        style: GoogleFonts.cairo(fontSize: 11),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                          onChanged: (val) {
+                            if (val != null) {
+                              setDialogState(() => selectedRole = val);
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'حساب نشط (Active)',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Switch(
+                              activeThumbColor: AppColors.emerald,
+                              value: isActive,
+                              onChanged:
+                                  (val) => setDialogState(() => isActive = val),
+                            ),
+                          ],
+                        ),
+                        if (allPerms.isNotEmpty) ...[
+                          const Divider(height: 16),
+                          Text(
+                            'الصلاحيات الإضافية (${userPerms.length}):',
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children:
+                                allPerms.map((perm) {
+                                  final selected = userPerms.contains(perm);
+                                  return FilterChip(
+                                    label: Text(
+                                      perm,
+                                      style: GoogleFonts.outfit(fontSize: 11),
+                                    ),
+                                    selected: selected,
+                                    selectedColor: AppColors.royalBlue
+                                        .withValues(alpha: 0.18),
+                                    checkmarkColor: AppColors.royalBlue,
+                                    onSelected: (val) {
+                                      setDialogState(() {
+                                        if (val) {
+                                          userPerms.add(perm);
+                                        } else {
+                                          userPerms.remove(perm);
+                                        }
+                                      });
+                                    },
+                                  );
+                                }).toList(),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSaving ? null : () => Navigator.pop(ctx),
+                  child: Text('إلغاء', style: GoogleFonts.cairo()),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.royalBlue,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed:
+                      isSaving
+                          ? null
+                          : () async {
+                            if (!formKey.currentState!.validate()) return;
+                            setDialogState(() => isSaving = true);
+                            final messenger = ScaffoldMessenger.of(this.context);
+                            final nav = Navigator.of(ctx);
+
+                            final fullName = nameController.text.trim();
+                            final parts = fullName.split(RegExp(r'\s+'));
+                            final firstName = parts.first;
+                            final lastName =
+                                parts.length > 1
+                                    ? parts.sublist(1).join(' ')
+                                    : '';
+
+                            try {
+                              final Map<String, dynamic> updatePayload = {
+                                'firstName': firstName,
+                                'lastName': lastName.isNotEmpty ? lastName : null,
+                                'phoneNumber':
+                                    phoneController.text.trim().isNotEmpty
+                                        ? phoneController.text.trim()
+                                        : null,
+                                'jobTitle':
+                                    jobTitleController.text.trim().isNotEmpty
+                                        ? jobTitleController.text.trim()
+                                        : null,
+                                if (u['departmentId'] != null)
+                                  'departmentId': u['departmentId'],
+                                'isActive': isActive,
+                                'roles': [selectedRole],
+                                'permissions': userPerms.toList(),
+                              };
+                              final res = await _dio.dio.put(
+                                ApiConstants.userById(userId),
+                                data: updatePayload,
+                              );
+                              if (res.statusCode == 200 ||
+                                  res.statusCode == 204) {
+                                nav.pop();
+                                await _loadData();
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'تم تحديث بيانات وصلاحيات $fullName بنجاح ✅',
+                                      style: GoogleFonts.cairo(),
+                                    ),
+                                    backgroundColor: AppColors.emerald,
+                                  ),
+                                );
+                              } else {
+                                if (ctx.mounted) {
+                                  setDialogState(() => isSaving = false);
+                                }
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'تعذر تحديث المستخدم (${res.statusCode}).',
+                                      style: GoogleFonts.cairo(),
+                                    ),
+                                    backgroundColor: AppColors.rose,
+                                  ),
+                                );
+                              }
+                            } on DioException catch (e) {
+                              debugPrint(
+                                '[AdminEditUser] PUT ${ApiConstants.userById(userId)} -> type=${e.type.name}, status=${e.response?.statusCode}, msg=${e.message}, data=${e.response?.data}',
+                              );
+                              if (ctx.mounted) {
+                                setDialogState(() => isSaving = false);
+                              }
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    _extractDioError(
+                                      e,
+                                      'فشل تحديث بيانات المستخدم',
+                                    ),
+                                    style: GoogleFonts.cairo(),
+                                  ),
+                                  backgroundColor: AppColors.rose,
+                                ),
+                              );
+                            }
+                          },
+                  child: Text(
+                    isSaving ? 'جاري الحفظ...' : 'حفظ التعديلات',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _showMasterDataCategoryDetails(Map<String, dynamic> c) {
+    final catKey = (c['key'] ?? '').toString();
+    final color = c['color'] as Color;
+    List<dynamic> categoryItems =
+        _masterDataItems
+            .where(
+              (it) =>
+                  it is Map &&
+                  it['category']?.toString().toLowerCase() ==
+                      catKey.toLowerCase(),
+            )
+            .toList();
+    bool isSheetLoading = false;
+
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white.withValues(alpha: 0.95),
+      isScrollControlled: true,
+      backgroundColor: Colors.white.withValues(alpha: 0.96),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBorder,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
+        return StatefulBuilder(
+          builder: (sheetCtx, setSheetState) {
+            Future<void> reloadCategory() async {
+              setSheetState(() => isSheetLoading = true);
+              try {
+                final res = await _dio.dio.get(
+                  ApiConstants.adminMasterData,
+                  queryParameters: {'category': catKey},
+                );
+                if (res.statusCode == 200) {
+                  categoryItems = _extractList(res.data);
+                }
+              } catch (_) {}
+              if (sheetCtx.mounted) {
+                setSheetState(() => isSheetLoading = false);
+              }
+              await _loadData();
+            }
+
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                16,
+                20,
+                20 + MediaQuery.of(sheetCtx).viewInsets.bottom,
               ),
-              const SizedBox(height: 16),
-              Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: (c['color'] as Color).withValues(
-                      alpha: 0.15,
-                    ),
-                    child: Icon(
-                      c['icon'] as IconData,
-                      color: c['color'] as Color,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      c['title'] as String,
-                      style: GoogleFonts.cairo(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.cardBorder,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 20,
+                        backgroundColor: color.withValues(alpha: 0.15),
+                        child: Icon(
+                          c['icon'] as IconData,
+                          color: color,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          c['title'] as String,
+                          style: GoogleFonts.cairo(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.refresh_rounded, size: 20),
+                        onPressed: isSheetLoading ? null : reloadCategory,
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 20, color: AppColors.cardBorder),
+                  if (isSheetLoading)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (categoryItems.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.card,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: Text(
+                        'لا توجد عناصر مسجلة على الخادم في هذا التصنيف حالياً.',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                    )
+                  else
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 280),
+                      child: ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: categoryItems.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (_, idx) {
+                          final item = categoryItems[idx] as Map;
+                          final itemId = item['id']?.toString() ?? '';
+                          final title =
+                              (item['nameAr'] ??
+                                      item['name'] ??
+                                      item['nameEn'] ??
+                                      item['code'] ??
+                                      'عنصر')
+                                  .toString();
+                          final code = (item['code'] ?? '').toString();
+                          final active = item['isActive'] != false;
+
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.card,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppColors.cardBorder),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        title,
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      if (code.isNotEmpty)
+                                        Text(
+                                          code,
+                                          style: GoogleFonts.outfit(
+                                            fontSize: 11,
+                                            color: const Color(0xFF64748B),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: active ? 'تعطيل' : 'تفعيل',
+                                  icon: Icon(
+                                    active
+                                        ? Icons.toggle_on_rounded
+                                        : Icons.toggle_off_rounded,
+                                    color:
+                                        active
+                                            ? AppColors.emerald
+                                            : const Color(0xFF94A3B8),
+                                    size: 28,
+                                  ),
+                                  onPressed:
+                                      itemId.isEmpty
+                                          ? null
+                                          : () async {
+                                            try {
+                                              await _dio.dio.patch(
+                                                ApiConstants
+                                                    .adminMasterDataStatus(
+                                                  itemId,
+                                                ),
+                                                data: {'isActive': !active},
+                                              );
+                                              await reloadCategory();
+                                            } on DioException catch (e) {
+                                              if (mounted) {
+                                                ScaffoldMessenger.of(
+                                                  context,
+                                                ).showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      _extractDioError(
+                                                        e,
+                                                        'فشل تغيير الحالة',
+                                                      ),
+                                                      style:
+                                                          GoogleFonts.cairo(),
+                                                    ),
+                                                    backgroundColor:
+                                                        AppColors.rose,
+                                                  ),
+                                                );
+                                              }
+                                            }
+                                          },
+                                ),
+                                IconButton(
+                                  tooltip: 'حذف',
+                                  icon: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    color: AppColors.rose,
+                                    size: 20,
+                                  ),
+                                  onPressed:
+                                      itemId.isEmpty
+                                          ? null
+                                          : () async {
+                                            try {
+                                              await _dio.dio.delete(
+                                                ApiConstants
+                                                    .adminMasterDataById(
+                                                  itemId,
+                                                ),
+                                              );
+                                              await reloadCategory();
+                                            } on DioException catch (e) {
+                                              if (mounted) {
+                                                ScaffoldMessenger.of(
+                                                  context,
+                                                ).showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      _extractDioError(
+                                                        e,
+                                                        'فشل حذف العنصر',
+                                                      ),
+                                                      style:
+                                                          GoogleFonts.cairo(),
+                                                    ),
+                                                    backgroundColor:
+                                                        AppColors.rose,
+                                                  ),
+                                                );
+                                              }
+                                            }
+                                          },
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.royalBlue,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                    label: Text(
+                      'إضافة عنصر جديد لهذه القائمة',
+                      style: GoogleFonts.cairo(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    onPressed:
+                        () => _showAddMasterDataItemDialog(
+                          catKey,
+                          c['title'] as String,
+                          onAdded: reloadCategory,
+                        ),
                   ),
                 ],
               ),
-              const Divider(height: 24, color: AppColors.cardBorder),
+            );
+          },
+        );
+      },
+    );
+  }
 
-              Text(
-                'القيم والثوابت المسجلة بالنظام:',
+  void _showAddMasterDataItemDialog(
+    String categoryKey,
+    String categoryTitle, {
+    required Future<void> Function() onAdded,
+  }) {
+    final formKey = GlobalKey<FormState>();
+    final codeController = TextEditingController();
+    final nameArController = TextEditingController();
+    final nameEnController = TextEditingController();
+    final descController = TextEditingController();
+    bool isSaving = false;
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Text(
+                'إضافة عنصر: $categoryTitle',
                 style: GoogleFonts.cairo(
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: Text(
-                  c['items'] as String,
-                  style: GoogleFonts.cairo(fontSize: 12, height: 1.6),
-                ),
-              ),
-
-              const SizedBox(height: 18),
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.royalBlue,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-                icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
-                label: Text(
-                  'إضافة عنصر جديد لهذه القائمة',
-                  style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
+              content: SingleChildScrollView(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextFormField(
+                        controller: nameArController,
+                        validator:
+                            (v) =>
+                                (v == null || v.trim().isEmpty)
+                                    ? 'الاسم العربي مطلوب'
+                                    : null,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'الاسم بالعربية *',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: nameEnController,
+                        style: GoogleFonts.outfit(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'الاسم بالإنجليزية',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: codeController,
+                        style: GoogleFonts.outfit(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'الكود (Code)',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: descController,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'الوصف (اختياري)',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'تم فتح محرر الثوابت المرجعية للبيانات',
-                        style: GoogleFonts.cairo(),
-                      ),
-                      backgroundColor: AppColors.emerald,
-                    ),
-                  );
-                },
               ),
-            ],
-          ),
+              actions: [
+                TextButton(
+                  onPressed: isSaving ? null : () => Navigator.pop(ctx),
+                  child: Text('إلغاء', style: GoogleFonts.cairo()),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.royalBlue,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed:
+                      isSaving
+                          ? null
+                          : () async {
+                            if (!formKey.currentState!.validate()) return;
+                            setDialogState(() => isSaving = true);
+                            final messenger = ScaffoldMessenger.of(this.context);
+                            final nav = Navigator.of(ctx);
+                            final nameAr = nameArController.text.trim();
+                            final nameEn = nameEnController.text.trim();
+                            final code =
+                                codeController.text.trim().isNotEmpty
+                                    ? codeController.text.trim()
+                                    : nameAr.replaceAll(' ', '_');
+                            try {
+                              final res = await _dio.dio.post(
+                                ApiConstants.adminMasterData,
+                                data: {
+                                  'category': categoryKey,
+                                  'code': code,
+                                  'nameAr': nameAr,
+                                  'nameEn': nameEn.isNotEmpty ? nameEn : nameAr,
+                                  'name': nameAr,
+                                  'description': descController.text.trim(),
+                                  'displayOrder': 0,
+                                },
+                              );
+                              if (res.statusCode == 200 ||
+                                  res.statusCode == 201) {
+                                nav.pop();
+                                await onAdded();
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'تمت إضافة العنصر بنجاح ✅',
+                                      style: GoogleFonts.cairo(),
+                                    ),
+                                    backgroundColor: AppColors.emerald,
+                                  ),
+                                );
+                              } else {
+                                if (ctx.mounted) {
+                                  setDialogState(() => isSaving = false);
+                                }
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'تعذر إضافة العنصر (${res.statusCode}).',
+                                      style: GoogleFonts.cairo(),
+                                    ),
+                                    backgroundColor: AppColors.rose,
+                                  ),
+                                );
+                              }
+                            } on DioException catch (e) {
+                              if (ctx.mounted) {
+                                setDialogState(() => isSaving = false);
+                              }
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    _extractDioError(e, 'فشل إضافة العنصر'),
+                                    style: GoogleFonts.cairo(),
+                                  ),
+                                  backgroundColor: AppColors.rose,
+                                ),
+                              );
+                            }
+                          },
+                  child: Text(
+                    isSaving ? 'جاري الحفظ...' : 'إضافة',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );

@@ -60,8 +60,8 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     setState(() => _isUpdating = true);
     final updatedData = {
       'name': _project.name,
-      'clientName': _project.clientName ?? 'شركة العاصمة للاستثمار الطبي',
-      'description': _project.description ?? 'مشروع هندسي ميداني متكامل',
+      if (_project.clientName != null) 'clientName': _project.clientName,
+      if (_project.description != null) 'description': _project.description,
       'progressPercentage': newProgress,
       'status': _project.status ?? 'Active',
     };
@@ -90,7 +90,8 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'تعذر حفظ التحديث على السيرفر، يرجى المحاولة لاحقاً',
+              _repository.lastError ??
+                  'تعذر حفظ التحديث على السيرفر، يرجى المحاولة لاحقاً',
               style: GoogleFonts.cairo(),
             ),
             backgroundColor: AppColors.rose,
@@ -104,8 +105,8 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     setState(() => _isUpdating = true);
     final updatedData = {
       'name': _project.name,
-      'clientName': _project.clientName ?? 'شركة العاصمة للاستثمار الطبي',
-      'description': _project.description ?? 'مشروع هندسي ميداني متكامل',
+      if (_project.clientName != null) 'clientName': _project.clientName,
+      if (_project.description != null) 'description': _project.description,
       'progressPercentage': _project.progressPercentage,
       'status': newStatus,
     };
@@ -130,8 +131,355 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             backgroundColor: AppColors.emerald,
           ),
         );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _repository.lastError ?? 'تعذر تغيير حالة المشروع على السيرفر',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.rose,
+          ),
+        );
       }
     }
+  }
+
+  void _showEditProjectDialog() {
+    final formKey = GlobalKey<FormState>();
+    final nameCtrl = TextEditingController(text: _project.name);
+    final clientCtrl = TextEditingController(text: _project.clientName ?? '');
+    final descCtrl = TextEditingController(text: _project.description ?? '');
+    bool isSaving = false;
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Text(
+                'تعديل بيانات المشروع',
+                style: GoogleFonts.cairo(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              content: SingleChildScrollView(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextFormField(
+                        controller: nameCtrl,
+                        validator:
+                            (v) =>
+                                (v == null || v.trim().isEmpty)
+                                    ? 'اسم المشروع مطلوب'
+                                    : null,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'اسم المشروع *',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: clientCtrl,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'اسم العميل',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: descCtrl,
+                        maxLines: 3,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'الوصف',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSaving ? null : () => Navigator.pop(ctx),
+                  child: Text('إلغاء', style: GoogleFonts.cairo()),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.royalBlue,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed:
+                      isSaving
+                          ? null
+                          : () async {
+                            if (!formKey.currentState!.validate()) return;
+                            setDialogState(() => isSaving = true);
+                            final name = nameCtrl.text.trim();
+                            final client = clientCtrl.text.trim();
+                            final desc = descCtrl.text.trim();
+                            final ok = await _repository
+                                .updateProject(_project.id, {
+                                  'name': name,
+                                  'clientName': client.isNotEmpty ? client : null,
+                                  'description': desc.isNotEmpty ? desc : null,
+                                  'progressPercentage':
+                                      _project.progressPercentage,
+                                  'status': _project.status ?? 'Active',
+                                });
+                            if (ctx.mounted) Navigator.pop(ctx);
+                            if (mounted) {
+                              if (ok) {
+                                setState(() {
+                                  _project = _project.copyWith(
+                                    name: name,
+                                    clientName: client.isNotEmpty ? client : null,
+                                    description: desc.isNotEmpty ? desc : null,
+                                  );
+                                });
+                                this.context
+                                    .read<ProjectsCubit>()
+                                    .loadProjectsAndSites(silent: true);
+                              }
+                              ScaffoldMessenger.of(this.context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    ok
+                                        ? 'تم تحديث بيانات المشروع بنجاح ✅'
+                                        : (_repository.lastError ??
+                                            'فشل تحديث بيانات المشروع'),
+                                    style: GoogleFonts.cairo(),
+                                  ),
+                                  backgroundColor:
+                                      ok ? AppColors.emerald : AppColors.rose,
+                                ),
+                              );
+                            }
+                          },
+                  child: Text(
+                    isSaving ? 'جاري الحفظ...' : 'حفظ التعديلات',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showAddSiteDialog() {
+    final formKey = GlobalKey<FormState>();
+    final codeCtrl = TextEditingController();
+    final nameCtrl = TextEditingController();
+    final addressCtrl = TextEditingController();
+    final descCtrl = TextEditingController();
+    bool isSaving = false;
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Text(
+                'إضافة موقع ميداني للمشروع',
+                style: GoogleFonts.cairo(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              content: SingleChildScrollView(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextFormField(
+                        controller: codeCtrl,
+                        style: GoogleFonts.outfit(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'كود الموقع (اختياري)',
+                          hintText: 'SITE-01',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: nameCtrl,
+                        validator:
+                            (v) =>
+                                (v == null || v.trim().isEmpty)
+                                    ? 'اسم الموقع مطلوب'
+                                    : null,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'اسم الموقع *',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: addressCtrl,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'العنوان',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: descCtrl,
+                        maxLines: 2,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'وصف الموقع',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSaving ? null : () => Navigator.pop(ctx),
+                  child: Text('إلغاء', style: GoogleFonts.cairo()),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.royalBlue,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed:
+                      isSaving
+                          ? null
+                          : () async {
+                            if (!formKey.currentState!.validate()) return;
+                            setDialogState(() => isSaving = true);
+                            final code =
+                                codeCtrl.text.trim().isNotEmpty
+                                    ? codeCtrl.text.trim()
+                                    : 'SITE-${DateTime.now().millisecondsSinceEpoch % 10000}';
+                            final ok = await _repository
+                                .createSite(_project.id, {
+                                  'code': code,
+                                  'name': nameCtrl.text.trim(),
+                                  if (addressCtrl.text.trim().isNotEmpty)
+                                    'address': addressCtrl.text.trim(),
+                                  if (descCtrl.text.trim().isNotEmpty)
+                                    'description': descCtrl.text.trim(),
+                                  'status': 'Active',
+                                });
+                            if (ctx.mounted) Navigator.pop(ctx);
+                            if (mounted) {
+                              if (ok) {
+                                await _fetchLatestDetails();
+                                this.context
+                                    .read<ProjectsCubit>()
+                                    .loadProjectsAndSites(silent: true);
+                              }
+                              ScaffoldMessenger.of(this.context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    ok
+                                        ? 'تمت إضافة الموقع الميداني بنجاح ✅'
+                                        : (_repository.lastError ??
+                                            'فشل إضافة الموقع'),
+                                    style: GoogleFonts.cairo(),
+                                  ),
+                                  backgroundColor:
+                                      ok ? AppColors.emerald : AppColors.rose,
+                                ),
+                              );
+                            }
+                          },
+                  child: Text(
+                    isSaving ? 'جاري الحفظ...' : 'إضافة الموقع',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _confirmDeleteProject() {
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: Text(
+            'حذف المشروع',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          ),
+          content: Text(
+            'هل أنت متأكد من حذف مشروع "${_project.name}"؟',
+            style: GoogleFonts.cairo(fontSize: 13),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('إلغاء', style: GoogleFonts.cairo()),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.rose,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () async {
+                Navigator.pop(ctx);
+                setState(() => _isUpdating = true);
+                final ok = await _repository.deleteProject(_project.id);
+                if (!mounted) return;
+                setState(() => _isUpdating = false);
+                if (ok) {
+                  context.read<ProjectsCubit>().loadProjectsAndSites(
+                    silent: true,
+                  );
+                  Navigator.of(context).pop();
+                }
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      ok
+                          ? 'تم حذف المشروع بنجاح'
+                          : (_repository.lastError ?? 'تعذر حذف المشروع'),
+                      style: GoogleFonts.cairo(),
+                    ),
+                    backgroundColor: ok ? AppColors.emerald : AppColors.rose,
+                  ),
+                );
+              },
+              child: Text(
+                'حذف',
+                style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -212,10 +560,58 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                 _showProgressDialog();
               } else if (val == 'status') {
                 _showStatusDialog();
+              } else if (val == 'edit') {
+                _showEditProjectDialog();
+              } else if (val == 'add_site') {
+                _showAddSiteDialog();
+              } else if (val == 'delete') {
+                _confirmDeleteProject();
               }
             },
             itemBuilder:
                 (_) => [
+                  PopupMenuItem(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.edit_rounded,
+                          size: 18,
+                          color: AppColors.royalBlue,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'تعديل بيانات المشروع',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'add_site',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.add_location_alt_rounded,
+                          size: 18,
+                          color: AppColors.emerald,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'إضافة موقع ميداني',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   PopupMenuItem(
                     value: 'progress',
                     child: Row(
@@ -253,6 +649,27 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: const Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.delete_outline_rounded,
+                          size: 18,
+                          color: AppColors.rose,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'حذف المشروع',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.rose,
                           ),
                         ),
                       ],

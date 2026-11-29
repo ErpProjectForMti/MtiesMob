@@ -26,6 +26,9 @@ class DailyReportModel {
   final String? tomorrowPlan;
   final String status;
   final List<String> mediaFileIds;
+  final List<Map<String, String>> attachments;
+  final int attachmentsCount;
+  final String? reviewNotes;
   final String? createdAt;
   final String? createdBy;
   final String? createdByName;
@@ -58,12 +61,16 @@ class DailyReportModel {
     this.tomorrowPlan,
     this.status = 'Draft',
     this.mediaFileIds = const [],
+    this.attachments = const [],
+    this.attachmentsCount = 0,
+    this.reviewNotes,
     this.createdAt,
     this.createdBy,
     this.createdByName,
   });
 
   bool get isSubmitted => status.toLowerCase() == 'submitted';
+  bool get isReviewed => status.toLowerCase() == 'reviewed';
   bool get isApproved => status.toLowerCase() == 'approved';
   bool get isRejected => status.toLowerCase() == 'rejected';
   bool get isDraft => status.toLowerCase() == 'draft';
@@ -71,6 +78,7 @@ class DailyReportModel {
   String get statusText {
     if (isApproved) return 'معتمد';
     if (isRejected) return 'مرفوض';
+    if (isReviewed) return 'مطلوب تعديل';
     if (isSubmitted) return 'بانتظار الاعتماد';
     return 'مسودة';
   }
@@ -103,6 +111,9 @@ class DailyReportModel {
     String? tomorrowPlan,
     String? status,
     List<String>? mediaFileIds,
+    List<Map<String, String>>? attachments,
+    int? attachmentsCount,
+    String? reviewNotes,
     String? createdAt,
     String? createdBy,
     String? createdByName,
@@ -135,6 +146,9 @@ class DailyReportModel {
       tomorrowPlan: tomorrowPlan ?? this.tomorrowPlan,
       status: status ?? this.status,
       mediaFileIds: mediaFileIds ?? this.mediaFileIds,
+      attachments: attachments ?? this.attachments,
+      attachmentsCount: attachmentsCount ?? this.attachmentsCount,
+      reviewNotes: reviewNotes ?? this.reviewNotes,
       createdAt: createdAt ?? this.createdAt,
       createdBy: createdBy ?? this.createdBy,
       createdByName: createdByName ?? this.createdByName,
@@ -142,6 +156,32 @@ class DailyReportModel {
   }
 
   factory DailyReportModel.fromJson(Map<String, dynamic> json) {
+    final parsedAttachments = <Map<String, String>>[];
+    final parsedMediaIds = <String>[];
+
+    if (json['attachments'] is List) {
+      for (final item in (json['attachments'] as List)) {
+        if (item is Map) {
+          final mId =
+              (item['mediaFileId'] ?? item['id'] ?? '').toString().trim();
+          final fName = (item['fileName'] ?? 'مرفق.jpg').toString();
+          if (mId.isNotEmpty) {
+            parsedMediaIds.add(mId);
+            parsedAttachments.add({'id': mId, 'fileName': fName});
+          }
+        }
+      }
+    }
+    if (json['mediaFileIds'] is List) {
+      for (final id in (json['mediaFileIds'] as List)) {
+        final s = id.toString().trim();
+        if (s.isNotEmpty && !parsedMediaIds.contains(s)) {
+          parsedMediaIds.add(s);
+          parsedAttachments.add({'id': s, 'fileName': 'مرفق.jpg'});
+        }
+      }
+    }
+
     return DailyReportModel(
       id: json['id']?.toString() ?? '',
       projectId: json['projectId']?.toString(),
@@ -172,16 +212,20 @@ class DailyReportModel {
       safetyNotes: json['safetyNotes']?.toString(),
       tomorrowPlan: json['tomorrowPlan']?.toString(),
       status: json['status']?.toString() ?? 'Draft',
-      mediaFileIds:
-          (json['mediaFileIds'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [],
+      mediaFileIds: parsedMediaIds,
+      attachments: parsedAttachments,
+      attachmentsCount:
+          (json['attachmentsCount'] as num?)?.toInt() ?? parsedMediaIds.length,
+      reviewNotes: json['reviewNotes']?.toString(),
       createdAt: json['createdAt']?.toString(),
       createdBy:
-          json['createdBy']?.toString() ?? json['createdByUserId']?.toString(),
+          json['createdBy']?.toString() ??
+          json['createdByUserId']?.toString() ??
+          json['engineerUserId']?.toString(),
       createdByName:
-          json['createdByName']?.toString() ?? json['authorName']?.toString(),
+          json['createdByName']?.toString() ??
+          json['authorName']?.toString() ??
+          json['engineerUserName']?.toString(),
     );
   }
 }

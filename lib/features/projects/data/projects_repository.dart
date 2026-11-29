@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
@@ -5,6 +6,25 @@ import 'project_model.dart';
 
 class ProjectsRepository {
   final DioClient _dioClient = DioClient();
+  String? lastError;
+
+  String _parseDioError(DioException e, String fallback) {
+    final data = e.response?.data;
+    if (data is Map) {
+      final msg = data['message']?.toString() ?? data['title']?.toString();
+      if (msg != null && msg.isNotEmpty) return msg;
+      if (data['errors'] is Map) {
+        final joined = (data['errors'] as Map)
+            .values
+            .expand((v) => v is List ? v : [v])
+            .join(' • ');
+        if (joined.isNotEmpty) return joined;
+      }
+    } else if (data is String && data.trim().isNotEmpty) {
+      return data.trim();
+    }
+    return '$fallback (${e.response?.statusCode ?? e.type.name})';
+  }
 
   List<dynamic> _extractList(dynamic data) {
     if (data == null) return [];
@@ -57,10 +77,14 @@ class ProjectsRepository {
         }
         return projects;
       }
-    } catch (e, stack) {
-      debugPrint('[ProjectsRepository] getProjects error: $e\n$stack');
+      throw Exception(
+        'تعذر جلب المشاريع من الخادم (${response.statusCode ?? 'غير معروف'}).',
+      );
+    } on DioException catch (e) {
+      throw Exception(
+        _parseDioError(e, 'تعذر الاتصال بالخادم أثناء جلب المشاريع'),
+      );
     }
-    return [];
   }
 
   Future<ProjectModel?> getProjectDetails(String projectId) async {
@@ -86,14 +110,38 @@ class ProjectsRepository {
     String projectId,
     Map<String, dynamic> data,
   ) async {
+    lastError = null;
     try {
       final response = await _dioClient.dio.put(
         '${ApiConstants.projects}/$projectId',
         data: data,
       );
-      return response.statusCode == 200 || response.statusCode == 204;
-    } catch (e) {
-      debugPrint('[ProjectsRepository] updateProject error: $e');
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return true;
+      }
+      lastError = 'تعذر تحديث المشروع (${response.statusCode})';
+      return false;
+    } on DioException catch (e) {
+      lastError = _parseDioError(e, 'تعذر تحديث المشروع');
+      debugPrint('[ProjectsRepository] updateProject error: $lastError');
+      return false;
+    }
+  }
+
+  Future<bool> deleteProject(String projectId) async {
+    lastError = null;
+    try {
+      final response = await _dioClient.dio.delete(
+        '${ApiConstants.projects}/$projectId',
+      );
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return true;
+      }
+      lastError = 'تعذر حذف المشروع (${response.statusCode})';
+      return false;
+    } on DioException catch (e) {
+      lastError = _parseDioError(e, 'تعذر حذف المشروع');
+      debugPrint('[ProjectsRepository] deleteProject error: $lastError');
       return false;
     }
   }
@@ -125,34 +173,50 @@ class ProjectsRepository {
         }
         return sites;
       }
-    } catch (e, stack) {
-      debugPrint('[ProjectsRepository] getSites error: $e\n$stack');
+      throw Exception(
+        'تعذر جلب المواقع من الخادم (${response.statusCode ?? 'غير معروف'}).',
+      );
+    } on DioException catch (e) {
+      throw Exception(
+        _parseDioError(e, 'تعذر الاتصال بالخادم أثناء جلب المواقع'),
+      );
     }
-    return [];
   }
 
   Future<bool> createProject(Map<String, dynamic> data) async {
+    lastError = null;
     try {
       final response = await _dioClient.dio.post(
         ApiConstants.projects,
         data: data,
       );
-      return response.statusCode == 200 || response.statusCode == 201;
-    } catch (e) {
-      debugPrint('[ProjectsRepository] createProject error: $e');
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return true;
+      }
+      lastError = 'تعذر إنشاء المشروع (${response.statusCode})';
+      return false;
+    } on DioException catch (e) {
+      lastError = _parseDioError(e, 'فشل إنشاء المشروع');
+      debugPrint('[ProjectsRepository] createProject error: $lastError');
       return false;
     }
   }
 
-  Future<bool> createSite(Map<String, dynamic> data) async {
+  Future<bool> createSite(String projectId, Map<String, dynamic> data) async {
+    lastError = null;
     try {
       final response = await _dioClient.dio.post(
-        ApiConstants.sites,
+        '${ApiConstants.projects}/$projectId/sites',
         data: data,
       );
-      return response.statusCode == 200 || response.statusCode == 201;
-    } catch (e) {
-      debugPrint('[ProjectsRepository] createSite error: $e');
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return true;
+      }
+      lastError = 'تعذر إضافة الموقع (${response.statusCode})';
+      return false;
+    } on DioException catch (e) {
+      lastError = _parseDioError(e, 'فشل إضافة الموقع');
+      debugPrint('[ProjectsRepository] createSite error: $lastError');
       return false;
     }
   }

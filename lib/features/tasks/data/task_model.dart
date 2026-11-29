@@ -31,16 +31,36 @@ class TaskModel {
     this.assignedToName,
   });
 
-  bool get isPending => status.toLowerCase() == 'pending' || status == '0';
-  bool get isInProgress =>
-      status.toLowerCase() == 'inprogress' || status == '1';
-  bool get isCompleted =>
-      status.toLowerCase() == 'completed' || status == '2';
+  bool get isPending {
+    final s = status.toLowerCase();
+    return s == 'backlog' ||
+        s == 'todo' ||
+        s == 'blocked' ||
+        s == 'pending' ||
+        s == '0' ||
+        s == '1' ||
+        s == '3';
+  }
+
+  bool get isInProgress {
+    final s = status.toLowerCase();
+    return s == 'inprogress' || s == 'review' || s == '2' || s == '4';
+  }
+
+  bool get isCompleted {
+    final s = status.toLowerCase();
+    return s == 'completed' || s == '5';
+  }
 
   String get displayStatus {
-    if (isCompleted) return 'مكتمل';
-    if (isInProgress) return 'قيد التنفيذ';
-    return 'قيد الانتظار';
+    final s = status.toLowerCase();
+    if (s == 'completed' || s == '5') return 'مكتملة';
+    if (s == 'inprogress' || s == '2') return 'قيد التنفيذ';
+    if (s == 'review' || s == '4') return 'قيد المراجعة';
+    if (s == 'blocked' || s == '3') return 'متوقفة';
+    if (s == 'cancelled' || s == '6') return 'ملغاة';
+    if (s == 'backlog' || s == '0') return 'قائمة الانتظار';
+    return 'بانتظار البدء';
   }
 
   factory TaskModel.fromJson(Map<String, dynamic> json) {

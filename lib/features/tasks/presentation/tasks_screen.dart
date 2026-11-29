@@ -4,7 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
+import '../../../core/widgets/media_attachment_thumbnail.dart';
 import '../data/task_model.dart';
+import '../data/tasks_repository.dart';
 import '../logic/tasks_cubit.dart';
 import 'widgets/update_task_dialog.dart';
 import 'widgets/create_task_dialog.dart';
@@ -485,7 +487,7 @@ class _TasksScreenState extends State<TasksScreen> {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => _openUpdateTaskDialog(task),
+        onTap: () => _showTaskDetailsSheet(task),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -696,6 +698,443 @@ class _TasksScreenState extends State<TasksScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  void _showTaskDetailsSheet(TaskModel task) {
+    final repo = TasksRepository();
+    final commentCtrl = TextEditingController();
+    Future<Map<String, dynamic>?> detailsFuture = repo.getTaskDetails(
+      task.id,
+      forceRefresh: true,
+    );
+    bool isSendingComment = false;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (sheetCtx, setSheetState) {
+            return DraggableScrollableSheet(
+              initialChildSize: 0.78,
+              minChildSize: 0.5,
+              maxChildSize: 0.94,
+              expand: false,
+              builder: (_, scrollController) {
+                return FutureBuilder<Map<String, dynamic>?>(
+                  future: detailsFuture,
+                  initialData: repo.getCachedTaskDetails(task.id),
+                  builder: (_, snapshot) {
+                    final details = snapshot.data;
+                    final description =
+                        (details?['description'] ?? task.description ?? '')
+                            .toString();
+                    final comments =
+                        (details?['comments'] is List)
+                            ? (details!['comments'] as List)
+                            : const [];
+                    final history =
+                        (details?['statusHistory'] is List)
+                            ? (details!['statusHistory'] as List)
+                            : const [];
+                    final attachments =
+                        (details?['attachments'] is List)
+                            ? (details!['attachments'] as List)
+                            : const [];
+                    final isLoading =
+                        snapshot.connectionState == ConnectionState.waiting;
+
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: MediaQuery.of(sheetCtx).viewInsets.bottom,
+                      ),
+                      child: ListView(
+                        controller: scrollController,
+                        padding: const EdgeInsets.all(20),
+                        children: [
+                          Center(
+                            child: Container(
+                              width: 40,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFCBD5E1),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          if (isLoading)
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 8),
+                              child: LinearProgressIndicator(minHeight: 2),
+                            ),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  task.title,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF0F172A),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.royalBlue.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  task.status,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.royalBlue,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'الأولوية: ${task.priority}  •  الإنجاز: ${task.progressPercentage.toInt()}%',
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF475569),
+                            ),
+                          ),
+                          if (task.projectName != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                'المشروع: ${task.projectName}${task.siteName != null ? ' — ${task.siteName}' : ''}',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 12,
+                                  color: const Color(0xFF64748B),
+                                ),
+                              ),
+                            ),
+                          if (task.assignedToName != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                'المسؤول: ${task.assignedToName}',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 12,
+                                  color: const Color(0xFF64748B),
+                                ),
+                              ),
+                            ),
+                          if (description.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF8FAFC),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: const Color(0xFFE2E8F0),
+                                ),
+                              ),
+                              child: Text(
+                                description,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 12,
+                                  height: 1.5,
+                                  color: const Color(0xFF334155),
+                                ),
+                              ),
+                            ),
+                          ],
+                          if (attachments.isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            Text(
+                              'المرفقات (${attachments.length}):',
+                              style: GoogleFonts.cairo(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              height: 88,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: attachments.length,
+                                separatorBuilder:
+                                    (_, __) => const SizedBox(width: 10),
+                                itemBuilder: (_, idx) {
+                                  final att = attachments[idx] as Map;
+                                  return buildMediaAttachmentThumbnail(
+                                    context,
+                                    (att['mediaFileId'] ?? att['id'] ?? '')
+                                        .toString(),
+                                    (att['originalFileName'] ??
+                                            'مرفق_${idx + 1}.jpg')
+                                        .toString(),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'سجل المستجدات وتغييرات الحالة (${history.length}):',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              TextButton.icon(
+                                onPressed: () {
+                                  Navigator.pop(ctx);
+                                  _openUpdateTaskDialog(task);
+                                },
+                                icon: const Icon(
+                                  Icons.edit_note_rounded,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  'تحديث الحالة',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (history.isEmpty)
+                            Text(
+                              'لا توجد تغييرات مسجلة بعد.',
+                              style: GoogleFonts.cairo(
+                                fontSize: 12,
+                                color: const Color(0xFF94A3B8),
+                              ),
+                            )
+                          else
+                            ...history.map((h) {
+                              final item = h as Map;
+                              final newSt = (item['newStatus'] ?? '').toString();
+                              final reason = (item['reason'] ?? '').toString();
+                              final by =
+                                  (item['changedByName'] ?? 'مستخدم').toString();
+                              final at =
+                                  (item['changedAt'] ?? '')
+                                      .toString()
+                                      .split('T')
+                                      .first;
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8FAFC),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: const Color(0xFFE2E8F0),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          '$by → $newSt',
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColors.royalBlue,
+                                          ),
+                                        ),
+                                        Text(
+                                          at,
+                                          style: GoogleFonts.outfit(
+                                            fontSize: 11,
+                                            color: const Color(0xFF64748B),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    if (reason.isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        reason,
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 12,
+                                          color: const Color(0xFF334155),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              );
+                            }),
+                          const SizedBox(height: 14),
+                          Text(
+                            'التعليقات والملاحظات (${comments.length}):',
+                            style: GoogleFonts.cairo(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          if (comments.isEmpty)
+                            Text(
+                              'لا توجد تعليقات بعد.',
+                              style: GoogleFonts.cairo(
+                                fontSize: 12,
+                                color: const Color(0xFF94A3B8),
+                              ),
+                            )
+                          else
+                            ...comments.map((c) {
+                              final item = c as Map;
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: AppColors.royalBlue.withValues(
+                                    alpha: 0.05,
+                                  ),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      (item['authorName'] ?? 'عضو').toString(),
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.royalBlue,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      (item['content'] ?? '').toString(),
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 12,
+                                        color: const Color(0xFF0F172A),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: commentCtrl,
+                                  style: GoogleFonts.cairo(fontSize: 13),
+                                  decoration: InputDecoration(
+                                    hintText: 'أضف تعليقاً أو مستجداً...',
+                                    hintStyle: GoogleFonts.cairo(fontSize: 12),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton.filled(
+                                style: IconButton.styleFrom(
+                                  backgroundColor: AppColors.royalBlue,
+                                ),
+                                onPressed:
+                                    isSendingComment
+                                        ? null
+                                        : () async {
+                                          final text = commentCtrl.text.trim();
+                                          if (text.isEmpty) return;
+                                          setSheetState(
+                                            () => isSendingComment = true,
+                                          );
+                                          final ok = await repo.addTaskComment(
+                                            task.id,
+                                            text,
+                                          );
+                                          if (sheetCtx.mounted) {
+                                            setSheetState(() {
+                                              isSendingComment = false;
+                                              if (ok) {
+                                                commentCtrl.clear();
+                                                detailsFuture = repo
+                                                    .getTaskDetails(
+                                                      task.id,
+                                                      forceRefresh: true,
+                                                    );
+                                              }
+                                            });
+                                            if (!ok && mounted) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    'تعذر إضافة التعليق، يرجى المحاولة مرة أخرى',
+                                                    style: GoogleFonts.cairo(),
+                                                  ),
+                                                  backgroundColor: AppColors.rose,
+                                                ),
+                                              );
+                                            }
+                                          }
+                                        },
+                                icon:
+                                    isSendingComment
+                                        ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                        : const Icon(
+                                          Icons.send_rounded,
+                                          color: Colors.white,
+                                          size: 18,
+                                        ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            );
+          },
+        );
+      },
     );
   }
 }

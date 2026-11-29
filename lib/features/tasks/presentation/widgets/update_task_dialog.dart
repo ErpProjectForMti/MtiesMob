@@ -14,6 +14,16 @@ class UpdateTaskDialog extends StatefulWidget {
 }
 
 class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
+  static const List<Map<String, String>> _statusOptions = [
+    {'value': 'Backlog', 'label': 'قائمة الانتظار (Backlog)'},
+    {'value': 'ToDo', 'label': 'مطلوب تنفيذها (ToDo)'},
+    {'value': 'InProgress', 'label': 'قيد التنفيذ (InProgress)'},
+    {'value': 'Blocked', 'label': 'متوقفة / عائق (Blocked)'},
+    {'value': 'Review', 'label': 'قيد المراجعة (Review)'},
+    {'value': 'Completed', 'label': 'مكتملة (Completed)'},
+    {'value': 'Cancelled', 'label': 'ملغاة (Cancelled)'},
+  ];
+
   late String _status;
   late double _progress;
   late TextEditingController _notesController;
@@ -21,7 +31,12 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
   @override
   void initState() {
     super.initState();
-    _status = widget.task.status;
+    final rawStatus = widget.task.status.trim();
+    final matched = _statusOptions.firstWhere(
+      (opt) => opt['value']!.toLowerCase() == rawStatus.toLowerCase(),
+      orElse: () => const {'value': 'ToDo', 'label': ''},
+    );
+    _status = matched['value']!;
     _progress = widget.task.progressPercentage;
     _notesController = TextEditingController();
   }
@@ -95,24 +110,15 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                       fontWeight: FontWeight.w600,
                       color: const Color(0xFF0F172A),
                     ),
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'Pending',
-                        child: Text('معلقة (Pending)'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'InProgress',
-                        child: Text('قيد التنفيذ (InProgress)'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'Completed',
-                        child: Text('مكتملة (Completed)'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'Cancelled',
-                        child: Text('ملغاة (Cancelled)'),
-                      ),
-                    ],
+                    items:
+                        _statusOptions
+                            .map(
+                              (opt) => DropdownMenuItem<String>(
+                                value: opt['value'],
+                                child: Text(opt['label']!),
+                              ),
+                            )
+                            .toList(),
                     onChanged: (val) {
                       if (val != null) {
                         setState(() {

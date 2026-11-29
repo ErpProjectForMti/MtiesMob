@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -34,6 +35,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
 
   final DioClient _dio = DioClient();
   Map<String, dynamic>? _activeWorkSession;
+  List<Map<String, dynamic>> _recentSessions = [];
   Timer? _sessionTimer;
   int _sessionElapsedSeconds = 0;
   bool _isLoadingSession = false;
@@ -46,6 +48,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     context.read<ProjectsCubit>().loadProjects();
     context.read<DailyReportsCubit>().loadReports();
     _checkActiveSession();
+    _loadWorkSessions();
   }
 
   @override
@@ -80,6 +83,198 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     if (mounted) setState(() => _isLoadingSession = false);
   }
 
+  Future<void> _loadWorkSessions() async {
+    try {
+      final userId = context.read<AuthCubit>().currentUser?.id ?? '';
+      final res = await _dio.dio.get(
+        ApiConstants.workSessions,
+        queryParameters: userId.isNotEmpty ? {'userId': userId} : null,
+      );
+      if (res.statusCode == 200 && res.data != null) {
+        final raw = res.data is Map ? (res.data['data'] ?? res.data) : res.data;
+        if (raw is List && mounted) {
+          setState(() {
+            _recentSessions =
+                raw
+                    .whereType<Map>()
+                    .map((e) => Map<String, dynamic>.from(e))
+                    .toList();
+          });
+        }
+      }
+    } catch (_) {
+      // Non-fatal: history sheet will retry on open
+    }
+  }
+
+  Future<void> _showSessionHistorySheet() async {
+    await _loadWorkSessions();
+    if (!mounted) return;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        final totalHrs = _recentSessions.fold<double>(
+          0,
+          (sum, s) => sum + ((s['totalHours'] as num?)?.toDouble() ?? 0),
+        );
+        final overtimeHrs = _recentSessions.fold<double>(
+          0,
+          (sum, s) => sum + ((s['overtimeHours'] as num?)?.toDouble() ?? 0),
+        );
+        return DraggableScrollableSheet(
+          initialChildSize: 0.65,
+          minChildSize: 0.4,
+          maxChildSize: 0.9,
+          expand: false,
+          builder:
+              (_, scrollCtrl) => Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.history_rounded,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'سجل جلسات العمل الميدانية (${_recentSessions.length})',
+                            style: GoogleFonts.cairo(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.15),
+                        ),
+                      ),
+                      child: Text(
+                        'إجمالي الساعات المسجلة: ${totalHrs.toStringAsFixed(1)} س | الإضافي: ${overtimeHrs.toStringAsFixed(1)} س\nتُحسب الجلسة بخصم دقائق الراحة من مدة التواجد، وما يزيد عن الدوام الأساسي يُسجل كساعات إضافية.',
+                        style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          color: const Color(0xFF475569),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child:
+                          _recentSessions.isEmpty
+                              ? Center(
+                                child: Text(
+                                  'لا توجد جلسات عمل مسجلة حتى الآن',
+                                  style: GoogleFonts.cairo(
+                                    color: const Color(0xFF64748B),
+                                  ),
+                                ),
+                              )
+                              : ListView.separated(
+                                controller: scrollCtrl,
+                                itemCount: _recentSessions.length,
+                                separatorBuilder:
+                                    (_, __) => const SizedBox(height: 8),
+                                itemBuilder: (_, i) {
+                                  final s = _recentSessions[i];
+                                  final reg = ((s['regularHours'] as num?)
+                                              ?.toDouble() ??
+                                          0)
+                                      .toStringAsFixed(1);
+                                  final ot = ((s['overtimeHours'] as num?)
+                                              ?.toDouble() ??
+                                          0)
+                                      .toStringAsFixed(1);
+                                  final tot = ((s['totalHours'] as num?)
+                                              ?.toDouble() ??
+                                          0)
+                                      .toStringAsFixed(1);
+                                  final brk = s['breakMinutes'] ?? 0;
+                                  return Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF8FAFC),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: const Color(0xFFE2E8F0),
+                                      ),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                s['projectName']?.toString() ??
+                                                    'مشروع ميداني',
+                                                style: GoogleFonts.cairo(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            Text(
+                                              '$tot ساعة',
+                                              style: GoogleFonts.outfit(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 13,
+                                                color: AppColors.emerald,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'الموقع: ${s['siteName'] ?? '—'} | التاريخ: ${DateHelper.formatArabic(s['date']?.toString())}',
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 11,
+                                            color: const Color(0xFF64748B),
+                                          ),
+                                        ),
+                                        Text(
+                                          'أساسي: $reg س | إضافي: $ot س | راحة: $brk د | الحالة: ${s['status'] ?? '—'}',
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 11,
+                                            color: const Color(0xFF475569),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                    ),
+                  ],
+                ),
+              ),
+        );
+      },
+    );
+  }
+
   void _startSessionTimer() {
     _sessionTimer?.cancel();
     _sessionTimer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -100,7 +295,18 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
         projectsState is ProjectsLoaded
             ? projectsState.projects
             : <ProjectModel>[];
+    final allSites =
+        projectsState is ProjectsLoaded ? projectsState.sites : <SiteModel>[];
     String? selectedProject = projects.isNotEmpty ? projects.first.id : null;
+    List<SiteModel> sitesForProject(String? projId) {
+      if (projId == null) return allSites;
+      final filtered = allSites.where((s) => s.projectId == projId).toList();
+      return filtered.isNotEmpty ? filtered : allSites;
+    }
+
+    var currentSites = sitesForProject(selectedProject);
+    String? selectedSite =
+        currentSites.isNotEmpty ? currentSites.first.id : null;
     final notesController = TextEditingController();
 
     showDialog(
@@ -168,9 +374,41 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                   )
                                   .toList(),
                           onChanged:
-                              (val) =>
-                                  setDialogState(() => selectedProject = val),
+                              (val) => setDialogState(() {
+                                selectedProject = val;
+                                currentSites = sitesForProject(val);
+                                selectedSite =
+                                    currentSites.isNotEmpty
+                                        ? currentSites.first.id
+                                        : null;
+                              }),
                         ),
+                      if (currentSites.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String>(
+                          value: selectedSite,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: 'الموقع الميداني',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          ),
+                          items:
+                              currentSites
+                                  .map(
+                                    (s) => DropdownMenuItem(
+                                      value: s.id,
+                                      child: Text(
+                                        s.name,
+                                        style: GoogleFonts.cairo(fontSize: 12),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                          onChanged:
+                              (val) => setDialogState(() => selectedSite = val),
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       TextField(
                         controller: notesController,
@@ -194,42 +432,91 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       foregroundColor: Colors.white,
                     ),
                     onPressed: () async {
-                      final messenger = ScaffoldMessenger.of(context);
+                      final messenger = ScaffoldMessenger.of(this.context);
                       Navigator.pop(ctx);
                       try {
-                        await _dio.dio.post(
+                        final res = await _dio.dio.post(
                           ApiConstants.workSessionsStart,
                           data: {
                             if (selectedProject != null)
                               'projectId': selectedProject,
+                            if (selectedSite != null) 'siteId': selectedSite,
                             'notes': notesController.text.trim(),
                           },
                         );
-                      } catch (_) {}
-                      String projectName = 'الموقع العام';
-                      if (projects.isNotEmpty) {
-                        final matched = projects.where((p) => p.id == selectedProject);
-                        projectName = matched.isNotEmpty
-                            ? matched.first.name
-                            : projects.first.name;
+                        if (res.statusCode == 200 || res.statusCode == 201) {
+                          final d =
+                              (res.data is Map && res.data['data'] is Map)
+                                  ? Map<String, dynamic>.from(
+                                    res.data['data'] as Map,
+                                  )
+                                  : (res.data is Map
+                                      ? Map<String, dynamic>.from(
+                                        res.data as Map,
+                                      )
+                                      : <String, dynamic>{});
+                          String projectName = 'الموقع العام';
+                          if (projects.isNotEmpty) {
+                            final matched = projects.where(
+                              (p) => p.id == selectedProject,
+                            );
+                            projectName =
+                                matched.isNotEmpty
+                                    ? matched.first.name
+                                    : projects.first.name;
+                          }
+                          if (mounted) {
+                            setState(() {
+                              _activeWorkSession = {
+                                ...d,
+                                'startTime':
+                                    d['startTime'] ??
+                                    DateTime.now().toIso8601String(),
+                                'projectName': d['projectName'] ?? projectName,
+                              };
+                              _sessionElapsedSeconds = 0;
+                            });
+                            _startSessionTimer();
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'بدأت جلسة العمل الميدانية بنجاح ⏱',
+                                  style: GoogleFonts.cairo(),
+                                ),
+                                backgroundColor: AppColors.emerald,
+                              ),
+                            );
+                          }
+                        } else if (mounted) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'تعذر بدء الجلسة (${res.statusCode})',
+                                style: GoogleFonts.cairo(),
+                              ),
+                              backgroundColor: AppColors.rose,
+                            ),
+                          );
+                        }
+                      } on DioException catch (e) {
+                        if (mounted) {
+                          final msg =
+                              (e.response?.data is Map)
+                                  ? e.response?.data['message']?.toString()
+                                  : null;
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                msg?.isNotEmpty == true
+                                    ? msg!
+                                    : 'فشل بدء جلسة العمل (${e.response?.statusCode ?? 'شبكة'})',
+                                style: GoogleFonts.cairo(),
+                              ),
+                              backgroundColor: AppColors.rose,
+                            ),
+                          );
+                        }
                       }
-                      _activeWorkSession = {
-                        'id': 'sess_${DateTime.now().millisecondsSinceEpoch}',
-                        'startTime': DateTime.now().toIso8601String(),
-                        'projectName': projectName,
-                      };
-                      _sessionElapsedSeconds = 0;
-                      _startSessionTimer();
-                      setState(() {});
-                      messenger.showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'بدأت جلسة العمل الميدانية بنجاح ⏱',
-                            style: GoogleFonts.cairo(),
-                          ),
-                          backgroundColor: AppColors.emerald,
-                        ),
-                      );
                     },
                     child: Text(
                       'بدء الجلسة الآن',
@@ -315,11 +602,23 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   foregroundColor: Colors.white,
                 ),
                 onPressed: () async {
-                  final messenger = ScaffoldMessenger.of(context);
+                  final messenger = ScaffoldMessenger.of(this.context);
                   Navigator.pop(ctx);
-                  final id = _activeWorkSession?['id']?.toString() ?? 'curr';
+                  final id = _activeWorkSession?['id']?.toString();
+                  if (id == null || id.isEmpty) {
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'لا توجد جلسة نشطة مسجلة على الخادم.',
+                          style: GoogleFonts.cairo(),
+                        ),
+                        backgroundColor: AppColors.rose,
+                      ),
+                    );
+                    return;
+                  }
                   try {
-                    await _dio.dio.post(
+                    final res = await _dio.dio.post(
                       '${ApiConstants.workSessions}/$id/end',
                       data: {
                         'breakMinutes':
@@ -327,21 +626,74 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         'notes': notesController.text.trim(),
                       },
                     );
-                  } catch (_) {}
-                  _sessionTimer?.cancel();
-                  setState(() {
-                    _activeWorkSession = null;
-                    _sessionElapsedSeconds = 0;
-                  });
-                  messenger.showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'تم إنهاء جلسة العمل وحساب الساعات بنجاح ✓',
-                        style: GoogleFonts.cairo(),
-                      ),
-                      backgroundColor: AppColors.emerald,
-                    ),
-                  );
+                    if (res.statusCode == 200 || res.statusCode == 204) {
+                      _sessionTimer?.cancel();
+                      final ended =
+                          res.data is Map
+                              ? (res.data['data'] ?? res.data)
+                              : null;
+                      final tot =
+                          (ended is Map
+                              ? (ended['totalHours'] as num?)?.toDouble()
+                              : null);
+                      final reg =
+                          (ended is Map
+                              ? (ended['regularHours'] as num?)?.toDouble()
+                              : null);
+                      final ot =
+                          (ended is Map
+                              ? (ended['overtimeHours'] as num?)?.toDouble()
+                              : null);
+                      if (mounted) {
+                        setState(() {
+                          _activeWorkSession = null;
+                          _sessionElapsedSeconds = 0;
+                        });
+                        _loadWorkSessions();
+                        final summaryText =
+                            tot != null
+                                ? 'تم إنهاء الجلسة: ${tot.toStringAsFixed(1)} س (أساسي: ${(reg ?? 0).toStringAsFixed(1)} | إضافي: ${(ot ?? 0).toStringAsFixed(1)}) ✓'
+                                : 'تم إنهاء جلسة العمل وحساب الساعات بنجاح ✓';
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              summaryText,
+                              style: GoogleFonts.cairo(),
+                            ),
+                            backgroundColor: AppColors.emerald,
+                          ),
+                        );
+                      }
+                    } else if (mounted) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'تعذر إنهاء الجلسة (${res.statusCode})',
+                            style: GoogleFonts.cairo(),
+                          ),
+                          backgroundColor: AppColors.rose,
+                        ),
+                      );
+                    }
+                  } on DioException catch (e) {
+                    if (mounted) {
+                      final msg =
+                          (e.response?.data is Map)
+                              ? e.response?.data['message']?.toString()
+                              : null;
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            msg?.isNotEmpty == true
+                                ? msg!
+                                : 'فشل إنهاء جلسة العمل (${e.response?.statusCode ?? 'شبكة'})',
+                            style: GoogleFonts.cairo(),
+                          ),
+                          backgroundColor: AppColors.rose,
+                        ),
+                      );
+                    }
+                  }
                 },
                 child: Text(
                   'تأكيد الإنهاء',
@@ -356,108 +708,230 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
   void _showOvertimeModal() {
     final hoursController = TextEditingController(text: '2.5');
     final reasonController = TextEditingController();
+    final projectsState = context.read<ProjectsCubit>().state;
+    final projects =
+        projectsState is ProjectsLoaded
+            ? projectsState.projects
+            : <ProjectModel>[];
+    final allSites =
+        projectsState is ProjectsLoaded ? projectsState.sites : <SiteModel>[];
+    String? selectedProject = projects.isNotEmpty ? projects.first.id : null;
+    List<SiteModel> sitesForProject(String? projId) {
+      if (projId == null) return allSites;
+      final filtered = allSites.where((s) => s.projectId == projId).toList();
+      return filtered.isNotEmpty ? filtered : allSites;
+    }
+
+    var currentSites = sitesForProject(selectedProject);
+    String? selectedSite =
+        currentSites.isNotEmpty ? currentSites.first.id : null;
 
     showDialog(
       context: context,
       builder:
-          (ctx) => AlertDialog(
-            backgroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
-            ),
-            title: Row(
-              children: [
-                const Icon(Icons.more_time_rounded, color: AppColors.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'طلب عمل إضافي (Overtime)',
-                    style: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'ساعات العمل الإضافي المنجزة بعد الدوام الرسمي:',
-                    style: GoogleFonts.cairo(
-                      fontSize: 12,
-                      color: const Color(0xFF475569),
+          (ctx) => StatefulBuilder(
+            builder:
+                (_, setDialogState) => AlertDialog(
+                  backgroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    side: const BorderSide(
+                      color: Color(0xFFCBD5E1),
+                      width: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: hoursController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: InputDecoration(
-                      labelText: 'عدد الساعات',
-                      labelStyle: GoogleFonts.cairo(fontSize: 12),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: reasonController,
-                    maxLines: 2,
-                    decoration: InputDecoration(
-                      labelText: 'سبب وسياق العمل الإضافي',
-                      hintText:
-                          'e.g. استكمال برمجة الـ Core Switch لغرفة المراقبة',
-                      labelStyle: GoogleFonts.cairo(fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text('إلغاء', style: GoogleFonts.cairo()),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black87,
-                ),
-                onPressed: () async {
-                  final messenger = ScaffoldMessenger.of(context);
-                  Navigator.pop(ctx);
-                  try {
-                    await _dio.dio.post(
-                      ApiConstants.overtimeSubmit,
-                      data: {
-                        'hours': double.tryParse(hoursController.text) ?? 2.0,
-                        'reason': reasonController.text.trim(),
-                        'overtimeDate': DateTime.now().toIso8601String(),
-                      },
-                    );
-                  } catch (_) {}
-                  messenger.showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'تم تقديم طلب العمل الإضافي بنجاح وهو قيد المراجعة 🚀',
-                        style: GoogleFonts.cairo(),
+                  title: Row(
+                    children: [
+                      const Icon(
+                        Icons.more_time_rounded,
+                        color: AppColors.primary,
                       ),
-                      backgroundColor: AppColors.emerald,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'طلب عمل إضافي (Overtime)',
+                          style: GoogleFonts.cairo(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  content: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'ساعات العمل الإضافي المنجزة بعد الدوام الرسمي:',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            color: const Color(0xFF475569),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        if (projects.isNotEmpty) ...[
+                          DropdownButtonFormField<String>(
+                            value: selectedProject,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: 'المشروع',
+                              labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            ),
+                            items:
+                                projects
+                                    .map(
+                                      (p) => DropdownMenuItem(
+                                        value: p.id,
+                                        child: Text(
+                                          p.name,
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                            onChanged:
+                                (val) => setDialogState(() {
+                                  selectedProject = val;
+                                  currentSites = sitesForProject(val);
+                                  selectedSite =
+                                      currentSites.isNotEmpty
+                                          ? currentSites.first.id
+                                          : null;
+                                }),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        if (currentSites.isNotEmpty) ...[
+                          DropdownButtonFormField<String>(
+                            value: selectedSite,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: 'الموقع الميداني',
+                              labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            ),
+                            items:
+                                currentSites
+                                    .map(
+                                      (s) => DropdownMenuItem(
+                                        value: s.id,
+                                        child: Text(
+                                          s.name,
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                            onChanged:
+                                (val) =>
+                                    setDialogState(() => selectedSite = val),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        TextField(
+                          controller: hoursController,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          decoration: InputDecoration(
+                            labelText: 'عدد الساعات',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        TextField(
+                          controller: reasonController,
+                          maxLines: 2,
+                          decoration: InputDecoration(
+                            labelText: 'سبب وسياق العمل الإضافي',
+                            hintText:
+                                'e.g. استكمال برمجة الـ Core Switch لغرفة المراقبة',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          ),
+                        ),
+                      ],
                     ),
-                  );
-                },
-                child: Text(
-                  'تقديم الطلب للاعتماد',
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text('إلغاء', style: GoogleFonts.cairo()),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.black87,
+                      ),
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        Navigator.pop(ctx);
+                        final hours =
+                            double.tryParse(hoursController.text) ?? 2.0;
+                        try {
+                          final res = await _dio.dio.post(
+                            ApiConstants.overtimeSubmit,
+                            data: {
+                              if (selectedProject != null)
+                                'projectId': selectedProject,
+                              if (selectedSite != null) 'siteId': selectedSite,
+                              'date': DateTime.now().toIso8601String(),
+                              'hours': hours,
+                              'regularHours': 0,
+                              'overtimeHours': hours,
+                              'reason': reasonController.text.trim(),
+                            },
+                          );
+                          if (mounted) {
+                            final ok =
+                                res.statusCode == 200 || res.statusCode == 201;
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ok
+                                      ? 'تم تقديم طلب العمل الإضافي بنجاح وهو قيد المراجعة 🚀'
+                                      : 'تعذر تقديم طلب العمل الإضافي (${res.statusCode})',
+                                  style: GoogleFonts.cairo(),
+                                ),
+                                backgroundColor:
+                                    ok ? AppColors.emerald : AppColors.rose,
+                              ),
+                            );
+                          }
+                        } on DioException catch (e) {
+                          if (mounted) {
+                            final msg =
+                                (e.response?.data is Map)
+                                    ? e.response?.data['message']?.toString()
+                                    : null;
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  msg?.isNotEmpty == true
+                                      ? msg!
+                                      : 'فشل تقديم طلب العمل الإضافي (${e.response?.statusCode ?? 'شبكة'})',
+                                  style: GoogleFonts.cairo(),
+                                ),
+                                backgroundColor: AppColors.rose,
+                              ),
+                            );
+                          }
+                        }
+                      },
+                      child: Text(
+                        'تقديم الطلب للاعتماد',
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
           ),
     );
   }
@@ -542,12 +1016,24 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
         }
 
         final allTasks = state is TasksLoaded ? state.tasks : <TaskModel>[];
-        // Filter tasks assigned to current user (or all if not filtered)
+        final currentUserName =
+            context
+                .read<AuthCubit>()
+                .currentUser
+                ?.fullName
+                .trim()
+                .toLowerCase() ??
+            '';
+        // Filter tasks strictly assigned to the current user
         final myTasks =
             allTasks.where((t) {
               if (currentUserId.isEmpty) return true;
-              return t.assignedToUserId == currentUserId ||
-                  (t.assignedToName != null && t.assignedToName!.isNotEmpty);
+              if (t.assignedToUserId != null &&
+                  t.assignedToUserId!.isNotEmpty) {
+                return t.assignedToUserId == currentUserId;
+              }
+              return currentUserName.isNotEmpty &&
+                  (t.assignedToName?.trim().toLowerCase() == currentUserName);
             }).toList();
 
         final pendingTasks = myTasks.where((t) => t.isPending).length;
@@ -754,6 +1240,36 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         ),
                       ],
                     ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: _showSessionHistorySheet,
+                        icon: const Icon(
+                          Icons.history_rounded,
+                          size: 15,
+                          color: AppColors.primary,
+                        ),
+                        label: Text(
+                          _recentSessions.isEmpty
+                              ? 'عرض سجل الجلسات واحتساب الساعات'
+                              : 'سجل الجلسات السابقة (${_recentSessions.length})',
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -779,8 +1295,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   children: [
                     CircleAvatar(
                       radius: 26,
-                      backgroundColor:
-                          AppColors.royalBlue.withValues(alpha: 0.12),
+                      backgroundColor: AppColors.royalBlue.withValues(
+                        alpha: 0.12,
+                      ),
                       child: const Icon(
                         Icons.engineering_rounded,
                         color: AppColors.royalBlue,
@@ -921,6 +1438,29 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
 
   Widget _buildMyTaskCard(TaskModel task) {
     final progress = task.progressPercentage;
+    String? resolvedProjectName = task.projectName;
+    if ((resolvedProjectName == null || resolvedProjectName.isEmpty) &&
+        task.projectId != null) {
+      final pState = context.read<ProjectsCubit>().state;
+      if (pState is ProjectsLoaded) {
+        final match = pState.projects.where((p) => p.id == task.projectId);
+        if (match.isNotEmpty) resolvedProjectName = match.first.name;
+      }
+    }
+    final projectLabel =
+        resolvedProjectName != null && resolvedProjectName.isNotEmpty
+            ? (task.siteName != null && task.siteName!.isNotEmpty
+                ? '$resolvedProjectName (${task.siteName})'
+                : resolvedProjectName)
+            : (task.siteName != null && task.siteName!.isNotEmpty
+                ? task.siteName!
+                : 'غير محدد');
+    final statusColor =
+        task.isCompleted
+            ? AppColors.emerald
+            : (task.isInProgress
+                ? AppColors.statusInProgress
+                : AppColors.statusPending);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -981,24 +1521,25 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.royalBlue.withValues(alpha: 0.1),
+                        color: statusColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: AppColors.royalBlue.withValues(alpha: 0.2),
+                          color: statusColor.withValues(alpha: 0.25),
                         ),
                       ),
                       child: Text(
-                        '${task.progressPercentage.toInt()}%',
-                        style: GoogleFonts.outfit(
+                        '${task.displayStatus} • ${task.progressPercentage.toInt()}%',
+                        style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                          color: AppColors.royalBlue,
+                          fontSize: 11,
+                          color: statusColor,
                         ),
                       ),
                     ),
                   ],
                 ),
-                if (task.description != null && task.description!.isNotEmpty) ...[
+                if (task.description != null &&
+                    task.description!.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Text(
                     task.description!,
@@ -1028,7 +1569,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   children: [
                     Expanded(
                       child: Text(
-                        'المشروع: ',
+                        'المشروع: $projectLabel',
                         style: GoogleFonts.cairo(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -1041,7 +1582,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     if (task.dueAt != null) ...[
                       const SizedBox(width: 8),
                       Text(
-                        'التسليم: ',
+                        'التسليم: ${DateHelper.formatArabic(task.dueAt)}',
                         style: GoogleFonts.cairo(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -1056,8 +1597,37 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 ),
                 const SizedBox(height: 8),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    if (task.assignedToName != null &&
+                        task.assignedToName!.isNotEmpty)
+                      Flexible(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.person_outline_rounded,
+                              size: 13,
+                              color: AppColors.emerald,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                'المكلف: ${task.assignedToName!}',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 10,
+                                  color: AppColors.emerald,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      const SizedBox.shrink(),
                     Text(
                       'انقر للتحديث والتحكم ✎',
                       style: GoogleFonts.cairo(
@@ -1087,17 +1657,26 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
 
         final allProjects =
             state is ProjectsLoaded ? state.projects : <ProjectModel>[];
+        final allSites = state is ProjectsLoaded ? state.sites : <SiteModel>[];
         final myProjects =
             assignedProjectIds.isNotEmpty
                 ? allProjects
                     .where((p) => assignedProjectIds.contains(p.id))
                     .toList()
                 : allProjects;
+        final myProjectIds = myProjects.map((p) => p.id).toSet();
+        final mySites =
+            myProjectIds.isNotEmpty
+                ? allSites
+                    .where((s) => myProjectIds.contains(s.projectId))
+                    .toList()
+                : allSites;
 
         return RefreshIndicator(
-          onRefresh: () => context.read<ProjectsCubit>().loadProjects(),
+          onRefresh: () => context.read<ProjectsCubit>().loadProjectsAndSites(),
           color: AppColors.primary,
           child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
               Text(
@@ -1109,6 +1688,22 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 ),
               ),
               const SizedBox(height: 12),
+              if (myProjects.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.8),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    'لا توجد مشاريع موكلة إليك حالياً.',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.cairo(
+                      fontSize: 13,
+                      color: const Color(0xFF64748B),
+                    ),
+                  ),
+                ),
               ...myProjects.map(
                 (p) => Container(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -1126,45 +1721,105 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       ),
                     ],
                   ),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor:
-                          AppColors.royalBlue.withValues(alpha: 0.12),
-                      child: const Icon(
-                        Icons.apartment_rounded,
-                        color: AppColors.royalBlue,
-                      ),
-                    ),
-                    title: Text(
-                      p.name,
-                      style: GoogleFonts.cairo(
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF0F172A),
-                      ),
-                    ),
-                    subtitle: Text(
-                      'كود: ${p.code} | نسبة الإنجاز: ${p.completionPercentage.toInt()}%',
-                      style: GoogleFonts.cairo(
-                        fontSize: 12,
-                        color: const Color(0xFF64748B),
-                      ),
-                    ),
-                    trailing: const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 14,
-                      color: Color(0xFF94A3B8),
-                    ),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (ctx) => ProjectDetailsScreen(project: p),
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(16),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: AppColors.royalBlue.withValues(
+                          alpha: 0.12,
                         ),
-                      );
-                    },
+                        child: const Icon(
+                          Icons.apartment_rounded,
+                          color: AppColors.royalBlue,
+                        ),
+                      ),
+                      title: Text(
+                        p.name,
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                      subtitle: Text(
+                        'كود: ${p.code} | نسبة الإنجاز: ${p.completionPercentage.toInt()}%',
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 14,
+                        color: Color(0xFF94A3B8),
+                      ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (ctx) => ProjectDetailsScreen(project: p),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
+              if (mySites.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  'المواقع الميدانية (${mySites.length}):',
+                  style: GoogleFonts.cairo(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF0F172A),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ...mySites.map(
+                  (s) => Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.95),
+                      ),
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(14),
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: AppColors.emerald.withValues(
+                            alpha: 0.12,
+                          ),
+                          child: const Icon(
+                            Icons.location_on_rounded,
+                            color: AppColors.emerald,
+                          ),
+                        ),
+                        title: Text(
+                          s.name,
+                          style: GoogleFonts.cairo(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                        subtitle: Text(
+                          s.location ?? s.code ?? 'موقع ميداني',
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: const Color(0xFF64748B),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         );
@@ -1184,20 +1839,21 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
         final allReports =
             state is DailyReportsLoaded ? state.reports : <DailyReportModel>[];
         final myReports =
-            allReports.where((r) {
-              if (currentUserId.isEmpty) return true;
-              return r.createdBy == currentUserId ||
-                  (r.createdByName != null && r.createdByName!.isNotEmpty);
-            }).toList();
+            currentUserId.isEmpty
+                ? allReports
+                : allReports
+                    .where((r) => r.createdBy == currentUserId)
+                    .toList();
 
         return RefreshIndicator(
           onRefresh: () => context.read<DailyReportsCubit>().loadReports(),
           color: AppColors.primary,
           child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
               Text(
-                'سجل التقارير اليومية التي قمت برفعها:',
+                'سجل التقارير اليومية التي قمت برفعها (${myReports.length}):',
                 style: GoogleFonts.cairo(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -1205,6 +1861,32 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 ),
               ),
               const SizedBox(height: 12),
+              if (myReports.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.8),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Column(
+                    children: [
+                      const Icon(
+                        Icons.description_outlined,
+                        size: 40,
+                        color: Color(0xFF94A3B8),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'لم تقم برفع أي تقارير يومية بعد.',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ...myReports.map(
                 (r) => Container(
                   margin: const EdgeInsets.only(bottom: 10),
@@ -1222,49 +1904,54 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       ),
                     ],
                   ),
-                  child: ListTile(
-                    title: Text(
-                      r.projectName ?? 'مشروع إنشائي',
-                      style: GoogleFonts.cairo(
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF0F172A),
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      title: Text(
+                        r.projectName ?? 'مشروع إنشائي',
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF0F172A),
+                        ),
                       ),
-                    ),
-                    subtitle: Text(
-                      'التاريخ: ${DateHelper.formatArabic(r.reportDate)} | الحالة: ${r.statusText}',
-                      style: GoogleFonts.cairo(
-                        fontSize: 12,
-                        color: const Color(0xFF64748B),
+                      subtitle: Text(
+                        'التاريخ: ${DateHelper.formatArabic(r.reportDate)} | الحالة: ${r.statusText}',
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: const Color(0xFF64748B),
+                        ),
                       ),
-                    ),
-                    onTap: () => _showReportDetailsDialog(r),
-                    trailing: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: (r.isApproved
-                                ? AppColors.emerald
-                                : AppColors.royalBlue)
-                            .withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
+                      onTap: () => _showReportDetailsDialog(r),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
                           color: (r.isApproved
                                   ? AppColors.emerald
                                   : AppColors.royalBlue)
-                              .withValues(alpha: 0.25),
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: (r.isApproved
+                                    ? AppColors.emerald
+                                    : AppColors.royalBlue)
+                                .withValues(alpha: 0.25),
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        r.statusText,
-                        style: GoogleFonts.cairo(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color:
-                              r.isApproved
-                                  ? AppColors.emerald
-                                  : AppColors.royalBlue,
+                        child: Text(
+                          r.statusText,
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color:
+                                r.isApproved
+                                    ? AppColors.emerald
+                                    : AppColors.royalBlue,
+                          ),
                         ),
                       ),
                     ),
@@ -1279,6 +1966,45 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
   }
 
   Widget _buildPerformanceArchive(String currentUserId) {
+    final tasksState = context.watch<TasksCubit>().state;
+    final reportsState = context.watch<DailyReportsCubit>().state;
+
+    final allTasks =
+        tasksState is TasksLoaded ? tasksState.tasks : <TaskModel>[];
+    final myTasks =
+        currentUserId.isEmpty
+            ? allTasks
+            : allTasks
+                .where((t) => t.assignedToUserId == currentUserId)
+                .toList();
+
+    final allReports =
+        reportsState is DailyReportsLoaded
+            ? reportsState.reports
+            : <DailyReportModel>[];
+    final myReports =
+        currentUserId.isEmpty
+            ? allReports
+            : allReports.where((r) => r.createdBy == currentUserId).toList();
+
+    final completedTasks =
+        myTasks.where((t) => t.status.toLowerCase() == 'completed').length;
+    final nonOverdueTasks = myTasks.where((t) => !t.isOverdue).length;
+    final approvedReports = myReports.where((r) => r.isApproved).length;
+
+    final commitmentPct =
+        myTasks.isEmpty
+            ? '—'
+            : '${((nonOverdueTasks / myTasks.length) * 100).round()}%';
+    final approvalPct =
+        myReports.isEmpty
+            ? '—'
+            : '${((approvedReports / myReports.length) * 100).round()}%';
+    final completionPct =
+        myTasks.isEmpty
+            ? '—'
+            : '${((completedTasks / myTasks.length) * 100).round()}%';
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -1300,16 +2026,16 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'مؤشر الأداء والالتزام الهندسي',
+                'مؤشر الأداء والالتزام الهندسي (محسوب من بياناتك)',
                 style: GoogleFonts.cairo(
-                  fontSize: 16,
+                  fontSize: 15,
                   fontWeight: FontWeight.bold,
                   color: AppColors.royalBlue,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                'يتم احتساب مؤشر الأداء بناءً على مواعيد تسليم التقارير الميدانية وسرعة إنجاز المهام.',
+                'إجمالي مهامك: ${myTasks.length} (مكتمل: $completedTasks) • تقاريرك: ${myReports.length} (معتمد: $approvedReports)',
                 style: GoogleFonts.cairo(
                   fontSize: 12,
                   color: const Color(0xFF475569),
@@ -1321,17 +2047,17 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 children: [
                   _buildCircleProgress(
                     'معدل الالتزام',
-                    '96%',
+                    commitmentPct,
                     AppColors.emerald,
                   ),
                   _buildCircleProgress(
                     'اعتماد التقارير',
-                    '92%',
+                    approvalPct,
                     AppColors.secondary,
                   ),
                   _buildCircleProgress(
                     'إنجاز المهام',
-                    '88%',
+                    completionPct,
                     AppColors.primary,
                   ),
                 ],

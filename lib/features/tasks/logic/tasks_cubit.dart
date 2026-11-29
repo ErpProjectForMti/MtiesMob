@@ -36,10 +36,16 @@ class TasksCubit extends Cubit<TasksState> {
 
   TasksCubit() : super(TasksInitial()) {
     _taskSubscription = SignalRService().onTaskUpdated.listen((_) {
+      TasksRepository.clearDetailsCache();
       final currentFilter =
           (state is TasksLoaded) ? (state as TasksLoaded).selectedFilter : null;
       loadTasks(status: currentFilter, silent: true);
     });
+  }
+
+  void reset() {
+    TasksRepository.clearDetailsCache();
+    emit(TasksInitial());
   }
 
   @override
@@ -48,7 +54,16 @@ class TasksCubit extends Cubit<TasksState> {
     return super.close();
   }
 
-  Future<void> loadTasks({String? status, bool silent = false}) async {
+  Future<void> loadTasks({
+    String? status,
+    bool silent = false,
+    bool forceRefresh = false,
+  }) async {
+    final alreadyLoadedSameFilter =
+        state is TasksLoaded && (state as TasksLoaded).selectedFilter == status;
+    if (!forceRefresh && alreadyLoadedSameFilter) {
+      silent = true;
+    }
     if (!silent || state is! TasksLoaded) {
       emit(TasksLoading());
     }

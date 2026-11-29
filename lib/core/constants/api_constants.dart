@@ -202,4 +202,25 @@ class ApiConstants {
   static const String auditLogs = '/api/Audit';
   static String ticketAiFeedback(String ticketId) =>
       '/api/tickets/$ticketId/ai-feedback';
+
+  // Admin Users, Permissions & Master Data
+  static String userById(String id) => '/api/Users/$id';
+  static String userResetPassword(String id) => '/api/Users/$id/reset-password';
+  static String userStatus(String id) => '/api/Users/$id/status';
+  static const String adminPermissions = '/api/admin/permissions';
+  static const String adminMasterData = '/api/admin/master-data';
+  static const String adminMasterDataCategories =
+      '/api/admin/master-data/categories';
+  static String adminMasterDataById(String id) => '/api/admin/master-data/$id';
+  static String adminMasterDataStatus(String id) =>
+      '/api/admin/master-data/$id/status';
+
+  // Organization & RACI
+  static const String orgDepartments = '/api/organization/departments';
+  static const String orgDepartmentsTree = '/api/organization/departments/tree';
+  static const String orgTeams = '/api/organization/teams';
+  static const String orgRaci = '/api/organization/raci';
+  static const String orgWorkloadTeams = '/api/organization/workload/teams';
+  static const String orgWorkloadUsers = '/api/organization/workload/users';
+  static const String orgDelegations = '/api/organization/delegations';
 }

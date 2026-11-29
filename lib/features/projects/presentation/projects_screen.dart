@@ -7,7 +7,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
+import '../../auth/logic/auth_cubit.dart';
 import '../data/project_model.dart';
+import '../data/projects_repository.dart';
 import '../../attendance/logic/attendance_cubit.dart';
 import '../../daily_reports/presentation/create_report_screen.dart';
 import '../logic/projects_cubit.dart';
@@ -45,10 +47,34 @@ class _ProjectsScreenState extends State<ProjectsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<AuthCubit>().currentUser;
+    final canCreateProject =
+        user != null &&
+        (user.isAdmin ||
+            user.isProjectManager ||
+            user.hasPermission('Projects.Create'));
+
     return Theme(
       data: AppTheme.lightTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
+        floatingActionButton:
+            canCreateProject
+                ? FloatingActionButton.extended(
+                  heroTag: 'projects_create_fab',
+                  backgroundColor: AppColors.royalBlue,
+                  foregroundColor: Colors.white,
+                  onPressed: _showCreateProjectDialog,
+                  icon: const Icon(Icons.add_business_rounded, size: 20),
+                  label: Text(
+                    'مشروع جديد',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                )
+                : null,
         appBar: AppBar(
           backgroundColor: Colors.white.withValues(alpha: 0.72),
           surfaceTintColor: Colors.transparent,
@@ -1116,6 +1142,188 @@ class _ProjectsScreenState extends State<ProjectsScreen>
               const SizedBox(height: 10),
             ],
           ),
+        );
+      },
+    );
+  }
+
+  void _showCreateProjectDialog() {
+    final formKey = GlobalKey<FormState>();
+    final codeCtrl = TextEditingController();
+    final nameCtrl = TextEditingController();
+    final clientCtrl = TextEditingController();
+    final descCtrl = TextEditingController();
+    String selectedStatus = 'Active';
+    bool isSaving = false;
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Text(
+                'إنشاء مشروع هندسي جديد',
+                style: GoogleFonts.cairo(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              content: SingleChildScrollView(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextFormField(
+                        controller: codeCtrl,
+                        style: GoogleFonts.outfit(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'كود المشروع (اختياري)',
+                          hintText: 'PRJ-2026-01',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: nameCtrl,
+                        validator:
+                            (v) =>
+                                (v == null || v.trim().isEmpty)
+                                    ? 'اسم المشروع مطلوب'
+                                    : null,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'اسم المشروع *',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: clientCtrl,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'اسم العميل / الجهة',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: descCtrl,
+                        maxLines: 2,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'وصف المشروع',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedStatus,
+                        decoration: InputDecoration(
+                          labelText: 'الحالة',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                        items: [
+                          DropdownMenuItem(
+                            value: 'Active',
+                            child: Text(
+                              'نشط ميدانياً (Active)',
+                              style: GoogleFonts.cairo(fontSize: 12),
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 'Planning',
+                            child: Text(
+                              'قيد التخطيط (Planning)',
+                              style: GoogleFonts.cairo(fontSize: 12),
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 'OnHold',
+                            child: Text(
+                              'معلق مؤقتاً (OnHold)',
+                              style: GoogleFonts.cairo(fontSize: 12),
+                            ),
+                          ),
+                        ],
+                        onChanged: (val) {
+                          if (val != null) {
+                            setDialogState(() => selectedStatus = val);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSaving ? null : () => Navigator.pop(ctx),
+                  child: Text('إلغاء', style: GoogleFonts.cairo()),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.royalBlue,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed:
+                      isSaving
+                          ? null
+                          : () async {
+                            if (!formKey.currentState!.validate()) return;
+                            setDialogState(() => isSaving = true);
+                            final repo = ProjectsRepository();
+                            final name = nameCtrl.text.trim();
+                            final code =
+                                codeCtrl.text.trim().isNotEmpty
+                                    ? codeCtrl.text.trim()
+                                    : 'PRJ-${DateTime.now().millisecondsSinceEpoch % 100000}';
+                            final ok = await repo.createProject({
+                              'code': code,
+                              'name': name,
+                              if (clientCtrl.text.trim().isNotEmpty)
+                                'clientName': clientCtrl.text.trim(),
+                              if (descCtrl.text.trim().isNotEmpty)
+                                'description': descCtrl.text.trim(),
+                              'status': selectedStatus,
+                              'progressPercentage': 0,
+                              'startDate': DateTime.now().toIso8601String(),
+                            });
+                            if (ctx.mounted) Navigator.pop(ctx);
+                            if (mounted) {
+                              if (ok) {
+                                await this.context
+                                    .read<ProjectsCubit>()
+                                    .loadProjectsAndSites();
+                              }
+                              ScaffoldMessenger.of(this.context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    ok
+                                        ? 'تم إنشاء المشروع بنجاح ✅'
+                                        : (repo.lastError ??
+                                            'فشل إنشاء المشروع'),
+                                    style: GoogleFonts.cairo(),
+                                  ),
+                                  backgroundColor:
+                                      ok ? AppColors.emerald : AppColors.rose,
+                                ),
+                              );
+                            }
+                          },
+                  child: Text(
+                    isSaving ? 'جاري الحفظ...' : 'إنشاء المشروع',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );

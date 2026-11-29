@@ -1494,7 +1494,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
         ),
 
         floatingActionButton:
-            AiAccessManager.isAiFeatureVisible && _currentIndex != 19
+            AiAccessManager.isAiFeatureVisible && _currentIndex == 0
                 ? FloatingActionButton(
                   heroTag: 'mti_ai_fab',
 

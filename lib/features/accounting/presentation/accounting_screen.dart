@@ -1355,14 +1355,18 @@ class _AccountingScreenState extends State<AccountingScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'سجل المصروفات الميدانية للمواقع:',
-                style: GoogleFonts.cairo(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                  color: const Color(0xFF0F172A),
+              Expanded(
+                child: Text(
+                  'سجل المصروفات الميدانية للمواقع:',
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: const Color(0xFF0F172A),
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
               TextButton.icon(
                 onPressed: _showAddExpenseDialog,
                 icon: const Icon(Icons.add_rounded, size: 18, color: AppColors.royalBlue),
