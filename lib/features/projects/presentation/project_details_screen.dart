@@ -557,135 +557,154 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             onPressed:
                 (_isLoadingDetails || _isUpdating) ? null : _fetchLatestDetails,
           ),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF475569)),
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            onSelected: (val) {
-              if (val == 'progress') {
-                _showProgressDialog();
-              } else if (val == 'status') {
-                _showStatusDialog();
-              } else if (val == 'edit') {
-                _showEditProjectDialog();
-              } else if (val == 'add_site') {
-                _showAddSiteDialog();
-              } else if (val == 'delete') {
-                _confirmDeleteProject();
-              }
-            },
-            itemBuilder:
-                (_) => [
-                  PopupMenuItem(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.edit_rounded,
-                          size: 18,
-                          color: AppColors.royalBlue,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'تعديل بيانات المشروع',
-                          style: GoogleFonts.cairo(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF0F172A),
+          if (context.watch<ProjectsCubit>().canManageProject(_project.id) ||
+              (context.watch<AuthCubit>().currentUser != null &&
+                  (context.watch<AuthCubit>().currentUser!.isAdmin ||
+                      context.watch<AuthCubit>().currentUser!.hasPermission(
+                        'Projects.Delete',
+                      ))))
+            PopupMenuButton<String>(
+              icon: const Icon(
+                Icons.more_vert_rounded,
+                color: Color(0xFF475569),
+              ),
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: const BorderSide(color: Color(0xFFE2E8F0)),
+              ),
+              onSelected: (val) {
+                if (val == 'progress') {
+                  _showProgressDialog();
+                } else if (val == 'status') {
+                  _showStatusDialog();
+                } else if (val == 'edit') {
+                  _showEditProjectDialog();
+                } else if (val == 'add_site') {
+                  _showAddSiteDialog();
+                } else if (val == 'delete') {
+                  _confirmDeleteProject();
+                }
+              },
+              itemBuilder: (ctx) {
+                final canManage =
+                    ctx.read<ProjectsCubit>().canManageProject(_project.id);
+                final user = ctx.read<AuthCubit>().currentUser;
+                final canDelete =
+                    user != null &&
+                    (user.isAdmin || user.hasPermission('Projects.Delete'));
+                return [
+                  if (canManage) ...[
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.edit_rounded,
+                            size: 18,
+                            color: AppColors.royalBlue,
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'add_site',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.add_location_alt_rounded,
-                          size: 18,
-                          color: AppColors.emerald,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'إضافة موقع ميداني',
-                          style: GoogleFonts.cairo(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF0F172A),
+                          const SizedBox(width: 8),
+                          Text(
+                            'تعديل بيانات المشروع',
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF0F172A),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  PopupMenuItem(
-                    value: 'progress',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.trending_up_rounded,
-                          size: 18,
-                          color: AppColors.royalBlue,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'تعديل نسبة الإنجاز',
-                          style: GoogleFonts.cairo(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF0F172A),
+                    PopupMenuItem(
+                      value: 'add_site',
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.add_location_alt_rounded,
+                            size: 18,
+                            color: AppColors.emerald,
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'status',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.flag_rounded,
-                          size: 18,
-                          color: Color(0xFF0EA5E9),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'تغيير حالة المشروع',
-                          style: GoogleFonts.cairo(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF0F172A),
+                          const SizedBox(width: 8),
+                          Text(
+                            'إضافة موقع ميداني',
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF0F172A),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.delete_outline_rounded,
-                          size: 18,
-                          color: AppColors.rose,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'حذف المشروع',
-                          style: GoogleFonts.cairo(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                    PopupMenuItem(
+                      value: 'progress',
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.trending_up_rounded,
+                            size: 18,
+                            color: AppColors.royalBlue,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'تعديل نسبة الإنجاز',
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF0F172A),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'status',
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.flag_rounded,
+                            size: 18,
+                            color: Color(0xFF0EA5E9),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'تغيير حالة المشروع',
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF0F172A),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (canDelete)
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
                             color: AppColors.rose,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Text(
+                            'حذف المشروع',
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.rose,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-          ),
+                ];
+              },
+            ),
         ],
       ),
       body: CorporateGlassBackground(
@@ -1039,29 +1058,30 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.royalBlue,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
+              if (context.watch<ProjectsCubit>().canManageProject(_project.id))
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.royalBlue,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  onPressed: _showProgressDialog,
+                  icon: const Icon(Icons.edit_road_rounded, size: 16),
+                  label: Text(
+                    'تحديث نسبة الإنجاز 📈',
+                    style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-                onPressed: _showProgressDialog,
-                icon: const Icon(Icons.edit_road_rounded, size: 16),
-                label: Text(
-                  'تحديث نسبة الإنجاز 📈',
-                  style: GoogleFonts.cairo(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
             ],
           ),
         ],
@@ -1786,11 +1806,162 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     );
   }
 
+  Future<void> _showEditMemberRoleDialog(Map<String, dynamic> member) async {
+    final memberId = member['id']?.toString() ?? '';
+    if (memberId.isEmpty) return;
+    final name = member['userName']?.toString() ?? 'عضو';
+    const allowedRoles = [
+      'ProjectManager',
+      'SiteEngineer',
+      'Supervisor',
+      'Coordinator',
+      'Observer',
+    ];
+    final rawRole = member['projectRole']?.toString() ?? 'SiteEngineer';
+    String selectedRole =
+        allowedRoles.contains(rawRole) ? rawRole : 'SiteEngineer';
+    bool isPrimary = member['isPrimary'] == true;
+    bool submitting = false;
+
+    await showDialog(
+      context: context,
+      builder:
+          (ctx) => StatefulBuilder(
+            builder:
+                (ctx, setModalState) => AlertDialog(
+                  backgroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  title: Text(
+                    'تغيير دور: $name',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DropdownButtonFormField<String>(
+                        value: selectedRole,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: 'الدور في المشروع',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                        items:
+                            const [
+                                  ('ProjectManager', 'مدير مشروع'),
+                                  ('SiteEngineer', 'مهندس موقع'),
+                                  ('Supervisor', 'مشرف ميداني'),
+                                  ('Coordinator', 'منسق مشروع'),
+                                  ('Observer', 'مراقب'),
+                                ]
+                                .map(
+                                  (r) => DropdownMenuItem<String>(
+                                    value: r.$1,
+                                    child: Text(
+                                      r.$2,
+                                      style: GoogleFonts.cairo(fontSize: 12),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                        onChanged: (v) {
+                          if (v != null) setModalState(() => selectedRole = v);
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          'عضو رئيسي بالمشروع',
+                          style: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                        value: isPrimary,
+                        onChanged: (v) => setModalState(() => isPrimary = v),
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: submitting ? null : () => Navigator.pop(ctx),
+                      child: Text('إلغاء', style: GoogleFonts.cairo()),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.royalBlue,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed:
+                          submitting
+                              ? null
+                              : () async {
+                                setModalState(() => submitting = true);
+                                final ok = await _repository
+                                    .updateProjectMember(
+                                      _project.id,
+                                      memberId,
+                                      projectRole: selectedRole,
+                                      isPrimary: isPrimary,
+                                    );
+                                if (!ctx.mounted) return;
+                                Navigator.pop(ctx);
+                                if (ok) {
+                                  await _fetchLatestDetails();
+                                  if (mounted) {
+                                    this.context
+                                        .read<ProjectsCubit>()
+                                        .loadManagedIds();
+                                    ScaffoldMessenger.of(
+                                      this.context,
+                                    ).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'تم تحديث دور العضو بنجاح ✓',
+                                          style: GoogleFonts.cairo(),
+                                        ),
+                                        backgroundColor: AppColors.emerald,
+                                      ),
+                                    );
+                                  }
+                                } else if (mounted) {
+                                  ScaffoldMessenger.of(
+                                    this.context,
+                                  ).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        _repository.lastError ??
+                                            'تعذر تحديث دور العضو',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: AppColors.rose,
+                                    ),
+                                  );
+                                }
+                              },
+                      child:
+                          submitting
+                              ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                              : Text('حفظ', style: GoogleFonts.cairo()),
+                    ),
+                  ],
+                ),
+          ),
+    );
+  }
+
   Widget _buildProjectAssignmentsSection() {
-    final user = context.watch<AuthCubit>().currentUser;
     final canManage =
-        user != null &&
-        (user.isAdmin || user.isGeneralManager || user.isProjectManager);
+        context.watch<ProjectsCubit>().canManageProject(_project.id);
 
     return Material(
       color: Colors.white,
@@ -1876,32 +2047,53 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                         : null,
                 trailing:
                     canManage && memberId.isNotEmpty
-                        ? IconButton(
-                          icon: const Icon(
-                            Icons.delete_outline_rounded,
-                            size: 18,
-                            color: AppColors.rose,
-                          ),
-                          onPressed: () async {
-                            final ok = await _repository.removeProjectMember(
-                              _project.id,
-                              memberId,
-                            );
-                            if (ok) {
-                              await _fetchLatestDetails();
-                            } else if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    _repository.lastError ??
-                                        'تعذر إزالة العضو',
-                                    style: GoogleFonts.cairo(),
-                                  ),
-                                  backgroundColor: AppColors.rose,
-                                ),
-                              );
-                            }
-                          },
+                        ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'تغيير الدور',
+                              icon: const Icon(
+                                Icons.manage_accounts_rounded,
+                                size: 18,
+                                color: AppColors.royalBlue,
+                              ),
+                              onPressed: () => _showEditMemberRoleDialog(m),
+                            ),
+                            IconButton(
+                              tooltip: 'إزالة العضو',
+                              icon: const Icon(
+                                Icons.delete_outline_rounded,
+                                size: 18,
+                                color: AppColors.rose,
+                              ),
+                              onPressed: () async {
+                                final ok = await _repository
+                                    .removeProjectMember(
+                                      _project.id,
+                                      memberId,
+                                    );
+                                if (ok) {
+                                  await _fetchLatestDetails();
+                                  if (mounted) {
+                                    context
+                                        .read<ProjectsCubit>()
+                                        .loadManagedIds();
+                                  }
+                                } else if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        _repository.lastError ??
+                                            'تعذر إزالة العضو',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: AppColors.rose,
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          ],
                         )
                         : null,
               );

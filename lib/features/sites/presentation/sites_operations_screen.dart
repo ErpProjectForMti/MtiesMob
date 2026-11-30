@@ -11,6 +11,7 @@ import '../../../core/widgets/corporate_glass_background.dart';
 import '../../attendance/logic/attendance_cubit.dart';
 import '../../daily_reports/presentation/create_report_screen.dart';
 import '../../home/presentation/main_navigation_screen.dart';
+import '../../projects/logic/projects_cubit.dart';
 import '../../tasks/data/tasks_repository.dart';
 import '../../tasks/presentation/widgets/create_task_dialog.dart';
 
@@ -357,8 +358,9 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
               ),
               const SizedBox(height: 8),
 
-              // Action 4: Create Task
-              ListTile(
+              // Action 4: Create Task (only if user can manage this site's project)
+              if (context.read<ProjectsCubit>().canManageProject(projectId))
+                ListTile(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                   side: const BorderSide(color: AppColors.cardBorder),

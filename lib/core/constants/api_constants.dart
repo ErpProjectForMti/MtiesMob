@@ -46,6 +46,7 @@ class ApiConstants {
 
   // Projects & Sites
   static const String projects = '/api/Projects';
+  static const String projectsManagedIds = '/api/projects/managed-ids';
   static const String sites = '/api/Sites';
 
   // Tasks

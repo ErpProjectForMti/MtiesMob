@@ -18,9 +18,20 @@ class ProjectsLoading extends ProjectsState {}
 class ProjectsLoaded extends ProjectsState {
   final List<ProjectModel> projects;
   final List<SiteModel> sites;
-  const ProjectsLoaded({required this.projects, required this.sites});
+  final ManagedProjectsInfo managedInfo;
+  const ProjectsLoaded({
+    required this.projects,
+    required this.sites,
+    this.managedInfo = const ManagedProjectsInfo.empty(),
+  });
   @override
-  List<Object?> get props => [projects, sites];
+  List<Object?> get props => [
+    projects,
+    sites,
+    managedInfo.isAdmin,
+    managedInfo.canCreateProjects,
+    managedInfo.projectIds.length,
+  ];
 }
 
 class ProjectsError extends ProjectsState {
@@ -33,6 +44,11 @@ class ProjectsError extends ProjectsState {
 class ProjectsCubit extends Cubit<ProjectsState> {
   final ProjectsRepository _repository = ProjectsRepository();
   StreamSubscription? _projectSub;
+  ManagedProjectsInfo _managedInfo = const ManagedProjectsInfo.empty();
+
+  ManagedProjectsInfo get managedInfo => _managedInfo;
+  bool canManageProject(String? projectId) => _managedInfo.canManage(projectId);
+  bool get canCreateProjects => _managedInfo.canCreateProjects;
 
   ProjectsCubit() : super(ProjectsInitial()) {
     _projectSub = SignalRService().onProjectUpdated.listen((_) {
@@ -46,6 +62,20 @@ class ProjectsCubit extends Cubit<ProjectsState> {
     return super.close();
   }
 
+  Future<void> loadManagedIds() async {
+    _managedInfo = await _repository.getManagedProjectIds();
+    if (state is ProjectsLoaded) {
+      final current = state as ProjectsLoaded;
+      emit(
+        ProjectsLoaded(
+          projects: current.projects,
+          sites: current.sites,
+          managedInfo: _managedInfo,
+        ),
+      );
+    }
+  }
+
   Future<void> loadProjects({bool silent = false}) =>
       loadProjectsAndSites(silent: silent);
 
@@ -54,9 +84,21 @@ class ProjectsCubit extends Cubit<ProjectsState> {
       emit(ProjectsLoading());
     }
     try {
-      final projects = await _repository.getProjects();
-      final sites = await _repository.getSites();
-      emit(ProjectsLoaded(projects: projects, sites: sites));
+      final results = await Future.wait([
+        _repository.getProjects(),
+        _repository.getSites(),
+        _repository.getManagedProjectIds(),
+      ]);
+      final projects = results[0] as List<ProjectModel>;
+      final sites = results[1] as List<SiteModel>;
+      _managedInfo = results[2] as ManagedProjectsInfo;
+      emit(
+        ProjectsLoaded(
+          projects: projects,
+          sites: sites,
+          managedInfo: _managedInfo,
+        ),
+      );
     } catch (e) {
       if (state is! ProjectsLoaded) {
         emit(ProjectsError(e.toString().replaceAll('Exception: ', '')));

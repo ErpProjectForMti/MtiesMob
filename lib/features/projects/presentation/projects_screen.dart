@@ -50,11 +50,10 @@ class _ProjectsScreenState extends State<ProjectsScreen>
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthCubit>().currentUser;
+    final projectsCubit = context.watch<ProjectsCubit>();
     final canCreateProject =
-        user != null &&
-        (user.isAdmin ||
-            user.isProjectManager ||
-            user.hasPermission('Projects.Create'));
+        projectsCubit.canCreateProjects ||
+        (user != null && user.hasPermission('Projects.Create'));
 
     return Theme(
       data: AppTheme.lightTheme,
@@ -1165,6 +1164,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
     List<Map<String, dynamic>> allTeams = [];
     final selectedMemberIds = <String>{};
     final selectedTeamIds = <String>{};
+    String? selectedManagerUserId;
 
     showDialog(
       context: context,
@@ -1398,8 +1398,9 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                       style: GoogleFonts.cairo(fontSize: 11),
                                     ),
                                     selected: selected,
-                                    selectedColor: AppColors.primary
-                                        .withValues(alpha: 0.16),
+                                    selectedColor: AppColors.primary.withValues(
+                                      alpha: 0.16,
+                                    ),
                                     onSelected: (v) {
                                       setDialogState(() {
                                         if (v) {
@@ -1422,13 +1423,14 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                           final validTeamIds =
                                               allTeams
                                                   .where(
-                                                    (t) =>
-                                                        selectedDepartmentIds
-                                                            .contains(
-                                                              t['departmentId'],
-                                                            ),
+                                                    (t) => selectedDepartmentIds
+                                                        .contains(
+                                                          t['departmentId'],
+                                                        ),
                                                   )
-                                                  .map((t) => t['id'].toString())
+                                                  .map(
+                                                    (t) => t['id'].toString(),
+                                                  )
                                                   .toSet();
                                           selectedTeamIds.removeWhere(
                                             (tid) =>
@@ -1580,6 +1582,69 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           },
                         ),
                       ],
+                      if (selectedMemberIds.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Builder(
+                          builder: (_) {
+                            final selectedUsersList = <Map<String, String>>[];
+                            final seenS = <String>{};
+                            for (final dId in selectedDepartmentIds) {
+                              for (final u
+                                  in (deptMembersCache[dId] ?? const [])) {
+                                if (selectedMemberIds.contains(u['id']) &&
+                                    seenS.add(u['id']!)) {
+                                  selectedUsersList.add(u);
+                                }
+                              }
+                            }
+                            if (selectedManagerUserId != null &&
+                                !selectedMemberIds.contains(
+                                  selectedManagerUserId,
+                                )) {
+                              selectedManagerUserId = null;
+                            }
+                            return DropdownButtonFormField<String?>(
+                              value: selectedManagerUserId,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: 'تحديد مدير للمشروع (اختياري)',
+                                labelStyle: GoogleFonts.cairo(fontSize: 12),
+                                prefixIcon: const Icon(
+                                  Icons.admin_panel_settings_outlined,
+                                  size: 18,
+                                  color: AppColors.royalBlue,
+                                ),
+                              ),
+                              items: [
+                                DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text(
+                                    'بدون تحديد (الكل مهندسو موقع)',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12,
+                                      color: const Color(0xFF64748B),
+                                    ),
+                                  ),
+                                ),
+                                ...selectedUsersList.map(
+                                  (u) => DropdownMenuItem<String?>(
+                                    value: u['id'],
+                                    child: Text(
+                                      '${u['name']} (${u['dept']})',
+                                      style: GoogleFonts.cairo(fontSize: 12),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              onChanged:
+                                  (v) => setDialogState(
+                                    () => selectedManagerUserId = v,
+                                  ),
+                            );
+                          },
+                        ),
+                      ],
                       if (selectedMemberIds.isNotEmpty ||
                           selectedTeamIds.isNotEmpty) ...[
                         const SizedBox(height: 8),
@@ -1643,7 +1708,11 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                   (uid) => repo.addProjectMember(
                                     createdId,
                                     userId: uid,
-                                    projectRole: 'SiteEngineer',
+                                    projectRole:
+                                        uid == selectedManagerUserId
+                                            ? 'ProjectManager'
+                                            : 'SiteEngineer',
+                                    isPrimary: uid == selectedManagerUserId,
                                   ),
                                 ),
                                 ...selectedTeamIds.map(

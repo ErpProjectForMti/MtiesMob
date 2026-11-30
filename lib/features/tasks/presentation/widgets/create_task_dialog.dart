@@ -302,13 +302,22 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                 ),
                 const SizedBox(height: 14),
 
-                // Project Selector
+                // Project Selector (scoped to projects the user can manage)
                 BlocBuilder<ProjectsCubit, ProjectsState>(
                   builder: (context, state) {
-                    final projects =
+                    final projectsCubit = context.read<ProjectsCubit>();
+                    final allProjects =
                         state is ProjectsLoaded
                             ? state.projects
                             : <ProjectModel>[];
+                    final projects =
+                        allProjects
+                            .where((p) => projectsCubit.canManageProject(p.id))
+                            .toList();
+                    if (_selectedProjectId != null &&
+                        !projects.any((p) => p.id == _selectedProjectId)) {
+                      _selectedProjectId = null;
+                    }
                     if (_selectedProjectId == null && projects.isNotEmpty) {
                       _selectedProjectId = projects.first.id;
                     }

@@ -4,6 +4,42 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import 'project_model.dart';
 
+class ManagedProjectsInfo {
+  final bool isAdmin;
+  final bool canCreateProjects;
+  final Set<String> projectIds;
+
+  const ManagedProjectsInfo({
+    required this.isAdmin,
+    required this.canCreateProjects,
+    required this.projectIds,
+  });
+
+  const ManagedProjectsInfo.empty()
+    : isAdmin = false,
+      canCreateProjects = false,
+      projectIds = const {};
+
+  bool canManage(String? projectId) =>
+      isAdmin || (projectId != null && projectIds.contains(projectId));
+
+  factory ManagedProjectsInfo.fromJson(Map<String, dynamic> json) {
+    final rawIds = json['projectIds'];
+    final ids = <String>{};
+    if (rawIds is List) {
+      for (final id in rawIds) {
+        final s = id?.toString() ?? '';
+        if (s.isNotEmpty) ids.add(s);
+      }
+    }
+    return ManagedProjectsInfo(
+      isAdmin: json['isAdmin'] == true,
+      canCreateProjects: json['canCreateProjects'] == true,
+      projectIds: ids,
+    );
+  }
+}
+
 class ProjectsRepository {
   final DioClient _dioClient = DioClient();
   String? lastError;
@@ -24,7 +60,31 @@ class ProjectsRepository {
     } else if (data is String && data.trim().isNotEmpty) {
       return data.trim();
     }
+    if (e.response?.statusCode == 403) {
+      return 'ليس لديك صلاحية تنفيذ هذا الإجراء على هذا المشروع (403)';
+    }
     return '$fallback (${e.response?.statusCode ?? e.type.name})';
+  }
+
+  Future<ManagedProjectsInfo> getManagedProjectIds() async {
+    try {
+      final response = await _dioClient.dio.get(
+        ApiConstants.projectsManagedIds,
+      );
+      if (response.statusCode == 200 && response.data != null) {
+        final raw = response.data;
+        final inner =
+            (raw is Map) ? (raw['data'] ?? raw['Data'] ?? raw) : raw;
+        if (inner is Map) {
+          return ManagedProjectsInfo.fromJson(
+            Map<String, dynamic>.from(inner),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('[ProjectsRepository] getManagedProjectIds error: $e');
+    }
+    return const ManagedProjectsInfo.empty();
   }
 
   List<dynamic> _extractList(dynamic data) {
@@ -288,6 +348,34 @@ class ProjectsRepository {
       return false;
     } on DioException catch (e) {
       lastError = _parseDioError(e, 'فشل إزالة العضو');
+      return false;
+    }
+  }
+
+  Future<bool> updateProjectMember(
+    String projectId,
+    String memberId, {
+    required String projectRole,
+    bool isPrimary = false,
+    bool isActive = true,
+  }) async {
+    lastError = null;
+    try {
+      final response = await _dioClient.dio.put(
+        '${ApiConstants.projects}/$projectId/members/$memberId',
+        data: {
+          'projectRole': projectRole,
+          'isPrimary': isPrimary,
+          'isActive': isActive,
+        },
+      );
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return true;
+      }
+      lastError = 'تعذر تحديث دور العضو (${response.statusCode})';
+      return false;
+    } on DioException catch (e) {
+      lastError = _parseDioError(e, 'فشل تحديث دور العضو');
       return false;
     }
   }

@@ -8,6 +8,7 @@ import '../../../core/widgets/media_attachment_thumbnail.dart';
 import '../data/task_model.dart';
 import '../data/tasks_repository.dart';
 import '../logic/tasks_cubit.dart';
+import '../../projects/logic/projects_cubit.dart';
 import 'widgets/update_task_dialog.dart';
 import 'widgets/create_task_dialog.dart';
 
@@ -93,26 +94,34 @@ class _TasksScreenState extends State<TasksScreen> {
           const HelpAppBarAction(topicId: 'tasks_overview'),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.royalBlue,
-        foregroundColor: Colors.white,
-        elevation: 4,
-        icon: const Icon(Icons.add_task_rounded, color: Colors.white),
-        label: Text(
-          'تكليف مهمة جديدة',
-          style: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
-            fontSize: 13,
-            color: Colors.white.withValues(alpha: 0.88),
-          ),
-        ),
-        onPressed: () {
-          showDialog(
-            context: context,
-            builder: (ctx) => const CreateTaskDialog(),
-          );
-        },
-      ),
+      floatingActionButton:
+          (context.watch<ProjectsCubit>().managedInfo.isAdmin ||
+                  context
+                      .watch<ProjectsCubit>()
+                      .managedInfo
+                      .projectIds
+                      .isNotEmpty)
+              ? FloatingActionButton.extended(
+                backgroundColor: AppColors.royalBlue,
+                foregroundColor: Colors.white,
+                elevation: 4,
+                icon: const Icon(Icons.add_task_rounded, color: Colors.white),
+                label: Text(
+                  'تكليف مهمة جديدة',
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: Colors.white.withValues(alpha: 0.88),
+                  ),
+                ),
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => const CreateTaskDialog(),
+                  );
+                },
+              )
+              : null,
       body: CorporateGlassBackground(
         child: Column(
         children: [
@@ -355,39 +364,50 @@ class _TasksScreenState extends State<TasksScreen> {
                                           ),
                                         ),
                                         const SizedBox(height: 18),
-                                        ElevatedButton.icon(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppColors.royalBlue,
-                                            foregroundColor: Colors.white,
-                                            elevation: 0,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 18,
-                                              vertical: 10,
+                                        if (context
+                                                .watch<ProjectsCubit>()
+                                                .managedInfo
+                                                .isAdmin ||
+                                            context
+                                                .watch<ProjectsCubit>()
+                                                .managedInfo
+                                                .projectIds
+                                                .isNotEmpty)
+                                          ElevatedButton.icon(
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor:
+                                                  AppColors.royalBlue,
+                                              foregroundColor: Colors.white,
+                                              elevation: 0,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 18,
+                                                    vertical: 10,
+                                                  ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                              ),
                                             ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
+                                            icon: const Icon(
+                                              Icons.add_task_rounded,
+                                              size: 18,
                                             ),
-                                          ),
-                                          icon: const Icon(
-                                            Icons.add_task_rounded,
-                                            size: 18,
-                                          ),
-                                          label: Text(
-                                            'تكليف مهمة جديدة',
-                                            style: GoogleFonts.cairo(
-                                              fontWeight: FontWeight.bold,
+                                            label: Text(
+                                              'تكليف مهمة جديدة',
+                                              style: GoogleFonts.cairo(
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
+                                            onPressed: () {
+                                              showDialog(
+                                                context: context,
+                                                builder:
+                                                    (ctx) =>
+                                                        const CreateTaskDialog(),
+                                              );
+                                            },
                                           ),
-                                          onPressed: () {
-                                            showDialog(
-                                              context: context,
-                                              builder:
-                                                  (ctx) =>
-                                                      const CreateTaskDialog(),
-                                            );
-                                          },
-                                        ),
                                       ],
                                     ),
                                   ),
