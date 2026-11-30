@@ -110,6 +110,7 @@ class TasksCubit extends Cubit<TasksState> {
     required String priority,
     DateTime? dueDate,
     String? assignedToUserId,
+    String? assignedToTeamId,
   }) async {
     try {
       final ok = await _repository.createTask(
@@ -120,6 +121,7 @@ class TasksCubit extends Cubit<TasksState> {
         priority: priority,
         dueDate: dueDate,
         assignedToUserId: assignedToUserId,
+        assignedToTeamId: assignedToTeamId,
       );
       if (ok) {
         final currentFilter =

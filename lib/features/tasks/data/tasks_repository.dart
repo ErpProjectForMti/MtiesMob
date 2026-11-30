@@ -123,6 +123,7 @@ class TasksRepository {
     required String priority,
     DateTime? dueDate,
     String? assignedToUserId,
+    String? assignedToTeamId,
   }) async {
     try {
       final response = await _dioClient.dio.post(
@@ -133,9 +134,11 @@ class TasksRepository {
           'projectId': projectId,
           if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
           'priority': priority,
-          if (dueDate != null) 'dueDate': dueDate.toIso8601String(),
+          if (dueDate != null) 'dueAt': dueDate.toIso8601String(),
           if (assignedToUserId != null && assignedToUserId.isNotEmpty)
             'assignedToUserId': assignedToUserId,
+          if (assignedToTeamId != null && assignedToTeamId.isNotEmpty)
+            'assignedToTeamId': assignedToTeamId,
         },
       );
       return response.statusCode == 200 || response.statusCode == 201;

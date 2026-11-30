@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../core/storage/storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/constants/api_constants.dart';
 import '../../../core/constants/app_assets.dart';
+import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/theme/app_theme.dart';
@@ -1155,12 +1157,120 @@ class _ProjectsScreenState extends State<ProjectsScreen>
     final descCtrl = TextEditingController();
     String selectedStatus = 'Active';
     bool isSaving = false;
+    bool loadedOptions = false;
+    final selectedDepartmentIds = <String>{};
+    final loadingDeptIds = <String>{};
+    final deptMembersCache = <String, List<Map<String, String>>>{};
+    List<Map<String, String>> departments = [];
+    List<Map<String, dynamic>> allTeams = [];
+    final selectedMemberIds = <String>{};
+    final selectedTeamIds = <String>{};
 
     showDialog(
       context: context,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            Future<void> loadDeptMembers(String deptId, String deptName) async {
+              if (deptMembersCache.containsKey(deptId) ||
+                  loadingDeptIds.contains(deptId)) {
+                return;
+              }
+              setDialogState(() => loadingDeptIds.add(deptId));
+              final dio = DioClient().dio;
+              final parsed = <Map<String, String>>[];
+              final seen = <String>{};
+              try {
+                final res = await dio.get(
+                  '${ApiConstants.orgDepartments}/$deptId/members',
+                );
+                if (res.statusCode == 200 && res.data != null) {
+                  final d =
+                      res.data is Map
+                          ? (res.data['data'] ?? res.data)
+                          : res.data;
+                  if (d is List) {
+                    for (final u in d) {
+                      if (u is! Map) continue;
+                      final id = (u['userId'] ?? u['id'])?.toString() ?? '';
+                      if (id.isEmpty || !seen.add(id)) continue;
+                      final n =
+                          (u['userName'] ?? u['fullName'] ?? u['name'])
+                              ?.toString() ??
+                          'عضو';
+                      parsed.add({'id': id, 'name': n, 'dept': deptName});
+                    }
+                  }
+                }
+              } catch (_) {}
+              if (ctx.mounted) {
+                setDialogState(() {
+                  deptMembersCache[deptId] = parsed;
+                  loadingDeptIds.remove(deptId);
+                });
+              }
+            }
+
+            if (!loadedOptions) {
+              loadedOptions = true;
+              Future(() async {
+                final dio = DioClient().dio;
+                final parsedDepts = <Map<String, String>>[];
+                try {
+                  final res = await dio.get(ApiConstants.orgDepartments);
+                  if (res.statusCode == 200 && res.data != null) {
+                    final d =
+                        res.data is Map
+                            ? (res.data['data'] ?? res.data)
+                            : res.data;
+                    if (d is List) {
+                      for (final dept in d) {
+                        if (dept is! Map) continue;
+                        final id = dept['id']?.toString() ?? '';
+                        if (id.isEmpty) continue;
+                        parsedDepts.add({
+                          'id': id,
+                          'name': dept['name']?.toString() ?? 'قسم',
+                        });
+                      }
+                    }
+                  }
+                } catch (_) {}
+
+                final parsedTeams = <Map<String, dynamic>>[];
+                try {
+                  final res = await dio.get(ApiConstants.orgTeams);
+                  if (res.statusCode == 200 && res.data != null) {
+                    final d =
+                        res.data is Map
+                            ? (res.data['data'] ?? res.data)
+                            : res.data;
+                    if (d is List) {
+                      for (final t in d) {
+                        if (t is! Map) continue;
+                        final id = t['id']?.toString() ?? '';
+                        if (id.isEmpty) continue;
+                        parsedTeams.add({
+                          'id': id,
+                          'name': t['name']?.toString() ?? 'فريق',
+                          'departmentId': t['departmentId']?.toString() ?? '',
+                          'membersCount':
+                              (t['membersCount'] as num?)?.toInt() ?? 0,
+                        });
+                      }
+                    }
+                  }
+                } catch (_) {}
+
+                if (ctx.mounted) {
+                  setDialogState(() {
+                    departments = parsedDepts;
+                    allTeams = parsedTeams;
+                  });
+                }
+              });
+            }
+
             return AlertDialog(
               backgroundColor: Colors.white.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
@@ -1257,6 +1367,234 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           }
                         },
                       ),
+                      if (departments.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            'الأقسام المشاركة بالمشروع (اختر قسماً أو أكثر):',
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF334155),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children:
+                                departments.map((d) {
+                                  final deptId = d['id']!;
+                                  final deptName = d['name']!;
+                                  final selected = selectedDepartmentIds
+                                      .contains(deptId);
+                                  return FilterChip(
+                                    label: Text(
+                                      deptName,
+                                      style: GoogleFonts.cairo(fontSize: 11),
+                                    ),
+                                    selected: selected,
+                                    selectedColor: AppColors.primary
+                                        .withValues(alpha: 0.16),
+                                    onSelected: (v) {
+                                      setDialogState(() {
+                                        if (v) {
+                                          selectedDepartmentIds.add(deptId);
+                                        } else {
+                                          selectedDepartmentIds.remove(deptId);
+                                          final validUserIds = <String>{};
+                                          for (final id
+                                              in selectedDepartmentIds) {
+                                            for (final m
+                                                in (deptMembersCache[id] ??
+                                                    const [])) {
+                                              validUserIds.add(m['id']!);
+                                            }
+                                          }
+                                          selectedMemberIds.removeWhere(
+                                            (uid) =>
+                                                !validUserIds.contains(uid),
+                                          );
+                                          final validTeamIds =
+                                              allTeams
+                                                  .where(
+                                                    (t) =>
+                                                        selectedDepartmentIds
+                                                            .contains(
+                                                              t['departmentId'],
+                                                            ),
+                                                  )
+                                                  .map((t) => t['id'].toString())
+                                                  .toSet();
+                                          selectedTeamIds.removeWhere(
+                                            (tid) =>
+                                                !validTeamIds.contains(tid),
+                                          );
+                                        }
+                                      });
+                                      if (v) {
+                                        loadDeptMembers(deptId, deptName);
+                                      }
+                                    },
+                                  );
+                                }).toList(),
+                          ),
+                        ),
+                      ],
+                      if (selectedDepartmentIds.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        if (loadingDeptIds.isNotEmpty)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 8),
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        Builder(
+                          builder: (_) {
+                            final visibleUsers = <Map<String, String>>[];
+                            final seenU = <String>{};
+                            for (final dId in selectedDepartmentIds) {
+                              for (final u
+                                  in (deptMembersCache[dId] ?? const [])) {
+                                if (seenU.add(u['id']!)) {
+                                  visibleUsers.add(u);
+                                }
+                              }
+                            }
+                            final deptTeams =
+                                allTeams
+                                    .where(
+                                      (t) =>
+                                          selectedDepartmentIds.contains(
+                                            t['departmentId'],
+                                          ) &&
+                                          ((t['membersCount'] as int?) ?? 0) >
+                                              0,
+                                    )
+                                    .toList();
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (visibleUsers.isEmpty &&
+                                    loadingDeptIds.isEmpty)
+                                  Text(
+                                    'لا يوجد أعضاء مسجلون في الأقسام المختارة.',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 11,
+                                      color: const Color(0xFF64748B),
+                                    ),
+                                  )
+                                else if (visibleUsers.isNotEmpty) ...[
+                                  Text(
+                                    'أعضاء الأقسام المختارة (${visibleUsers.length}):',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: const Color(0xFF334155),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    children:
+                                        visibleUsers.map((u) {
+                                          final id = u['id']!;
+                                          final selected = selectedMemberIds
+                                              .contains(id);
+                                          return FilterChip(
+                                            label: Text(
+                                              '${u['name']} (${u['dept']})',
+                                              style: GoogleFonts.cairo(
+                                                fontSize: 11,
+                                              ),
+                                            ),
+                                            selected: selected,
+                                            selectedColor: AppColors.royalBlue
+                                                .withValues(alpha: 0.16),
+                                            onSelected: (v) {
+                                              setDialogState(() {
+                                                if (v) {
+                                                  selectedMemberIds.add(id);
+                                                } else {
+                                                  selectedMemberIds.remove(id);
+                                                }
+                                              });
+                                            },
+                                          );
+                                        }).toList(),
+                                  ),
+                                ],
+                                if (deptTeams.isNotEmpty) ...[
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    'الفرق النشطة في الأقسام المختارة:',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: const Color(0xFF334155),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    children:
+                                        deptTeams.map((t) {
+                                          final id = t['id'].toString();
+                                          final selected = selectedTeamIds
+                                              .contains(id);
+                                          return FilterChip(
+                                            label: Text(
+                                              '${t['name']} (${t['membersCount']})',
+                                              style: GoogleFonts.cairo(
+                                                fontSize: 11,
+                                              ),
+                                            ),
+                                            selected: selected,
+                                            selectedColor: AppColors.emerald
+                                                .withValues(alpha: 0.18),
+                                            onSelected: (v) {
+                                              setDialogState(() {
+                                                if (v) {
+                                                  selectedTeamIds.add(id);
+                                                } else {
+                                                  selectedTeamIds.remove(id);
+                                                }
+                                              });
+                                            },
+                                          );
+                                        }).toList(),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
+                      ],
+                      if (selectedMemberIds.isNotEmpty ||
+                          selectedTeamIds.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            'المختارون للمشروع: ${selectedMemberIds.length} عضو • ${selectedTeamIds.length} فريق',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.emerald,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -1294,6 +1632,28 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                               'progressPercentage': 0,
                               'startDate': DateTime.now().toIso8601String(),
                             });
+                            final createdId = repo.lastCreatedProjectId;
+                            if (ok &&
+                                createdId != null &&
+                                createdId.isNotEmpty &&
+                                (selectedMemberIds.isNotEmpty ||
+                                    selectedTeamIds.isNotEmpty)) {
+                              await Future.wait([
+                                ...selectedMemberIds.map(
+                                  (uid) => repo.addProjectMember(
+                                    createdId,
+                                    userId: uid,
+                                    projectRole: 'SiteEngineer',
+                                  ),
+                                ),
+                                ...selectedTeamIds.map(
+                                  (tid) => repo.assignProjectTeam(
+                                    createdId,
+                                    teamId: tid,
+                                  ),
+                                ),
+                              ]);
+                            }
                             if (ctx.mounted) Navigator.pop(ctx);
                             if (mounted) {
                               if (ok) {

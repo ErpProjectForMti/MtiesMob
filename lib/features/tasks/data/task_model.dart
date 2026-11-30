@@ -13,6 +13,8 @@ class TaskModel {
   final String? siteName;
   final String? assignedToUserId;
   final String? assignedToName;
+  final String? assignedToTeamId;
+  final String? assignedToTeamName;
 
   TaskModel({
     required this.id,
@@ -29,6 +31,8 @@ class TaskModel {
     this.siteName,
     this.assignedToUserId,
     this.assignedToName,
+    this.assignedToTeamId,
+    this.assignedToTeamName,
   });
 
   bool get isPending {
@@ -92,6 +96,10 @@ class TaskModel {
       assignedToName:
           json['assignedToName']?.toString() ??
           json['assigneeName']?.toString(),
+      assignedToTeamId: json['assignedToTeamId']?.toString(),
+      assignedToTeamName:
+          json['assignedToTeamName']?.toString() ??
+          json['teamName']?.toString(),
     );
   }
 }

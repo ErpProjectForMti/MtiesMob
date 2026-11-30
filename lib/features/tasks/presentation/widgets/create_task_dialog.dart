@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/constants/api_constants.dart';
+import '../../../../core/network/dio_client.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../projects/data/project_model.dart';
 import '../../../projects/logic/projects_cubit.dart';
@@ -27,9 +29,16 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
 
   String? _selectedProjectId;
   String? _selectedSiteId;
+  String? _selectedAssigneeId;
+  String? _selectedTeamId;
+  String? _loadedMembersForProjectId;
   String _selectedPriority = 'Medium';
   DateTime? _dueDate;
   bool _isSubmitting = false;
+  bool _isLoadingUsers = false;
+  bool _isLoadingTeams = false;
+  List<Map<String, String>> _users = [];
+  List<Map<String, String>> _teams = [];
 
   @override
   void initState() {
@@ -41,6 +50,77 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
     final projState = context.read<ProjectsCubit>().state;
     if (projState is! ProjectsLoaded) {
       context.read<ProjectsCubit>().loadProjects();
+    }
+    if (_selectedProjectId != null && _selectedProjectId!.isNotEmpty) {
+      _loadProjectMembers(_selectedProjectId!);
+    }
+    _loadTeams();
+  }
+
+  Future<void> _loadTeams() async {
+    setState(() => _isLoadingTeams = true);
+    final dio = DioClient().dio;
+    try {
+      final res = await dio.get(ApiConstants.orgTeams);
+      if (res.statusCode == 200 && res.data != null) {
+        final d = res.data is Map ? (res.data['data'] ?? res.data) : res.data;
+        if (d is List) {
+          final parsed = <Map<String, String>>[];
+          for (final item in d) {
+            if (item is! Map) continue;
+            final id = item['id']?.toString() ?? '';
+            if (id.isEmpty) continue;
+            final name = item['name']?.toString() ?? 'فريق';
+            final dept = item['departmentName']?.toString() ?? '';
+            parsed.add({'id': id, 'name': name, 'dept': dept});
+          }
+          if (mounted) {
+            setState(() {
+              _teams = parsed;
+              _isLoadingTeams = false;
+            });
+            return;
+          }
+        }
+      }
+    } catch (_) {}
+    if (mounted) setState(() => _isLoadingTeams = false);
+  }
+
+  Future<void> _loadProjectMembers(String projectId) async {
+    _loadedMembersForProjectId = projectId;
+    setState(() {
+      _isLoadingUsers = true;
+      _users = [];
+      _selectedAssigneeId = null;
+    });
+    final dio = DioClient().dio;
+    List<dynamic> rawList = [];
+    try {
+      final res = await dio.get('${ApiConstants.projects}/$projectId/members');
+      if (res.statusCode == 200 && res.data != null) {
+        final d = res.data is Map ? (res.data['data'] ?? res.data) : res.data;
+        if (d is List) rawList = d;
+      }
+    } catch (_) {}
+
+    final seen = <String>{};
+    final parsed = <Map<String, String>>[];
+    for (final item in rawList) {
+      if (item is! Map) continue;
+      final id = (item['userId'] ?? item['id'])?.toString() ?? '';
+      if (id.isEmpty || !seen.add(id)) continue;
+      final name =
+          (item['userName'] ?? item['fullName'] ?? item['name'])?.toString() ??
+          'عضو';
+      final role = (item['projectRole'] ?? item['role'])?.toString() ?? '';
+      parsed.add({'id': id, 'name': name, 'role': role});
+    }
+    if (mounted && _selectedProjectId == projectId) {
+      setState(() {
+        _users = parsed;
+        _isLoadingUsers = false;
+      });
     }
   }
 
@@ -90,6 +170,8 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
       siteId: _selectedSiteId,
       priority: _selectedPriority,
       dueDate: _dueDate,
+      assignedToUserId: _selectedAssigneeId,
+      assignedToTeamId: _selectedTeamId,
     );
 
     if (mounted) {
@@ -230,6 +312,16 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                     if (_selectedProjectId == null && projects.isNotEmpty) {
                       _selectedProjectId = projects.first.id;
                     }
+                    if (_selectedProjectId != null &&
+                        _loadedMembersForProjectId != _selectedProjectId) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted &&
+                            _selectedProjectId != null &&
+                            _loadedMembersForProjectId != _selectedProjectId) {
+                          _loadProjectMembers(_selectedProjectId!);
+                        }
+                      });
+                    }
 
                     return DropdownButtonFormField<String>(
                       value: _selectedProjectId,
@@ -266,10 +358,130 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                         setState(() {
                           _selectedProjectId = val;
                           _selectedSiteId = null;
+                          _selectedAssigneeId = null;
                         });
+                        if (val != null && val.isNotEmpty) {
+                          _loadProjectMembers(val);
+                        }
                       },
                     );
                   },
+                ),
+                const SizedBox(height: 14),
+
+                // Assignee User Dropdown (scoped to selected project members)
+                DropdownButtonFormField<String?>(
+                  value: _selectedAssigneeId,
+                  isExpanded: true,
+                  dropdownColor: Colors.white,
+                  decoration: InputDecoration(
+                    labelText:
+                        _selectedProjectId == null
+                            ? 'اختر المشروع أولاً لعرض المسؤولين عنه'
+                            : _isLoadingUsers
+                            ? 'جاري تحميل أعضاء المشروع...'
+                            : _users.isEmpty
+                            ? 'لا يوجد أعضاء معينون على هذا المشروع'
+                            : 'تعيين إلى (من أعضاء المشروع)',
+                    labelStyle: GoogleFonts.cairo(
+                      fontSize: 12,
+                      color: const Color(0xFF475569),
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.person_add_alt_1_outlined,
+                      size: 18,
+                      color: AppColors.royalBlue,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                  ),
+                  items: [
+                    DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text(
+                        'بدون تعيين محدد',
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                    ),
+                    ..._users.map(
+                      (u) => DropdownMenuItem<String?>(
+                        value: u['id'],
+                        child: Text(
+                          u['role']!.isNotEmpty
+                              ? '${u['name']} (${u['role']})'
+                              : u['name']!,
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF0F172A),
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged: (val) => setState(() => _selectedAssigneeId = val),
+                ),
+                const SizedBox(height: 14),
+
+                // Assignee Team / Department Dropdown
+                DropdownButtonFormField<String?>(
+                  value: _selectedTeamId,
+                  isExpanded: true,
+                  dropdownColor: Colors.white,
+                  decoration: InputDecoration(
+                    labelText:
+                        _isLoadingTeams
+                            ? 'جاري تحميل الأقسام والفرق...'
+                            : 'تعيين إلى قسم / فريق (اختياري)',
+                    labelStyle: GoogleFonts.cairo(
+                      fontSize: 12,
+                      color: const Color(0xFF475569),
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.groups_outlined,
+                      size: 18,
+                      color: AppColors.emerald,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                  ),
+                  items: [
+                    DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text(
+                        'بدون قسم / فريق محدد',
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                    ),
+                    ..._teams.map(
+                      (t) => DropdownMenuItem<String?>(
+                        value: t['id'],
+                        child: Text(
+                          t['dept']!.isNotEmpty
+                              ? '${t['dept']} - ${t['name']}'
+                              : t['name']!,
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF0F172A),
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged: (val) => setState(() => _selectedTeamId = val),
                 ),
                 const SizedBox(height: 14),
 

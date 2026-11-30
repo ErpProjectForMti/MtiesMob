@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import '../../../core/storage/storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/constants/api_constants.dart';
 import '../../../core/constants/app_assets.dart';
+import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../attendance/logic/attendance_cubit.dart';
+import '../../auth/logic/auth_cubit.dart';
 import '../../daily_reports/presentation/create_report_screen.dart';
 import '../../documents/presentation/documents_screen.dart';
 import '../../tasks/presentation/tasks_screen.dart';
@@ -27,6 +30,8 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
   final ProjectsRepository _repository = ProjectsRepository();
   late ProjectModel _project;
   List<SiteModel> _sites = [];
+  List<Map<String, dynamic>> _members = [];
+  List<Map<String, dynamic>> _teams = [];
   bool _isLoadingDetails = false;
   bool _isUpdating = false;
 
@@ -43,11 +48,15 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     try {
       final details = await _repository.getProjectDetails(_project.id);
       final sites = await _repository.getSites(projectId: _project.id);
+      final members = await _repository.getProjectMembers(_project.id);
+      final teams = await _repository.getProjectTeams(_project.id);
 
       if (mounted) {
         setState(() {
           if (details != null) _project = details;
           _sites = sites;
+          _members = members;
+          _teams = teams;
           _isLoadingDetails = false;
         });
       }
@@ -717,6 +726,15 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                 _buildSitesList(),
                 const SizedBox(height: 20),
 
+                // Project Members & Teams Assignments
+                _buildSectionTitle(
+                  'الأعضاء والفرق المعينة (${_members.length + _teams.length})',
+                  Icons.group_add_rounded,
+                ),
+                const SizedBox(height: 12),
+                _buildProjectAssignmentsSection(),
+                const SizedBox(height: 20),
+
                 // Project Contract & Meta Info
                 _buildSectionTitle(
                   'بيانات وتفاصيل العقد الهندسي',
@@ -1309,6 +1327,696 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
               ),
             );
           }).toList(),
+    );
+  }
+
+  Future<void> _showAddMemberDialog() async {
+    final dio = DioClient().dio;
+    final existingIds =
+        _members.map((m) => m['userId']?.toString() ?? '').toSet();
+
+    final departments = <Map<String, String>>[];
+    try {
+      final res = await dio.get(ApiConstants.orgDepartments);
+      if (res.statusCode == 200 && res.data != null) {
+        final d = res.data is Map ? (res.data['data'] ?? res.data) : res.data;
+        if (d is List) {
+          for (final dept in d) {
+            if (dept is! Map) continue;
+            final id = dept['id']?.toString() ?? '';
+            if (id.isEmpty) continue;
+            departments.add({
+              'id': id,
+              'name': dept['name']?.toString() ?? 'قسم',
+            });
+          }
+        }
+      }
+    } catch (_) {}
+
+    if (!mounted) return;
+    if (departments.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'لا توجد أقسام متاحة لجلب الأعضاء منها حالياً.',
+            style: GoogleFonts.cairo(),
+          ),
+        ),
+      );
+      return;
+    }
+
+    String? selectedDeptId = departments.first['id'];
+    List<Map<String, String>> candidates = [];
+    String? selectedUserId;
+    bool loadingDept = true;
+    bool initialLoaded = false;
+    String selectedRole = 'SiteEngineer';
+    bool isPrimary = false;
+    bool submitting = false;
+
+    await showDialog(
+      context: context,
+      builder:
+          (ctx) => StatefulBuilder(
+            builder: (ctx, setModalState) {
+              Future<void> fetchDeptMembers(String deptId) async {
+                setModalState(() {
+                  loadingDept = true;
+                  candidates = [];
+                  selectedUserId = null;
+                });
+                final list = <Map<String, String>>[];
+                final seen = <String>{};
+                try {
+                  final res = await dio.get(
+                    '${ApiConstants.orgDepartments}/$deptId/members',
+                  );
+                  if (res.statusCode == 200 && res.data != null) {
+                    final d =
+                        res.data is Map
+                            ? (res.data['data'] ?? res.data)
+                            : res.data;
+                    if (d is List) {
+                      for (final item in d) {
+                        if (item is! Map) continue;
+                        final id =
+                            (item['userId'] ?? item['id'])?.toString() ?? '';
+                        if (id.isEmpty ||
+                            existingIds.contains(id) ||
+                            !seen.add(id)) {
+                          continue;
+                        }
+                        final name =
+                            (item['userName'] ??
+                                    item['fullName'] ??
+                                    item['name'])
+                                ?.toString() ??
+                            'عضو';
+                        final role = item['role']?.toString() ?? '';
+                        list.add({'id': id, 'name': name, 'role': role});
+                      }
+                    }
+                  }
+                } catch (_) {}
+                if (ctx.mounted && selectedDeptId == deptId) {
+                  setModalState(() {
+                    candidates = list;
+                    selectedUserId =
+                        list.isNotEmpty ? list.first['id'] : null;
+                    loadingDept = false;
+                  });
+                }
+              }
+
+              if (!initialLoaded && selectedDeptId != null) {
+                initialLoaded = true;
+                Future(() => fetchDeptMembers(selectedDeptId!));
+              }
+
+              return AlertDialog(
+                backgroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                title: Text(
+                  'إضافة عضو للمشروع',
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DropdownButtonFormField<String>(
+                      value: selectedDeptId,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'اختر القسم',
+                        labelStyle: GoogleFonts.cairo(fontSize: 12),
+                      ),
+                      items:
+                          departments
+                              .map(
+                                (d) => DropdownMenuItem<String>(
+                                  value: d['id'],
+                                  child: Text(
+                                    d['name']!,
+                                    style: GoogleFonts.cairo(fontSize: 12),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                      onChanged: (v) {
+                        if (v != null) {
+                          setModalState(() => selectedDeptId = v);
+                          fetchDeptMembers(v);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: selectedUserId,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText:
+                            loadingDept
+                                ? 'جاري تحميل أعضاء القسم...'
+                                : candidates.isEmpty
+                                ? 'لا يوجد أعضاء متاحون بهذا القسم'
+                                : 'اختر الموظف من القسم',
+                        labelStyle: GoogleFonts.cairo(fontSize: 12),
+                      ),
+                      items:
+                          candidates
+                              .map(
+                                (u) => DropdownMenuItem<String>(
+                                  value: u['id'],
+                                  child: Text(
+                                    u['role']!.isNotEmpty
+                                        ? '${u['name']} (${u['role']})'
+                                        : u['name']!,
+                                    style: GoogleFonts.cairo(fontSize: 12),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                      onChanged:
+                          (v) => setModalState(() => selectedUserId = v),
+                    ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        value: selectedRole,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: 'الدور في المشروع',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                        items:
+                            const [
+                                  ('SiteEngineer', 'مهندس موقع'),
+                                  ('ProjectManager', 'مدير مشروع'),
+                                  ('Supervisor', 'مشرف ميداني'),
+                                  ('Coordinator', 'منسق مشروع'),
+                                  ('Observer', 'مراقب'),
+                                ]
+                                .map(
+                                  (r) => DropdownMenuItem<String>(
+                                    value: r.$1,
+                                    child: Text(
+                                      r.$2,
+                                      style: GoogleFonts.cairo(fontSize: 12),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                        onChanged: (v) {
+                          if (v != null) setModalState(() => selectedRole = v);
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          'عضو رئيسي بالمشروع',
+                          style: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                        value: isPrimary,
+                        onChanged: (v) => setModalState(() => isPrimary = v),
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: submitting ? null : () => Navigator.pop(ctx),
+                      child: Text('إلغاء', style: GoogleFonts.cairo()),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.royalBlue,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed:
+                          submitting || selectedUserId == null
+                              ? null
+                              : () async {
+                                setModalState(() => submitting = true);
+                                final ok = await _repository.addProjectMember(
+                                  _project.id,
+                                  userId: selectedUserId!,
+                                  projectRole: selectedRole,
+                                  isPrimary: isPrimary,
+                                );
+                                if (!ctx.mounted) return;
+                                Navigator.pop(ctx);
+                                if (ok) {
+                                  await _fetchLatestDetails();
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'تمت إضافة العضو للمشروع بنجاح ✓',
+                                          style: GoogleFonts.cairo(),
+                                        ),
+                                        backgroundColor: AppColors.emerald,
+                                      ),
+                                    );
+                                  }
+                                } else if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        _repository.lastError ??
+                                            'فشل إضافة العضو',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: AppColors.rose,
+                                    ),
+                                  );
+                                }
+                              },
+                      child:
+                          submitting
+                              ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                              : Text('إضافة', style: GoogleFonts.cairo()),
+                    ),
+                  ],
+                );
+              },
+            ),
+    );
+  }
+
+  Future<void> _showAddTeamDialog() async {
+    final dio = DioClient().dio;
+    List<dynamic> rawList = [];
+    try {
+      final res = await dio.get(ApiConstants.orgTeams);
+      if (res.statusCode == 200 && res.data != null) {
+        final d = res.data is Map ? (res.data['data'] ?? res.data) : res.data;
+        if (d is List) rawList = d;
+      }
+    } catch (_) {}
+
+    final existingTeamIds =
+        _teams.map((t) => t['teamId']?.toString() ?? '').toSet();
+    final candidates = <Map<String, String>>[];
+    for (final item in rawList) {
+      if (item is! Map) continue;
+      final id = item['id']?.toString() ?? '';
+      if (id.isEmpty || existingTeamIds.contains(id)) continue;
+      final name = item['name']?.toString() ?? 'فريق';
+      final dept = item['departmentName']?.toString() ?? '';
+      final count = (item['membersCount'] as num?)?.toInt() ?? 0;
+      candidates.add({
+        'id': id,
+        'name': name,
+        'dept': dept,
+        'count': '$count',
+      });
+    }
+
+    if (!mounted) return;
+    if (candidates.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'لا توجد أقسام أو فرق إضافية متاحة للتعيين حالياً.',
+            style: GoogleFonts.cairo(),
+          ),
+        ),
+      );
+      return;
+    }
+
+    String? selectedTeamId = candidates.first['id'];
+    final roleCtrl = TextEditingController();
+    bool submitting = false;
+
+    await showDialog(
+      context: context,
+      builder:
+          (ctx) => StatefulBuilder(
+            builder:
+                (ctx, setModalState) => AlertDialog(
+                  backgroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  title: Text(
+                    'إسناد قسم / فريق للمشروع',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DropdownButtonFormField<String>(
+                        value: selectedTeamId,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: 'اختر القسم / الفريق',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                        items:
+                            candidates
+                                .map(
+                                  (t) => DropdownMenuItem<String>(
+                                    value: t['id'],
+                                    child: Text(
+                                      t['dept']!.isNotEmpty
+                                          ? '${t['dept']} - ${t['name']} (${t['count']} عضو)'
+                                          : '${t['name']} (${t['count']} عضو)',
+                                      style: GoogleFonts.cairo(fontSize: 12),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                        onChanged:
+                            (v) => setModalState(() => selectedTeamId = v),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: roleCtrl,
+                        decoration: InputDecoration(
+                          labelText: 'دور الفريق بالمشروع (اختياري)',
+                          hintText: 'مثال: تنفيذ التركيبات / التطوير',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: submitting ? null : () => Navigator.pop(ctx),
+                      child: Text('إلغاء', style: GoogleFonts.cairo()),
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.emerald,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed:
+                          submitting || selectedTeamId == null
+                              ? null
+                              : () async {
+                                setModalState(() => submitting = true);
+                                final ok = await _repository.assignProjectTeam(
+                                  _project.id,
+                                  teamId: selectedTeamId!,
+                                  teamRole: roleCtrl.text.trim(),
+                                );
+                                if (!ctx.mounted) return;
+                                Navigator.pop(ctx);
+                                if (ok) {
+                                  await _fetchLatestDetails();
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'تم إسناد الفريق للمشروع بنجاح ✓',
+                                          style: GoogleFonts.cairo(),
+                                        ),
+                                        backgroundColor: AppColors.emerald,
+                                      ),
+                                    );
+                                  }
+                                } else if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        _repository.lastError ??
+                                            'فشل إسناد الفريق',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: AppColors.rose,
+                                    ),
+                                  );
+                                }
+                              },
+                      child:
+                          submitting
+                              ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                              : Text('إسناد', style: GoogleFonts.cairo()),
+                    ),
+                  ],
+                ),
+          ),
+    );
+  }
+
+  Widget _buildProjectAssignmentsSection() {
+    final user = context.watch<AuthCubit>().currentUser;
+    final canManage =
+        user != null &&
+        (user.isAdmin || user.isGeneralManager || user.isProjectManager);
+
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'الأعضاء (${_members.length})',
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                  color: const Color(0xFF0F172A),
+                ),
+              ),
+              if (canManage)
+                TextButton.icon(
+                  onPressed: _showAddMemberDialog,
+                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 16),
+                  label: Text(
+                    'إضافة عضو',
+                    style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          if (_members.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Text(
+                'لا يوجد أعضاء معينون على هذا المشروع بعد.',
+                style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  color: const Color(0xFF64748B),
+                ),
+              ),
+            )
+          else
+            ..._members.map((m) {
+              final memberId = m['id']?.toString() ?? '';
+              final name = m['userName']?.toString() ?? 'عضو';
+              final role = m['projectRole']?.toString() ?? '';
+              return ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: CircleAvatar(
+                  radius: 16,
+                  backgroundColor: AppColors.royalBlue.withValues(alpha: 0.1),
+                  child: const Icon(
+                    Icons.person_rounded,
+                    size: 16,
+                    color: AppColors.royalBlue,
+                  ),
+                ),
+                title: Text(
+                  name,
+                  style: GoogleFonts.cairo(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle:
+                    role.isNotEmpty
+                        ? Text(
+                          role,
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: const Color(0xFF64748B),
+                          ),
+                        )
+                        : null,
+                trailing:
+                    canManage && memberId.isNotEmpty
+                        ? IconButton(
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
+                            color: AppColors.rose,
+                          ),
+                          onPressed: () async {
+                            final ok = await _repository.removeProjectMember(
+                              _project.id,
+                              memberId,
+                            );
+                            if (ok) {
+                              await _fetchLatestDetails();
+                            } else if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    _repository.lastError ??
+                                        'تعذر إزالة العضو',
+                                    style: GoogleFonts.cairo(),
+                                  ),
+                                  backgroundColor: AppColors.rose,
+                                ),
+                              );
+                            }
+                          },
+                        )
+                        : null,
+              );
+            }),
+          const Divider(height: 20, color: Color(0xFFE2E8F0)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'الأقسام والفرق (${_teams.length})',
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                  color: const Color(0xFF0F172A),
+                ),
+              ),
+              if (canManage)
+                TextButton.icon(
+                  onPressed: _showAddTeamDialog,
+                  icon: const Icon(
+                    Icons.groups_rounded,
+                    size: 16,
+                    color: AppColors.emerald,
+                  ),
+                  label: Text(
+                    'إسناد قسم/فريق',
+                    style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.emerald,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          if (_teams.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Text(
+                'لا توجد فرق أو أقسام معينة على هذا المشروع بعد.',
+                style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  color: const Color(0xFF64748B),
+                ),
+              ),
+            )
+          else
+            ..._teams.map((t) {
+              final ptId = t['id']?.toString() ?? '';
+              final teamName = t['teamName']?.toString() ?? 'فريق';
+              final teamRole = t['teamRole']?.toString() ?? '';
+              return ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: CircleAvatar(
+                  radius: 16,
+                  backgroundColor: AppColors.emerald.withValues(alpha: 0.1),
+                  child: const Icon(
+                    Icons.groups_rounded,
+                    size: 16,
+                    color: AppColors.emerald,
+                  ),
+                ),
+                title: Text(
+                  teamName,
+                  style: GoogleFonts.cairo(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle:
+                    teamRole.isNotEmpty
+                        ? Text(
+                          teamRole,
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: const Color(0xFF64748B),
+                          ),
+                        )
+                        : null,
+                trailing:
+                    canManage && ptId.isNotEmpty
+                        ? IconButton(
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
+                            color: AppColors.rose,
+                          ),
+                          onPressed: () async {
+                            final ok = await _repository.removeProjectTeam(
+                              _project.id,
+                              ptId,
+                            );
+                            if (ok) {
+                              await _fetchLatestDetails();
+                            } else if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    _repository.lastError ??
+                                        'تعذر إزالة الفريق',
+                                    style: GoogleFonts.cairo(),
+                                  ),
+                                  backgroundColor: AppColors.rose,
+                                ),
+                              );
+                            }
+                          },
+                        )
+                        : null,
+              );
+            }),
+        ],
+        ),
+      ),
     );
   }
 

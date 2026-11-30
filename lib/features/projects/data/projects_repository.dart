@@ -7,6 +7,7 @@ import 'project_model.dart';
 class ProjectsRepository {
   final DioClient _dioClient = DioClient();
   String? lastError;
+  String? lastCreatedProjectId;
 
   String _parseDioError(DioException e, String fallback) {
     final data = e.response?.data;
@@ -185,12 +186,20 @@ class ProjectsRepository {
 
   Future<bool> createProject(Map<String, dynamic> data) async {
     lastError = null;
+    lastCreatedProjectId = null;
     try {
       final response = await _dioClient.dio.post(
         ApiConstants.projects,
         data: data,
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
+        final raw = response.data;
+        if (raw is Map) {
+          final inner = raw['data'] ?? raw['Data'] ?? raw;
+          if (inner is Map) {
+            lastCreatedProjectId = inner['id']?.toString();
+          }
+        }
         return true;
       }
       lastError = 'تعذر إنشاء المشروع (${response.statusCode})';
@@ -217,6 +226,136 @@ class ProjectsRepository {
     } on DioException catch (e) {
       lastError = _parseDioError(e, 'فشل إضافة الموقع');
       debugPrint('[ProjectsRepository] createSite error: $lastError');
+      return false;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getProjectMembers(String projectId) async {
+    try {
+      final response = await _dioClient.dio.get(
+        '${ApiConstants.projects}/$projectId/members',
+      );
+      if (response.statusCode == 200 && response.data != null) {
+        return _extractList(response.data)
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
+    } catch (e) {
+      debugPrint('[ProjectsRepository] getProjectMembers error: $e');
+    }
+    return [];
+  }
+
+  Future<bool> addProjectMember(
+    String projectId, {
+    required String userId,
+    String? projectRole,
+    bool isPrimary = false,
+  }) async {
+    lastError = null;
+    try {
+      final response = await _dioClient.dio.post(
+        '${ApiConstants.projects}/$projectId/members',
+        data: {
+          'userId': userId,
+          if (projectRole != null && projectRole.isNotEmpty)
+            'projectRole': projectRole,
+          'isPrimary': isPrimary,
+        },
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return true;
+      }
+      lastError = 'تعذر إضافة العضو (${response.statusCode})';
+      return false;
+    } on DioException catch (e) {
+      lastError = _parseDioError(e, 'فشل إضافة العضو للمشروع');
+      return false;
+    }
+  }
+
+  Future<bool> removeProjectMember(String projectId, String memberId) async {
+    lastError = null;
+    try {
+      final response = await _dioClient.dio.delete(
+        '${ApiConstants.projects}/$projectId/members/$memberId',
+      );
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return true;
+      }
+      lastError = 'تعذر إزالة العضو (${response.statusCode})';
+      return false;
+    } on DioException catch (e) {
+      lastError = _parseDioError(e, 'فشل إزالة العضو');
+      return false;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getProjectTeams(String projectId) async {
+    try {
+      final response = await _dioClient.dio.get(
+        '${ApiConstants.projects}/$projectId/teams',
+      );
+      if (response.statusCode == 200 && response.data != null) {
+        return _extractList(response.data)
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
+    } catch (e) {
+      debugPrint('[ProjectsRepository] getProjectTeams error: $e');
+    }
+    return [];
+  }
+
+  Future<bool> assignProjectTeam(
+    String projectId, {
+    required String teamId,
+    String? teamRole,
+  }) async {
+    lastError = null;
+    try {
+      final response = await _dioClient.dio.post(
+        '${ApiConstants.projects}/$projectId/teams',
+        data: {
+          'teamId': teamId,
+          if (teamRole != null && teamRole.isNotEmpty) 'teamRole': teamRole,
+        },
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return true;
+      }
+      lastError = 'تعذر تعيين الفريق (${response.statusCode})';
+      return false;
+    } on DioException catch (e) {
+      final rawErr = _parseDioError(e, 'فشل تعيين القسم/الفريق للمشروع');
+      if (rawErr.toLowerCase().contains('no active team members')) {
+        lastError =
+            'لا يمكن إسناد هذا الفريق لأن عدد أعضائه النشطين صفر — أضف أعضاء للفريق أولاً من الهيكل التنظيمي.';
+      } else {
+        lastError = rawErr;
+      }
+      return false;
+    }
+  }
+
+  Future<bool> removeProjectTeam(
+    String projectId,
+    String projectTeamId,
+  ) async {
+    lastError = null;
+    try {
+      final response = await _dioClient.dio.delete(
+        '${ApiConstants.projects}/$projectId/teams/$projectTeamId',
+      );
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return true;
+      }
+      lastError = 'تعذر إزالة الفريق (${response.statusCode})';
+      return false;
+    } on DioException catch (e) {
+      lastError = _parseDioError(e, 'فشل إزالة الفريق');
       return false;
     }
   }
