@@ -11,6 +11,7 @@ import '../../../core/storage/storage_service.dart';
 import '../../sync/data/offline_sync_models.dart';
 import '../../sync/data/offline_sync_service.dart';
 import 'attendance_state.dart';
+import 'attendance_excel_exporter.dart';
 
 class AttendanceCubit extends Cubit<AttendanceState> {
   final DioClient _dio = DioClient();
@@ -667,64 +668,294 @@ class AttendanceCubit extends Cubit<AttendanceState> {
 
   // ==========================================
   // Export CSV (UTF-8 with BOM for Arabic Excel)
-  // Dual-Engine: First attempts backend /api/attendance/sheets/export, falls back to local UTF-8 BOM
   // ==========================================
+  // التصدير الموحد الاحترافي لبرنامج Excel (حضور + انصراف + أوفرتايم + ملخص المرتبات)
+  // ==========================================
+  Future<AttendanceExcelExportData> exportSheetToExcel({
+    int? month,
+    int? year,
+    int? cutoffDay,
+    String? title,
+  }) async {
+    List<Map<String, dynamic>> overtimeList = [];
+    try {
+      final otRes = await _dio.dio.get(ApiConstants.overtime);
+      if (otRes.statusCode == 200 && otRes.data != null) {
+        final d = otRes.data;
+        List raw = [];
+        if (d is List) {
+          raw = d;
+        } else if (d is Map && d['data'] is List) {
+          raw = d['data'];
+        } else if (d is Map &&
+            d['data'] is Map &&
+            d['data']['items'] is List) {
+          raw = d['data']['items'];
+        } else if (d is Map && d['items'] is List) {
+          raw = d['items'];
+        }
+        overtimeList =
+            raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      }
+    } catch (e) {
+      debugPrint('[AttendanceCubit] overtime fetch for export error: $e');
+    }
+
+    List<AttendanceRecordModel> filteredRecords = List.from(_records);
+    if (month != null && year != null) {
+      final byMonth =
+          filteredRecords.where((r) {
+            final dt = r.date ?? r.checkInTime;
+            return dt != null && dt.month == month && dt.year == year;
+          }).toList();
+      if (byMonth.isNotEmpty) {
+        filteredRecords = byMonth;
+      }
+
+      overtimeList =
+          overtimeList.where((ot) {
+            final dt = DateTime.tryParse(ot['date']?.toString() ?? '');
+            return dt == null || (dt.month == month && dt.year == year);
+          }).toList();
+    }
+
+    return AttendanceExcelExporter.buildWorkbook(
+      records: filteredRecords,
+      overtimeRequests: overtimeList,
+      title: title,
+      month: month,
+      year: year,
+    );
+  }
+
   Future<String> fetchOrGenerateExportCsv({
     int? month,
     int? year,
     int? cutoffDay,
     String? title,
   }) async {
+    // 1. Fetch fresh overtime requests to include alongside attendance records
+    List<Map<String, dynamic>> overtimeList = [];
     try {
-      final queryParams = <String, dynamic>{};
-      if (month != null) queryParams['month'] = month;
-      if (year != null) queryParams['year'] = year;
-      if (cutoffDay != null) queryParams['cutoffDay'] = cutoffDay;
-
-      final res = await _dio.dio.get(
-        ApiConstants.attendanceSheetsExport,
-        queryParameters: queryParams.isNotEmpty ? queryParams : null,
-      );
-
-      if (res.statusCode == 200 && res.data != null) {
-        final content = res.data.toString();
-        if (content.trim().isNotEmpty) {
-          return content.startsWith('\uFEFF') ? content : '\uFEFF$content';
+      final otRes = await _dio.dio.get(ApiConstants.overtime);
+      if (otRes.statusCode == 200 && otRes.data != null) {
+        final d = otRes.data;
+        List raw = [];
+        if (d is List) {
+          raw = d;
+        } else if (d is Map && d['data'] is List) {
+          raw = d['data'];
+        } else if (d is Map &&
+            d['data'] is Map &&
+            d['data']['items'] is List) {
+          raw = d['data']['items'];
+        } else if (d is Map && d['items'] is List) {
+          raw = d['items'];
         }
+        overtimeList =
+            raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
       }
-    } catch (_) {
-      // Backend route unreachable or network down, fallback to local generation
+    } catch (_) {}
+
+    // Filter records & overtime by month/year if specified
+    List<AttendanceRecordModel> filteredRecords = List.from(_records);
+    if (month != null && year != null) {
+      final byMonth =
+          filteredRecords.where((r) {
+            final dt = r.date ?? r.checkInTime;
+            return dt != null && dt.month == month && dt.year == year;
+          }).toList();
+      if (byMonth.isNotEmpty) {
+        filteredRecords = byMonth;
+      }
+
+      overtimeList =
+          overtimeList.where((ot) {
+            final dt = DateTime.tryParse(ot['date']?.toString() ?? '');
+            return dt == null || (dt.month == month && dt.year == year);
+          }).toList();
     }
-    return generateBOMUtf8Csv(_records, title: title);
+
+    return generateBOMUtf8Csv(
+      filteredRecords,
+      overtimeRequests: overtimeList,
+      title: title,
+      month: month,
+      year: year,
+    );
+  }
+
+  String _csvEsc(dynamic val) {
+    final s = (val ?? '').toString().replaceAll('\r', ' ').replaceAll('\n', ' ').trim();
+    return '"${s.replaceAll('"', '""')}"';
+  }
+
+  String _arabicDayName(DateTime dt) {
+    const days = [
+      'الإثنين',
+      'الثلاثاء',
+      'الأربعاء',
+      'الخميس',
+      'الجمعة',
+      'السبت',
+      'الأحد',
+    ];
+    return days[(dt.weekday - 1).clamp(0, 6)];
+  }
+
+  String _arabicAttendanceStatus(String status) {
+    switch (status.trim().toLowerCase()) {
+      case 'present':
+        return 'حاضر';
+      case 'absent':
+        return 'غائب';
+      case 'late':
+        return 'متأخر';
+      case 'leave':
+      case 'onleave':
+        return 'إجازة';
+      default:
+        return status.isEmpty ? 'حاضر' : status;
+    }
+  }
+
+  String _arabicOvertimeStatus(String status) {
+    switch (status.trim().toLowerCase()) {
+      case 'approved':
+        return 'معتمد';
+      case 'processed':
+        return 'معتمد ومُرحّل للمرتبات';
+      case 'rejected':
+        return 'مرفوض';
+      case 'submitted':
+        return 'مُرسل للمراجعة';
+      case 'underreview':
+      case 'sitemanagerreview':
+      case 'departmentreview':
+      case 'hrreview':
+      case 'accountingreview':
+        return 'قيد المراجعة ($status)';
+      default:
+        return status.isEmpty ? 'قيد المراجعة' : status;
+    }
   }
 
   String generateBOMUtf8Csv(
     List<AttendanceRecordModel> records, {
+    List<Map<String, dynamic>> overtimeRequests = const [],
     String? title,
+    int? month,
+    int? year,
   }) {
-    // UTF-8 BOM bytes \uFEFF ensures Excel displays Arabic text properly without gibberish
     final sb = StringBuffer('\uFEFF');
+    final now = DateTime.now();
+    final exportedAt =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    final periodLabel =
+        title ??
+        ((month != null && year != null) ? 'شهر $month / $year' : 'الكشف الشامل');
+
+    // === Header Block ===
+    sb.writeln(_csvEsc('MTI Engineering Solution — كشف الحضور والانصراف والعمل الإضافي (الأوفرتايم)'));
+    sb.writeln('${_csvEsc('الفترة / الدورة')},${_csvEsc(periodLabel)},${_csvEsc('تاريخ التصدير')},${_csvEsc(exportedAt)}');
+    sb.writeln('');
+
+    // === Section 1: Daily Attendance ===
+    sb.writeln(_csvEsc('أولاً: سجل الحضور والانصراف اليومي'));
     sb.writeln(
-      'كود السجل,اسم المهندس / الفني,المشروع,الموقع,التاريخ,وقت الحضور,وقت الانصراف,ساعات العمل,ساعات الإضافي,الحالة,ملاحظات',
+      '#,التاريخ,اليوم,اسم الموظف,المشروع,الموقع,وقت الحضور,وقت الانصراف,الساعات الأساسية,إضافي الدوام (ساعة),إجمالي ساعات اليوم,الحالة,ملاحظات',
     );
 
-    for (final r in records) {
+    double totalRegularHours = 0.0;
+    double totalAttendanceOvertime = 0.0;
+
+    for (var i = 0; i < records.length; i++) {
+      final r = records[i];
+      final dt = r.date ?? r.checkInTime;
+      final dateStr =
+          dt != null
+              ? '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}'
+              : '—';
+      final dayName = dt != null ? _arabicDayName(dt) : '—';
       final checkIn =
           r.checkInTime != null
-              ? '${r.checkInTime!.hour}:${r.checkInTime!.minute.toString().padLeft(2, '0')}'
-              : '--';
+              ? '${r.checkInTime!.hour.toString().padLeft(2, '0')}:${r.checkInTime!.minute.toString().padLeft(2, '0')}'
+              : '—';
       final checkOut =
           r.checkOutTime != null
-              ? '${r.checkOutTime!.hour}:${r.checkOutTime!.minute.toString().padLeft(2, '0')}'
-              : '--';
-      final dateStr =
-          r.date != null
-              ? '${r.date!.year}-${r.date!.month.toString().padLeft(2, '0')}-${r.date!.day.toString().padLeft(2, '0')}'
-              : '--';
+              ? '${r.checkOutTime!.hour.toString().padLeft(2, '0')}:${r.checkOutTime!.minute.toString().padLeft(2, '0')}'
+              : '—';
+      final dayTotal = r.workingHours;
+      totalRegularHours += r.regularHours;
+      totalAttendanceOvertime += r.overtimeHours;
 
       sb.writeln(
-        '"${r.id}","${r.userName ?? 'مهندس الموقع'}","${r.projectName ?? 'المشروع العام'}","${r.siteName ?? 'الموقع الميداني'}","$dateStr","$checkIn","$checkOut",${r.workingHours},${r.overtimeHours},"${r.status}","${r.notes ?? ''}"',
+        '${i + 1},${_csvEsc(dateStr)},${_csvEsc(dayName)},${_csvEsc(r.userName ?? 'موظف')},${_csvEsc(r.projectName ?? '—')},${_csvEsc(r.siteName ?? '—')},${_csvEsc(checkIn)},${_csvEsc(checkOut)},${r.regularHours.toStringAsFixed(2)},${r.overtimeHours.toStringAsFixed(2)},${dayTotal.toStringAsFixed(2)},${_csvEsc(_arabicAttendanceStatus(r.status))},${_csvEsc(r.notes ?? '')}',
       );
+    }
+
+    sb.writeln(
+      '${_csvEsc('الإجمالي')},${_csvEsc('${records.length} يوم')},,,,,,,${totalRegularHours.toStringAsFixed(2)},${totalAttendanceOvertime.toStringAsFixed(2)},${(totalRegularHours + totalAttendanceOvertime).toStringAsFixed(2)},,',
+    );
+    sb.writeln('');
+
+    // === Section 2: Overtime Requests ===
+    sb.writeln(_csvEsc('ثانياً: طلبات العمل الإضافي (Overtime Requests)'));
+    sb.writeln(
+      '#,التاريخ,اسم الموظف,المشروع,الموقع,ساعات الإضافي,حالة الاعتماد,سعر الساعة,الإجمالي المالي,السبب / الملاحظات',
+    );
+
+    double approvedOvertimeHours = 0.0;
+    double pendingOvertimeHours = 0.0;
+    double approvedOvertimeAmount = 0.0;
+
+    for (var i = 0; i < overtimeRequests.length; i++) {
+      final ot = overtimeRequests[i];
+      final dt = DateTime.tryParse(ot['date']?.toString() ?? '');
+      final dateStr =
+          dt != null
+              ? '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}'
+              : (ot['date']?.toString().split('T').first ?? '—');
+      final empName =
+          ot['employeeName']?.toString() ??
+          ot['userName']?.toString() ??
+          'موظف';
+      final hours =
+          ((ot['overtimeHours'] ?? ot['hours']) as num?)?.toDouble() ?? 0.0;
+      final statusRaw = ot['status']?.toString() ?? '';
+      final statusLower = statusRaw.trim().toLowerCase();
+      final rate = (ot['hourlyRate'] as num?)?.toDouble();
+      final totalAmt = (ot['totalAmount'] as num?)?.toDouble();
+
+      if (statusLower == 'approved' || statusLower == 'processed') {
+        approvedOvertimeHours += hours;
+        if (totalAmt != null) approvedOvertimeAmount += totalAmt;
+      } else if (statusLower != 'rejected') {
+        pendingOvertimeHours += hours;
+      }
+
+      sb.writeln(
+        '${i + 1},${_csvEsc(dateStr)},${_csvEsc(empName)},${_csvEsc(ot['projectName'] ?? '—')},${_csvEsc(ot['siteName'] ?? '—')},${hours.toStringAsFixed(2)},${_csvEsc(_arabicOvertimeStatus(statusRaw))},${rate != null ? rate.toStringAsFixed(2) : '—'},${totalAmt != null ? totalAmt.toStringAsFixed(2) : '—'},${_csvEsc(ot['reason'] ?? '')}',
+      );
+    }
+
+    if (overtimeRequests.isEmpty) {
+      sb.writeln('${_csvEsc('لا توجد طلبات عمل إضافي مسجلة في هذه الفترة')}');
+    }
+    sb.writeln('');
+
+    // === Section 3: Payroll Summary ===
+    final grandTotalOvertime = totalAttendanceOvertime + approvedOvertimeHours;
+    sb.writeln(_csvEsc('ثالثاً: الملخص النهائي للمرتبات (Payroll Summary)'));
+    sb.writeln('${_csvEsc('البند')},${_csvEsc('القيمة')}');
+    sb.writeln('${_csvEsc('إجمالي أيام الحضور المسجلة')},${records.length}');
+    sb.writeln('${_csvEsc('إجمالي ساعات العمل الأساسية')},${totalRegularHours.toStringAsFixed(2)}');
+    sb.writeln('${_csvEsc('ساعات الإضافي من الحضور اليومي')},${totalAttendanceOvertime.toStringAsFixed(2)}');
+    sb.writeln('${_csvEsc('ساعات طلبات الأوفرتايم المعتمدة')},${approvedOvertimeHours.toStringAsFixed(2)}');
+    sb.writeln('${_csvEsc('ساعات طلبات الأوفرتايم قيد المراجعة')},${pendingOvertimeHours.toStringAsFixed(2)}');
+    sb.writeln('${_csvEsc('الإجمالي الكلي لساعات الإضافي المستحقة')},${grandTotalOvertime.toStringAsFixed(2)}');
+    if (approvedOvertimeAmount > 0) {
+      sb.writeln('${_csvEsc('إجمالي قيمة الأوفرتايم المعتمدة')},${approvedOvertimeAmount.toStringAsFixed(2)}');
     }
 
     return sb.toString();

@@ -3,9 +3,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../core/constants/api_constants.dart';
@@ -14,7 +13,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
+import '../../auth/logic/auth_cubit.dart';
 import '../../home/presentation/main_navigation_screen.dart';
+import 'widgets/add_expense_sheet.dart';
 
 class AccountingScreen extends StatefulWidget {
   const AccountingScreen({super.key});
@@ -250,669 +251,7 @@ class _AccountingScreenState extends State<AccountingScreen>
   }
 
   void _showAddExpenseDialog() {
-    final formKey = GlobalKey<FormState>();
-    final amountController = TextEditingController();
-    final titleController = TextEditingController();
-    final siteController = TextEditingController(
-      text: 'الموقع الميداني الرئيسي',
-    );
-    String selectedCategory = 'معدات تركيب أمنية';
-    String selectedProject = 'مشروع أبراج النرجس';
-    XFile? receiptImage;
-    PlatformFile? receiptDocument;
-    bool isSubmitting = false;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (modalContext, setModalState) {
-            final hasAttachment =
-                receiptImage != null || receiptDocument != null;
-
-            return Padding(
-              padding: EdgeInsets.only(
-                top: 20,
-                left: 16,
-                right: 16,
-                bottom: MediaQuery.of(modalContext).viewInsets.bottom + 20,
-              ),
-              child: SingleChildScrollView(
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'تسجيل مصروف موقع ميداني مرن',
-                                  style: GoogleFonts.cairo(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  'حرية تامة: نص فقط، صورة فقط، مستند PDF، أو مزيج منهم',
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 11,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(
-                              Icons.close_rounded,
-                              color: AppColors.textMuted,
-                            ),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            onPressed: () => Navigator.pop(modalContext),
-                          ),
-                        ],
-                      ),
-                      const Divider(color: AppColors.cardBorder),
-                      const SizedBox(height: 10),
-
-                      // Project dropdown
-                      DropdownButtonFormField<String>(
-                        value: selectedProject,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: 'المشروع',
-                          labelStyle: GoogleFonts.cairo(fontSize: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                        ),
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'مشروع أبراج النرجس',
-                            child: Text('مشروع أبراج النرجس'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'مشروع مول العاصمة الطبي',
-                            child: Text('مشروع مول العاصمة الطبي'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'مشروع مجمع الواحة الإنشائي',
-                            child: Text('مشروع مجمع الواحة الإنشائي'),
-                          ),
-                        ],
-                        onChanged: (val) {
-                          if (val != null) {
-                            setModalState(() => selectedProject = val);
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Category dropdown
-                      DropdownButtonFormField<String>(
-                        value: selectedCategory,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: 'تصنيف المصروف',
-                          labelStyle: GoogleFonts.cairo(fontSize: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                        ),
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'معدات تركيب أمنية',
-                            child: Text('معدات تركيب أمنية'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'كابلات ووصلات طارئة',
-                            child: Text('كابلات ووصلات طارئة'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'وقود وانتقالات موقع',
-                            child: Text('وقود وانتقالات موقع'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'ضيافة وإعاشة فنية',
-                            child: Text('ضيافة وإعاشة فنية'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'عِدد وأدوات فحص يدوية',
-                            child: Text('عِدد وأدوات فحص يدوية'),
-                          ),
-                          DropdownMenuItem(value: 'أخرى', child: Text('أخرى')),
-                        ],
-                        onChanged: (val) {
-                          if (val != null) {
-                            setModalState(() => selectedCategory = val);
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Amount & Description
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 2,
-                            child: TextFormField(
-                              controller: amountController,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText:
-                                    hasAttachment
-                                        ? 'المبلغ (اختياري)'
-                                        : 'المبلغ (ج.م)*',
-                                hintText:
-                                    hasAttachment ? 'حسب الفاتورة' : '0.00',
-                                labelStyle: GoogleFonts.cairo(fontSize: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 10,
-                                ),
-                              ),
-                              validator: (v) {
-                                if (hasAttachment) {
-                                  return null; // Flexible: optional if image/doc attached!
-                                }
-                                return (v == null || v.trim().isEmpty)
-                                    ? 'المبلغ مطلوب'
-                                    : null;
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            flex: 3,
-                            child: TextFormField(
-                              controller: siteController,
-                              decoration: InputDecoration(
-                                labelText: 'الموقع التفصيلي',
-                                labelStyle: GoogleFonts.cairo(fontSize: 12),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 10,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-
-                      TextFormField(
-                        controller: titleController,
-                        decoration: InputDecoration(
-                          labelText:
-                              hasAttachment
-                                  ? 'بيان المصروف (اختياري عند إرفاق الفاتورة)'
-                                  : 'بيان المصروف ومبرر الشراء *',
-                          hintText:
-                              hasAttachment
-                                  ? 'مثال: مشتريات حسب الفاتورة المرفقة'
-                                  : 'شراء كابلات طارئة ووصلات RJ45',
-                          labelStyle: GoogleFonts.cairo(fontSize: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                        ),
-                        validator: (v) {
-                          if (hasAttachment) {
-                            return null; // Flexible: optional if image/doc attached!
-                          }
-                          return (v == null || v.trim().isEmpty)
-                              ? 'يرجى كتابة البيان أو إرفاق صورة/مستند'
-                              : null;
-                        },
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Attachments Section Header
-                      Text(
-                        'إرفاق الفاتورة أو الإيصال (اختياري ومرن):',
-                        style: GoogleFonts.cairo(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-
-                      // Three Flexible Attachment Action Buttons
-                      Row(
-                        children: [
-                          // 1. Camera Photo
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                ),
-                                side: BorderSide(
-                                  color:
-                                      receiptImage != null
-                                          ? AppColors.emerald
-                                          : AppColors.cardBorder,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              icon: Icon(
-                                Icons.camera_alt_rounded,
-                                color:
-                                    receiptImage != null
-                                        ? AppColors.emerald
-                                        : AppColors.primary,
-                                size: 18,
-                              ),
-                              label: Text(
-                                'الكاميرا',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color:
-                                      receiptImage != null
-                                          ? AppColors.emerald
-                                          : AppColors.textPrimary,
-                                ),
-                              ),
-                              onPressed: () async {
-                                final picker = ImagePicker();
-                                final img = await picker.pickImage(
-                                  source: ImageSource.camera,
-                                  imageQuality: 85,
-                                );
-                                if (img != null) {
-                                  setModalState(() => receiptImage = img);
-                                }
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-
-                          // 2. Gallery Photo
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                ),
-                                side: BorderSide(
-                                  color:
-                                      receiptImage != null
-                                          ? AppColors.emerald
-                                          : AppColors.cardBorder,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              icon: Icon(
-                                Icons.photo_library_rounded,
-                                color:
-                                    receiptImage != null
-                                        ? AppColors.emerald
-                                        : AppColors.secondary,
-                                size: 18,
-                              ),
-                              label: Text(
-                                'المعرض',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color:
-                                      receiptImage != null
-                                          ? AppColors.emerald
-                                          : AppColors.textPrimary,
-                                ),
-                              ),
-                              onPressed: () async {
-                                final picker = ImagePicker();
-                                final img = await picker.pickImage(
-                                  source: ImageSource.gallery,
-                                  imageQuality: 85,
-                                );
-                                if (img != null) {
-                                  setModalState(() => receiptImage = img);
-                                }
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-
-                          // 3. Document / PDF
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                ),
-                                side: BorderSide(
-                                  color:
-                                      receiptDocument != null
-                                          ? AppColors.emerald
-                                          : AppColors.cardBorder,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              icon: Icon(
-                                Icons.picture_as_pdf_rounded,
-                                color:
-                                    receiptDocument != null
-                                        ? AppColors.emerald
-                                        : Colors.redAccent,
-                                size: 18,
-                              ),
-                              label: Text(
-                                'مستند PDF',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color:
-                                      receiptDocument != null
-                                          ? AppColors.emerald
-                                          : AppColors.textPrimary,
-                                ),
-                              ),
-                              onPressed: () async {
-                                final result = await FilePicker.pickFiles(
-                                  type: FileType.custom,
-                                  allowedExtensions: [
-                                    'pdf',
-                                    'doc',
-                                    'docx',
-                                    'xlsx',
-                                    'png',
-                                    'jpg',
-                                  ],
-                                );
-                                if (result != null && result.files.isNotEmpty) {
-                                  setModalState(
-                                    () => receiptDocument = result.files.first,
-                                  );
-                                }
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-
-                      // Preview badges for attached items
-                      if (receiptImage != null) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.emerald.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: AppColors.emerald.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.check_circle_rounded,
-                                color: AppColors.emerald,
-                                size: 16,
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  'صورة الفاتورة المرفقة: ${receiptImage!.name}',
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 11,
-                                    color: AppColors.emerald,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.close_rounded,
-                                  size: 16,
-                                  color: AppColors.rose,
-                                ),
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                onPressed:
-                                    () => setModalState(
-                                      () => receiptImage = null,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                      ],
-
-                      if (receiptDocument != null) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.redAccent.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: Colors.redAccent.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.description_rounded,
-                                color: Colors.redAccent,
-                                size: 16,
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  'المستند المرفق: ${receiptDocument!.name} (${(receiptDocument!.size / 1024).toStringAsFixed(1)} KB)',
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 11,
-                                    color: Colors.redAccent,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.close_rounded,
-                                  size: 16,
-                                  color: AppColors.rose,
-                                ),
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                onPressed:
-                                    () => setModalState(
-                                      () => receiptDocument = null,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                      ],
-
-                      const SizedBox(height: 14),
-
-                      // Submit button
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        onPressed:
-                            isSubmitting
-                                ? null
-                                : () async {
-                                  final isTextValid =
-                                      formKey.currentState?.validate() ?? false;
-                                  if (!isTextValid && !hasAttachment) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'يرجى إدخال تفاصيل المصروف أو إرفاق صورة/مستند الفاتورة',
-                                        ),
-                                        backgroundColor: AppColors.rose,
-                                      ),
-                                    );
-                                    return;
-                                  }
-
-                                  final messenger = ScaffoldMessenger.of(
-                                    context,
-                                  );
-                                  final navigator = Navigator.of(modalContext);
-                                  setModalState(() => isSubmitting = true);
-
-                                  final double parsedAmount =
-                                      double.tryParse(
-                                        amountController.text.trim(),
-                                      ) ??
-                                      0.0;
-                                  final String effectiveTitle =
-                                      titleController.text.trim().isNotEmpty
-                                          ? titleController.text.trim()
-                                          : (receiptDocument != null
-                                              ? 'فاتورة مستندية: ${receiptDocument!.name}'
-                                              : (receiptImage != null
-                                                  ? 'إيصال مشتريات موقع (فاتورة مصورة)'
-                                                  : 'مصروف موقع'));
-
-                                  try {
-                                    final client = DioClient().dio;
-                                    await client.post(
-                                      ApiConstants.expenses,
-                                      data: {
-                                        'project': selectedProject,
-                                        'site': siteController.text.trim(),
-                                        'category': selectedCategory,
-                                        'amount': parsedAmount,
-                                        'description': effectiveTitle,
-                                        'hasReceiptImage': receiptImage != null,
-                                        'hasReceiptDocument':
-                                            receiptDocument != null,
-                                        'documentName': receiptDocument?.name,
-                                        'submissionType':
-                                            !hasAttachment
-                                                ? 'TextOnly'
-                                                : (titleController.text
-                                                        .trim()
-                                                        .isEmpty
-                                                    ? 'AttachmentOnly'
-                                                    : 'Hybrid'),
-                                      },
-                                    );
-                                  } catch (_) {}
-
-                                  setState(() {
-                                    _siteExpenses.insert(0, {
-                                      'id':
-                                          'EXP-2026-${_siteExpenses.length + 104}',
-                                      'title': effectiveTitle,
-                                      'category': selectedCategory,
-                                      'project': selectedProject,
-                                      'site': siteController.text.trim(),
-                                      'amount':
-                                          parsedAmount > 0
-                                              ? '$parsedAmount ج.م'
-                                              : 'حسب الفاتورة المرفقة',
-                                      'status': 'قيد المراجعة الفنية',
-                                      'statusColor': AppColors.secondary,
-                                      'date':
-                                          DateTime.now().toString().split(
-                                            ' ',
-                                          )[0],
-                                    });
-                                  });
-
-                                  if (mounted) {
-                                    navigator.pop();
-                                    messenger.showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'تم تسجيل المصروف بنجاح وإرساله للمراجعة المالية والاعتماد ✓',
-                                        ),
-                                        backgroundColor: AppColors.emerald,
-                                      ),
-                                    );
-                                  }
-                                },
-                        child:
-                            isSubmitting
-                                ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                                : Text(
-                                  'إرسال المصروف للاعتماد والصرف',
-                                  style: GoogleFonts.cairo(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
+    AddExpenseSheet.show(context, onSuccess: _loadAllData);
   }
 
   @override
@@ -2454,14 +1793,19 @@ class _AccountingScreenState extends State<AccountingScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    exp['id'] ?? 'EXP',
-                    style: GoogleFonts.outfit(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                  Expanded(
+                    child: Text(
+                      exp['id'] ?? 'EXP',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.outfit(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -2555,6 +1899,97 @@ class _AccountingScreenState extends State<AccountingScreen>
               ),
 
               const SizedBox(height: 18),
+              Builder(
+                builder: (_) {
+                  final user = context.read<AuthCubit>().currentUser;
+                  final canReview =
+                      user != null && (user.isGeneralManager || user.isAccounting);
+                  final expId = exp['id']?.toString() ?? '';
+                  final stLower = (exp['status']?.toString() ?? '').toLowerCase();
+                  final isPending =
+                      stLower == 'submitted' ||
+                      stLower == 'draft' ||
+                      stLower.contains('مراجعة') ||
+                      stLower == 'pending';
+                  final isApproved =
+                      stLower == 'approved' || stLower.contains('معتمد');
+                  if (!canReview || expId.isEmpty) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      children: [
+                        if (isPending) ...[
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.emerald,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                              ),
+                              icon: const Icon(Icons.check_circle_outline, size: 17),
+                              label: Text(
+                                'اعتماد',
+                                style: GoogleFonts.cairo(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              onPressed: () {
+                                Navigator.pop(ctx);
+                                _reviewExpense(expId, 'Approved');
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.rose,
+                                side: const BorderSide(color: AppColors.rose),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                              ),
+                              icon: const Icon(Icons.cancel_outlined, size: 17),
+                              label: Text(
+                                'رفض',
+                                style: GoogleFonts.cairo(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              onPressed: () {
+                                Navigator.pop(ctx);
+                                _showRejectExpenseDialog(expId);
+                              },
+                            ),
+                          ),
+                        ] else if (isApproved) ...[
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.royalBlue,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                              ),
+                              icon: const Icon(Icons.payments_outlined, size: 17),
+                              label: Text(
+                                'تأكيد الصرف (Paid)',
+                                style: GoogleFonts.cairo(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              onPressed: () {
+                                Navigator.pop(ctx);
+                                _payExpense(expId);
+                              },
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  );
+                },
+              ),
               Row(
                 children: [
                   Expanded(
@@ -2647,5 +2082,120 @@ class _AccountingScreenState extends State<AccountingScreen>
         ],
       ),
     );
+  }
+
+  Future<void> _reviewExpense(
+    String expenseId,
+    String status, {
+    String? notes,
+  }) async {
+    try {
+      await DioClient().dio.post(
+        '${ApiConstants.expenses}/$expenseId/review',
+        data: {
+          'status': status,
+          if (notes != null && notes.isNotEmpty) 'notes': notes,
+        },
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            status == 'Approved'
+                ? 'تم اعتماد المصروف بنجاح ✅'
+                : 'تم رفض المصروف',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor:
+              status == 'Approved' ? AppColors.emerald : Colors.orange.shade800,
+        ),
+      );
+      _loadAllData();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'تعذر تحديث حالة المصروف (تحقق من الصلاحيات)',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.rose,
+        ),
+      );
+    }
+  }
+
+  void _showRejectExpenseDialog(String expenseId) {
+    final notesCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(
+              'رفض المصروف',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+            ),
+            content: TextField(
+              controller: notesCtrl,
+              maxLines: 3,
+              decoration: InputDecoration(
+                labelText: 'سبب الرفض *',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text('إلغاء', style: GoogleFonts.cairo()),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.rose,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  if (notesCtrl.text.trim().isEmpty) return;
+                  Navigator.pop(ctx);
+                  _reviewExpense(
+                    expenseId,
+                    'Rejected',
+                    notes: notesCtrl.text.trim(),
+                  );
+                },
+                child: Text('تأكيد الرفض', style: GoogleFonts.cairo()),
+              ),
+            ],
+          ),
+    );
+  }
+
+  Future<void> _payExpense(String expenseId) async {
+    try {
+      await DioClient().dio.post('${ApiConstants.expenses}/$expenseId/pay');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'تم تأكيد صرف المصروف بنجاح ✅',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.emerald,
+        ),
+      );
+      _loadAllData();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'تعذر تأكيد الصرف (تحقق من الصلاحيات)',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.rose,
+        ),
+      );
+    }
   }
 }

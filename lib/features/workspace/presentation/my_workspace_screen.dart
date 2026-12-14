@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../accounting/presentation/widgets/add_expense_sheet.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -461,6 +462,41 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
+  Future<List<SiteModel>> _fetchProjectSites(
+    String projectId,
+    List<SiteModel> cachedSites,
+  ) async {
+    final cached = cachedSites.where((s) => s.projectId == projectId).toList();
+    if (cached.isNotEmpty) return cached;
+    try {
+      final res = await _dio.dio.get(
+        '${ApiConstants.projects}/$projectId/sites',
+      );
+      if (res.statusCode == 200) {
+        final raw = res.data;
+        final List list =
+            raw is List
+                ? raw
+                : (raw is Map && raw['data'] is List
+                    ? raw['data'] as List
+                    : (raw is Map &&
+                            raw['data'] is Map &&
+                            raw['data']['items'] is List
+                        ? raw['data']['items'] as List
+                        : const []));
+        return list
+            .whereType<Map>()
+            .map((e) => SiteModel.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+      }
+    } catch (e) {
+      debugPrint(
+        '[MyWorkspace] _fetchProjectSites($projectId) error: $e',
+      );
+    }
+    return const [];
+  }
+
   Future<void> _startSessionDialog() async {
     final projectsState = context.read<ProjectsCubit>().state;
     final projects =
@@ -470,15 +506,14 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     final allSites =
         projectsState is ProjectsLoaded ? projectsState.sites : <SiteModel>[];
     String? selectedProject = projects.isNotEmpty ? projects.first.id : null;
-    List<SiteModel> sitesForProject(String? projId) {
-      if (projId == null) return allSites;
-      final filtered = allSites.where((s) => s.projectId == projId).toList();
-      return filtered.isNotEmpty ? filtered : allSites;
-    }
-
-    var currentSites = sitesForProject(selectedProject);
+    var currentSites =
+        selectedProject != null
+            ? await _fetchProjectSites(selectedProject, allSites)
+            : <SiteModel>[];
+    if (!mounted) return;
     String? selectedSite =
         currentSites.isNotEmpty ? currentSites.first.id : null;
+    bool loadingSites = false;
     final notesController = TextEditingController();
 
     showDialog(
@@ -517,7 +552,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'اختر المشروع للبدء في احتساب ساعات العمل الفعلي:',
+                        'اختر المشروع والموقع الميداني للبدء في احتساب ساعات العمل الفعلي:',
                         style: GoogleFonts.cairo(
                           fontSize: 12,
                           color: const Color(0xFF475569),
@@ -545,18 +580,43 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                     ),
                                   )
                                   .toList(),
-                          onChanged:
-                              (val) => setDialogState(() {
-                                selectedProject = val;
-                                currentSites = sitesForProject(val);
+                          onChanged: (val) async {
+                            setDialogState(() {
+                              selectedProject = val;
+                              selectedSite = null;
+                              currentSites = const [];
+                              loadingSites = val != null;
+                            });
+                            if (val != null) {
+                              final fetched = await _fetchProjectSites(
+                                val,
+                                allSites,
+                              );
+                              if (!ctx.mounted) return;
+                              setDialogState(() {
+                                currentSites = fetched;
                                 selectedSite =
-                                    currentSites.isNotEmpty
-                                        ? currentSites.first.id
+                                    fetched.isNotEmpty
+                                        ? fetched.first.id
                                         : null;
-                              }),
+                                loadingSites = false;
+                              });
+                            }
+                          },
                         ),
-                      if (currentSites.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                      const SizedBox(height: 12),
+                      if (loadingSites)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          child: Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        )
+                      else if (currentSites.isNotEmpty)
                         DropdownButtonFormField<String>(
                           value: selectedSite,
                           isExpanded: true,
@@ -579,8 +639,26 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                   .toList(),
                           onChanged:
                               (val) => setDialogState(() => selectedSite = val),
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: Colors.amber.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Text(
+                            'لا توجد مواقع مضافة لهذا المشروع بعد. أضف موقعاً من تفاصيل المشروع أو اختر مشروعاً آخر.',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              color: const Color(0xFF92400E),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
-                      ],
                       const SizedBox(height: 12),
                       TextField(
                         controller: notesController,
@@ -603,93 +681,117 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       backgroundColor: AppColors.emerald,
                       foregroundColor: Colors.white,
                     ),
-                    onPressed: () async {
-                      final messenger = ScaffoldMessenger.of(this.context);
-                      Navigator.pop(ctx);
-                      try {
-                        final res = await _dio.dio.post(
-                          ApiConstants.workSessionsStart,
-                          data: {
-                            if (selectedProject != null)
-                              'projectId': selectedProject,
-                            if (selectedSite != null) 'siteId': selectedSite,
-                            'notes': notesController.text.trim(),
-                          },
-                        );
-                        if (res.statusCode == 200 || res.statusCode == 201) {
-                          final d =
-                              (res.data is Map && res.data['data'] is Map)
-                                  ? Map<String, dynamic>.from(
-                                    res.data['data'] as Map,
-                                  )
-                                  : (res.data is Map
-                                      ? Map<String, dynamic>.from(
-                                        res.data as Map,
-                                      )
-                                      : <String, dynamic>{});
-                          String projectName = 'الموقع العام';
-                          if (projects.isNotEmpty) {
-                            final matched = projects.where(
-                              (p) => p.id == selectedProject,
-                            );
-                            projectName =
-                                matched.isNotEmpty
-                                    ? matched.first.name
-                                    : projects.first.name;
-                          }
-                          if (mounted) {
-                            setState(() {
-                              _activeWorkSession = {
-                                ...d,
-                                'startTime':
-                                    d['startTime'] ??
-                                    DateTime.now().toIso8601String(),
-                                'projectName': d['projectName'] ?? projectName,
-                              };
-                              _sessionElapsedSeconds = 0;
-                            });
-                            _startSessionTimer();
-                            messenger.showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'بدأت جلسة العمل الميدانية بنجاح ⏱',
-                                  style: GoogleFonts.cairo(),
-                                ),
-                                backgroundColor: AppColors.emerald,
-                              ),
-                            );
-                          }
-                        } else if (mounted) {
-                          messenger.showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'تعذر بدء الجلسة (${res.statusCode})',
-                                style: GoogleFonts.cairo(),
-                              ),
-                              backgroundColor: AppColors.rose,
-                            ),
-                          );
-                        }
-                      } on DioException catch (e) {
-                        if (mounted) {
-                          final msg =
-                              (e.response?.data is Map)
-                                  ? e.response?.data['message']?.toString()
-                                  : null;
-                          messenger.showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                msg?.isNotEmpty == true
-                                    ? msg!
-                                    : 'فشل بدء جلسة العمل (${e.response?.statusCode ?? 'شبكة'})',
-                                style: GoogleFonts.cairo(),
-                              ),
-                              backgroundColor: AppColors.rose,
-                            ),
-                          );
-                        }
-                      }
-                    },
+                    onPressed:
+                        loadingSites
+                            ? null
+                            : () async {
+                              final messenger = ScaffoldMessenger.of(
+                                this.context,
+                              );
+                              if (selectedProject == null ||
+                                  selectedSite == null) {
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'يجب اختيار المشروع والموقع الميداني أولاً لبدء الجلسة.',
+                                      style: GoogleFonts.cairo(),
+                                    ),
+                                    backgroundColor: AppColors.rose,
+                                  ),
+                                );
+                                return;
+                              }
+                              Navigator.pop(ctx);
+                              try {
+                                final res = await _dio.dio.post(
+                                  ApiConstants.workSessionsStart,
+                                  data: {
+                                    'projectId': selectedProject,
+                                    'siteId': selectedSite,
+                                    'notes': notesController.text.trim(),
+                                  },
+                                );
+                                if (res.statusCode == 200 ||
+                                    res.statusCode == 201) {
+                                  final d =
+                                      (res.data is Map &&
+                                              res.data['data'] is Map)
+                                          ? Map<String, dynamic>.from(
+                                            res.data['data'] as Map,
+                                          )
+                                          : (res.data is Map
+                                              ? Map<String, dynamic>.from(
+                                                res.data as Map,
+                                              )
+                                              : <String, dynamic>{});
+                                  String projectName = 'الموقع العام';
+                                  if (projects.isNotEmpty) {
+                                    final matched = projects.where(
+                                      (p) => p.id == selectedProject,
+                                    );
+                                    projectName =
+                                        matched.isNotEmpty
+                                            ? matched.first.name
+                                            : projects.first.name;
+                                  }
+                                  if (mounted) {
+                                    setState(() {
+                                      _activeWorkSession = {
+                                        ...d,
+                                        'startTime':
+                                            d['startTime'] ??
+                                            DateTime.now().toIso8601String(),
+                                        'projectName':
+                                            d['projectName'] ?? projectName,
+                                      };
+                                      _sessionElapsedSeconds = 0;
+                                    });
+                                    _startSessionTimer();
+                                    messenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'بدأت جلسة العمل الميدانية بنجاح ⏱',
+                                          style: GoogleFonts.cairo(),
+                                        ),
+                                        backgroundColor: AppColors.emerald,
+                                      ),
+                                    );
+                                  }
+                                } else if (mounted) {
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'تعذر بدء الجلسة (${res.statusCode})',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: AppColors.rose,
+                                    ),
+                                  );
+                                }
+                              } on DioException catch (e) {
+                                debugPrint(
+                                  '[MyWorkspace] startSession error: status=${e.response?.statusCode} data=${e.response?.data}',
+                                );
+                                if (mounted) {
+                                  final msg =
+                                      (e.response?.data is Map)
+                                          ? e.response?.data['message']
+                                              ?.toString()
+                                          : null;
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        msg?.isNotEmpty == true
+                                            ? msg!
+                                            : 'فشل بدء جلسة العمل (${e.response?.statusCode ?? 'شبكة'})',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: AppColors.rose,
+                                    ),
+                                  );
+                                }
+                              }
+                            },
                     child: Text(
                       'بدء الجلسة الآن',
                       style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
@@ -877,7 +979,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     );
   }
 
-  void _showOvertimeModal() {
+  Future<void> _showOvertimeModal() async {
     final hoursController = TextEditingController(text: '2.5');
     final reasonController = TextEditingController();
     final projectsState = context.read<ProjectsCubit>().state;
@@ -888,15 +990,14 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     final allSites =
         projectsState is ProjectsLoaded ? projectsState.sites : <SiteModel>[];
     String? selectedProject = projects.isNotEmpty ? projects.first.id : null;
-    List<SiteModel> sitesForProject(String? projId) {
-      if (projId == null) return allSites;
-      final filtered = allSites.where((s) => s.projectId == projId).toList();
-      return filtered.isNotEmpty ? filtered : allSites;
-    }
-
-    var currentSites = sitesForProject(selectedProject);
+    var currentSites =
+        selectedProject != null
+            ? await _fetchProjectSites(selectedProject, allSites)
+            : <SiteModel>[];
+    if (!mounted) return;
     String? selectedSite =
         currentSites.isNotEmpty ? currentSites.first.id : null;
+    bool loadingSites = false;
 
     showDialog(
       context: context,
@@ -967,19 +1068,46 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                       ),
                                     )
                                     .toList(),
-                            onChanged:
-                                (val) => setDialogState(() {
-                                  selectedProject = val;
-                                  currentSites = sitesForProject(val);
+                            onChanged: (val) async {
+                              setDialogState(() {
+                                selectedProject = val;
+                                selectedSite = null;
+                                currentSites = const [];
+                                loadingSites = val != null;
+                              });
+                              if (val != null) {
+                                final fetched = await _fetchProjectSites(
+                                  val,
+                                  allSites,
+                                );
+                                if (!ctx.mounted) return;
+                                setDialogState(() {
+                                  currentSites = fetched;
                                   selectedSite =
-                                      currentSites.isNotEmpty
-                                          ? currentSites.first.id
+                                      fetched.isNotEmpty
+                                          ? fetched.first.id
                                           : null;
-                                }),
+                                  loadingSites = false;
+                                });
+                              }
+                            },
                           ),
                           const SizedBox(height: 10),
                         ],
-                        if (currentSites.isNotEmpty) ...[
+                        if (loadingSites)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 8),
+                            child: Center(
+                              child: SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (currentSites.isNotEmpty) ...[
                           DropdownButtonFormField<String>(
                             value: selectedSite,
                             isExpanded: true,
@@ -1005,6 +1133,26 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                             onChanged:
                                 (val) =>
                                     setDialogState(() => selectedSite = val),
+                          ),
+                          const SizedBox(height: 10),
+                        ] else ...[
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.amber.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: Colors.amber.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Text(
+                              'لا توجد مواقع مضافة لهذا المشروع بعد. أضف موقعاً من تفاصيل المشروع أو اختر مشروعاً آخر.',
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color: const Color(0xFF92400E),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 10),
                         ],
@@ -1162,7 +1310,17 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          actions: const [HelpAppBarAction(topicId: 'workspace_overview')],
+          actions: [
+            IconButton(
+              tooltip: 'تسجيل مصروف ميداني',
+              icon: const Icon(
+                Icons.receipt_long_rounded,
+                color: AppColors.emerald,
+              ),
+              onPressed: () => AddExpenseSheet.show(context),
+            ),
+            const HelpAppBarAction(topicId: 'workspace_overview'),
+          ],
           bottom: TabBar(
             controller: _tabController,
             isScrollable: true,

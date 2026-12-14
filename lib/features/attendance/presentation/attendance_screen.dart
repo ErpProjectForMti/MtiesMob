@@ -2,7 +2,6 @@ import '../../auth/logic/auth_cubit.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/theme/app_theme.dart';
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +18,7 @@ import '../../projects/data/project_model.dart';
 import '../../projects/logic/projects_cubit.dart';
 import '../data/attendance_models.dart';
 import '../logic/attendance_cubit.dart';
+import '../logic/attendance_excel_exporter.dart';
 import '../logic/attendance_state.dart';
 
 class AttendanceScreen extends StatefulWidget {
@@ -2527,32 +2527,74 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     List<AttendanceRecordModel> records,
   ) async {
     final cubit = context.read<AttendanceCubit>();
-    final csv = await cubit.fetchOrGenerateExportCsv(
+    final exportData = await cubit.exportSheetToExcel(
       month: sheet.month,
       year: sheet.year,
       cutoffDay: sheet.cutoffDay,
       title: sheet.title,
     );
     if (mounted) {
-      _showCsvPreviewModal(csv, sheet.title);
+      _showExcelPreviewModal(exportData, sheet.title);
     }
   }
 
   Future<void> _showExportDialog() async {
     final cubit = context.read<AttendanceCubit>();
     final now = DateTime.now();
-    final csv = await cubit.fetchOrGenerateExportCsv(
+    final exportData = await cubit.exportSheetToExcel(
       month: now.month,
       year: now.year,
       cutoffDay: 25,
       title: 'كشف الحضور الشامل',
     );
     if (mounted) {
-      _showCsvPreviewModal(csv, 'كشف الحضور الشامل');
+      _showExcelPreviewModal(exportData, 'كشف الحضور الشامل');
     }
   }
 
-  void _showCsvPreviewModal(String csvContent, String title) {
+  Widget _buildExportSummaryRow(
+    String label,
+    String value, {
+    bool highlight = false,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color:
+            highlight
+                ? AppColors.emerald.withValues(alpha: 0.12)
+                : Colors.transparent,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: GoogleFonts.cairo(
+                fontSize: 12,
+                fontWeight: highlight ? FontWeight.bold : FontWeight.w600,
+                color: highlight ? AppColors.emerald : AppColors.textPrimary,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: GoogleFonts.cairo(
+              fontSize: 12.5,
+              fontWeight: FontWeight.bold,
+              color: highlight ? AppColors.emerald : AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showExcelPreviewModal(
+    AttendanceExcelExportData exportData,
+    String title,
+  ) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -2576,7 +2618,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'تصدير كشف الحضور لبرنامج Excel: $title',
+                        'تصدير ملف Excel منسق (.xlsx): $title',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(
@@ -2594,7 +2636,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'الملف مصمم لضمان فتح الأسماء والنصوص العربية بوضوح تام داخل برنامج Microsoft Excel بدون أي تشويه في الحروف.',
+                  'ملف Excel أصلي (.xlsx) منسق بالكامل من اليمين لليسار ويحتوي على 3 شيتات منفصلة: (1) ملخص المرتبات، (2) سجل الحضور اليومي بمعادلات جمع تلقائية، (3) طلبات الأوفرتايم وحالات اعتمادها.',
                   style: GoogleFonts.cairo(
                     fontSize: 11,
                     color: AppColors.textSecondary,
@@ -2602,21 +2644,45 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ),
                 const SizedBox(height: 12),
                 Container(
-                  height: 160,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: AppColors.card,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.cardBorder),
                   ),
-                  child: SingleChildScrollView(
-                    child: Text(
-                      csvContent,
-                      style: GoogleFonts.robotoMono(
-                        fontSize: 10,
-                        color: AppColors.textPrimary,
+                  child: Column(
+                    children: [
+                      _buildExportSummaryRow(
+                        'إجمالي أيام الحضور المسجلة',
+                        '${exportData.daysCount} يوم',
                       ),
-                    ),
+                      const Divider(height: 1),
+                      _buildExportSummaryRow(
+                        'ساعات العمل الأساسية',
+                        '${exportData.totalRegularHours.toStringAsFixed(2)} ساعة',
+                      ),
+                      const Divider(height: 1),
+                      _buildExportSummaryRow(
+                        'إضافي الدوام اليومي',
+                        '${exportData.totalAttendanceOvertime.toStringAsFixed(2)} ساعة',
+                      ),
+                      const Divider(height: 1),
+                      _buildExportSummaryRow(
+                        'طلبات الأوفرتايم المعتمدة',
+                        '${exportData.approvedOvertimeHours.toStringAsFixed(2)} ساعة',
+                      ),
+                      const Divider(height: 1),
+                      _buildExportSummaryRow(
+                        'طلبات الأوفرتايم قيد المراجعة (${exportData.overtimeRequestsCount} طلب)',
+                        '${exportData.pendingOvertimeHours.toStringAsFixed(2)} ساعة',
+                      ),
+                      const Divider(height: 6),
+                      _buildExportSummaryRow(
+                        'إجمالي ساعات الإضافي المستحقة',
+                        '${exportData.grandTotalOvertime.toStringAsFixed(2)} ساعة',
+                        highlight: true,
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -2631,7 +2697,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   ),
                   icon: const Icon(Icons.file_download_rounded),
                   label: Text(
-                    'تصدير وحفظ كشف الحضور لبرنامج Excel',
+                    'تصدير وفتح ملف Excel المنسق (.xlsx)',
                     style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
                   ),
                   onPressed: () async {
@@ -2639,14 +2705,12 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       final dir = await getTemporaryDirectory();
                       final ts = DateTime.now().millisecondsSinceEpoch;
                       final file = File(
-                        '${dir.path}${Platform.pathSeparator}attendance_$ts.csv',
+                        '${dir.path}${Platform.pathSeparator}MTI_Attendance_Overtime_$ts.xlsx',
                       );
-                      await file.writeAsBytes([
-                        0xEF,
-                        0xBB,
-                        0xBF,
-                        ...utf8.encode(csvContent),
-                      ]);
+                      await file.writeAsBytes(
+                        exportData.xlsxBytes,
+                        flush: true,
+                      );
                       if (!ctx.mounted) return;
                       Navigator.pop(ctx);
                       final res = await OpenFilex.open(file.path);

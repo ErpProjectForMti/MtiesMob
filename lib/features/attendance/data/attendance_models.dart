@@ -7,6 +7,7 @@ class AttendanceRecordModel {
   final DateTime? date;
   final String status;
   final double workingHours;
+  final double regularHours;
   final double overtimeHours;
   final String? notes;
   final String? projectId;
@@ -22,14 +23,19 @@ class AttendanceRecordModel {
     this.checkOutTime,
     this.date,
     this.status = 'Present',
-    this.workingHours = 8.0,
+    this.workingHours = 0.0,
+    double? regularHours,
     this.overtimeHours = 0.0,
     this.notes,
     this.projectId,
     this.projectName,
     this.siteId,
     this.siteName,
-  });
+  }) : regularHours =
+           regularHours ??
+           (workingHours >= overtimeHours
+               ? workingHours - overtimeHours
+               : workingHours);
 
   factory AttendanceRecordModel.fromJson(Map<String, dynamic> json) {
     DateTime? parseDate(dynamic val) {
@@ -47,6 +53,13 @@ class AttendanceRecordModel {
       return dt;
     }
 
+    final ot = (json['overtimeHours'] as num?)?.toDouble() ?? 0.0;
+    final rawWork = (json['workingHours'] as num?)?.toDouble();
+    final rawReg = (json['regularHours'] as num?)?.toDouble();
+    final totalWork = rawWork ?? ((rawReg ?? 0.0) + ot);
+    final reg =
+        rawReg ?? (totalWork >= ot ? totalWork - ot : totalWork);
+
     return AttendanceRecordModel(
       id: json['id']?.toString() ?? '',
       userId: json['userId']?.toString() ?? '',
@@ -62,11 +75,9 @@ class AttendanceRecordModel {
       ),
       date: parseDate(json['date'] ?? json['attendanceDate']),
       status: json['status']?.toString() ?? 'Present',
-      workingHours:
-          ((json['workingHours'] ?? json['regularHours']) as num?)
-              ?.toDouble() ??
-          0.0,
-      overtimeHours: (json['overtimeHours'] as num?)?.toDouble() ?? 0.0,
+      workingHours: totalWork,
+      regularHours: reg,
+      overtimeHours: ot,
       notes: json['notes']?.toString(),
       projectId: json['projectId']?.toString(),
       projectName: json['projectName']?.toString(),
@@ -85,6 +96,7 @@ class AttendanceRecordModel {
       'date': date?.toIso8601String(),
       'status': status,
       'workingHours': workingHours,
+      'regularHours': regularHours,
       'overtimeHours': overtimeHours,
       'notes': notes,
       'projectId': projectId,
