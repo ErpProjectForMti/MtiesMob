@@ -1,7 +1,13 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
@@ -21,109 +27,137 @@ class _AccountingScreenState extends State<AccountingScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  List<Map<String, dynamic>> _siteExpenses = [
-    {
-      'id': 'EXP-2026-101',
-      'title': 'شراء كابلات طارئة ووصلات RJ45',
-      'category': 'كابلات ووصلات طارئة',
-      'project': 'مشروع أبراج النرجس',
-      'site': 'الموقع A - البوابة الرئيسية',
-      'amount': '1,450 ج.م',
-      'status': 'معتمد للصرف',
-      'statusColor': AppColors.emerald,
-      'date': '2026-10-31',
-    },
-    {
-      'id': 'EXP-2026-102',
-      'title': 'مسامير تثبيت وحوامل حديدية للكاميرات',
-      'category': 'معدات تركيب أمنية',
-      'project': 'مشروع مول العاصمة الطبي',
-      'site': 'الدور الثاني - صالة الانتظار',
-      'amount': '820 ج.م',
-      'status': 'قيد المراجعة الفنية',
-      'statusColor': AppColors.secondary,
-      'date': '2026-10-30',
-    },
-    {
-      'id': 'EXP-2026-103',
-      'title': 'وقود مولد كهرباء اختبار الموقع',
-      'category': 'وقود وانتقالات موقع',
-      'project': 'مشروع مجمع الواحة الإنشائي',
-      'site': 'المنطقة الخارجية',
-      'amount': '650 ج.م',
-      'status': 'معتمد للصرف',
-      'statusColor': AppColors.emerald,
-      'date': '2026-10-28',
-    },
-  ];
-
-  List<Map<String, dynamic>> _invoices = [
-    {
-      'code': 'INV-MTI-2026-041',
-      'project': 'مشروع أبراج النرجس الجديدة',
-      'client': 'هيئة المجتمعات العمرانية',
-      'amount': '2,450,000 ج.م',
-      'status': 'معتمد ومحول للصرف',
-      'date': '2026-10-25',
-    },
-    {
-      'code': 'INV-MTI-2026-038',
-      'project': 'مشروع مول العاصمة الطبي',
-      'client': 'شركة كابيتال للتطوير',
-      'amount': '1,890,000 ج.م',
-      'status': 'مستخلص جاري الفحص',
-      'date': '2026-10-20',
-    },
-    {
-      'code': 'INV-MTI-2026-035',
-      'project': 'مشروع مجمع الواحة الإنشائي',
-      'client': 'مجموعة الواحة العقارية',
-      'amount': '3,120,000 ج.م',
-      'status': 'تم التحصيل',
-      'date': '2026-10-10',
-    },
-  ];
-
+  List<Map<String, dynamic>> _siteExpenses = [];
+  List<Map<String, dynamic>> _invoices = [];
+  List<Map<String, dynamic>> _commercialDocs = [];
+  Map<String, dynamic> _dashboardStats = {};
   bool _isLoadingData = false;
+  String? _loadError;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    _loadExpenses();
-    _loadInvoices();
+    _loadAllData();
+  }
+
+  List<dynamic> _extractList(dynamic d) {
+    if (d is List) return d;
+    if (d is Map) {
+      final data = d['data'];
+      if (data is List) return data;
+      if (data is Map && data['items'] is List) return data['items'] as List;
+      if (d['items'] is List) return d['items'] as List;
+    }
+    return [];
+  }
+
+  String _formatMoney(dynamic val, [String currency = 'ج.م']) {
+    final numValue = (val is num) ? val.toDouble() : double.tryParse(val?.toString() ?? '') ?? 0.0;
+    final parts = numValue.toStringAsFixed(0).split('');
+    final buf = StringBuffer();
+    for (var i = 0; i < parts.length; i++) {
+      if (i > 0 && (parts.length - i) % 3 == 0 && parts[i - 1] != '-') {
+        buf.write(',');
+      }
+      buf.write(parts[i]);
+    }
+    return '${buf.toString()} $currency';
+  }
+
+  Future<void> _loadAllData() async {
+    setState(() {
+      _isLoadingData = true;
+      _loadError = null;
+    });
+    await Future.wait([
+      _loadDashboard(),
+      _loadInvoices(),
+      _loadCommercialDocs(),
+      _loadExpenses(),
+    ]);
+    if (mounted) setState(() => _isLoadingData = false);
+  }
+
+  Future<void> _loadDashboard() async {
+    try {
+      final res = await DioClient().dio.get(ApiConstants.accountingDashboard);
+      if (res.statusCode == 200 && res.data != null) {
+        final raw = res.data is Map && res.data['data'] is Map ? res.data['data'] : res.data;
+        if (raw is Map && mounted) {
+          setState(() => _dashboardStats = Map<String, dynamic>.from(raw));
+        }
+      }
+    } catch (e) {
+      debugPrint('[Accounting] loadDashboard error: $e');
+    }
+  }
+
+  Future<void> _loadCommercialDocs() async {
+    try {
+      final res = await DioClient().dio.get(ApiConstants.accountingCommercialDocuments);
+      if (res.statusCode == 200 && res.data != null) {
+        final raw = _extractList(res.data);
+        if (mounted) {
+          setState(() {
+            _commercialDocs =
+                raw.whereType<Map>().map((item) {
+                  return {
+                    'id': item['id']?.toString() ?? '',
+                    'title':
+                        item['title']?.toString() ??
+                        item['documentName']?.toString() ??
+                        item['fileName']?.toString() ??
+                        'مستند تجاري',
+                    'client':
+                        item['projectName']?.toString() ??
+                        item['clientName']?.toString() ??
+                        '—',
+                    'value':
+                        item['amount'] != null
+                            ? _formatMoney(item['amount'], item['currency']?.toString() ?? 'ج.م')
+                            : (item['documentType']?.toString() ?? 'مستند مالي'),
+                    'status': item['status']?.toString() ?? 'مسجل',
+                    'downloadUrl': item['downloadUrl']?.toString() ?? '',
+                    'fileName': item['fileName']?.toString() ?? 'commercial_doc.pdf',
+                    'date': item['createdAt']?.toString().split('T').first ?? '',
+                  };
+                }).toList();
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('[Accounting] loadCommercialDocs error: $e');
+    }
   }
 
   Future<void> _loadExpenses() async {
-    setState(() => _isLoadingData = true);
     try {
-      final res = await DioClient().dio.get(ApiConstants.expensesMy);
+      Response res;
+      try {
+        res = await DioClient().dio.get(ApiConstants.expenses);
+      } catch (_) {
+        res = await DioClient().dio.get(ApiConstants.expensesMy);
+      }
       if (res.statusCode == 200 && res.data != null) {
-        final d = res.data;
-        List raw = [];
-        if (d is List) {
-          raw = d;
-        } else if (d is Map && d['data'] is List) {
-          raw = d['data'];
-        }
-        if (raw.isNotEmpty && mounted) {
+        final raw = _extractList(res.data);
+        if (mounted) {
           setState(() {
             _siteExpenses =
-                raw.map((item) {
+                raw.whereType<Map>().map((item) {
                   final status =
-                      item['status']?.toString() ?? 'قيد المراجعة الفنية';
+                      item['status']?.toString() ?? 'قيد المراجعة';
                   Color col = AppColors.secondary;
                   if (status.contains('معتمد') ||
-                      status.toLowerCase().contains('approved')) {
+                      status.toLowerCase().contains('approved') ||
+                      status.toLowerCase().contains('paid')) {
                     col = AppColors.emerald;
                   } else if (status.contains('مرفوض') ||
                       status.toLowerCase().contains('rejected')) {
                     col = AppColors.rose;
                   }
                   return {
-                    'id':
-                        item['id']?.toString() ??
-                        'EXP-${DateTime.now().millisecondsSinceEpoch}',
+                    'id': item['id']?.toString() ?? '',
                     'title':
                         item['title']?.toString() ??
                         item['description']?.toString() ??
@@ -133,63 +167,80 @@ class _AccountingScreenState extends State<AccountingScreen>
                     'project':
                         item['projectName']?.toString() ??
                         item['project']?.toString() ??
-                        'مشروع الموقع',
+                        '—',
                     'site':
                         item['siteName']?.toString() ??
                         item['site']?.toString() ??
-                        'الموقع الميداني',
-                    'amount': '${item['amount'] ?? 0} ج.م',
+                        '—',
+                    'amount': _formatMoney(item['amount'] ?? 0),
                     'status': status,
                     'statusColor': col,
                     'date':
                         item['date']?.toString().split('T').first ??
-                        DateTime.now().toString().split(' ').first,
+                        item['createdAt']?.toString().split('T').first ??
+                        '',
                   };
                 }).toList();
           });
         }
       }
-    } catch (_) {}
-    if (mounted) setState(() => _isLoadingData = false);
+    } catch (e) {
+      debugPrint('[Accounting] loadExpenses error: $e');
+    }
   }
 
   Future<void> _loadInvoices() async {
     try {
       final res = await DioClient().dio.get(ApiConstants.accountingInvoices);
       if (res.statusCode == 200 && res.data != null) {
-        final d = res.data;
-        List raw = [];
-        if (d is List) {
-          raw = d;
-        } else if (d is Map && d['data'] is List) {
-          raw = d['data'];
-        }
-        if (raw.isNotEmpty && mounted) {
+        final raw = _extractList(res.data);
+        if (mounted) {
           setState(() {
             _invoices =
-                raw.map((item) {
+                raw.whereType<Map>().map((item) {
+                  final currency = item['currency']?.toString() ?? 'ج.م';
                   return {
+                    'id': item['id']?.toString() ?? '',
                     'code':
-                        item['code']?.toString() ??
                         item['invoiceNumber']?.toString() ??
+                        item['code']?.toString() ??
                         'INV-${item['id'] ?? ''}',
                     'project':
                         item['projectName']?.toString() ??
                         item['project']?.toString() ??
-                        'مشروع الموقع',
+                        '—',
                     'client':
                         item['clientName']?.toString() ??
                         item['client']?.toString() ??
-                        'جهة الإسناد',
-                    'amount': '${item['amount'] ?? 0} ج.م',
-                    'status': item['status']?.toString() ?? 'معتمد ومحول للصرف',
-                    'date': item['date']?.toString().split('T').first ?? '',
+                        item['documentNumber']?.toString() ??
+                        '—',
+                    'amount': _formatMoney(item['amount'] ?? 0, currency),
+                    'tax': _formatMoney(item['tax'] ?? 0, currency),
+                    'total': _formatMoney(
+                      item['total'] ?? item['amount'] ?? 0,
+                      currency,
+                    ),
+                    'currency': currency,
+                    'status': item['status']?.toString() ?? 'Draft',
+                    'date':
+                        item['invoiceDate']?.toString().split('T').first ??
+                        item['date']?.toString().split('T').first ??
+                        '',
+                    'dueDate':
+                        item['dueDate']?.toString().split('T').first ?? '—',
+                    'notes': item['notes']?.toString() ?? '',
+                    'downloadUrl': item['downloadUrl']?.toString() ?? '',
                   };
                 }).toList();
           });
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[Accounting] loadInvoices error: $e');
+      if (mounted) {
+        setState(() => _loadError = 'تعذر تحميل بيانات الإدارة المالية من الخادم');
+      }
+    }
   }
 
   @override
@@ -979,48 +1030,84 @@ class _AccountingScreenState extends State<AccountingScreen>
 
   Widget _buildInvoicesTab() {
     final invoices = _invoices;
+    final totalInvoiced = _formatMoney(_dashboardStats['totalInvoicedAmount'] ?? 0);
+    final totalPaid = _formatMoney(_dashboardStats['totalPaidAmount'] ?? 0);
+    final totalDue = _formatMoney(_dashboardStats['totalDueAmount'] ?? 0);
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _buildFinKpi(
-                'إجمالي المطالبات',
-                '7,460,000 ج.م',
-                AppColors.royalBlue,
+    return RefreshIndicator(
+      color: AppColors.royalBlue,
+      onRefresh: _loadAllData,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (_loadError != null)
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.red.shade300),
+              ),
+              child: Text(
+                _loadError!,
+                style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  color: Colors.red.shade800,
+                ),
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildFinKpi(
-                'المحصل فعلياً',
-                '5,570,000 ج.م',
-                AppColors.emerald,
+          Row(
+            children: [
+              Expanded(
+                child: _buildFinKpi(
+                  'إجمالي المطالبات',
+                  totalInvoiced,
+                  AppColors.royalBlue,
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildFinKpi(
-                'مستخلصات معلقة',
-                '1,890,000 ج.م',
-                AppColors.secondary,
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildFinKpi(
+                  'المحصل فعلياً',
+                  totalPaid,
+                  AppColors.emerald,
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        Text(
-          'سجل المستخلصات والفواتير التنفيذية:',
-          style: GoogleFonts.cairo(
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildFinKpi(
+                  'مستحق التحصيل',
+                  totalDue,
+                  AppColors.secondary,
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 12),
-        ...invoices.map(
+          const SizedBox(height: 20),
+          Text(
+            'سجل المستخلصات والفواتير التنفيذية (${invoices.length}):',
+            style: GoogleFonts.cairo(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (invoices.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                child: Text(
+                  'لا توجد فواتير أو مستخلصات مسجلة حالياً.',
+                  style: GoogleFonts.cairo(
+                    fontSize: 13,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+              ),
+            ),
+          ...invoices.map(
           (inv) => Container(
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
@@ -1144,6 +1231,7 @@ class _AccountingScreenState extends State<AccountingScreen>
           ),
         ),
       ],
+    ),
     );
   }
 
@@ -1188,41 +1276,37 @@ class _AccountingScreenState extends State<AccountingScreen>
   }
 
   Widget _buildOffersTab() {
-    final offers = [
-      {
-        'title':
-            'مناقصة تنفيذ أعمال كاميرات المراقبة وغرفة التحكم - المرحلة الثانية',
-        'client': 'شركة إعمار مصر',
-        'value': '48,000,000 ج.م',
-        'status': 'مقدم وفي مرحلة البت الفني',
-      },
-      {
-        'title': 'أعمال ربط كاميرات الموقع العام ومنظومة VMS',
-        'client': 'مجموعة طلعت مصطفى',
-        'value': '32,500,000 ج.م',
-        'status': 'تمت الترسية المبدئية',
-      },
-      {
-        'title': 'تنفيذ شبكات السويتشات وتغذية كبائن الكاميرات',
-        'client': 'الشركة القابضة للمياه',
-        'value': '19,200,000 ج.م',
-        'status': 'مقبول فنياً',
-      },
-    ];
+    final offers = _commercialDocs;
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(
-          'سجل العطاءات والعروض الفنية والمالية المقدمة:',
-          style: GoogleFonts.cairo(
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+    return RefreshIndicator(
+      color: AppColors.royalBlue,
+      onRefresh: _loadAllData,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(
+            'المستندات التجارية والمالية (${offers.length}):',
+            style: GoogleFonts.cairo(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFF0F172A),
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        ...offers.map(
+          const SizedBox(height: 12),
+          if (offers.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 40),
+              child: Center(
+                child: Text(
+                  'لا توجد مستندات تجارية أو عطاءات مسجلة حالياً.',
+                  style: GoogleFonts.cairo(
+                    fontSize: 13,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+              ),
+            ),
+          ...offers.map(
           (of) => Container(
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
@@ -1281,19 +1365,31 @@ class _AccountingScreenState extends State<AccountingScreen>
           ),
         ),
       ],
+    ),
     );
   }
 
   Widget _buildCashFlowTab() {
+    final totalInvoiced =
+        (_dashboardStats['totalInvoicedAmount'] as num?)?.toDouble() ?? 0.0;
+    final totalPaid =
+        (_dashboardStats['totalPaidAmount'] as num?)?.toDouble() ?? 0.0;
+    final totalOverdue =
+        (_dashboardStats['totalOverdueAmount'] as num?)?.toDouble() ?? 0.0;
+    final approvedBoq =
+        (_dashboardStats['totalApprovedBoqValue'] as num?)?.toDouble() ?? 0.0;
+    final collectionRatio =
+        totalInvoiced > 0 ? (totalPaid / totalInvoiced).clamp(0.0, 1.0) : 0.0;
+    final overdueRatio =
+        totalInvoiced > 0 ? (totalOverdue / totalInvoiced).clamp(0.0, 1.0) : 0.0;
+
     return RefreshIndicator(
       color: AppColors.royalBlue,
-      onRefresh: () async {
-        await Future.wait([_loadExpenses(), _loadInvoices()]);
-      },
+      onRefresh: _loadAllData,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Budget & progress
+          // Budget & progress from real dashboard stats
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -1312,7 +1408,7 @@ class _AccountingScreenState extends State<AccountingScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'مؤشرات التدفقات النقدية ونسب الصرف',
+                  'مؤشرات التدفقات النقدية والتحصيل',
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
@@ -1321,7 +1417,7 @@ class _AccountingScreenState extends State<AccountingScreen>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'يتم ربط الصرف الفعلي للمواقع بنسب الإنجاز المعتمدة لمنع تجاوز الميزانيات المخططة.',
+                  'إجمالي قيمة الـ BOQ المعتمدة: ${_formatMoney(approvedBoq)}',
                   style: GoogleFonts.cairo(
                     fontSize: 12,
                     color: const Color(0xFF64748B),
@@ -1329,21 +1425,15 @@ class _AccountingScreenState extends State<AccountingScreen>
                 ),
                 const SizedBox(height: 16),
                 _buildProgressRow(
-                  'مشروع أبراج النرجس',
-                  0.72,
-                  '72% من الميزانية',
+                  'نسبة التحصيل من الفواتير',
+                  collectionRatio,
+                  '${(collectionRatio * 100).toStringAsFixed(0)}%',
                 ),
                 const SizedBox(height: 12),
                 _buildProgressRow(
-                  'مشروع مول العاصمة',
-                  0.58,
-                  '58% من الميزانية',
-                ),
-                const SizedBox(height: 12),
-                _buildProgressRow(
-                  'مشروع مجمع الواحة',
-                  0.84,
-                  '84% من الميزانية',
+                  'نسبة المتأخرات',
+                  overdueRatio,
+                  '${(overdueRatio * 100).toStringAsFixed(0)}%',
                 ),
               ],
             ),
@@ -1357,7 +1447,7 @@ class _AccountingScreenState extends State<AccountingScreen>
             children: [
               Expanded(
                 child: Text(
-                  'سجل المصروفات الميدانية للمواقع:',
+                  'سجل المصروفات الميدانية للمواقع (${_siteExpenses.length}):',
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
@@ -1382,6 +1472,19 @@ class _AccountingScreenState extends State<AccountingScreen>
             ],
           ),
           const SizedBox(height: 8),
+          if (_siteExpenses.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 30),
+              child: Center(
+                child: Text(
+                  'لا توجد مصروفات مسجلة حالياً.',
+                  style: GoogleFonts.cairo(
+                    fontSize: 13,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+              ),
+            ),
 
           ..._siteExpenses.map((exp) {
             final Color sColor = exp['statusColor'] as Color;
@@ -1658,59 +1761,31 @@ class _AccountingScreenState extends State<AccountingScreen>
               const Divider(height: 24, color: AppColors.cardBorder),
 
               _buildAccRow(
-                'قيمة الأعمال المنفذة والمطابقة:',
-                inv['amount'] ?? '0 ج.م',
+                'القيمة الأساسية:',
+                inv['amount']?.toString() ?? '0',
               ),
-              _buildAccRow(
-                'ضريبة القيمة المضافة (14%):',
-                'محتسبة ومفصلة بالفاتورة الإلكترونية',
-              ),
-              _buildAccRow(
-                'استقطاع تأمين الأعمال (5%):',
-                'يسترد بعد التسليم الابتدائي والنهائي',
-              ),
-              _buildAccRow('تاريخ استحقاق الصرف:', inv['date'] ?? '2026-11-01'),
-
-              const SizedBox(height: 14),
-              // Approval timeline indicator
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.verified_user_rounded,
-                      color: AppColors.emerald,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'تم التدقيق الهندسي من إدارة المشروعات والمطابقة المالية من الحسابات.',
-                        style: GoogleFonts.cairo(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              if ((inv['tax']?.toString() ?? '').isNotEmpty)
+                _buildAccRow('الضريبة:', inv['tax'].toString()),
+              if ((inv['total']?.toString() ?? '').isNotEmpty)
+                _buildAccRow('الإجمالي النهائي:', inv['total'].toString()),
+              _buildAccRow('تاريخ الإصدار:', inv['date']?.toString() ?? '—'),
+              if ((inv['dueDate']?.toString() ?? '').isNotEmpty)
+                _buildAccRow('تاريخ الاستحقاق:', inv['dueDate'].toString()),
+              if ((inv['notes']?.toString() ?? '').isNotEmpty)
+                _buildAccRow('ملاحظات:', inv['notes'].toString()),
 
               const SizedBox(height: 18),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black87,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
-                icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
+                icon: const Icon(Icons.description_rounded, size: 18),
                 label: Text(
-                  'تصدير كشف حساب المستخلص المالي (PDF)',
+                  (inv['downloadUrl']?.toString() ?? '').isNotEmpty
+                      ? 'فتح ملف المستخلص المرفق'
+                      : 'تصدير وفتح كشف حساب المستخلص',
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -1718,21 +1793,521 @@ class _AccountingScreenState extends State<AccountingScreen>
                 ),
                 onPressed: () {
                   Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'جاري إعداد وتحميل ملف المستخلص: ${inv['code']}',
-                        style: GoogleFonts.cairo(),
-                      ),
-                      backgroundColor: AppColors.primary,
-                    ),
-                  );
+                  final url = inv['downloadUrl']?.toString() ?? '';
+                  if (url.isNotEmpty) {
+                    _downloadAndOpenUrl(
+                      url: url,
+                      fileName: '${inv['code'] ?? 'invoice'}.pdf',
+                    );
+                  } else {
+                    _exportHtmlStatement(
+                      fileName: 'invoice_${inv['code'] ?? 'statement'}.html',
+                      title: 'كشف حساب مستخلص مالي — ${inv['code'] ?? ''}',
+                      rows: {
+                        'رقم الفاتورة / المستخلص': inv['code']?.toString() ?? '—',
+                        'المشروع': inv['project']?.toString() ?? '—',
+                        'الجهة / المرجع': inv['client']?.toString() ?? '—',
+                        'الحالة': inv['status']?.toString() ?? '—',
+                        'القيمة الأساسية': inv['amount']?.toString() ?? '—',
+                        'الضريبة': inv['tax']?.toString() ?? '—',
+                        'الإجمالي النهائي': inv['total']?.toString() ?? '—',
+                        'تاريخ الإصدار': inv['date']?.toString() ?? '—',
+                        'تاريخ الاستحقاق': inv['dueDate']?.toString() ?? '—',
+                        'ملاحظات': inv['notes']?.toString() ?? '—',
+                      },
+                    );
+                  }
                 },
               ),
+              if ((inv['id']?.toString() ?? '').isNotEmpty) ...[
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    side: const BorderSide(color: AppColors.royalBlue),
+                  ),
+                  icon: const Icon(
+                    Icons.sync_alt_rounded,
+                    size: 18,
+                    color: AppColors.royalBlue,
+                  ),
+                  label: Text(
+                    'تحديث حالة الفاتورة',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                      color: AppColors.royalBlue,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _showUpdateInvoiceStatusDialog(inv);
+                  },
+                ),
+              ],
             ],
           ),
         );
       },
+    );
+  }
+
+  Future<void> _downloadAndOpenUrl({
+    required String url,
+    required String fileName,
+  }) async {
+    final resolved =
+        url.startsWith('http')
+            ? url
+            : '${ApiConstants.baseUrl}${url.startsWith('/') ? '' : '/'}$url';
+    try {
+      final dir = await getTemporaryDirectory();
+      final safe = fileName.replaceAll(RegExp(r'[^\w\.\-\u0600-\u06FF]'), '_');
+      final path = '${dir.path}${Platform.pathSeparator}$safe';
+      if (resolved.startsWith(ApiConstants.baseUrl)) {
+        await DioClient().dio.download(resolved, path);
+      } else {
+        await Dio().download(resolved, path);
+      }
+      final res = await OpenFilex.open(path);
+      if (res.type != ResultType.done && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'تم تحميل الملف لكن تعذر فتحه تلقائياً: ${res.message}',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: Colors.orange.shade800,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'تعذر تحميل الملف من الخادم',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    }
+  }
+
+  Future<void> _exportHtmlStatement({
+    required String fileName,
+    required String title,
+    required Map<String, String> rows,
+  }) async {
+    final csvName = fileName.replaceAll('.html', '.csv');
+    final nowStr = DateTime.now().toString().split('.').first;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.78,
+          minChildSize: 0.5,
+          maxChildSize: 0.95,
+          expand: false,
+          builder: (ctx, scrollCtrl) {
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFCBD5E1),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppColors.royalBlue.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.royalBlue.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'MTI Engineering Solution',
+                          style: GoogleFonts.outfit(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.royalBlue,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          title,
+                          style: GoogleFonts.cairo(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF0F172A),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'تاريخ الإصدار: $nowStr',
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: const Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Expanded(
+                    child: ListView(
+                      controller: scrollCtrl,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            children:
+                                rows.entries.toList().asMap().entries.map((
+                                  entry,
+                                ) {
+                                  final idx = entry.key;
+                                  final item = entry.value;
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          idx.isEven
+                                              ? const Color(0xFFF8FAFC)
+                                              : Colors.white,
+                                      border:
+                                          idx == 0
+                                              ? null
+                                              : const Border(
+                                                top: BorderSide(
+                                                  color: Color(0xFFE2E8F0),
+                                                ),
+                                              ),
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          flex: 2,
+                                          child: Text(
+                                            item.key,
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                              color: const Color(0xFF475569),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          flex: 3,
+                                          child: Text(
+                                            item.value,
+                                            textAlign: TextAlign.end,
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: const Color(0xFF0F172A),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }).toList(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            side: const BorderSide(color: AppColors.royalBlue),
+                          ),
+                          icon: const Icon(
+                            Icons.copy_rounded,
+                            size: 18,
+                            color: AppColors.royalBlue,
+                          ),
+                          label: Text(
+                            'نسخ التقرير',
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                              color: AppColors.royalBlue,
+                            ),
+                          ),
+                          onPressed: () async {
+                            final text = StringBuffer()
+                              ..writeln('MTI Engineering — $title')
+                              ..writeln('التاريخ: $nowStr')
+                              ..writeln('---');
+                            rows.forEach((k, v) => text.writeln('$k: $v'));
+                            await Clipboard.setData(
+                              ClipboardData(text: text.toString()),
+                            );
+                            if (!ctx.mounted) return;
+                            Navigator.pop(ctx);
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'تم نسخ نص التقرير بنجاح ✅',
+                                  style: GoogleFonts.cairo(),
+                                ),
+                                backgroundColor: AppColors.emerald,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.emerald,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                          icon: const Icon(
+                            Icons.table_view_rounded,
+                            size: 18,
+                          ),
+                          label: Text(
+                            'تصدير Excel (CSV)',
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                          onPressed: () async {
+                            try {
+                              final buf = StringBuffer();
+                              buf.writeln('البند,القيمة');
+                              rows.forEach((k, v) {
+                                final safeK = k.replaceAll('"', '""');
+                                final safeV = v.replaceAll('"', '""');
+                                buf.writeln('"$safeK","$safeV"');
+                              });
+                              final dir = await getTemporaryDirectory();
+                              final safe = csvName.replaceAll(
+                                RegExp(r'[^\w\.\-]'),
+                                '_',
+                              );
+                              final file = File(
+                                '${dir.path}${Platform.pathSeparator}$safe',
+                              );
+                              // UTF-8 BOM so Excel opens Arabic cleanly
+                              await file.writeAsBytes([
+                                0xEF,
+                                0xBB,
+                                0xBF,
+                                ...utf8.encode(buf.toString()),
+                              ]);
+                              if (!ctx.mounted) return;
+                              Navigator.pop(ctx);
+                              final res = await OpenFilex.open(file.path);
+                              if (res.type != ResultType.done && mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'تم حفظ ملف CSV لكن تعذر فتحه تلقائياً: ${res.message}',
+                                      style: GoogleFonts.cairo(),
+                                    ),
+                                    backgroundColor: Colors.orange.shade800,
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'فشل تصدير ملف CSV: $e',
+                                    style: GoogleFonts.cairo(),
+                                  ),
+                                  backgroundColor: Colors.red.shade700,
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showUpdateInvoiceStatusDialog(Map<String, dynamic> inv) {
+    const statuses = [
+      'Draft',
+      'PendingApproval',
+      'Approved',
+      'Sent',
+      'Paid',
+      'PartiallyPaid',
+      'Overdue',
+      'Cancelled',
+    ];
+    String selectedStatus =
+        statuses.contains(inv['status']?.toString())
+            ? inv['status'].toString()
+            : 'Approved';
+    final notesCtrl = TextEditingController(text: inv['notes']?.toString() ?? '');
+    bool isSaving = false;
+
+    showDialog(
+      context: context,
+      builder:
+          (ctx) => StatefulBuilder(
+            builder:
+                (ctx, setDialogState) => AlertDialog(
+                  title: Text(
+                    'تحديث حالة الفاتورة ${inv['code']}',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedStatus,
+                        decoration: InputDecoration(
+                          labelText: 'الحالة الجديدة',
+                          labelStyle: GoogleFonts.cairo(fontSize: 13),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        items:
+                            statuses
+                                .map(
+                                  (s) => DropdownMenuItem(
+                                    value: s,
+                                    child: Text(s),
+                                  ),
+                                )
+                                .toList(),
+                        onChanged:
+                            (v) => setDialogState(
+                              () => selectedStatus = v ?? selectedStatus,
+                            ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: notesCtrl,
+                        decoration: InputDecoration(
+                          labelText: 'ملاحظات (اختياري)',
+                          labelStyle: GoogleFonts.cairo(fontSize: 13),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text('إلغاء', style: GoogleFonts.cairo()),
+                    ),
+                    ElevatedButton(
+                      onPressed:
+                          isSaving
+                              ? null
+                              : () async {
+                                setDialogState(() => isSaving = true);
+                                try {
+                                  await DioClient().dio.put(
+                                    '${ApiConstants.accountingInvoices}/${inv['id']}/status',
+                                    data: {
+                                      'status': selectedStatus,
+                                      if (selectedStatus == 'Paid')
+                                        'paidDate':
+                                            DateTime.now().toUtc().toIso8601String(),
+                                      if (notesCtrl.text.trim().isNotEmpty)
+                                        'notes': notesCtrl.text.trim(),
+                                    },
+                                  );
+                                  if (!ctx.mounted) return;
+                                  Navigator.pop(ctx);
+                                  if (!mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'تم تحديث حالة الفاتورة بنجاح ✅',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: AppColors.emerald,
+                                    ),
+                                  );
+                                  _loadAllData();
+                                } catch (e) {
+                                  if (!ctx.mounted) return;
+                                  setDialogState(() => isSaving = false);
+                                  if (!mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'تعذر تحديث الحالة (تحقق من الصلاحيات)',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: Colors.red.shade700,
+                                    ),
+                                  );
+                                }
+                              },
+                      child:
+                          isSaving
+                              ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                              : Text('حفظ', style: GoogleFonts.cairo()),
+                    ),
+                  ],
+                ),
+          ),
     );
   }
 
@@ -1815,7 +2390,7 @@ class _AccountingScreenState extends State<AccountingScreen>
                   color: AppColors.primary,
                 ),
                 label: Text(
-                  'عرض كراسة الشروط والمواصفات الفنية',
+                  'فتح وتحميل المستند',
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
@@ -1823,15 +2398,23 @@ class _AccountingScreenState extends State<AccountingScreen>
                 ),
                 onPressed: () {
                   Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'جاري فتح كراسة الشروط والمواصفات الفنية للعطاء',
-                        style: GoogleFonts.cairo(),
+                  final url = of['downloadUrl']?.toString() ?? '';
+                  if (url.isNotEmpty) {
+                    _downloadAndOpenUrl(
+                      url: url,
+                      fileName: of['fileName']?.toString() ?? 'document.pdf',
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'لا يوجد ملف مرفق قابل للتحميل لهذا المستند',
+                          style: GoogleFonts.cairo(),
+                        ),
+                        backgroundColor: Colors.orange.shade800,
                       ),
-                      backgroundColor: AppColors.card,
-                    ),
-                  );
+                    );
+                  }
                 },
               ),
             ],
@@ -1995,7 +2578,7 @@ class _AccountingScreenState extends State<AccountingScreen>
                       ),
                       icon: const Icon(Icons.print_rounded, size: 18),
                       label: Text(
-                        'طباعة سند الصرف',
+                        'تصدير سند الصرف',
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
@@ -2003,14 +2586,19 @@ class _AccountingScreenState extends State<AccountingScreen>
                       ),
                       onPressed: () {
                         Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'جاري إرسال سند الصرف ${exp['id']} للطباعة',
-                              style: GoogleFonts.cairo(),
-                            ),
-                            backgroundColor: AppColors.emerald,
-                          ),
+                        _exportHtmlStatement(
+                          fileName: 'expense_${exp['id'] ?? 'voucher'}.html',
+                          title: 'سند صرف مصروف موقع — ${exp['id'] ?? ''}',
+                          rows: {
+                            'رقم المصروف': exp['id']?.toString() ?? '—',
+                            'البيان': exp['title']?.toString() ?? '—',
+                            'التصنيف': exp['category']?.toString() ?? '—',
+                            'المشروع': exp['project']?.toString() ?? '—',
+                            'الموقع': exp['site']?.toString() ?? '—',
+                            'التاريخ': exp['date']?.toString() ?? '—',
+                            'المبلغ': exp['amount']?.toString() ?? '—',
+                            'الحالة': exp['status']?.toString() ?? '—',
+                          },
                         );
                       },
                     ),
@@ -2029,17 +2617,31 @@ class _AccountingScreenState extends State<AccountingScreen>
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textMuted),
+          Flexible(
+            flex: 2,
+            child: Text(
+              label,
+              style: GoogleFonts.cairo(
+                fontSize: 11,
+                color: AppColors.textMuted,
+              ),
+            ),
           ),
-          Text(
-            value,
-            style: GoogleFonts.cairo(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.cairo(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
         ],

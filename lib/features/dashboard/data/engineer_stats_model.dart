@@ -73,7 +73,14 @@ class EngineerStatsModel {
             .toList() ??
         [];
 
-    final pendingTasks = (map['pendingTasksCount'] as num?)?.toInt() ?? 0;
+    final pendingTasks =
+        (map['assignedOpenTasksCount'] as num?)?.toInt() ??
+        (map['pendingTasksCount'] as num?)?.toInt() ??
+        0;
+    final overdueTasks =
+        (map['assignedOverdueTasksCount'] as num?)?.toInt() ??
+        (map['overdueTasksCount'] as num?)?.toInt() ??
+        0;
     final todayTasks = (map['todayTasksCount'] as num?)?.toInt() ?? 0;
     final activeTasks =
         (map['activeTasksCount'] as num?)?.toInt() ??
@@ -84,7 +91,7 @@ class EngineerStatsModel {
       mySitesCount: (map['mySitesCount'] as num?)?.toInt() ?? 0,
       myTasksCount: (map['myTasksCount'] as num?)?.toInt() ?? 0,
       pendingTasksCount: pendingTasks,
-      overdueTasksCount: (map['overdueTasksCount'] as num?)?.toInt() ?? 0,
+      overdueTasksCount: overdueTasks,
       completedTasksCount: (map['completedTasksCount'] as num?)?.toInt() ?? 0,
       pendingDataCount: (map['pendingDataCount'] as num?)?.toInt() ?? 0,
       approvedDataCount: (map['approvedDataCount'] as num?)?.toInt() ?? 0,

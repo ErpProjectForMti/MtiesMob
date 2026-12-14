@@ -30,15 +30,39 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   String _userSearchQuery = '';
 
   static const List<Map<String, String>> _standardRoles = [
-    {'key': 'SiteEngineer', 'label': 'مهندس موقع (Site Engineer)'},
-    {'key': 'ProjectManager', 'label': 'مدير مشروع (Project Manager)'},
-    {'key': 'TechnicalOffice', 'label': 'مهندس مكتب فني (Technical Office)'},
-    {'key': 'Accounting', 'label': 'محاسبة ومالية (Accounting)'},
-    {'key': 'HR', 'label': 'موارد بشرية (HR)'},
-    {'key': 'Procurement', 'label': 'مشتريات ومخازن (Procurement)'},
-    {'key': 'Maintenance', 'label': 'صيانة ودعم فني (Maintenance)'},
-    {'key': 'Admin', 'label': 'مدير نظام (System Admin)'},
+    {'key': 'GeneralManager', 'label': 'مدير عام'},
+    {'key': 'ProjectManager', 'label': 'مدير مشاريع'},
+    {'key': 'SiteEngineer', 'label': 'مهندس موقع'},
+    {'key': 'SoftwareEngineer', 'label': 'مهندس برمجيات ونظم'},
+    {'key': 'Accounting', 'label': 'الحسابات والمالية'},
+    {'key': 'TechnicalOffice', 'label': 'المكتب الفني'},
+    {'key': 'Maintenance', 'label': 'الصيانة والتشغيل'},
   ];
+
+  String _roleDisplayName(String code) {
+    final normalized = code.trim();
+    for (final r in _standardRoles) {
+      if (r['key']!.toLowerCase() == normalized.toLowerCase()) {
+        return r['label']!;
+      }
+    }
+    switch (normalized.toLowerCase()) {
+      case 'admin':
+      case 'superadmin':
+      case 'systemadmin':
+        return 'مدير عام';
+      case 'accountant':
+        return 'الحسابات والمالية';
+      case 'engineer':
+        return 'مهندس موقع';
+      case 'customeradmin':
+        return 'مدير بوابة عملاء';
+      case 'customeruser':
+        return 'مستخدم بوابة عملاء';
+      default:
+        return normalized;
+    }
+  }
 
   List<dynamic> _extractList(dynamic data) {
     if (data is List) return data;
@@ -471,7 +495,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                             ),
                           ),
                           child: Text(
-                            role.toString(),
+                            _roleDisplayName(role.toString()),
                             style: GoogleFonts.cairo(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -793,16 +817,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     bool isSaving = false;
     bool obscurePassword = true;
 
-    final roles = [
-      {'key': 'SiteEngineer', 'label': 'مهندس موقع (Site Engineer)'},
-      {'key': 'ProjectManager', 'label': 'مدير مشروع (Project Manager)'},
-      {'key': 'TechnicalOffice', 'label': 'مهندس مكتب فني (Technical Office)'},
-      {'key': 'Accounting', 'label': 'محاسبة ومالية (Accounting)'},
-      {'key': 'HR', 'label': 'موارد بشرية (HR)'},
-      {'key': 'Procurement', 'label': 'مشتريات ومخازن (Procurement)'},
-      {'key': 'Maintenance', 'label': 'صيانة ودعم فني (Maintenance)'},
-      {'key': 'Admin', 'label': 'مدير نظام (System Admin)'},
-    ];
+    final roles = _standardRoles;
 
     showDialog(
       context: context,
@@ -1376,11 +1391,122 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.rose,
+                    side: BorderSide(
+                      color: AppColors.rose.withValues(alpha: 0.45),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                  ),
+                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                  label: Text(
+                    'حذف المستخدم',
+                    style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _confirmDeleteUser(u);
+                  },
+                ),
+              ),
             ],
           ),
         );
       },
     );
+  }
+
+  Future<void> _confirmDeleteUser(dynamic u) async {
+    final userId = u['id']?.toString() ?? u['userId']?.toString() ?? '';
+    final name = (u['fullName'] ?? u['email'] ?? 'المستخدم').toString();
+    if (userId.isEmpty) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: Colors.white,
+            title: Text(
+              'حذف المستخدم',
+              style: GoogleFonts.cairo(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            content: Text(
+              'هل أنت متأكد من حذف حساب "$name"؟',
+              style: GoogleFonts.cairo(fontSize: 13),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text('إلغاء', style: GoogleFonts.cairo()),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.rose,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text('حذف', style: GoogleFonts.cairo()),
+              ),
+            ],
+          ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final res = await _dio.dio.delete(ApiConstants.userById(userId));
+      debugPrint(
+        '[AdminDeleteUser] DELETE ${ApiConstants.userById(userId)} -> status=${res.statusCode}, data=${res.data}',
+      );
+      final body = res.data;
+      if (body is Map && body['success'] == false) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              body['message']?.toString() ?? 'تعذر حذف المستخدم',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.rose,
+          ),
+        );
+        return;
+      }
+      await _loadData();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            (body is Map && body['message'] != null)
+                ? body['message'].toString()
+                : 'تم حذف المستخدم بنجاح ✓',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.emerald,
+        ),
+      );
+    } on DioException catch (e) {
+      debugPrint(
+        '[AdminDeleteUser] DELETE error -> status=${e.response?.statusCode}, data=${e.response?.data}',
+      );
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            _extractDioError(e, 'فشل حذف المستخدم'),
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.rose,
+        ),
+      );
+    }
   }
 
   void _showResetPasswordDialog(dynamic u) {
@@ -1772,9 +1898,16 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                     : '';
 
                             try {
+                              final existingUsername =
+                                  (u['username'] ?? u['userName'])
+                                      ?.toString()
+                                      .trim();
                               final Map<String, dynamic> updatePayload = {
                                 'firstName': firstName,
-                                'lastName': lastName.isNotEmpty ? lastName : null,
+                                'lastName': lastName,
+                                if (existingUsername != null &&
+                                    existingUsername.isNotEmpty)
+                                  'username': existingUsername,
                                 'phoneNumber':
                                     phoneController.text.trim().isNotEmpty
                                         ? phoneController.text.trim()
@@ -1789,6 +1922,9 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                 'roles': [selectedRole],
                                 'permissions': userPerms.toList(),
                               };
+                              debugPrint(
+                                '[AdminEditUser] PUT ${ApiConstants.userById(userId)} payload=$updatePayload',
+                              );
                               final res = await _dio.dio.put(
                                 ApiConstants.userById(userId),
                                 data: updatePayload,
@@ -1867,6 +2003,8 @@ class _AdministrationScreenState extends State<AdministrationScreen>
             )
             .toList();
     bool isSheetLoading = false;
+    String? sheetStatusMsg;
+    bool sheetStatusIsError = false;
 
     showModalBottomSheet(
       context: context,
@@ -1946,6 +2084,56 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                     ],
                   ),
                   const Divider(height: 20, color: AppColors.cardBorder),
+                  if (sheetStatusMsg != null) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      margin: const EdgeInsets.only(bottom: 10),
+                      decoration: BoxDecoration(
+                        color: (sheetStatusIsError
+                                ? AppColors.rose
+                                : AppColors.emerald)
+                            .withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: (sheetStatusIsError
+                                  ? AppColors.rose
+                                  : AppColors.emerald)
+                              .withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            sheetStatusIsError
+                                ? Icons.error_outline_rounded
+                                : Icons.check_circle_outline_rounded,
+                            size: 16,
+                            color:
+                                sheetStatusIsError
+                                    ? AppColors.rose
+                                    : AppColors.emerald,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              sheetStatusMsg!,
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color:
+                                    sheetStatusIsError
+                                        ? AppColors.rose
+                                        : AppColors.emerald,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   if (isSheetLoading)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 24),
@@ -2081,32 +2269,57 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                       itemId.isEmpty
                                           ? null
                                           : () async {
+                                            setSheetState(() {
+                                              isSheetLoading = true;
+                                              sheetStatusMsg = null;
+                                            });
                                             try {
-                                              await _dio.dio.delete(
+                                              final res = await _dio.dio.delete(
                                                 ApiConstants
                                                     .adminMasterDataById(
                                                   itemId,
                                                 ),
                                               );
+                                              debugPrint(
+                                                '[MasterData] DELETE ${ApiConstants.adminMasterDataById(itemId)} -> status=${res.statusCode}, data=${res.data}',
+                                              );
+                                              final body = res.data;
+                                              if (body is Map &&
+                                                  body['success'] == false) {
+                                                if (sheetCtx.mounted) {
+                                                  setSheetState(() {
+                                                    isSheetLoading = false;
+                                                    sheetStatusIsError = true;
+                                                    sheetStatusMsg =
+                                                        body['message']
+                                                            ?.toString() ??
+                                                        'تعذر حذف العنصر';
+                                                  });
+                                                }
+                                                return;
+                                              }
+                                              if (sheetCtx.mounted) {
+                                                setSheetState(() {
+                                                  sheetStatusIsError = false;
+                                                  sheetStatusMsg =
+                                                      'تم حذف / تعطيل العنصر بنجاح ✓';
+                                                });
+                                              }
                                               await reloadCategory();
                                             } on DioException catch (e) {
-                                              if (mounted) {
-                                                ScaffoldMessenger.of(
-                                                  context,
-                                                ).showSnackBar(
-                                                  SnackBar(
-                                                    content: Text(
+                                              debugPrint(
+                                                '[MasterData] DELETE error -> status=${e.response?.statusCode}, data=${e.response?.data}',
+                                              );
+                                              if (sheetCtx.mounted) {
+                                                setSheetState(() {
+                                                  isSheetLoading = false;
+                                                  sheetStatusIsError = true;
+                                                  sheetStatusMsg =
                                                       _extractDioError(
                                                         e,
                                                         'فشل حذف العنصر',
-                                                      ),
-                                                      style:
-                                                          GoogleFonts.cairo(),
-                                                    ),
-                                                    backgroundColor:
-                                                        AppColors.rose,
-                                                  ),
-                                                );
+                                                      );
+                                                });
                                               }
                                             }
                                           },

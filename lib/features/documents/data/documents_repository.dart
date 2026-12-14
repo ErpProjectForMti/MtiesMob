@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../models/daily_site_report_model.dart';
@@ -7,6 +9,18 @@ import 'document_model.dart';
 
 class DocumentsRepository {
   final DioClient _dioClient = DioClient();
+  String? lastError;
+
+  String _parseDioError(DioException e, String fallback) {
+    final data = e.response?.data;
+    if (data is Map) {
+      final msg = data['message']?.toString() ?? data['title']?.toString();
+      if (msg != null && msg.isNotEmpty) return msg;
+    } else if (data is String && data.trim().isNotEmpty) {
+      return data.trim();
+    }
+    return '$fallback (${e.response?.statusCode ?? e.type.name})';
+  }
 
   Future<List<DocumentModel>> getDocuments({String? projectId}) async {
     try {
@@ -38,8 +52,13 @@ class DocumentsRepository {
             .map((e) => DocumentModel.fromJson(e as Map<String, dynamic>))
             .toList();
       }
-    } catch (_) {}
-    return [];
+      throw Exception('تعذر تحميل المستندات (${response.statusCode})');
+    } on DioException catch (e) {
+      throw Exception(_parseDioError(e, 'تعذر الاتصال بالخادم أثناء جلب المستندات'));
+    } catch (e) {
+      debugPrint('[DocumentsRepository] getDocuments error: $e');
+      rethrow;
+    }
   }
 
   Future<ProjectDocumentDto> uploadFinalProjectDocument({
@@ -48,6 +67,7 @@ class DocumentsRepository {
     required String description,
     required String documentTypeId,
     required File documentFile,
+    String category = 'SiteDocuments',
   }) async {
     return await MtiApiService(_dioClient.dio).uploadFinalProjectDocument(
       projectId: projectId,
@@ -55,6 +75,7 @@ class DocumentsRepository {
       description: description,
       documentTypeId: documentTypeId,
       documentFile: documentFile,
+      category: category,
     );
   }
 
@@ -78,7 +99,12 @@ class DocumentsRepository {
         },
       );
       return response.statusCode == 200 || response.statusCode == 201;
-    } catch (_) {
+    } on DioException catch (e) {
+      lastError = _parseDioError(e, 'تعذر نشر المستند للعميل');
+      debugPrint('[DocumentsRepository] publishToCustomer error: $lastError');
+      return false;
+    } catch (e) {
+      lastError = e.toString();
       return false;
     }
   }
@@ -99,7 +125,12 @@ class DocumentsRepository {
         },
       );
       return response.statusCode == 200 || response.statusCode == 204;
-    } catch (_) {
+    } on DioException catch (e) {
+      lastError = _parseDioError(e, 'تعذر إلغاء نشر المستند');
+      debugPrint('[DocumentsRepository] unpublishFromCustomer error: $lastError');
+      return false;
+    } catch (e) {
+      lastError = e.toString();
       return false;
     }
   }

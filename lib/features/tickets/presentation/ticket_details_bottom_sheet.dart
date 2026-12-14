@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../auth/logic/auth_cubit.dart';
 import '../data/ticket_model.dart';
 import '../data/ticket_repository.dart';
 import 'dart:io';
@@ -1021,30 +1023,33 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                       ),
                       const SizedBox(width: 8),
                     ],
-                    // Admin / Reassign Button
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        side: const BorderSide(color: AppColors.primary),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
+                    // GeneralManager only: Reassign Button
+                    if (context.read<AuthCubit>().currentUser?.isGeneralManager ==
+                        true) ...[
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.primary),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                        icon: const Icon(Icons.person_add_rounded, size: 15),
+                        label: Text(
+                          'إسناد المهندس',
+                          style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
+                        onPressed: _showReassignDialog,
                       ),
-                      icon: const Icon(Icons.person_add_rounded, size: 15),
-                      label: Text(
-                        'إسناد المهندس',
-                        style: GoogleFonts.cairo(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      onPressed: _showReassignDialog,
-                    ),
-                    const SizedBox(width: 8),
+                      const SizedBox(width: 8),
+                    ],
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(
@@ -1230,6 +1235,11 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                         children: List.generate(5, (index) {
                           final star = index + 1;
                           return IconButton(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            constraints: const BoxConstraints(
+                              minWidth: 36,
+                              minHeight: 36,
+                            ),
                             iconSize: 28,
                             icon: Icon(
                               star <= selectedRating

@@ -178,6 +178,7 @@ class MtiApiService {
     required String description,
     required String documentTypeId,
     required File documentFile,
+    String category = 'SiteDocuments',
   }) async {
     // 1. إنشاء سجل المستند
     final createDocRes = await _dio.post(
@@ -187,12 +188,14 @@ class MtiApiService {
         'title': title,
         'description': description,
         'documentTypeId': documentTypeId,
-        'category': 'GeneralEngineering',
+        'category': category,
       },
     );
 
     if (createDocRes.data != null && createDocRes.data['success'] == false) {
-      throw Exception('فشل إنشاء سجل المستند');
+      throw Exception(
+        createDocRes.data['message']?.toString() ?? 'فشل إنشاء سجل المستند',
+      );
     }
 
     final docData = createDocRes.data['data'] ?? createDocRes.data;
@@ -201,11 +204,11 @@ class MtiApiService {
     // 2. رفع إصدار الملف (File Version) للمستند
     String fileName = documentFile.path.split(Platform.pathSeparator).last;
     FormData formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(
+      'File': await MultipartFile.fromFile(
         documentFile.path,
         filename: fileName,
       ),
-      'versionNotes': 'النسخة الأصلية المرفوعة من التطبيق الميداني',
+      'ChangeReason': 'النسخة الأصلية المرفوعة من التطبيق الميداني',
     });
 
     final verRes = await _dio.post(
@@ -213,7 +216,9 @@ class MtiApiService {
       data: formData,
     );
     if (verRes.data != null && verRes.data['success'] == false) {
-      throw Exception('فشل رفع ملف النسخة');
+      throw Exception(
+        verRes.data['message']?.toString() ?? 'فشل رفع ملف النسخة',
+      );
     }
 
     return ProjectDocumentDto.fromJson(docData as Map<String, dynamic>);

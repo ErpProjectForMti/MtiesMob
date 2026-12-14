@@ -37,11 +37,14 @@ class AttendanceRecordModel {
       final s = val.toString().trim();
       if (s.isEmpty) return null;
       // If server sends UTC timestamp without timezone offset/Z, append Z and convert toLocal()
+      DateTime? dt;
       if (!s.endsWith('Z') && !s.contains('+') && !RegExp(r'-\d{2}:\d{2}').hasMatch(s)) {
-        final dt = DateTime.tryParse('${s}Z');
-        if (dt != null) return dt.toLocal();
+        dt = DateTime.tryParse('${s}Z')?.toLocal();
+      } else {
+        dt = DateTime.tryParse(s)?.toLocal();
       }
-      return DateTime.tryParse(s)?.toLocal();
+      if (dt == null || dt.year <= 1900) return null;
+      return dt;
     }
 
     return AttendanceRecordModel(
@@ -135,7 +138,11 @@ class MonthlySheetModel {
   factory MonthlySheetModel.fromJson(Map<String, dynamic> json) {
     DateTime? parseDate(dynamic val) {
       if (val == null) return null;
-      return DateTime.tryParse(val.toString());
+      final str = val.toString().trim();
+      if (str.isEmpty) return null;
+      final dt = DateTime.tryParse(str);
+      if (dt == null || dt.year <= 1900) return null;
+      return dt;
     }
 
     final m = (json['month'] as num?)?.toInt() ?? DateTime.now().month;

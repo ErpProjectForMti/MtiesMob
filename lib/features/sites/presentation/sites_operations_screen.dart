@@ -29,6 +29,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
   final TextEditingController _searchController = TextEditingController();
   List<dynamic> _sites = [];
   bool _isLoading = false;
+  String? _errorMessage;
   String _searchQuery = '';
   List<Map<String, dynamic>> _operations = [];
 
@@ -76,19 +77,64 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
   }
 
   Future<void> _loadSites() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    List<dynamic> loadedSites = [];
+    bool sitesEndpointFailed = false;
     try {
       final res = await _dio.dio.get(ApiConstants.sites);
       if (res.statusCode == 200 && res.data != null) {
-        final list = _extractList(res.data);
-        if (mounted) {
-          setState(() {
-            _sites = list;
-          });
-        }
+        loadedSites = _extractList(res.data);
+        debugPrint(
+          '[SitesOperationsScreen] GET /api/Sites -> ${loadedSites.length} sites',
+        );
       }
     } catch (e, stack) {
+      sitesEndpointFailed = true;
       debugPrint('[SitesOperationsScreen] loadSites error: $e\n$stack');
+    }
+
+    // Fallback: if /api/Sites returned empty or failed, aggregate sites per accessible project
+    if (loadedSites.isEmpty && mounted) {
+      try {
+        final projState = context.read<ProjectsCubit>().state;
+        final projects =
+            projState is ProjectsLoaded ? projState.projects : [];
+        if (projects.isNotEmpty) {
+          final seenIds = <String>{};
+          for (final p in projects) {
+            try {
+              final res = await _dio.dio.get(
+                '${ApiConstants.projects}/${p.id}/sites',
+              );
+              if (res.statusCode == 200 && res.data != null) {
+                for (final raw in _extractList(res.data)) {
+                  if (raw is Map) {
+                    final id = raw['id']?.toString() ?? '';
+                    if (id.isEmpty || seenIds.add(id)) {
+                      loadedSites.add(raw);
+                    }
+                  }
+                }
+              }
+            } catch (_) {}
+          }
+          debugPrint(
+            '[SitesOperationsScreen] Fallback /Projects/{id}/sites -> ${loadedSites.length} sites',
+          );
+        }
+      } catch (_) {}
+    }
+
+    if (mounted) {
+      setState(() {
+        _sites = loadedSites;
+        if (sitesEndpointFailed && loadedSites.isEmpty) {
+          _errorMessage = 'تعذر تحميل المواقع الميدانية من الخادم.';
+        }
+      });
     }
 
     try {
@@ -303,14 +349,14 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                         backgroundColor: AppColors.emerald,
                       ),
                     );
-                  } catch (_) {
+                  } catch (e) {
                     messenger.showSnackBar(
                       SnackBar(
                         content: Text(
-                          'تم بدء جلسة العمل محلياً للموقع $name ⏱',
+                          'تعذر بدء جلسة العمل للموقع $name — تأكد من عدم وجود جلسة نشطة أو من الاتصال بالخادم',
                           style: GoogleFonts.cairo(),
                         ),
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: AppColors.rose,
                       ),
                     );
                   }
@@ -731,6 +777,38 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                     child: ListView(
                       padding: const EdgeInsets.all(16),
                       children: [
+                        if (_errorMessage != null) ...[
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            margin: const EdgeInsets.only(bottom: 12),
+                            decoration: BoxDecoration(
+                              color: AppColors.rose.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.rose.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.error_outline_rounded,
+                                  color: AppColors.rose,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _errorMessage!,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12,
+                                      color: AppColors.rose,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         // Search Bar
                         TextField(
                           controller: _searchController,

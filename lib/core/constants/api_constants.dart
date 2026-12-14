@@ -83,9 +83,9 @@ class ApiConstants {
   static const String attendanceSheetsExport = '/api/attendance/sheets/export';
 
   // Materials, Warehouse & Field Assets
-  static const String materials = '/api/materials';
-  static const String materialsRequests = '/api/materials/requests';
-  static const String assets = '/api/assets';
+  static const String materials = '/api/materials-assets/materials';
+  static const String materialsRequests = '/api/materials-assets/requests';
+  static const String assets = '/api/materials-assets/assets';
 
   // Overtime Management
   static const String overtime = '/api/overtime';
@@ -94,7 +94,13 @@ class ApiConstants {
   // Expenses & Accounting
   static const String expenses = '/api/expenses';
   static const String expensesMy = '/api/expenses/my';
-  static const String accountingInvoices = '/api/accounting/invoices';
+  static const String accountingDashboard = '/api/Accounting/dashboard';
+  static const String accountingInvoices = '/api/Accounting/invoices';
+  static const String accountingCommercialDocuments =
+      '/api/Accounting/commercial-documents';
+  static const String accountingPayments = '/api/Accounting/payments';
+  static const String accountingPurchaseOrders =
+      '/api/Accounting/purchase-orders';
 
   // Security & CCTV Ticketing System
   static const String customerTickets = '/api/customer-portal/tickets';
@@ -162,6 +168,16 @@ class ApiConstants {
   static const String drawings = '/api/Drawings';
   static const String drawingsDatasheets = '/api/Drawings/datasheets';
   static const String drawingsBoq = '/api/Drawings/boq';
+  static const String dataSheets = '/api/DataSheets';
+  static const String technicalOfficeBoq = '/api/technical-office/boq';
+  static const String technicalOfficeOffers =
+      '/api/technical-office/technical-offers';
+  static const String commercialOfficeOffers =
+      '/api/technical-office/commercial-offers';
+  static String projectTechnicalOffers(String projectId) =>
+      '/api/technical-office/projects/$projectId/technical-offers';
+  static String projectCommercialOffers(String projectId) =>
+      '/api/technical-office/projects/$projectId/commercial-offers';
 
   // Customer Documents & Publishing
   static const String customerDocumentsPublish =

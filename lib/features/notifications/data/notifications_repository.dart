@@ -1,9 +1,22 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import 'notification_model.dart';
 
 class NotificationsRepository {
   final DioClient _dioClient = DioClient();
+
+  String _parseDioError(DioException e, String fallback) {
+    final data = e.response?.data;
+    if (data is Map) {
+      final msg = data['message']?.toString() ?? data['title']?.toString();
+      if (msg != null && msg.isNotEmpty) return msg;
+    } else if (data is String && data.trim().isNotEmpty) {
+      return data.trim();
+    }
+    return '$fallback (${e.response?.statusCode ?? e.type.name})';
+  }
 
   Future<List<AppNotificationModel>> getNotifications() async {
     try {
@@ -34,8 +47,15 @@ class NotificationsRepository {
             )
             .toList();
       }
-    } catch (_) {}
-    return [];
+      throw Exception('تعذر تحميل الإشعارات (${response.statusCode})');
+    } on DioException catch (e) {
+      throw Exception(
+        _parseDioError(e, 'تعذر الاتصال بالخادم أثناء جلب الإشعارات'),
+      );
+    } catch (e) {
+      debugPrint('[NotificationsRepository] getNotifications error: $e');
+      rethrow;
+    }
   }
 
   Future<bool> markAsRead(String id) async {
@@ -44,7 +64,8 @@ class NotificationsRepository {
         '${ApiConstants.notifications}/$id/read',
       );
       return response.statusCode == 200;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[NotificationsRepository] markAsRead error: $e');
       return false;
     }
   }
@@ -55,7 +76,8 @@ class NotificationsRepository {
         '${ApiConstants.notifications}/read-all',
       );
       return response.statusCode == 200;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[NotificationsRepository] markAllAsRead error: $e');
       return false;
     }
   }

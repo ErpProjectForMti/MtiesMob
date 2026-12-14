@@ -942,7 +942,8 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                             ),
                           ),
                         ),
-                      if (canEdit)
+                      if (context.read<AuthCubit>().currentUser?.canDelete ==
+                          true)
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.rose,

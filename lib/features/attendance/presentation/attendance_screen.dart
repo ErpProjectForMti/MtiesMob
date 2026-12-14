@@ -2,9 +2,13 @@ import '../../auth/logic/auth_cubit.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/theme/app_theme.dart';
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/theme/app_colors.dart';
@@ -247,6 +251,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   : <MonthlySheetModel>[];
           final isCheckedIn =
               state is AttendanceLoaded ? state.isCheckedIn : false;
+          final todayRecord =
+              state is AttendanceLoaded ? state.todayRecord : null;
 
           return TabBarView(
             controller: _tabController,
@@ -260,7 +266,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   await attCubit.loadAllData();
                   await projCubit.loadProjects();
                 },
-                child: _buildOneClickPunchTab(isCheckedIn, records),
+                child: _buildOneClickPunchTab(
+                  isCheckedIn,
+                  records,
+                  todayRecord: todayRecord,
+                ),
               ),
               RefreshIndicator(
                 color: AppColors.royalBlue,
@@ -298,8 +308,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   // ===========================================================================
   Widget _buildOneClickPunchTab(
     bool isCheckedIn,
-    List<AttendanceRecordModel> records,
-  ) {
+    List<AttendanceRecordModel> records, {
+    AttendanceRecordModel? todayRecord,
+  }) {
+    final bool isCompletedToday =
+        !isCheckedIn &&
+        todayRecord != null &&
+        todayRecord.checkOutTime != null;
     final hours = _currentTime.hour.toString().padLeft(2, '0');
     final minutes = _currentTime.minute.toString().padLeft(2, '0');
     final seconds = _currentTime.second.toString().padLeft(2, '0');
@@ -425,19 +440,29 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor:
-                        isCheckedIn ? AppColors.rose : AppColors.emerald,
+                        isCompletedToday
+                            ? const Color(0xFF64748B)
+                            : isCheckedIn
+                            ? AppColors.rose
+                            : AppColors.emerald,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    elevation: 3,
+                    elevation: isCompletedToday ? 0 : 3,
                   ),
                   icon: Icon(
-                    isCheckedIn ? Icons.logout_rounded : Icons.login_rounded,
+                    isCompletedToday
+                        ? Icons.task_alt_rounded
+                        : isCheckedIn
+                        ? Icons.logout_rounded
+                        : Icons.login_rounded,
                     size: 22,
                   ),
                   label: Text(
-                    isCheckedIn
+                    isCompletedToday
+                        ? 'تم إنهاء دوام اليوم (${todayRecord.workingHours.toStringAsFixed(1)} س)'
+                        : isCheckedIn
                         ? 'تسجيل الانصراف وإنهاء الدوام'
                         : 'تسجيل الحضور وبدء الدوام',
                     style: GoogleFonts.cairo(
@@ -445,7 +470,14 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  onPressed: () => _handleQuickPunch(isCheckedIn, projects, isCustomer),
+                  onPressed:
+                      isCompletedToday
+                          ? null
+                          : () => _handleQuickPunch(
+                            isCheckedIn,
+                            projects,
+                            isCustomer,
+                          ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -2602,17 +2634,46 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     'تصدير وحفظ كشف الحضور لبرنامج Excel',
                     style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
                   ),
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'تم تصدير وحفظ كشف الحضور بنجاح بصيغة CSV المتوافقة مع Excel 📊',
-                          style: GoogleFonts.cairo(),
+                  onPressed: () async {
+                    try {
+                      final dir = await getTemporaryDirectory();
+                      final ts = DateTime.now().millisecondsSinceEpoch;
+                      final file = File(
+                        '${dir.path}${Platform.pathSeparator}attendance_$ts.csv',
+                      );
+                      await file.writeAsBytes([
+                        0xEF,
+                        0xBB,
+                        0xBF,
+                        ...utf8.encode(csvContent),
+                      ]);
+                      if (!ctx.mounted) return;
+                      Navigator.pop(ctx);
+                      final res = await OpenFilex.open(file.path);
+                      if (!mounted) return;
+                      if (res.type != ResultType.done) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'تم حفظ الكشف في ${file.path}، تعذر فتحه تلقائياً: ${res.message}',
+                              style: GoogleFonts.cairo(),
+                            ),
+                            backgroundColor: Colors.orange.shade800,
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'فشل تصدير كشف الحضور: $e',
+                            style: GoogleFonts.cairo(),
+                          ),
+                          backgroundColor: AppColors.rose,
                         ),
-                        backgroundColor: AppColors.emerald,
-                      ),
-                    );
+                      );
+                    }
                   },
                 ),
                 const SizedBox(height: 10),

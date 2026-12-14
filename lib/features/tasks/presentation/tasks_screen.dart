@@ -1,6 +1,7 @@
 import '../../../core/widgets/corporate_glass_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../auth/logic/auth_cubit.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
@@ -685,40 +686,116 @@ class _TasksScreenState extends State<TasksScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Action Button
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF0F172A),
-                    backgroundColor: Colors.transparent,
-                    side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
-                    padding: const EdgeInsets.symmetric(vertical: 9),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+              // Action Buttons
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF0F172A),
+                        backgroundColor: Colors.transparent,
+                        side: const BorderSide(
+                          color: Color(0xFFCBD5E1),
+                          width: 1.2,
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      onPressed: () => _openUpdateTaskDialog(task),
+                      icon: const Icon(
+                        Icons.edit_note_rounded,
+                        size: 18,
+                        color: AppColors.royalBlue,
+                      ),
+                      label: Text(
+                        'تحديث حالة ونسبة الإنجاز',
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
                     ),
                   ),
-                  onPressed: () => _openUpdateTaskDialog(task),
-                  icon: const Icon(
-                    Icons.edit_note_rounded,
-                    size: 18,
-                    color: AppColors.royalBlue,
-                  ),
-                  label: Text(
-                    'تحديث حالة ونسبة الإنجاز',
-                    style: GoogleFonts.cairo(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF0F172A),
+                  if (context.read<AuthCubit>().currentUser?.canDelete ==
+                      true) ...[
+                    const SizedBox(width: 8),
+                    IconButton(
+                      tooltip: 'حذف المهمة',
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.rose.withValues(alpha: 0.08),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        size: 20,
+                        color: AppColors.rose,
+                      ),
+                      onPressed: () => _confirmDeleteTask(task),
                     ),
-                  ),
-                ),
+                  ],
+                ],
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _confirmDeleteTask(TaskModel task) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: Colors.white,
+            title: Text(
+              'حذف المهمة',
+              style: GoogleFonts.cairo(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            content: Text(
+              'هل أنت متأكد من حذف "${task.title}"؟',
+              style: GoogleFonts.cairo(fontSize: 13),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text('إلغاء', style: GoogleFonts.cairo()),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.rose,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text('حذف', style: GoogleFonts.cairo()),
+              ),
+            ],
+          ),
+    );
+    if (confirmed != true || !mounted) return;
+    final cubit = context.read<TasksCubit>();
+    final ok = await cubit.deleteTask(task.id);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? 'تم حذف المهمة بنجاح ✓'
+                : (cubit.lastError ?? 'تعذر حذف المهمة'),
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: ok ? AppColors.emerald : AppColors.rose,
+        ),
+      );
+    }
   }
 
   void _showTaskDetailsSheet(TaskModel task) {

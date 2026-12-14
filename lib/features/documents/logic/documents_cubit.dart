@@ -43,13 +43,17 @@ class DocumentsCubit extends Cubit<DocumentsState> {
     }
   }
 
+  String? lastUploadError;
+
   Future<bool> uploadDocument({
     required String projectId,
     required String title,
     required String description,
     required String documentTypeId,
     required File documentFile,
+    String category = 'SiteDocuments',
   }) async {
+    lastUploadError = null;
     try {
       await _repository.uploadFinalProjectDocument(
         projectId: projectId,
@@ -57,10 +61,12 @@ class DocumentsCubit extends Cubit<DocumentsState> {
         description: description,
         documentTypeId: documentTypeId,
         documentFile: documentFile,
+        category: category,
       );
       await loadDocuments(projectId: projectId);
       return true;
-    } catch (_) {
+    } catch (e) {
+      lastUploadError = e.toString().replaceFirst('Exception: ', '');
       return false;
     }
   }

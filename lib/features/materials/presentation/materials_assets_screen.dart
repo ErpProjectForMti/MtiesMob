@@ -1,12 +1,16 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/theme/app_theme.dart';
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
+import '../../auth/logic/auth_cubit.dart';
 import '../../home/presentation/main_navigation_screen.dart';
+import '../../projects/logic/projects_cubit.dart';
 
 class MaterialsAssetsScreen extends StatefulWidget {
   const MaterialsAssetsScreen({super.key});
@@ -24,118 +28,92 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
 
-  List<Map<String, dynamic>> _inventory = [
-    {
-      'name': 'كاميرات مراقبة IP بدقة 8MP 4K خارجية مع Smart IR',
-      'stock': '148',
-      'unit': 'كاميرا',
-      'site': 'المستودع المركزي - القاهرة',
-      'status': 'متوفر كافي',
-      'icon': Icons.videocam_rounded,
-      'category': 'CCTV',
-    },
-    {
-      'name': 'أجهزة تسجيل شبكية NVR 32 قناة مع دعم تحليلات الذكاء الاصطناعي',
-      'stock': '18',
-      'unit': 'جهاز',
-      'site': 'المستودع المركزي - القاهرة',
-      'status': 'متاح',
-      'icon': Icons.dns_rounded,
-      'category': 'NVR',
-    },
-    {
-      'name': 'سويتشات شبكية 24 بورت PoE+ Gigabit لإدارة الكاميرات',
-      'stock': '6',
-      'unit': 'سويتش',
-      'site': 'مستودع موقع العاصمة الإدارية',
-      'status': 'قارب على النفاد',
-      'icon': Icons.hub_rounded,
-      'category': 'Network',
-    },
-    {
-      'name': 'كابلات شبكة Cat6 UTP خارجية نحاس نقي مقاوم للشمس',
-      'stock': '32',
-      'unit': 'لفة (305م)',
-      'site': 'مستودع موقع النرجس',
-      'status': 'متوفر كافي',
-      'icon': Icons.cable_rounded,
-      'category': 'Cables',
-    },
-    {
-      'name': 'أقفال ومغناطيسات كهرومغناطيسية 600lbs للتحكم بالأبواب',
-      'stock': '40',
-      'unit': 'طقم',
-      'site': 'المستودع المركزي - القاهرة',
-      'status': 'متوفر كافي',
-      'icon': Icons.lock_clock_rounded,
-      'category': 'AccessControl',
-    },
-    {
-      'name': 'وحدات تغذية مستمرة UPS 10kVA On-Line لغرفة السيرفرات',
-      'stock': '4',
-      'unit': 'وحدة',
-      'site': 'مستودع موقع العاصمة الإدارية',
-      'status': 'متاح',
-      'icon': Icons.battery_charging_full_rounded,
-      'category': 'Power',
-    },
-  ];
+  List<Map<String, dynamic>> _inventory = [];
+  List<Map<String, dynamic>> _requests = [];
+  List<Map<String, dynamic>> _assets = [];
+  List<Map<String, dynamic>> _projects = [];
 
-  List<Map<String, dynamic>> _requests = [
-    {
-      'code': 'REQ-MTI-2026-089',
-      'material': 'كاميرات مراقبة PTZ متحركة 32x',
-      'project': 'مشروع العاصمة الإدارية R7',
-      'date': '2026-10-31',
-      'status': 'قيد التوريد والشحن',
-      'color': AppColors.secondary,
-    },
-    {
-      'code': 'REQ-MTI-2026-085',
-      'material': 'كبائن سيرفرات خارجية Outdoor Racks IP66',
-      'project': 'مستشفى المروة التخصصي',
-      'date': '2026-10-29',
-      'status': 'تم الاستلام بالموقع',
-      'color': AppColors.emerald,
-    },
-    {
-      'code': 'REQ-MTI-2026-082',
-      'material': 'هاردات تخزين مراقبة WD Purple 12TB',
-      'project': 'مشروع مول العاصمة الطبي',
-      'date': '2026-10-26',
-      'status': 'معتمد ومحول للمشتريات',
-      'color': AppColors.primary,
-    },
-  ];
+  List<dynamic> _extractList(dynamic d) {
+    if (d is List) return d;
+    if (d is Map) {
+      final data = d['data'];
+      if (data is List) return data;
+      if (data is Map && data['items'] is List) return data['items'] as List;
+      if (d['items'] is List) return d['items'] as List;
+    }
+    return [];
+  }
 
-  List<Map<String, dynamic>> _assets = [
-    {
-      'name': 'جهاز فحص كابلات واختبار شبكات Fluke Networks',
-      'code': 'AST-FLK-001',
-      'custody': 'م. عبد الحميد اسماعيل',
-      'status': 'يعمل بكفاءة',
-      'battery': '94%',
-    },
-    {
-      'name': 'جهاز اختبار وتوجيه كاميرات المراقبة المحمول CCTV Tester 4K',
-      'code': 'AST-TST-004',
-      'custody': 'م. خالد جمال',
-      'status': 'يعمل بكفاءة',
-      'battery': '88%',
-    },
-    {
-      'name': 'ماكينة لحام ألياف بصرية Fusion Splicer للشبكات',
-      'code': 'AST-FIB-002',
-      'custody': 'فريق الشبكات',
-      'status': 'في الصيانة الدورية',
-      'battery': '--',
-    },
-  ];
+  String _parseDioError(Object e) {
+    if (e is DioException) {
+      final status = e.response?.statusCode;
+      if (status == 403) {
+        return 'ليس لديك صلاحية تنفيذ هذا الإجراء من الخادم (403)';
+      }
+      final data = e.response?.data;
+      if (data is Map) {
+        if (data['errors'] is Map) {
+          final msgs = <String>[];
+          (data['errors'] as Map).forEach((k, v) {
+            if (v is List && v.isNotEmpty) {
+              msgs.add('$k: ${v.join(", ")}');
+            } else if (v != null) {
+              msgs.add('$k: $v');
+            }
+          });
+          if (msgs.isNotEmpty) return msgs.join('\n');
+        }
+        final msg = data['message'] ?? data['title'] ?? data['detail'];
+        if (msg != null && msg.toString().isNotEmpty) return msg.toString();
+      }
+      return 'خطأ في الاتصال (${status ?? "شبكة"})';
+    }
+    return e.toString().replaceFirst('Exception: ', '');
+  }
+
+  Future<List<Map<String, dynamic>>> _ensureProjectsLoaded() async {
+    if (_projects.isNotEmpty) return _projects;
+    try {
+      final res = await _dio.dio.get(ApiConstants.projects);
+      if (res.statusCode == 200 && res.data != null) {
+        _projects =
+            _extractList(res.data)
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList();
+      }
+    } catch (e) {
+      debugPrint('[Materials] loadProjects error: $e');
+    }
+    return _projects;
+  }
+
+  Future<List<Map<String, dynamic>>> _loadSitesForProject(
+    String projectId,
+  ) async {
+    try {
+      final res = await _dio.dio.get('${ApiConstants.projects}/$projectId/sites');
+      if (res.statusCode == 200 && res.data != null) {
+        return _extractList(res.data)
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
+    } catch (e) {
+      debugPrint('[Materials] loadSites error: $e');
+    }
+    return [];
+  }
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging && mounted) {
+        setState(() {});
+      }
+    });
     _loadAll();
   }
 
@@ -192,25 +170,26 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
     try {
       final res = await _dio.dio.get(ApiConstants.materials);
       if (res.statusCode == 200 && res.data != null) {
-        final d = res.data;
-        List raw = [];
-        if (d is List) {
-          raw = d;
-        } else if (d is Map && d['data'] is List) {
-          raw = d['data'];
-        }
-        if (raw.isNotEmpty && mounted) {
+        final raw = _extractList(res.data);
+        if (mounted) {
           setState(() {
             _inventory =
-                raw.map((item) {
-                  final stock =
-                      (item['stockQuantity'] ?? item['stock'] ?? 0).toString();
-                  final isLow =
-                      (item['stockQuantity'] ?? item['stock'] ?? 10) is num &&
-                      (item['stockQuantity'] ?? item['stock'] ?? 10) <= 5;
+                raw.whereType<Map>().map((item) {
+                  final stockNum =
+                      (item['inStockQuantity'] ??
+                              item['stockQuantity'] ??
+                              item['stock'] ??
+                              0)
+                          as num;
+                  final minThreshold =
+                      (item['minimumThreshold'] as num?) ?? 5;
+                  final isLow = stockNum <= minThreshold;
                   return {
+                    'id': item['id']?.toString() ?? '',
+                    'projectId': item['projectId']?.toString() ?? '',
+                    'code': item['code']?.toString() ?? '',
                     'name': item['name']?.toString() ?? 'صنف مخزني',
-                    'stock': stock,
+                    'stock': stockNum.toString(),
                     'unit': item['unit']?.toString() ?? 'وحدة',
                     'site':
                         item['location']?.toString() ??
@@ -229,50 +208,63 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
           });
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[Materials] loadMaterials error: $e');
+    }
   }
 
   Future<void> _loadRequests() async {
     try {
       final res = await _dio.dio.get(ApiConstants.materialsRequests);
       if (res.statusCode == 200 && res.data != null) {
-        final d = res.data;
-        List raw = [];
-        if (d is List) {
-          raw = d;
-        } else if (d is Map && d['data'] is List) {
-          raw = d['data'];
-        }
-        if (raw.isNotEmpty && mounted) {
+        final raw = _extractList(res.data);
+        if (mounted) {
           setState(() {
             _requests =
-                raw.map((item) {
-                  final status =
-                      item['status']?.toString() ?? 'قيد التوريد والشحن';
+                raw.whereType<Map>().map((item) {
+                  final status = item['status']?.toString() ?? 'Pending';
                   Color col = AppColors.secondary;
                   if (status.contains('استلام') ||
-                      status.toLowerCase().contains('received')) {
+                      status.toLowerCase().contains('received') ||
+                      status.toLowerCase().contains('delivered')) {
                     col = AppColors.emerald;
                   } else if (status.contains('معتمد') ||
                       status.toLowerCase().contains('approved')) {
                     col = AppColors.primary;
+                  } else if (status.toLowerCase().contains('rejected')) {
+                    col = AppColors.rose;
+                  }
+                  String materialSummary =
+                      item['materialName']?.toString() ??
+                      item['material']?.toString() ??
+                      '';
+                  if (materialSummary.isEmpty && item['items'] is List) {
+                    final items = item['items'] as List;
+                    materialSummary = items
+                        .whereType<Map>()
+                        .map(
+                          (it) =>
+                              '${it['materialName'] ?? it['name'] ?? 'صنف'} (${it['quantityRequested'] ?? it['quantity'] ?? 1})',
+                        )
+                        .join('، ');
                   }
                   return {
+                    'id': item['id']?.toString() ?? '',
+                    'projectId': item['projectId']?.toString() ?? '',
                     'code':
-                        item['code']?.toString() ??
                         item['requestNumber']?.toString() ??
-                        'REQ-${item['id'] ?? ''}',
+                        item['code']?.toString() ??
+                        'REQ-${(item['id']?.toString() ?? '').length >= 6 ? (item['id']?.toString() ?? '').substring(0, 6) : (item['id']?.toString() ?? '')}',
                     'material':
-                        item['materialName']?.toString() ??
-                        item['material']?.toString() ??
-                        'مهمات موقع',
+                        materialSummary.isNotEmpty
+                            ? materialSummary
+                            : (item['notes']?.toString() ?? 'طلب توريد مواد'),
                     'project':
-                        item['projectName']?.toString() ??
-                        item['project']?.toString() ??
-                        'مشروع الموقع',
+                        '${item['projectName'] ?? 'مشروع'}${item['siteName'] != null ? ' • ${item['siteName']}' : ''}',
                     'date':
-                        item['date']?.toString().split('T').first ??
-                        DateTime.now().toString().split(' ').first,
+                        item['requiredDate']?.toString().split('T').first ??
+                        item['createdAt']?.toString().split('T').first ??
+                        '',
                     'status': status,
                     'color': col,
                   };
@@ -280,68 +272,94 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
           });
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[Materials] loadRequests error: $e');
+    }
   }
 
   Future<void> _loadAssets() async {
     try {
       final res = await _dio.dio.get(ApiConstants.assets);
       if (res.statusCode == 200 && res.data != null) {
-        final d = res.data;
-        List raw = [];
-        if (d is List) {
-          raw = d;
-        } else if (d is Map && d['data'] is List) {
-          raw = d['data'];
-        }
-        if (raw.isNotEmpty && mounted) {
+        final raw = _extractList(res.data);
+        if (mounted) {
           setState(() {
             _assets =
-                raw.map((item) {
+                raw.whereType<Map>().map((item) {
                   return {
+                    'id': item['id']?.toString() ?? '',
                     'name': item['name']?.toString() ?? 'جهاز فحص وعهدة',
                     'code':
-                        item['code']?.toString() ??
+                        item['assetTag']?.toString() ??
+                        item['assetCode']?.toString() ??
                         item['serialNumber']?.toString() ??
-                        'AST-${item['id'] ?? ''}',
+                        'AST',
                     'custody':
                         item['assignedToUserName']?.toString() ??
-                        item['custody']?.toString() ??
-                        'مسؤول الموقع',
-                    'status': item['status']?.toString() ?? 'يعمل بكفاءة',
-                    'battery':
-                        item['batteryLevel'] != null
-                            ? '${item['batteryLevel']}%'
-                            : '90%',
+                        item['assignedToSiteName']?.toString() ??
+                        'بالمستودع',
+                    'status': item['status']?.toString() ?? 'Active',
+                    'battery': item['model']?.toString() ?? '—',
                   };
                 }).toList();
           });
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[Materials] loadAssets error: $e');
+    }
   }
 
-  void _showAddRequestDialog() {
+  Future<void> _showAddRequestDialog() async {
+    await Future.wait([
+      _ensureProjectsLoaded(),
+      if (_inventory.every((m) => (m['id']?.toString() ?? '').isEmpty))
+        _loadMaterials(),
+    ]);
+    if (!mounted) return;
+
+    final validMaterials =
+        _inventory
+            .where((m) => (m['id']?.toString() ?? '').isNotEmpty)
+            .toList();
+
     final formKey = GlobalKey<FormState>();
-    final materialController = TextEditingController();
     final quantityController = TextEditingController(text: '1');
-    final unitController = TextEditingController(text: 'عدد');
-    final projectController = TextEditingController(
-      text: 'مشروع العاصمة الإدارية',
-    );
     final notesController = TextEditingController();
+    String? selectedProjectId =
+        _projects.isNotEmpty ? _projects.first['id']?.toString() : null;
+    String? selectedSiteId;
+    List<Map<String, dynamic>> sites = [];
+    String? selectedMaterialId =
+        validMaterials.isNotEmpty ? validMaterials.first['id']?.toString() : null;
+    DateTime requiredDate = DateTime.now().add(const Duration(days: 2));
     bool isSubmitting = false;
+    bool sitesLoadedOnce = false;
+    String? submitError;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.card,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (modalContext, setModalState) {
+            if (!sitesLoadedOnce && selectedProjectId != null) {
+              sitesLoadedOnce = true;
+              _loadSitesForProject(selectedProjectId!).then((loaded) {
+                if (modalContext.mounted) {
+                  setModalState(() {
+                    sites = loaded;
+                    selectedSiteId =
+                        loaded.isNotEmpty ? loaded.first['id']?.toString() : null;
+                  });
+                }
+              });
+            }
+
             return Padding(
               padding: EdgeInsets.only(
                 top: 20,
@@ -383,33 +401,173 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         ],
                       ),
                       const SizedBox(height: 16),
-                      TextFormField(
-                        controller: materialController,
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedProjectId,
+                        isExpanded: true,
                         decoration: InputDecoration(
-                          labelText: 'اسم الصنف أو المهمات المطلوبة *',
-                          hintText: 'مثال: كاميرات مراقبة 8MP أو سويتش 24 بورت',
+                          labelText: 'المشروع *',
                           prefixIcon: const Icon(
-                            Icons.inventory_rounded,
+                            Icons.apartment_rounded,
                             color: AppColors.primary,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
+                        items:
+                            _projects
+                                .map(
+                                  (p) => DropdownMenuItem<String>(
+                                    value: p['id']?.toString(),
+                                    child: Text(
+                                      p['name']?.toString() ?? 'مشروع',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.cairo(fontSize: 13),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
                         validator:
                             (v) =>
-                                v == null || v.trim().isEmpty
-                                    ? 'يرجى كتابة اسم الصنف'
+                                (v == null || v.isEmpty)
+                                    ? 'يرجى اختيار المشروع'
                                     : null,
+                        onChanged: (v) async {
+                          setModalState(() {
+                            selectedProjectId = v;
+                            selectedSiteId = null;
+                            sites = [];
+                          });
+                          if (v != null) {
+                            final loaded = await _loadSitesForProject(v);
+                            if (modalContext.mounted) {
+                              setModalState(() {
+                                sites = loaded;
+                                selectedSiteId =
+                                    loaded.isNotEmpty
+                                        ? loaded.first['id']?.toString()
+                                        : null;
+                              });
+                            }
+                          }
+                        },
                       ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedSiteId,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: 'الموقع الميداني *',
+                          prefixIcon: const Icon(
+                            Icons.location_on_rounded,
+                            color: AppColors.primary,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        items:
+                            sites
+                                .map(
+                                  (s) => DropdownMenuItem<String>(
+                                    value: s['id']?.toString(),
+                                    child: Text(
+                                      s['name']?.toString() ?? 'موقع',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.cairo(fontSize: 13),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                        validator:
+                            (v) =>
+                                (v == null || v.isEmpty)
+                                    ? 'يرجى اختيار الموقع الميداني'
+                                    : null,
+                        onChanged:
+                            (v) => setModalState(() => selectedSiteId = v),
+                      ),
+                      const SizedBox(height: 12),
+                      if (validMaterials.isEmpty)
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.shade50,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.amber.shade300),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'لا توجد أصناف مسجلة في المستودع بعد. أضف صنفاً أولاً لتتمكن من طلبه.',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    color: Colors.amber.shade900,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.pop(modalContext);
+                                  _showAddMaterialDialog();
+                                },
+                                child: Text(
+                                  'إضافة صنف',
+                                  style: GoogleFonts.cairo(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        DropdownButtonFormField<String>(
+                          initialValue: selectedMaterialId,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: 'الصنف / المادة المطلوبة *',
+                            prefixIcon: const Icon(
+                              Icons.inventory_rounded,
+                              color: AppColors.primary,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          items:
+                              validMaterials
+                                  .map(
+                                    (m) => DropdownMenuItem<String>(
+                                      value: m['id'].toString(),
+                                      child: Text(
+                                        '${m['name']} (${m['unit']})',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.cairo(fontSize: 13),
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                          validator:
+                              (v) =>
+                                  (v == null || v.isEmpty)
+                                      ? 'يرجى اختيار الصنف'
+                                      : null,
+                          onChanged:
+                              (v) =>
+                                  setModalState(() => selectedMaterialId = v),
+                        ),
                       const SizedBox(height: 12),
                       Row(
                         children: [
                           Expanded(
-                            flex: 2,
                             child: TextFormField(
                               controller: quantityController,
-                              keyboardType: TextInputType.number,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
                               decoration: InputDecoration(
                                 labelText: 'الكمية المطلوبة *',
                                 prefixIcon: const Icon(
@@ -420,47 +578,48 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
-                              validator:
-                                  (v) =>
-                                      v == null || v.trim().isEmpty
-                                          ? 'مطلوب'
-                                          : null,
+                              validator: (v) {
+                                final n = double.tryParse(v ?? '');
+                                if (n == null || n <= 0) return 'رقم صحيح';
+                                return null;
+                              },
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 10),
                           Expanded(
-                            flex: 2,
-                            child: TextFormField(
-                              controller: unitController,
-                              decoration: InputDecoration(
-                                labelText: 'الوحدة',
-                                hintText: 'كاميرا / لفة / جهاز',
-                                border: OutlineInputBorder(
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
+                                shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
+                              icon: const Icon(
+                                Icons.calendar_today_rounded,
+                                size: 16,
+                              ),
+                              label: Text(
+                                requiredDate.toIso8601String().split('T').first,
+                                style: GoogleFonts.outfit(fontSize: 12),
+                              ),
+                              onPressed: () async {
+                                final picked = await showDatePicker(
+                                  context: modalContext,
+                                  initialDate: requiredDate,
+                                  firstDate: DateTime.now(),
+                                  lastDate: DateTime.now().add(
+                                    const Duration(days: 365),
+                                  ),
+                                );
+                                if (picked != null) {
+                                  setModalState(() => requiredDate = picked);
+                                }
+                              },
                             ),
                           ),
                         ],
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: projectController,
-                        decoration: InputDecoration(
-                          labelText: 'المشروع والموقع الميداني *',
-                          prefixIcon: const Icon(
-                            Icons.apartment_rounded,
-                            color: AppColors.primary,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        validator:
-                            (v) =>
-                                v == null || v.trim().isEmpty
-                                    ? 'يرجى تحديد المشروع'
-                                    : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -468,8 +627,6 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         maxLines: 2,
                         decoration: InputDecoration(
                           labelText: 'ملاحظات وتفاصيل التوريد (اختياري)',
-                          hintText:
-                              'مثال: مطلوب توريد عاجل قبل موعد الفحص يوم الأحد',
                           prefixIcon: const Icon(
                             Icons.notes_rounded,
                             color: AppColors.primary,
@@ -479,6 +636,25 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                           ),
                         ),
                       ),
+                      if (submitError != null) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.red.shade50,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.red.shade300),
+                          ),
+                          child: Text(
+                            submitError!,
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              color: Colors.red.shade800,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
@@ -490,107 +666,60 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                           ),
                         ),
                         onPressed:
-                            isSubmitting
+                            isSubmitting || validMaterials.isEmpty
                                 ? null
                                 : () async {
-                                  if (formKey.currentState?.validate() ??
-                                      false) {
-                                    final messenger = ScaffoldMessenger.of(
-                                      context,
-                                    );
-                                    final navigator = Navigator.of(
-                                      modalContext,
-                                    );
-                                    setModalState(() => isSubmitting = true);
-                                    try {
-                                      final res = await _dio.dio.post(
-                                        ApiConstants.materialsRequests,
-                                        data: {
-                                          'materialName':
-                                              materialController.text.trim(),
-                                          'quantity':
-                                              double.tryParse(
-                                                quantityController.text.trim(),
-                                              ) ??
-                                              1,
-                                          'unit': unitController.text.trim(),
-                                          'projectName':
-                                              projectController.text.trim(),
-                                          'notes': notesController.text.trim(),
-                                        },
-                                      );
-
-                                      if (res.statusCode == 200 ||
-                                          res.statusCode == 201) {
-                                        final d = res.data;
-                                        final inner =
-                                            (d is Map && d['data'] is Map)
-                                                ? d['data'] as Map
-                                                : (d is Map ? d : const {});
-                                        final serverCode =
-                                            inner['code']?.toString() ??
-                                            inner['requestNumber']
-                                                ?.toString() ??
-                                            inner['id']?.toString() ??
-                                            'مسجل بالخادم';
-
-                                        if (mounted) {
-                                          setState(() {
-                                            _requests.insert(0, {
-                                              'code': serverCode,
-                                              'material':
-                                                  '${materialController.text} (${quantityController.text} ${unitController.text})',
-                                              'project':
-                                                  projectController.text,
-                                              'date':
-                                                  DateTime.now()
-                                                      .toString()
-                                                      .split(' ')[0],
-                                              'status': 'قيد التوريد والشحن',
-                                              'color': AppColors.secondary,
-                                            });
-                                          });
-                                          navigator.pop();
-                                          messenger.showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                'تم إرسال طلب التوريد بنجاح للمستودع وإدارة المشتريات 📦',
-                                              ),
-                                              backgroundColor:
-                                                  AppColors.emerald,
+                                  if (!(formKey.currentState?.validate() ??
+                                      false)) {
+                                    return;
+                                  }
+                                  setModalState(() {
+                                    isSubmitting = true;
+                                    submitError = null;
+                                  });
+                                  try {
+                                    await _dio.dio.post(
+                                      ApiConstants.materialsRequests,
+                                      data: {
+                                        'projectId': selectedProjectId,
+                                        'siteId': selectedSiteId,
+                                        'requiredDate':
+                                            requiredDate.toUtc().toIso8601String(),
+                                        'notes': notesController.text.trim(),
+                                        'items': [
+                                          {
+                                            'materialId': selectedMaterialId,
+                                            'quantityRequested': double.parse(
+                                              quantityController.text.trim(),
                                             ),
-                                          );
-                                        }
-                                      } else {
-                                        if (modalContext.mounted) {
-                                          setModalState(
-                                            () => isSubmitting = false,
-                                          );
-                                        }
-                                        messenger.showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              'تعذر إرسال طلب التوريد (رمز: ${res.statusCode ?? 'غير معروف'}).',
-                                            ),
-                                            backgroundColor: AppColors.rose,
-                                          ),
-                                        );
-                                      }
-                                    } catch (e) {
-                                      if (modalContext.mounted) {
-                                        setModalState(
-                                          () => isSubmitting = false,
-                                        );
-                                      }
-                                      messenger.showSnackBar(
-                                        const SnackBar(
-                                          content: Text(
-                                            'فشل إرسال طلب التوريد: تعذر الاتصال بالخادم أو البيانات غير صالحة.',
-                                          ),
-                                          backgroundColor: AppColors.rose,
+                                            'notes':
+                                                notesController.text.trim(),
+                                          },
+                                        ],
+                                      },
+                                    );
+                                    if (!modalContext.mounted) return;
+                                    Navigator.pop(modalContext);
+                                    if (!mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'تم إرسال طلب التوريد بنجاح للمستودع 📦',
+                                          style: GoogleFonts.cairo(),
                                         ),
-                                      );
-                                    }
+                                        backgroundColor: AppColors.emerald,
+                                      ),
+                                    );
+                                    _loadAll();
+                                  } catch (e) {
+                                    debugPrint(
+                                      '[Materials] createRequest error: $e',
+                                    );
+                                    if (!modalContext.mounted) return;
+                                    setModalState(() {
+                                      isSubmitting = false;
+                                      submitError = _parseDioError(e);
+                                    });
                                   }
                                 },
                         child:
@@ -608,6 +737,224 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                                   style: GoogleFonts.cairo(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14,
+                                  ),
+                                ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showAddMaterialDialog() {
+    final formKey = GlobalKey<FormState>();
+    final codeCtrl = TextEditingController();
+    final nameCtrl = TextEditingController();
+    final unitCtrl = TextEditingController(text: 'عدد');
+    final stockCtrl = TextEditingController(text: '10');
+    final categoryCtrl = TextEditingController(text: 'CCTV');
+    bool isSubmitting = false;
+    String? submitError;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                20,
+                16,
+                MediaQuery.of(ctx).viewInsets.bottom + 20,
+              ),
+              child: SingleChildScrollView(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'إضافة صنف جديد للمستودع',
+                        style: GoogleFonts.cairo(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              controller: codeCtrl,
+                              decoration: InputDecoration(
+                                labelText: 'كود الصنف *',
+                                hintText: 'MAT-001',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              validator:
+                                  (v) =>
+                                      (v == null || v.trim().isEmpty)
+                                          ? 'مطلوب'
+                                          : null,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextFormField(
+                              controller: categoryCtrl,
+                              decoration: InputDecoration(
+                                labelText: 'التصنيف',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: nameCtrl,
+                        decoration: InputDecoration(
+                          labelText: 'اسم الصنف *',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        validator:
+                            (v) =>
+                                (v == null || v.trim().isEmpty)
+                                    ? 'مطلوب'
+                                    : null,
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              controller: unitCtrl,
+                              decoration: InputDecoration(
+                                labelText: 'الوحدة *',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              validator:
+                                  (v) =>
+                                      (v == null || v.trim().isEmpty)
+                                          ? 'مطلوب'
+                                          : null,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextFormField(
+                              controller: stockCtrl,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              decoration: InputDecoration(
+                                labelText: 'الرصيد المتاح',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (submitError != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          submitError!,
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            color: Colors.red.shade700,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onPressed:
+                            isSubmitting
+                                ? null
+                                : () async {
+                                  if (!formKey.currentState!.validate()) return;
+                                  setModalState(() {
+                                    isSubmitting = true;
+                                    submitError = null;
+                                  });
+                                  try {
+                                    await _dio.dio.post(
+                                      ApiConstants.materials,
+                                      data: {
+                                        'code': codeCtrl.text.trim(),
+                                        'name': nameCtrl.text.trim(),
+                                        'unit': unitCtrl.text.trim(),
+                                        'inStockQuantity':
+                                            double.tryParse(
+                                              stockCtrl.text.trim(),
+                                            ) ??
+                                            0,
+                                        'minimumThreshold': 5,
+                                        'category': categoryCtrl.text.trim(),
+                                      },
+                                    );
+                                    if (!ctx.mounted) return;
+                                    Navigator.pop(ctx);
+                                    if (!mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'تم إضافة الصنف للمستودع بنجاح ✅',
+                                          style: GoogleFonts.cairo(),
+                                        ),
+                                        backgroundColor: AppColors.emerald,
+                                      ),
+                                    );
+                                    _loadAll();
+                                  } catch (e) {
+                                    if (!ctx.mounted) return;
+                                    setModalState(() {
+                                      isSubmitting = false;
+                                      submitError = _parseDioError(e);
+                                    });
+                                  }
+                                },
+                        child:
+                            isSubmitting
+                                ? const SizedBox(
+                                  height: 18,
+                                  width: 18,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                                : Text(
+                                  'حفظ الصنف',
+                                  style: GoogleFonts.cairo(
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                       ),
@@ -688,17 +1035,38 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'materials_supply_fab',
-        backgroundColor: AppColors.royalBlue,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
-        label: Text(
-          'طلب توريد جديد',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 12),
-        ),
-        onPressed: _showAddRequestDialog,
-      ),
+      floatingActionButton:
+          _tabController.index == 0
+              ? FloatingActionButton.extended(
+                heroTag: 'materials_add_item_fab',
+                backgroundColor: AppColors.royalBlue,
+                foregroundColor: Colors.white,
+                icon: const Icon(Icons.add_box_rounded, size: 18),
+                label: Text(
+                  'إضافة صنف',
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+                onPressed: _showAddMaterialDialog,
+              )
+              : _tabController.index == 1
+              ? FloatingActionButton.extended(
+                heroTag: 'materials_supply_fab',
+                backgroundColor: AppColors.royalBlue,
+                foregroundColor: Colors.white,
+                icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
+                label: Text(
+                  'طلب توريد جديد',
+                  style: GoogleFonts.cairo(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+                onPressed: _showAddRequestDialog,
+              )
+              : null,
       body: CorporateGlassBackground(
         child: Column(
           children: [
@@ -940,59 +1308,136 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
             ],
           ),
           const SizedBox(height: 12),
-          ..._requests.map(
-            (req) => Card(
+          ..._requests.map((req) {
+            final user = context.read<AuthCubit>().currentUser;
+            final projectId = req['projectId']?.toString() ?? '';
+            final reqId = req['id']?.toString() ?? '';
+            final statusStr = (req['status'] ?? '').toString();
+            final isPending = statusStr.toLowerCase() == 'pending';
+            final canApprove =
+                reqId.isNotEmpty &&
+                isPending &&
+                user != null &&
+                (user.isGeneralManager ||
+                    (projectId.isNotEmpty &&
+                        context.read<ProjectsCubit>().canManageProject(
+                          projectId,
+                        )));
+            return Card(
               margin: const EdgeInsets.only(bottom: 10),
-              color: Colors.white.withValues(alpha: 0.80),
+              color: Colors.white.withValues(alpha: 0.85),
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
+                side: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  width: 1.2,
+                ),
               ),
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: (req['color'] as Color).withValues(
-                    alpha: 0.15,
-                  ),
-                  child: Icon(
-                    Icons.local_shipping_rounded,
-                    color: req['color'] as Color,
-                    size: 18,
-                  ),
-                ),
-                title: Text(
-                  req['material'] as String,
-                  style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-                subtitle: Text(
-                  'كود: ${req['code']} | المشروع: ${req['project']}\nالتاريخ: ${req['date']}',
-                  style: GoogleFonts.cairo(fontSize: 11),
-                ),
-                isThreeLine: true,
-                trailing: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: (req['color'] as Color).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    req['status'] as String,
-                    style: GoogleFonts.cairo(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: req['color'] as Color,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: (req['color'] as Color).withValues(
+                        alpha: 0.15,
+                      ),
+                      child: Icon(
+                        Icons.local_shipping_rounded,
+                        color: req['color'] as Color,
+                        size: 18,
+                      ),
+                    ),
+                    title: Text(
+                      req['material'] as String,
+                      style: GoogleFonts.cairo(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'كود: ${req['code']} | المشروع: ${req['project']}\nالتاريخ: ${req['date']}',
+                      style: GoogleFonts.cairo(fontSize: 11),
+                    ),
+                    isThreeLine: true,
+                    trailing: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: (req['color'] as Color).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        statusStr,
+                        style: GoogleFonts.cairo(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: req['color'] as Color,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  if (canApprove)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.emerald,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.check_circle_outline_rounded,
+                                size: 16,
+                              ),
+                              label: Text(
+                                'اعتماد الطلب',
+                                style: GoogleFonts.cairo(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              onPressed:
+                                  () => _updateRequestStatus(
+                                    reqId,
+                                    'Approved',
+                                  ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.rose,
+                                side: const BorderSide(color: AppColors.rose),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                              ),
+                              icon: const Icon(Icons.cancel_outlined, size: 16),
+                              label: Text(
+                                'رفض',
+                                style: GoogleFonts.cairo(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              onPressed: () => _showRejectRequestDialog(reqId),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
-            ),
-          ),
+            );
+          }),
           const SizedBox(height: 60),
         ],
       ),
@@ -1103,6 +1548,91 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
           const SizedBox(height: 60),
         ],
       ),
+    );
+  }
+
+  Future<void> _updateRequestStatus(
+    String requestId,
+    String status, {
+    String? rejectionReason,
+  }) async {
+    try {
+      await _dio.dio.put(
+        '${ApiConstants.materialsRequests}/$requestId/status',
+        data: {
+          'status': status,
+          if (rejectionReason != null && rejectionReason.isNotEmpty)
+            'rejectionReason': rejectionReason,
+        },
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            status == 'Approved'
+                ? 'تم اعتماد طلب التوريد بنجاح ✅'
+                : 'تم رفض طلب التوريد',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor:
+              status == 'Approved' ? AppColors.emerald : Colors.orange.shade800,
+        ),
+      );
+      _loadAll();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_parseDioError(e), style: GoogleFonts.cairo()),
+          backgroundColor: AppColors.rose,
+        ),
+      );
+    }
+  }
+
+  void _showRejectRequestDialog(String requestId) {
+    final reasonCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(
+              'رفض طلب التوريد',
+              style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+            ),
+            content: TextField(
+              controller: reasonCtrl,
+              maxLines: 3,
+              decoration: InputDecoration(
+                labelText: 'سبب الرفض *',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text('إلغاء', style: GoogleFonts.cairo()),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.rose,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  if (reasonCtrl.text.trim().isEmpty) return;
+                  Navigator.pop(ctx);
+                  _updateRequestStatus(
+                    requestId,
+                    'Rejected',
+                    rejectionReason: reasonCtrl.text.trim(),
+                  );
+                },
+                child: Text('تأكيد الرفض', style: GoogleFonts.cairo()),
+              ),
+            ],
+          ),
     );
   }
 }

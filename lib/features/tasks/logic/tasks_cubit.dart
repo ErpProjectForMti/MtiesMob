@@ -134,4 +134,18 @@ class TasksCubit extends Cubit<TasksState> {
     } catch (_) {}
     return false;
   }
+
+  String? get lastError => _repository.lastError;
+
+  Future<bool> deleteTask(String id) async {
+    final ok = await _repository.deleteTask(id);
+    if (ok) {
+      final currentFilter =
+          (state is TasksLoaded)
+              ? (state as TasksLoaded).selectedFilter
+              : null;
+      await loadTasks(status: currentFilter, silent: true);
+    }
+    return ok;
+  }
 }

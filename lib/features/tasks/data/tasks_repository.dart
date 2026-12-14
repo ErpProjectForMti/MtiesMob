@@ -7,6 +7,7 @@ import 'task_model.dart';
 
 class TasksRepository {
   final DioClient _dioClient = DioClient();
+  String? lastError;
   static final Map<String, Map<String, dynamic>> _detailsCache = {};
 
   static void clearDetailsCache([String? taskId]) {
@@ -144,6 +145,31 @@ class TasksRepository {
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
       debugPrint('[TasksRepository] createTask error: $e');
+      return false;
+    }
+  }
+
+  Future<bool> deleteTask(String id) async {
+    lastError = null;
+    try {
+      final response = await _dioClient.dio.delete('${ApiConstants.tasks}/$id');
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        _detailsCache.remove(id);
+        return true;
+      }
+      lastError = 'تعذر حذف المهمة (${response.statusCode})';
+      return false;
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (data is Map && data['message'] != null) {
+        lastError = data['message'].toString();
+      } else {
+        lastError = 'فشل حذف المهمة (${e.response?.statusCode ?? e.type.name})';
+      }
+      debugPrint('[TasksRepository] deleteTask error: $lastError');
+      return false;
+    } catch (e) {
+      lastError = e.toString();
       return false;
     }
   }

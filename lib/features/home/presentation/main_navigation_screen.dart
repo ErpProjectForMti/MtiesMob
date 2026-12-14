@@ -232,7 +232,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
       'لوحات القيادة ومساحة العمل',
 
-      allowedRoles: ['SuperAdmin', 'SystemAdmin', 'Admin', 'ProjectManager'],
+      allowedRoles: ['GeneralManager', 'ProjectManager'],
 
       requiredPermission: 'Approvals.View',
     ),
@@ -258,18 +258,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       'العمليات الميدانية والتنفيذ',
 
       allowedRoles: [
-        'SuperAdmin',
-
-        'SystemAdmin',
-
-        'Admin',
-
+        'GeneralManager',
         'ProjectManager',
-
-        'Engineer',
-
-        'Procurement',
-
+        'SiteEngineer',
+        'SoftwareEngineer',
         'Maintenance',
       ],
     ),
@@ -284,16 +276,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       'العمليات الميدانية والتنفيذ',
 
       allowedRoles: [
-        'SuperAdmin',
-
-        'SystemAdmin',
-
-        'Admin',
-
+        'GeneralManager',
         'ProjectManager',
-
-        'Engineer',
-
+        'SiteEngineer',
+        'SoftwareEngineer',
         'TechnicalOffice',
       ],
     ),
@@ -339,17 +325,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       'الشؤون الهندسية واللوجستية',
 
       allowedRoles: [
-        'SuperAdmin',
-
-        'SystemAdmin',
-
-        'Admin',
-
+        'GeneralManager',
         'ProjectManager',
-
         'TechnicalOffice',
-
-        'Engineer',
+        'SiteEngineer',
+        'SoftwareEngineer',
       ],
     ),
 
@@ -373,18 +353,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       'الشؤون الهندسية واللوجستية',
 
       allowedRoles: [
-        'SuperAdmin',
-
-        'SystemAdmin',
-
-        'Admin',
-
+        'GeneralManager',
         'ProjectManager',
-
-        'Engineer',
-
-        'Procurement',
-
+        'SiteEngineer',
+        'SoftwareEngineer',
         'Maintenance',
       ],
     ),
@@ -410,17 +382,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       'الإدارة المالية والتحليلات',
 
       allowedRoles: [
-        'SuperAdmin',
-
-        'SystemAdmin',
-
-        'Admin',
-
-        'ProjectManager',
-
+        'GeneralManager',
         'Accounting',
-
-        'Accountant',
       ],
 
       requiredPermission: 'Accounting.View',
@@ -435,21 +398,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
       'الإدارة المالية والتحليلات',
 
-      allowedRoles: [
-        'SuperAdmin',
-
-        'SystemAdmin',
-
-        'Admin',
-
-        'ProjectManager',
-
-        'TechnicalOffice',
-
-        'Accounting',
-
-        'GeneralManager',
-      ],
+      allowedRoles: ['GeneralManager'],
 
       requiredPermission: 'Analytics.View',
     ),
@@ -485,17 +434,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
       'الاتصال والتنظيم الإداري',
 
       allowedRoles: [
-        'SuperAdmin',
-
-        'SystemAdmin',
-
-        'Admin',
-
-        'ProjectManager',
-
-        'HR',
-
         'GeneralManager',
+        'ProjectManager',
       ],
 
       requiredPermission: 'Organization.View',
@@ -510,7 +450,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
       'الاتصال والتنظيم الإداري',
 
-      allowedRoles: ['SuperAdmin', 'SystemAdmin', 'Admin'],
+      allowedRoles: ['GeneralManager'],
 
       requiredPermission: 'Administration.View',
     ),

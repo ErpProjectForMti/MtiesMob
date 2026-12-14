@@ -347,9 +347,15 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                       const SizedBox(height: 10),
                       TextFormField(
                         controller: addressCtrl,
+                        validator:
+                            (v) =>
+                                (v == null || v.trim().isEmpty)
+                                    ? 'عنوان الموقع مطلوب'
+                                    : null,
                         style: GoogleFonts.cairo(fontSize: 13),
                         decoration: InputDecoration(
-                          labelText: 'العنوان',
+                          labelText: 'العنوان *',
+                          hintText: 'مثال: القاهرة الجديدة - التجمع الخامس',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
                         ),
                       ),
@@ -357,9 +363,15 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                       TextFormField(
                         controller: descCtrl,
                         maxLines: 2,
+                        validator:
+                            (v) =>
+                                (v == null || v.trim().isEmpty)
+                                    ? 'وصف الموقع مطلوب'
+                                    : null,
                         style: GoogleFonts.cairo(fontSize: 13),
                         decoration: InputDecoration(
-                          labelText: 'وصف الموقع',
+                          labelText: 'وصف الموقع *',
+                          hintText: 'مثال: مبنى الإدارة والمراقبة',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
                         ),
                       ),
@@ -391,10 +403,8 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                                 .createSite(_project.id, {
                                   'code': code,
                                   'name': nameCtrl.text.trim(),
-                                  if (addressCtrl.text.trim().isNotEmpty)
-                                    'address': addressCtrl.text.trim(),
-                                  if (descCtrl.text.trim().isNotEmpty)
-                                    'description': descCtrl.text.trim(),
+                                  'address': addressCtrl.text.trim(),
+                                  'description': descCtrl.text.trim(),
                                   'status': 'Active',
                                 });
                             if (ctx.mounted) Navigator.pop(ctx);
@@ -590,9 +600,7 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                 final canManage =
                     ctx.read<ProjectsCubit>().canManageProject(_project.id);
                 final user = ctx.read<AuthCubit>().currentUser;
-                final canDelete =
-                    user != null &&
-                    (user.isAdmin || user.hasPermission('Projects.Delete'));
+                final canDelete = user != null && user.canDelete;
                 return [
                   if (canManage) ...[
                     PopupMenuItem(
@@ -1350,10 +1358,49 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     );
   }
 
+  Future<Map<String, Set<String>>> _fetchSystemRolesByUserId() async {
+    final map = <String, Set<String>>{};
+    try {
+      final res = await DioClient().dio.get(ApiConstants.chatContacts);
+      final raw = res.data;
+      final list =
+          raw is List
+              ? raw
+              : (raw is Map && raw['data'] is List ? raw['data'] as List : []);
+      for (final u in list) {
+        if (u is! Map) continue;
+        final id = (u['id'] ?? u['userId'])?.toString() ?? '';
+        if (id.isEmpty) continue;
+        final roles = <String>{};
+        if (u['roles'] is List) {
+          for (final r in (u['roles'] as List)) {
+            roles.add(r.toString().trim().toLowerCase());
+          }
+        }
+        final singleRole = u['role']?.toString().trim().toLowerCase();
+        if (singleRole != null && singleRole.isNotEmpty) {
+          roles.add(singleRole);
+        }
+        map[id] = roles;
+      }
+    } catch (_) {}
+    return map;
+  }
+
+  bool _canUserBeProjectManager(Set<String>? systemRoles) {
+    if (systemRoles == null || systemRoles.isEmpty) return false;
+    return systemRoles.contains('projectmanager') ||
+        systemRoles.contains('generalmanager') ||
+        systemRoles.contains('admin') ||
+        systemRoles.contains('superadmin') ||
+        systemRoles.contains('systemadmin');
+  }
+
   Future<void> _showAddMemberDialog() async {
     final dio = DioClient().dio;
     final existingIds =
         _members.map((m) => m['userId']?.toString() ?? '').toSet();
+    final systemRolesById = await _fetchSystemRolesByUserId();
 
     final departments = <Map<String, String>>[];
     try {
@@ -1525,37 +1572,60 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                                 ),
                               )
                               .toList(),
-                      onChanged:
-                          (v) => setModalState(() => selectedUserId = v),
+                      onChanged: (v) {
+                        setModalState(() {
+                          selectedUserId = v;
+                          if (selectedRole == 'ProjectManager' &&
+                              !_canUserBeProjectManager(systemRolesById[v])) {
+                            selectedRole = 'SiteEngineer';
+                          }
+                        });
+                      },
                     ),
                       const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
-                        value: selectedRole,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: 'الدور في المشروع',
-                          labelStyle: GoogleFonts.cairo(fontSize: 12),
-                        ),
-                        items:
-                            const [
-                                  ('SiteEngineer', 'مهندس موقع'),
-                                  ('ProjectManager', 'مدير مشروع'),
-                                  ('Supervisor', 'مشرف ميداني'),
-                                  ('Coordinator', 'منسق مشروع'),
-                                  ('Observer', 'مراقب'),
-                                ]
-                                .map(
-                                  (r) => DropdownMenuItem<String>(
-                                    value: r.$1,
-                                    child: Text(
-                                      r.$2,
-                                      style: GoogleFonts.cairo(fontSize: 12),
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                        onChanged: (v) {
-                          if (v != null) setModalState(() => selectedRole = v);
+                      Builder(
+                        builder: (_) {
+                          final canBePm = _canUserBeProjectManager(
+                            systemRolesById[selectedUserId],
+                          );
+                          final roleOptions = [
+                            const ('SiteEngineer', 'مهندس موقع'),
+                            if (canBePm)
+                              const ('ProjectManager', 'مدير مشروع'),
+                            const ('Supervisor', 'مشرف ميداني'),
+                            const ('Coordinator', 'منسق مشروع'),
+                            const ('Observer', 'مراقب'),
+                          ];
+                          if (!roleOptions.any((r) => r.$1 == selectedRole)) {
+                            selectedRole = 'SiteEngineer';
+                          }
+                          return DropdownButtonFormField<String>(
+                            value: selectedRole,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: 'الدور في المشروع',
+                              labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            ),
+                            items:
+                                roleOptions
+                                    .map(
+                                      (r) => DropdownMenuItem<String>(
+                                        value: r.$1,
+                                        child: Text(
+                                          r.$2,
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                            onChanged: (v) {
+                              if (v != null) {
+                                setModalState(() => selectedRole = v);
+                              }
+                            },
+                          );
                         },
                       ),
                       const SizedBox(height: 8),
@@ -1809,17 +1879,23 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
   Future<void> _showEditMemberRoleDialog(Map<String, dynamic> member) async {
     final memberId = member['id']?.toString() ?? '';
     if (memberId.isEmpty) return;
+    final userId = member['userId']?.toString() ?? '';
     final name = member['userName']?.toString() ?? 'عضو';
-    const allowedRoles = [
-      'ProjectManager',
-      'SiteEngineer',
-      'Supervisor',
-      'Coordinator',
-      'Observer',
-    ];
+    final systemRolesById = await _fetchSystemRolesByUserId();
+    if (!mounted) return;
     final rawRole = member['projectRole']?.toString() ?? 'SiteEngineer';
+    final canBePm =
+        _canUserBeProjectManager(systemRolesById[userId]) ||
+        rawRole == 'ProjectManager';
+    final roleOptions = [
+      if (canBePm) const ('ProjectManager', 'مدير مشروع'),
+      const ('SiteEngineer', 'مهندس موقع'),
+      const ('Supervisor', 'مشرف ميداني'),
+      const ('Coordinator', 'منسق مشروع'),
+      const ('Observer', 'مراقب'),
+    ];
     String selectedRole =
-        allowedRoles.contains(rawRole) ? rawRole : 'SiteEngineer';
+        roleOptions.any((r) => r.$1 == rawRole) ? rawRole : 'SiteEngineer';
     bool isPrimary = member['isPrimary'] == true;
     bool submitting = false;
 
@@ -1851,13 +1927,7 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
                         ),
                         items:
-                            const [
-                                  ('ProjectManager', 'مدير مشروع'),
-                                  ('SiteEngineer', 'مهندس موقع'),
-                                  ('Supervisor', 'مشرف ميداني'),
-                                  ('Coordinator', 'منسق مشروع'),
-                                  ('Observer', 'مراقب'),
-                                ]
+                            roleOptions
                                 .map(
                                   (r) => DropdownMenuItem<String>(
                                     value: r.$1,

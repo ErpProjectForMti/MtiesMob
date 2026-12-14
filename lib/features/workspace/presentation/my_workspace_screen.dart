@@ -36,6 +36,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
   final DioClient _dio = DioClient();
   Map<String, dynamic>? _activeWorkSession;
   List<Map<String, dynamic>> _recentSessions = [];
+  List<Map<String, dynamic>> _myOvertimeRequests = [];
   Timer? _sessionTimer;
   int _sessionElapsedSeconds = 0;
   bool _isLoadingSession = false;
@@ -49,6 +50,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     context.read<DailyReportsCubit>().loadReports();
     _checkActiveSession();
     _loadWorkSessions();
+    _loadMyOvertimeRequests();
   }
 
   @override
@@ -105,6 +107,175 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     } catch (_) {
       // Non-fatal: history sheet will retry on open
     }
+  }
+
+  String _formatDurationHours(double hrs) {
+    if (hrs <= 0) return '0 د';
+    if (hrs < 1.0) {
+      final mins = (hrs * 60).round();
+      return '$mins د (${hrs.toStringAsFixed(2)} س)';
+    }
+    return '${hrs.toStringAsFixed(2)} س';
+  }
+
+  Future<void> _loadMyOvertimeRequests() async {
+    try {
+      final res = await _dio.dio.get(ApiConstants.overtime);
+      if (res.statusCode == 200 && res.data != null) {
+        final raw = res.data is Map ? (res.data['data'] ?? res.data) : res.data;
+        if (raw is List && mounted) {
+          setState(() {
+            _myOvertimeRequests =
+                raw
+                    .whereType<Map>()
+                    .map((e) => Map<String, dynamic>.from(e))
+                    .toList();
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _showOvertimeHistorySheet() async {
+    await _loadMyOvertimeRequests();
+    if (!mounted) return;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.65,
+          minChildSize: 0.4,
+          maxChildSize: 0.9,
+          expand: false,
+          builder:
+              (_, scrollCtrl) => Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.more_time_rounded,
+                          color: AppColors.secondary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'طلبات العمل الإضافي (${_myOvertimeRequests.length})',
+                            style: GoogleFonts.cairo(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                    const Divider(height: 16),
+                    Expanded(
+                      child:
+                          _myOvertimeRequests.isEmpty
+                              ? Center(
+                                child: Text(
+                                  'لا توجد طلبات عمل إضافي مسجلة حتى الآن',
+                                  style: GoogleFonts.cairo(
+                                    color: const Color(0xFF64748B),
+                                  ),
+                                ),
+                              )
+                              : ListView.separated(
+                                controller: scrollCtrl,
+                                itemCount: _myOvertimeRequests.length,
+                                separatorBuilder:
+                                    (_, __) => const SizedBox(height: 8),
+                                itemBuilder: (_, i) {
+                                  final r = _myOvertimeRequests[i];
+                                  final hrs =
+                                      ((r['hours'] ?? r['overtimeHours'] ?? 0)
+                                              as num)
+                                          .toDouble();
+                                  final status =
+                                      r['status']?.toString() ?? 'Pending';
+                                  final proj =
+                                      r['projectName']?.toString() ??
+                                      'مشروع ميداني';
+                                  final site = r['siteName']?.toString() ?? '—';
+                                  final reason =
+                                      r['reason']?.toString() ?? '';
+                                  return Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF8FAFC),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: const Color(0xFFE2E8F0),
+                                      ),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                proj,
+                                                style: GoogleFonts.cairo(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            Text(
+                                              '${hrs.toStringAsFixed(1)} ساعة',
+                                              style: GoogleFonts.outfit(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 13,
+                                                color: AppColors.secondary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'الموقع: $site | التاريخ: ${DateHelper.formatArabic(r['date']?.toString())} | الحالة: $status',
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 11,
+                                            color: const Color(0xFF64748B),
+                                          ),
+                                        ),
+                                        if (reason.isNotEmpty)
+                                          Text(
+                                            'السبب: $reason',
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 11,
+                                              color: const Color(0xFF475569),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                    ),
+                  ],
+                ),
+              ),
+        );
+      },
+    );
   }
 
   Future<void> _showSessionHistorySheet() async {
@@ -170,7 +341,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         ),
                       ),
                       child: Text(
-                        'إجمالي الساعات المسجلة: ${totalHrs.toStringAsFixed(1)} س | الإضافي: ${overtimeHrs.toStringAsFixed(1)} س\nتُحسب الجلسة بخصم دقائق الراحة من مدة التواجد، وما يزيد عن الدوام الأساسي يُسجل كساعات إضافية.',
+                        'إجمالي الساعات المسجلة: ${_formatDurationHours(totalHrs)} | الإضافي: ${_formatDurationHours(overtimeHrs)}\nتُحسب الجلسة بخصم دقائق الراحة من مدة التواجد، وما يزيد عن الدوام الأساسي يُسجل كساعات إضافية.',
                         style: GoogleFonts.cairo(
                           fontSize: 11,
                           color: const Color(0xFF475569),
@@ -195,18 +366,19 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                     (_, __) => const SizedBox(height: 8),
                                 itemBuilder: (_, i) {
                                   final s = _recentSessions[i];
-                                  final reg = ((s['regularHours'] as num?)
-                                              ?.toDouble() ??
-                                          0)
-                                      .toStringAsFixed(1);
-                                  final ot = ((s['overtimeHours'] as num?)
-                                              ?.toDouble() ??
-                                          0)
-                                      .toStringAsFixed(1);
-                                  final tot = ((s['totalHours'] as num?)
-                                              ?.toDouble() ??
-                                          0)
-                                      .toStringAsFixed(1);
+                                  final regVal =
+                                      (s['regularHours'] as num?)?.toDouble() ??
+                                      0;
+                                  final otVal =
+                                      (s['overtimeHours'] as num?)
+                                          ?.toDouble() ??
+                                      0;
+                                  final totVal =
+                                      (s['totalHours'] as num?)?.toDouble() ??
+                                      0;
+                                  final reg = _formatDurationHours(regVal);
+                                  final ot = _formatDurationHours(otVal);
+                                  final tot = _formatDurationHours(totVal);
                                   final brk = s['breakMinutes'] ?? 0;
                                   return Container(
                                     padding: const EdgeInsets.all(12),
@@ -237,7 +409,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                               ),
                                             ),
                                             Text(
-                                              '$tot ساعة',
+                                              tot,
                                               style: GoogleFonts.outfit(
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 13,
@@ -255,7 +427,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                           ),
                                         ),
                                         Text(
-                                          'أساسي: $reg س | إضافي: $ot س | راحة: $brk د | الحالة: ${s['status'] ?? '—'}',
+                                          'أساسي: $reg | إضافي: $ot | راحة: $brk د | الحالة: ${s['status'] ?? '—'}',
                                           style: GoogleFonts.cairo(
                                             fontSize: 11,
                                             color: const Color(0xFF475569),
@@ -531,7 +703,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
   }
 
   Future<void> _endSessionDialog() async {
-    final breakController = TextEditingController(text: '30');
+    final breakController = TextEditingController(text: '0');
     final notesController = TextEditingController();
 
     showDialog(
@@ -622,7 +794,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       '${ApiConstants.workSessions}/$id/end',
                       data: {
                         'breakMinutes':
-                            int.tryParse(breakController.text) ?? 30,
+                            int.tryParse(breakController.text) ?? 0,
                         'notes': notesController.text.trim(),
                       },
                     );
@@ -652,7 +824,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         _loadWorkSessions();
                         final summaryText =
                             tot != null
-                                ? 'تم إنهاء الجلسة: ${tot.toStringAsFixed(1)} س (أساسي: ${(reg ?? 0).toStringAsFixed(1)} | إضافي: ${(ot ?? 0).toStringAsFixed(1)}) ✓'
+                                ? 'تم إنهاء الجلسة: ${_formatDurationHours(tot)} (أساسي: ${_formatDurationHours(reg ?? 0)} | إضافي: ${_formatDurationHours(ot ?? 0)}) ✓'
                                 : 'تم إنهاء جلسة العمل وحساب الساعات بنجاح ✓';
                         messenger.showSnackBar(
                           SnackBar(
@@ -872,6 +1044,18 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       ),
                       onPressed: () async {
                         final messenger = ScaffoldMessenger.of(context);
+                        if (selectedProject == null || selectedSite == null) {
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'يجب اختيار المشروع والموقع الميداني أولاً لتقديم طلب الإضافي.',
+                                style: GoogleFonts.cairo(),
+                              ),
+                              backgroundColor: AppColors.rose,
+                            ),
+                          );
+                          return;
+                        }
                         Navigator.pop(ctx);
                         final hours =
                             double.tryParse(hoursController.text) ?? 2.0;
@@ -879,9 +1063,8 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           final res = await _dio.dio.post(
                             ApiConstants.overtimeSubmit,
                             data: {
-                              if (selectedProject != null)
-                                'projectId': selectedProject,
-                              if (selectedSite != null) 'siteId': selectedSite,
+                              'projectId': selectedProject,
+                              'siteId': selectedSite,
                               'date': DateTime.now().toIso8601String(),
                               'hours': hours,
                               'regularHours': 0,
@@ -892,6 +1075,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           if (mounted) {
                             final ok =
                                 res.statusCode == 200 || res.statusCode == 201;
+                            if (ok) _loadMyOvertimeRequests();
                             messenger.showSnackBar(
                               SnackBar(
                                 content: Text(
@@ -907,10 +1091,17 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           }
                         } on DioException catch (e) {
                           if (mounted) {
-                            final msg =
-                                (e.response?.data is Map)
-                                    ? e.response?.data['message']?.toString()
-                                    : null;
+                            String? msg;
+                            final d = e.response?.data;
+                            if (d is Map) {
+                              msg = d['message']?.toString();
+                              if ((msg == null || msg.isEmpty) &&
+                                  d['errors'] is Map) {
+                                msg = (d['errors'] as Map).values
+                                    .expand((v) => v is List ? v : [v])
+                                    .join(' • ');
+                              }
+                            }
                             messenger.showSnackBar(
                               SnackBar(
                                 content: Text(
@@ -1241,34 +1432,63 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        onPressed: _showSessionHistorySheet,
-                        icon: const Icon(
-                          Icons.history_rounded,
-                          size: 15,
-                          color: AppColors.primary,
-                        ),
-                        label: Text(
-                          _recentSessions.isEmpty
-                              ? 'عرض سجل الجلسات واحتساب الساعات'
-                              : 'سجل الجلسات السابقة (${_recentSessions.length})',
-                          style: GoogleFonts.cairo(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                          onPressed: _showSessionHistorySheet,
+                          icon: const Icon(
+                            Icons.history_rounded,
+                            size: 15,
                             color: AppColors.primary,
                           ),
+                          label: Text(
+                            _recentSessions.isEmpty
+                                ? 'سجل الجلسات السابقة'
+                                : 'سجل الجلسات (${_recentSessions.length})',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
+                          ),
                         ),
-                      ),
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: _showOvertimeHistorySheet,
+                          icon: const Icon(
+                            Icons.more_time_rounded,
+                            size: 15,
+                            color: AppColors.secondary,
+                          ),
+                          label: Text(
+                            _myOvertimeRequests.isEmpty
+                                ? 'سجل طلبات الإضافي'
+                                : 'طلبات الإضافي (${_myOvertimeRequests.length})',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.secondary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

@@ -294,13 +294,13 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                                             content: Text(
                                               success
                                                   ? 'تم اعتماد التقرير الميداني بنجاح'
-                                                  : 'حدث خطأ أثناء الاعتماد',
+                                                  : 'تعذر اعتماد التقرير، تأكد من الصلاحيات والاتصال بالخادم',
                                               style: GoogleFonts.cairo(),
                                             ),
                                             backgroundColor:
                                                 success
                                                     ? AppColors.emerald
-                                                    : AppColors.cardBorder,
+                                                    : AppColors.rose,
                                           ),
                                         );
                                       },
@@ -331,6 +331,22 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                                   isSubmitting
                                       ? null
                                       : () async {
+                                        final reason =
+                                            notesController.text.trim();
+                                        if (reason.isEmpty) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'يرجى كتابة سبب الرفض أو التعديل المطلوب',
+                                                style: GoogleFonts.cairo(),
+                                              ),
+                                              backgroundColor: AppColors.rose,
+                                            ),
+                                          );
+                                          return;
+                                        }
                                         setDialogState(
                                           () => isSubmitting = true,
                                         );
@@ -343,8 +359,7 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                                             .reviewReport(
                                               report.id,
                                               'Rejected',
-                                              notes:
-                                                  notesController.text.trim(),
+                                              notes: reason,
                                             );
                                         nav.pop();
                                         messenger.showSnackBar(
@@ -352,13 +367,13 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                                             content: Text(
                                               success
                                                   ? 'تم رفض التقرير وإعادته للمهندس للتعديل'
-                                                  : 'حدث خطأ أثناء المراجعة',
+                                                  : 'تعذر إرسال المراجعة، تأكد من الاتصال بالخادم',
                                               style: GoogleFonts.cairo(),
                                             ),
                                             backgroundColor:
                                                 success
                                                     ? AppColors.rose
-                                                    : AppColors.cardBorder,
+                                                    : AppColors.rose,
                                           ),
                                         );
                                       },
@@ -433,6 +448,47 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                   child: CircularProgressIndicator(color: AppColors.royalBlue),
                 );
               }
+              if (state is DailyReportsError) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          size: 48,
+                          color: AppColors.rose,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          state.message,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.cairo(
+                            fontSize: 13,
+                            color: const Color(0xFF334155),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        ElevatedButton.icon(
+                          onPressed:
+                              () =>
+                                  context
+                                      .read<DailyReportsCubit>()
+                                      .loadReports(),
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: Text(
+                            'إعادة المحاولة',
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
 
               final allReports =
                   state is DailyReportsLoaded
@@ -441,7 +497,10 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
 
               final pendingCount = allReports.where((r) => r.isSubmitted).length;
               final approvedCount = allReports.where((r) => r.isApproved).length;
-              final rejectedCount = allReports.where((r) => r.isRejected).length;
+              final rejectedCount =
+                  allReports
+                      .where((r) => r.isRejected || r.isReviewed)
+                      .length;
 
               var filtered =
                   allReports.where((r) {
@@ -451,7 +510,8 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
                     if (_selectedFilter == 'Approved' && !r.isApproved) {
                       return false;
                     }
-                    if (_selectedFilter == 'Rejected' && !r.isRejected) {
+                    if (_selectedFilter == 'Rejected' &&
+                        !(r.isRejected || r.isReviewed)) {
                       return false;
                     }
 

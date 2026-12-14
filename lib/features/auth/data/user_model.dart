@@ -46,15 +46,14 @@ class UserModel {
   });
 
   static const Map<String, Set<String>> _roleGroups = {
-    'engineer': {'engineer', 'siteengineer', 'fieldengineer'},
+    'generalmanager': {'generalmanager', 'gm', 'admin', 'superadmin', 'systemadmin'},
     'projectmanager': {'projectmanager', 'pm', 'manager'},
-    'admin': {'admin', 'superadmin', 'systemadmin'},
+    'engineer': {'siteengineer', 'softwareengineer', 'engineer', 'fieldengineer'},
     'technicaloffice': {'technicaloffice', 'to', 'caddesigner'},
     'accounting': {'accounting', 'accountant', 'finance'},
-    'hr': {'hr'},
-    'generalmanager': {'generalmanager', 'gm'},
-    'procurement': {'procurement', 'warehouse', 'materials'},
     'maintenance': {'maintenance'},
+    'hr': {'hr'},
+    'procurement': {'procurement', 'warehouse', 'materials'},
     'customer': {'customer', 'client', 'customeradmin', 'customeruser'},
   };
 
@@ -66,16 +65,23 @@ class UserModel {
     return lower;
   }
 
+  /// المدير العام هو صاحب الصلاحيات العليا والحذف الحصري في النظام
+  bool get isGeneralManager =>
+      roles.any((r) => _canonicalRole(r) == 'generalmanager');
+  bool get isAdmin => isGeneralManager;
+  bool get canDelete => isGeneralManager;
   bool get isEngineer => roles.any((r) => _canonicalRole(r) == 'engineer');
+  bool get isSoftwareEngineer =>
+      roles.any((r) => r.trim().toLowerCase() == 'softwareengineer');
   bool get isProjectManager =>
       roles.any((r) => _canonicalRole(r) == 'projectmanager');
-  bool get isAdmin => roles.any((r) => _canonicalRole(r) == 'admin');
   bool get isTechnicalOffice =>
       roles.any((r) => _canonicalRole(r) == 'technicaloffice');
   bool get isAccounting => roles.any((r) => _canonicalRole(r) == 'accounting');
-  bool get isHR => roles.any((r) => _canonicalRole(r) == 'hr');
-  bool get isGeneralManager =>
-      roles.any((r) => _canonicalRole(r) == 'generalmanager');
+  bool get isMaintenance =>
+      roles.any((r) => _canonicalRole(r) == 'maintenance');
+  bool get isHR =>
+      isGeneralManager || roles.any((r) => _canonicalRole(r) == 'hr');
   bool get isProcurement =>
       roles.any((r) => _canonicalRole(r) == 'procurement');
   bool get isCustomer =>

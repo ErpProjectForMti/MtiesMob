@@ -1,14 +1,17 @@
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/theme/app_theme.dart';
 import 'dart:io';
+import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher_string.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
+import '../../../core/constants/api_constants.dart';
+import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
-import '../../../services/mti_api_service.dart';
 import '../../projects/data/project_model.dart';
 import '../../projects/data/projects_repository.dart';
 import '../data/document_model.dart';
@@ -401,50 +404,62 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color:
-                        canEdit
-                            ? AppColors.emerald.withValues(alpha: 0.12)
-                            : Colors.grey.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
                       color:
                           canEdit
-                              ? AppColors.emerald.withValues(alpha: 0.3)
-                              : Colors.grey.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        canEdit ? Icons.lock_open_rounded : Icons.lock_rounded,
-                        size: 11,
-                        color: canEdit ? AppColors.emerald : Colors.grey,
+                              ? AppColors.emerald.withValues(alpha: 0.12)
+                              : Colors.grey.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                        color:
+                            canEdit
+                                ? AppColors.emerald.withValues(alpha: 0.3)
+                                : Colors.grey.withValues(alpha: 0.3),
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        canEdit
-                            ? 'متاح للتعديل (نافذة 24 ساعة)'
-                            : 'مقفل ومعتمد',
-                        style: GoogleFonts.cairo(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          canEdit ? Icons.lock_open_rounded : Icons.lock_rounded,
+                          size: 11,
                           color: canEdit ? AppColors.emerald : Colors.grey,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            canEdit
+                                ? 'متاح للتعديل (24 ساعة)'
+                                : 'مقفل ومعتمد',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: canEdit ? AppColors.emerald : Colors.grey,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
+                const SizedBox(width: 6),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
+                      padding: const EdgeInsets.all(6),
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
                       tooltip: 'نشر لبوابة العميل',
                       icon: const Icon(
                         Icons.share_outlined,
@@ -454,6 +469,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                       onPressed: () => _showPublishToCustomerDialog(doc),
                     ),
                     IconButton(
+                      padding: const EdgeInsets.all(6),
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
                       tooltip: 'إلغاء النشر من العميل',
                       icon: const Icon(
                         Icons.unpublished_outlined,
@@ -463,30 +483,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                       onPressed: () => _showUnpublishDialog(doc),
                     ),
                     TextButton.icon(
-                      onPressed: () async {
-                        final targetUrl =
-                            (doc.fileUrl != null && doc.fileUrl!.isNotEmpty)
-                                ? doc.fileUrl!
-                                : MtiApiService().getSafePreviewUrl(doc.id);
-                        try {
-                          await launchUrlString(
-                            targetUrl,
-                            mode: LaunchMode.externalApplication,
-                          );
-                        } catch (_) {
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'جاري فتح ومعاينة المستند الهندسي: ${doc.title}',
-                                  style: GoogleFonts.cairo(),
-                                ),
-                                backgroundColor: AppColors.primary,
-                              ),
-                            );
-                          }
-                        }
-                      },
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        minimumSize: const Size(0, 32),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () => _previewDocument(doc),
                       icon: const Icon(Icons.visibility_outlined, size: 14),
                       label: Text(
                         'معاينة',
@@ -920,8 +922,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     final descController = TextEditingController();
     File? selectedFile;
     String? selectedProjectId;
-    String selectedDocTypeId = '3fa85f64-5717-4562-b3fc-2c963f66afa6';
+    String? selectedDocTypeId;
+    String selectedCategory = 'SiteDocuments';
     List<ProjectModel> projects = [];
+    List<Map<String, dynamic>> docTypes = [];
 
     try {
       projects = await ProjectsRepository().getProjects();
@@ -929,6 +933,38 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         selectedProjectId = projects.first.id;
       }
     } catch (_) {}
+
+    try {
+      final typesRes = await DioClient().dio.get('${ApiConstants.documents}/types');
+      final raw = typesRes.data;
+      final list =
+          raw is List
+              ? raw
+              : (raw is Map && raw['data'] is List ? raw['data'] as List : []);
+      docTypes =
+          list
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+      if (docTypes.isNotEmpty) {
+        selectedDocTypeId = docTypes.first['id']?.toString();
+      }
+    } catch (_) {}
+
+    const categoryOptions = [
+      {'value': 'SiteDocuments', 'label': 'مستندات الموقع'},
+      {'value': 'TechnicalOffice', 'label': 'المكتب الفني'},
+      {'value': 'Drawings', 'label': 'مخططات هندسية'},
+      {'value': 'DailyReports', 'label': 'تقارير يومية'},
+      {'value': 'DataSheets', 'label': 'مواصفات فنية'},
+      {'value': 'Accounting', 'label': 'محاسبة ومالية'},
+      {'value': 'Contracts', 'label': 'عقود'},
+      {'value': 'Maintenance', 'label': 'صيانة وتشغيل'},
+      {'value': 'Software', 'label': 'برمجيات ونظم'},
+      {'value': 'Installation', 'label': 'تركيبات'},
+      {'value': 'Procurement', 'label': 'مشتريات'},
+      {'value': 'Other', 'label': 'أخرى'},
+    ];
 
     if (!mounted) return;
 
@@ -1098,6 +1134,66 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     const SizedBox(height: 20),
 
                     // Submit Button
+                    if (docTypes.isNotEmpty) ...[
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedDocTypeId,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: 'نوع المستند *',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        items:
+                            docTypes
+                                .map(
+                                  (t) => DropdownMenuItem<String>(
+                                    value: t['id']?.toString(),
+                                    child: Text(
+                                      t['name']?.toString() ??
+                                          t['nameAr']?.toString() ??
+                                          t['title']?.toString() ??
+                                          'مستند',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.cairo(fontSize: 13),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                        onChanged:
+                            (v) => setModalState(() => selectedDocTypeId = v),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedCategory,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'التصنيف',
+                        labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      items:
+                          categoryOptions
+                              .map(
+                                (c) => DropdownMenuItem<String>(
+                                  value: c['value'],
+                                  child: Text(
+                                    c['label']!,
+                                    style: GoogleFonts.cairo(fontSize: 13),
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                      onChanged:
+                          (v) => setModalState(
+                            () => selectedCategory = v ?? 'SiteDocuments',
+                          ),
+                    ),
+                    const SizedBox(height: 14),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
@@ -1112,6 +1208,32 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                               ? null
                               : () async {
                                 final title = titleController.text.trim();
+                                if (selectedProjectId == null ||
+                                    selectedProjectId!.isEmpty) {
+                                  ScaffoldMessenger.of(ctx).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'يرجى اختيار المشروع أولاً',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: AppColors.rose,
+                                    ),
+                                  );
+                                  return;
+                                }
+                                if (selectedDocTypeId == null ||
+                                    selectedDocTypeId!.isEmpty) {
+                                  ScaffoldMessenger.of(ctx).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'لا توجد أنواع مستندات متاحة على الخادم',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: AppColors.rose,
+                                    ),
+                                  );
+                                  return;
+                                }
                                 if (title.isEmpty) {
                                   ScaffoldMessenger.of(ctx).showSnackBar(
                                     SnackBar(
@@ -1142,13 +1264,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                 final cubit = context.read<DocumentsCubit>();
                                 final messenger = ScaffoldMessenger.of(context);
                                 final success = await cubit.uploadDocument(
-                                  projectId:
-                                      selectedProjectId ??
-                                      '26792316-a284-4dc4-77b8-08df350547f8',
+                                  projectId: selectedProjectId!,
                                   title: title,
                                   description: descController.text.trim(),
-                                  documentTypeId: selectedDocTypeId,
+                                  documentTypeId: selectedDocTypeId!,
                                   documentFile: selectedFile!,
+                                  category: selectedCategory,
                                 );
 
                                 if (ctx.mounted) {
@@ -1161,7 +1282,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                       content: Text(
                                         success
                                             ? 'تم رفع المستند الهندسي وإصدار نسخته الأولى بنجاح 📄'
-                                            : 'فشل رفع المستند، يرجى المحاولة لاحقاً',
+                                            : (cubit.lastUploadError ??
+                                                'فشل رفع المستند، يرجى المحاولة لاحقاً'),
                                         style: GoogleFonts.cairo(),
                                       ),
                                       backgroundColor:
@@ -1198,5 +1320,105 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         );
       },
     );
+  }
+
+  Future<void> _previewDocument(DocumentModel doc) async {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'جاري تحميل ومعاينة المستند: ${doc.title}...',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.royalBlue,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+
+    try {
+      String? downloadUrl = doc.fileUrl;
+      String? serverFileName;
+
+      // Always resolve fresh presigned download URL via GET /api/documents/{id}/download
+      if (downloadUrl == null ||
+          downloadUrl.isEmpty ||
+          downloadUrl.contains('/api/media/')) {
+        final res = await DioClient().dio.get(
+          '${ApiConstants.documents}/${doc.id}/download',
+        );
+        final body = res.data;
+        if (body is Map) {
+          final inner = body['data'] ?? body;
+          if (inner is String && inner.isNotEmpty) {
+            downloadUrl = inner;
+          } else if (inner is Map) {
+            downloadUrl =
+                inner['downloadUrl']?.toString() ??
+                inner['url']?.toString() ??
+                inner['fileUrl']?.toString();
+            serverFileName = inner['fileName']?.toString();
+          }
+        } else if (body is String && body.startsWith('http')) {
+          downloadUrl = body;
+        }
+      }
+
+      if (downloadUrl == null || downloadUrl.isEmpty) {
+        throw Exception('لا يوجد ملف مرفق متاح للتحميل لهذا المستند');
+      }
+
+      final resolvedUrl =
+          downloadUrl.startsWith('http')
+              ? downloadUrl
+              : '${ApiConstants.baseUrl}${downloadUrl.startsWith('/') ? '' : '/'}$downloadUrl';
+
+      final dir = await getTemporaryDirectory();
+      final rawName = serverFileName ?? '${doc.title}.pdf';
+      final safeName = rawName.replaceAll(
+        RegExp(r'[^\w\.\-\u0600-\u06FF]'),
+        '_',
+      );
+      final savePath = '${dir.path}${Platform.pathSeparator}$safeName';
+
+      if (resolvedUrl.startsWith(ApiConstants.baseUrl)) {
+        await DioClient().dio.download(resolvedUrl, savePath);
+      } else {
+        await Dio().download(resolvedUrl, savePath);
+      }
+
+      final result = await OpenFilex.open(savePath);
+      if (result.type != ResultType.done && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'تم تحميل المستند لكن تعذر فتحه تلقائياً: ${result.message}',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: Colors.orange.shade800,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('[DocumentsScreen] preview error: $e');
+      String msg = 'تعذر تحميل ومعاينة المستند';
+      if (e is DioException) {
+        final data = e.response?.data;
+        if (data is Map && data['message'] != null) {
+          msg = data['message'].toString();
+        } else if (e.response?.statusCode != null) {
+          msg = 'تعذر تحميل المستند (رمز ${e.response?.statusCode})';
+        }
+      } else {
+        msg = e.toString().replaceFirst('Exception: ', '');
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(msg, style: GoogleFonts.cairo()),
+          backgroundColor: AppColors.rose,
+        ),
+      );
+    }
   }
 }

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants/api_constants.dart';
@@ -131,70 +132,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
   }
 
   void _seedFallbackDataIfEmpty() {
-    if (_monthlySheets.isEmpty) {
-      _monthlySheets = [
-        MonthlySheetModel(
-          id: 'sheet-nov-2026',
-          title: 'دورة نوفمبر 2026 (25 أكتوبر ➔ 25 نوفمبر)',
-          year: 2026,
-          month: 11,
-          cutoffDay: 25,
-          status: 'Open',
-          totalWorkingHours: 192.0,
-          totalOvertimeHours: 28.0,
-          entriesCount: 24,
-          notes: 'دورة العمل الشهرية الجارية لموقع مول العرب والأبراج',
-        ),
-        MonthlySheetModel(
-          id: 'sheet-oct-2026',
-          title: 'دورة أكتوبر 2026 (25 سبتمبر ➔ 24 أكتوبر)',
-          year: 2026,
-          month: 10,
-          cutoffDay: 24,
-          status: 'Approved',
-          totalWorkingHours: 208.0,
-          totalOvertimeHours: 36.5,
-          entriesCount: 26,
-          closedAt: DateTime(2026, 10, 24, 18, 30),
-          submittedToUserName: 'أ/ سامح الشريف (مسؤول HR)',
-          notes: 'تمت المراجعة والاعتماد المالي للمرتبات',
-        ),
-      ];
-    }
-
-    if (_records.isEmpty) {
-      final now = DateTime.now();
-      _records = [
-        AttendanceRecordModel(
-          id: 'rec-1',
-          userId: 'user-current',
-          userName: 'مهندس الموقع',
-          checkInTime: DateTime(now.year, now.month, now.day - 1, 8, 30),
-          checkOutTime: DateTime(now.year, now.month, now.day - 1, 17, 0),
-          date: now.subtract(const Duration(days: 1)),
-          status: 'Present',
-          workingHours: 8.5,
-          overtimeHours: 1.5,
-          projectName: 'مشروع أبراج الأعمال - CCTV',
-          siteName: 'المبنى الرئيسي',
-          notes: 'تسجيل حضور سريع مباشر',
-        ),
-        AttendanceRecordModel(
-          id: 'rec-2',
-          userId: 'user-current',
-          userName: 'مهندس الموقع',
-          checkInTime: DateTime(now.year, now.month, now.day - 1, 8, 45),
-          checkOutTime: DateTime(now.year, now.month, now.day - 1, 16, 45),
-          date: now.subtract(const Duration(days: 1)),
-          status: 'Present',
-          workingHours: 8.0,
-          overtimeHours: 0.0,
-          projectName: 'مشروع مول العاصمة الطبي',
-          siteName: 'غرفة التحكم المركزية',
-          notes: 'معايرة كاميرات المراقبة',
-        ),
-      ];
-    }
+    // Removed hardcoded mock fallback data; show real server data only.
   }
 
   void _emitLoaded() {
@@ -239,14 +177,22 @@ class AttendanceCubit extends Cubit<AttendanceState> {
           if (validProjectId != null) 'projectId': validProjectId,
           if (validSiteId != null) 'siteId': validSiteId,
           if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
-          'deviceId': deviceId,
-          'clientOperationId': clientOpId,
         },
       );
+      debugPrint('[AttendanceCubit] checkIn status=${res.statusCode} data=${res.data}');
 
       final now = DateTime.now();
       String? backendMsg;
       if (res.data is Map) {
+        if (res.data['success'] == false) {
+          emit(
+            AttendanceError(
+              res.data['message']?.toString() ?? 'تعذر تسجيل الحضور',
+            ),
+          );
+          _emitLoaded();
+          return false;
+        }
         backendMsg = res.data['message']?.toString();
         final rawData = res.data['data'];
         if (rawData is Map) {
@@ -285,6 +231,9 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       _emitLoaded();
       return true;
     } on DioException catch (dioErr) {
+      debugPrint(
+        '[AttendanceCubit] checkIn DioException status=${dioErr.response?.statusCode} data=${dioErr.response?.data}',
+      );
       final statusCode = dioErr.response?.statusCode;
       final resData = dioErr.response?.data;
       String? serverMsg;
@@ -295,7 +244,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       if (statusCode == 403) {
         final errorMsg =
             serverMsg ??
-            'حسابك الحالي غير مصرح له بتسجيل حضور الموظفين. تسجيل الحضور مخصص لمهندسي وفنيي الشركة فقط.';
+            'حسابك الحالي غير مصرح له بتسجيل حضور الموظفين.';
         emit(AttendanceError(errorMsg));
         _emitLoaded();
         return false;
@@ -307,9 +256,9 @@ class AttendanceCubit extends Cubit<AttendanceState> {
         return false;
       }
 
-      if (statusCode == 400) {
+      if (statusCode != null) {
         final errorMsg =
-            serverMsg ?? 'بيانات الحضور غير صالحة، يرجى التحقق من المشروع والموقع.';
+            serverMsg ?? 'تعذر تسجيل الحضور (رمز الخطأ: $statusCode)';
         emit(AttendanceError(errorMsg));
         _emitLoaded();
         return false;

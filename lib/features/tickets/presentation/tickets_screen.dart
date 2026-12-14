@@ -62,10 +62,7 @@ class _TicketsScreenState extends State<TicketsScreen>
 
   bool get _canCreateTicket {
     final user = context.read<AuthCubit>().currentUser;
-    if (user == null) return false;
-    final isEngineer = user.isEngineer && !user.isAdmin;
-    if (isEngineer) return false;
-    return user.isAdmin || user.isCustomer;
+    return user != null;
   }
 
   Future<void> _loadCurrentUserAndTickets() async {

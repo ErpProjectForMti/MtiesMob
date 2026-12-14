@@ -1160,6 +1160,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
     final selectedDepartmentIds = <String>{};
     final loadingDeptIds = <String>{};
     final deptMembersCache = <String, List<Map<String, String>>>{};
+    final userSystemRolesById = <String, Set<String>>{};
     List<Map<String, String>> departments = [];
     List<Map<String, dynamic>> allTeams = [];
     final selectedMemberIds = <String>{};
@@ -1216,6 +1217,32 @@ class _ProjectsScreenState extends State<ProjectsScreen>
               Future(() async {
                 final dio = DioClient().dio;
                 final parsedDepts = <Map<String, String>>[];
+                try {
+                  final cRes = await dio.get(ApiConstants.chatContacts);
+                  final cRaw = cRes.data;
+                  final cList =
+                      cRaw is List
+                          ? cRaw
+                          : (cRaw is Map && cRaw['data'] is List
+                              ? cRaw['data'] as List
+                              : []);
+                  for (final u in cList) {
+                    if (u is! Map) continue;
+                    final uid = (u['id'] ?? u['userId'])?.toString() ?? '';
+                    if (uid.isEmpty) continue;
+                    final rSet = <String>{};
+                    if (u['roles'] is List) {
+                      for (final r in (u['roles'] as List)) {
+                        rSet.add(r.toString().trim().toLowerCase());
+                      }
+                    }
+                    final singleR = u['role']?.toString().trim().toLowerCase();
+                    if (singleR != null && singleR.isNotEmpty) {
+                      rSet.add(singleR);
+                    }
+                    userSystemRolesById[uid] = rSet;
+                  }
+                } catch (_) {}
                 try {
                   final res = await dio.get(ApiConstants.orgDepartments);
                   if (res.statusCode == 200 && res.data != null) {
@@ -1588,18 +1615,29 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           builder: (_) {
                             final selectedUsersList = <Map<String, String>>[];
                             final seenS = <String>{};
+                            bool isEligiblePm(String? uid) {
+                              if (uid == null) return false;
+                              final rSet = userSystemRolesById[uid];
+                              if (rSet == null || rSet.isEmpty) return false;
+                              return rSet.contains('projectmanager') ||
+                                  rSet.contains('generalmanager') ||
+                                  rSet.contains('admin') ||
+                                  rSet.contains('superadmin') ||
+                                  rSet.contains('systemadmin');
+                            }
                             for (final dId in selectedDepartmentIds) {
                               for (final u
                                   in (deptMembersCache[dId] ?? const [])) {
                                 if (selectedMemberIds.contains(u['id']) &&
+                                    isEligiblePm(u['id']) &&
                                     seenS.add(u['id']!)) {
                                   selectedUsersList.add(u);
                                 }
                               }
                             }
                             if (selectedManagerUserId != null &&
-                                !selectedMemberIds.contains(
-                                  selectedManagerUserId,
+                                !selectedUsersList.any(
+                                  (u) => u['id'] == selectedManagerUserId,
                                 )) {
                               selectedManagerUserId = null;
                             }
