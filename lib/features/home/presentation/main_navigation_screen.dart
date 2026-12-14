@@ -1452,84 +1452,69 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                 )
                 : null,
 
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: mobileBarIndex,
-
-          onTap: (navIdx) {
-            if (navIdx == 0) {
-              _onSelectTab(0, user);
-            } else if (navIdx == 1) {
-              _onSelectTab(3, user);
-            } else if (navIdx == 2) {
-              _onSelectTab(6, user);
-            } else if (navIdx == 3) {
-              _onSelectTab(11, user);
-            } else if (navIdx == 4) {
-              _showAllModulesModal(context, user);
-            }
-          },
-
-          selectedItemColor: AppColors.royalBlue,
-
-          unselectedItemColor: const Color(0xFF64748B),
-
-          backgroundColor: Colors.white,
-
-          type: BottomNavigationBarType.fixed,
-
-          selectedLabelStyle: GoogleFonts.cairo(
-            fontSize: 12,
-
-            fontWeight: FontWeight.bold,
+        bottomNavigationBar: Container(
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(
+              top: BorderSide(color: AppColors.cardBorder, width: 1),
+            ),
           ),
-
-          unselectedLabelStyle: GoogleFonts.cairo(
-            fontSize: 11,
-
-            fontWeight: FontWeight.w600,
+          child: BottomNavigationBar(
+            currentIndex: mobileBarIndex,
+            onTap: (navIdx) {
+              if (navIdx == 0) {
+                _onSelectTab(0, user);
+              } else if (navIdx == 1) {
+                _onSelectTab(3, user);
+              } else if (navIdx == 2) {
+                _onSelectTab(6, user);
+              } else if (navIdx == 3) {
+                _onSelectTab(11, user);
+              } else if (navIdx == 4) {
+                _showAllModulesModal(context, user);
+              }
+            },
+            selectedItemColor: AppColors.primary,
+            unselectedItemColor: AppColors.textMuted,
+            backgroundColor: AppColors.surface,
+            elevation: 0,
+            type: BottomNavigationBarType.fixed,
+            selectedLabelStyle: GoogleFonts.cairo(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+            ),
+            unselectedLabelStyle: GoogleFonts.cairo(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.home_outlined),
+                activeIcon: Icon(Icons.home_rounded),
+                label: 'الرئيسية',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.business_center_outlined),
+                activeIcon: Icon(Icons.business_center_rounded),
+                label: 'المشاريع',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.assignment_outlined),
+                activeIcon: Icon(Icons.assignment_rounded),
+                label: 'المهام',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.chat_bubble_outline_rounded),
+                activeIcon: Icon(Icons.chat_bubble_rounded),
+                label: 'المحادثات',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.grid_view_outlined),
+                activeIcon: Icon(Icons.grid_view_rounded),
+                label: 'الأقسام',
+              ),
+            ],
           ),
-
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.dashboard_outlined),
-
-              activeIcon: Icon(Icons.dashboard),
-
-              label: 'الرئيسية',
-            ),
-
-            BottomNavigationBarItem(
-              icon: Icon(Icons.apartment_outlined),
-
-              activeIcon: Icon(Icons.apartment),
-
-              label: 'المشاريع',
-            ),
-
-            BottomNavigationBarItem(
-              icon: Icon(Icons.assignment_outlined),
-
-              activeIcon: Icon(Icons.assignment),
-
-              label: 'المهام',
-            ),
-
-            BottomNavigationBarItem(
-              icon: Icon(Icons.chat_bubble_outline),
-
-              activeIcon: Icon(Icons.chat_bubble),
-
-              label: 'المحادثات',
-            ),
-
-            BottomNavigationBarItem(
-              icon: Icon(Icons.grid_view_outlined),
-
-              activeIcon: Icon(Icons.grid_view_rounded),
-
-              label: 'الأقسام',
-            ),
-          ],
         ),
       ),
     );

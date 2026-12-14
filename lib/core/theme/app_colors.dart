@@ -1,91 +1,99 @@
 import 'package:flutter/material.dart';
 
+/// MTI Engineering Solutions — Official 3-Tier Design Token System
+/// Derived from MTI brand identity (Midnight Navy + Electric Cobalt + Crimson Accent)
+/// and Swiss Industrial Minimalism for high-contrast field readability (WCAG AA >= 4.5:1).
 class AppColors {
-  // Primary Engineering Palette
-  static const Color primary = Color(0xFFF59E0B); // Amber / Construction Gold
-  static const Color primaryDark = Color(0xFFD97706);
-  static const Color primaryLight = Color(0xFFFDE68A);
+  // ===========================================================================
+  // TIER 1: BRAND & PRIMARY TOKENS
+  // ===========================================================================
+  static const Color brandNavy = Color(0xFF07152B); // Hero headers, Login, Drawer
+  static const Color brandNavyElevated = Color(0xFF0F213D);
+  static const Color brandCrimson = Color(0xFFDC2626); // Controlled brand accent (<=5%)
 
-  // Modern Apple Light Engineering System Palette (UI/UX Redesign)
-  static const Color royalBlue = Color(
-    0xFF1D4ED8,
-  ); // Royal Blue for crisp engineering authority
-  static const Color royalBlueDark = Color(0xFF1E40AF);
-  static const Color royalBlue50 = Color(0xFFEFF6FF);
+  static const Color primary = Color(0xFF0284C7); // MTI Electric Cobalt Blue (Primary CTA)
+  static const Color primaryDark = Color(0xFF0369A1);
+  static const Color primaryLight = Color(0xFFE0F2FE);
+  static const Color primarySoft = Color(0xFFF0F9FF);
 
-  // Secondary Accents
-  static const Color secondary = Color(
-    0xFF0284C7,
-  ); // Sky Blue (Higher contrast than 0EA5E9)
+  // Engineering Authority Blue Aliases (Backward Compatible)
+  static const Color royalBlue = Color(0xFF0284C7);
+  static const Color royalBlueDark = Color(0xFF0369A1);
+  static const Color royalBlue50 = Color(0xFFE0F2FE);
+
+  // Secondary & Semantic Accents
+  static const Color secondary = Color(0xFF0EA5E9);
   static const Color teal = Color(0xFF0D9488);
-  static const Color emerald = Color(
-    0xFF059669,
-  ); // High-contrast Success / Completed
-  static const Color rose = Color(0xFFDC2626); // High-contrast Danger / Overdue
-  static const Color purple = Color(0xFF7C3AED);
+  static const Color emerald = Color(0xFF059669); // Success / Checked-In / Approved
+  static const Color emeraldSoft = Color(0xFFECFDF5);
+  static const Color amber = Color(0xFFD97706); // Warning / Pending Review
+  static const Color amberSoft = Color(0xFFFFFBEB);
+  static const Color rose = Color(0xFFDC2626); // Danger / Rejected / Overdue
+  static const Color roseSoft = Color(0xFFFEF2F2);
+  static const Color purple = Color(0xFF6366F1);
 
-  // Surfaces & Backgrounds (Apple Light Engineering System Defaults)
-  static const Color background = Color(
-    0xFFF8FAFC,
-  ); // Crisp Light Slate Background
+  // ===========================================================================
+  // TIER 2: SEMANTIC SURFACES & BORDERS (Crisp Swiss Light Mode)
+  // ===========================================================================
+  static const Color background = Color(0xFFF8FAFC); // Crisp Light Slate Canvas
   static const Color surface = Color(0xFFFFFFFF); // Pure White Surface
-  static const Color card = Color(0xFFFFFFFF); // Pure White Card
-  static const Color cardBorder = Color(0xFFE2E8F0); // Subtle Crisp Border
-  static const Color inputBackground = Color(
-    0xFFFFFFFF,
-  ); // Pure White Input Fill
+  static const Color surfaceSubtle = Color(0xFFF1F5F9); // Subtle Pill / Segment Fill
+  static const Color card = Color(0xFFFFFFFF); // Flat Crisp White Card
+  static const Color cardBorder = Color(0xFFE2E8F0); // 1px Hairline Border
+  static const Color borderStrong = Color(0xFFCBD5E1);
+  static const Color inputBackground = Color(0xFFFFFFFF);
 
-  // Text Colors (High-Contrast Guaranteed Legibility for Outdoor Sunlight)
-  static const Color textPrimary = Color(
-    0xFF0F172A,
-  ); // Ultra-Dark Navy Slate (Never White!)
-  static const Color textSecondary = Color(0xFF334155); // Dark Charcoal Slate
-  static const Color textMuted = Color(
-    0xFF64748B,
-  ); // Accessible Slate (Never Faint/Invisible)
+  // ===========================================================================
+  // TIER 2: SEMANTIC TYPOGRAPHY (High-Contrast Outdoor Legibility)
+  // ===========================================================================
+  static const Color textPrimary = Color(0xFF0F172A); // Deep Slate Ink
+  static const Color textSecondary = Color(0xFF475569); // Medium Slate
+  static const Color textMuted = Color(0xFF64748B); // Muted Metadata (WCAG AA)
 
-  // Status Colors
+  // ===========================================================================
+  // TIER 3: STATUS TOKENS
+  // ===========================================================================
   static const Color statusPending = Color(0xFFD97706);
   static const Color statusInProgress = Color(0xFF0284C7);
   static const Color statusCompleted = Color(0xFF059669);
   static const Color statusOverdue = Color(0xFFDC2626);
-  static const Color statusSubmitted = Color(0xFF7C3AED);
+  static const Color statusSubmitted = Color(0xFF6366F1);
 
-  // Preserved Dark Tokens (For Dark Theme Fallback)
-  static const Color darkBackground = Color(0xFF0B111E);
-  static const Color darkSurface = Color(0xFF131D2F);
-  static const Color darkCard = Color(0xFF1A263B);
-  static const Color darkCardBorder = Color(0xFF263750);
-  static const Color darkInputBackground = Color(0xFF0F172A);
+  // ===========================================================================
+  // DARK MODE TOKENS (Preserved for Dark Theme Fallback)
+  // ===========================================================================
+  static const Color darkBackground = Color(0xFF07152B);
+  static const Color darkSurface = Color(0xFF0F213D);
+  static const Color darkCard = Color(0xFF162A4A);
+  static const Color darkCardBorder = Color(0xFF233B61);
+  static const Color darkInputBackground = Color(0xFF0B192E);
   static const Color darkTextPrimary = Color(0xFFF8FAFC);
   static const Color darkTextSecondary = Color(0xFFCBD5E1);
   static const Color darkTextMuted = Color(0xFF94A3B8);
 
-  // Light Tokens Aliases (Backward Compatibility)
-  static const Color lightBg = Color(0xFFF8FAFC);
+  // ===========================================================================
+  // LEGACY ALIASES (Zero Breaking Changes Across Existing Screens)
+  // ===========================================================================
+  static const Color lightBg = background;
   static const Color lightCanvas = Color(0xFFEEF2F6);
-  static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceSub = Color(0xFFF1F5F9);
-  static const Color lightBorder = Color(0xFFE2E8F0);
+  static const Color lightSurface = surface;
+  static const Color lightSurfaceSub = surfaceSubtle;
+  static const Color lightBorder = cardBorder;
 
-  static const Color lightTextMain = Color(0xFF0F172A);
-  static const Color lightTextSub = Color(0xFF475569);
-  static const Color lightTextMuted = Color(0xFF64748B);
+  static const Color lightTextMain = textPrimary;
+  static const Color lightTextSub = textSecondary;
+  static const Color lightTextMuted = textMuted;
 
-  static const Color lightSuccess = Color(0xFF059669);
-  static const Color lightSuccess50 = Color(0xFFECFDF5);
-  static const Color lightDanger = Color(0xFFDC2626);
-  static const Color lightDanger50 = Color(0xFFFEF2F2);
-  static const Color lightWarning = Color(0xFFD97706);
-  static const Color lightWarning50 = Color(0xFFFFFBEB);
+  static const Color lightSuccess = emerald;
+  static const Color lightSuccess50 = emeraldSoft;
+  static const Color lightDanger = rose;
+  static const Color lightDanger50 = roseSoft;
+  static const Color lightWarning = amber;
+  static const Color lightWarning50 = amberSoft;
 
-  // Apple Frosted Glass / Glassmorphism Identity Tokens
-  static Color glassSurface = Colors.white.withValues(alpha: 0.88);
-  static Color glassSurfaceSub = const Color(
-    0xFFF1F5F9,
-  ).withValues(alpha: 0.82);
-  static Color glassBorder = Colors.white.withValues(alpha: 0.85);
-  static Color glassBorderSubtle = const Color(
-    0xFFCBD5E1,
-  ).withValues(alpha: 0.6);
+  // Clean Solid Surface Replacements (No GPU-heavy Glass Blur)
+  static const Color glassSurface = surface;
+  static const Color glassSurfaceSub = surfaceSubtle;
+  static const Color glassBorder = cardBorder;
+  static const Color glassBorderSubtle = cardBorder;
 }
