@@ -383,33 +383,35 @@ class _CreateReportScreenState extends State<CreateReportScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           title: Text(
             'تقرير ميداني سريع (Media-First)',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
+            ),
+          ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(
+              height: 1,
+              color: AppColors.neonBlue.withValues(alpha: 0.45),
             ),
           ),
         ),
         bottomNavigationBar: Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.88),
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
             border: Border(
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+              top: BorderSide(color: AppColors.cardBorder, width: 1),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, -4),
-              ),
-            ],
           ),
         child: Row(
           children: [

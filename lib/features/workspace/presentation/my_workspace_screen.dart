@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../../core/constants/api_constants.dart';
@@ -1188,7 +1189,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.black87,
+                        foregroundColor: Colors.white,
                       ),
                       onPressed: () async {
                         final messenger = ScaffoldMessenger.of(context);
@@ -1285,13 +1286,15 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           leading: IconButton(
             tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded),
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brandNavy),
             onPressed: () {
               if (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
@@ -1303,9 +1306,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           title: Text(
             'مساحة عملي الميدانية',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1321,22 +1324,13 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
             ),
             const HelpAppBarAction(topicId: 'workspace_overview'),
           ],
-          bottom: TabBar(
+          bottom: MtiPillTabBar(
             controller: _tabController,
-            isScrollable: true,
-            labelColor: AppColors.royalBlue,
-            unselectedLabelColor: const Color(0xFF64748B),
-            indicatorColor: AppColors.royalBlue,
-            indicatorWeight: 3,
-            labelStyle: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
-            tabs: const [
-              Tab(text: 'نظرة عامة والمهام'),
-              Tab(text: 'مشاريعي ومواقعي'),
-              Tab(text: 'تقاريري اليومية'),
-              Tab(text: 'سجل الإنجاز الشخصي'),
+            items: const [
+              MtiPillTabItem(label: 'نظرة عامة والمهام', icon: Icons.task_alt_rounded),
+              MtiPillTabItem(label: 'مشاريعي ومواقعي', icon: Icons.apartment_rounded),
+              MtiPillTabItem(label: 'تقاريري اليومية', icon: Icons.description_outlined),
+              MtiPillTabItem(label: 'سجل الإنجاز الشخصي', icon: Icons.insights_rounded),
             ],
           ),
         ),
@@ -1395,54 +1389,42 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              // Live Work Session Cockpit (ERP V3.0)
-              Container(
+              // Live Work Session Cockpit (Swiss MTI Minimalist)
+              MtiCard(
                 padding: const EdgeInsets.all(16),
                 margin: const EdgeInsets.only(bottom: 14),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.88),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color:
-                        _activeWorkSession != null
-                            ? AppColors.lightSuccess
-                            : const Color(0xFFE2E8F0),
-                    width: 1.5,
-                  ),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x060F172A),
-                      blurRadius: 14,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
+                radius: 16,
+                borderColor:
+                    _activeWorkSession != null
+                        ? AppColors.emerald.withValues(alpha: 0.4)
+                        : AppColors.cardBorder,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(6),
+                          width: 38,
+                          height: 38,
                           decoration: BoxDecoration(
                             color:
                                 _activeWorkSession != null
-                                    ? AppColors.emerald.withValues(alpha: 0.15)
-                                    : AppColors.primary.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(8),
+                                    ? AppColors.emeraldSoft
+                                    : AppColors.primarySoft,
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
                             _activeWorkSession != null
                                 ? Icons.timer_rounded
                                 : Icons.av_timer_rounded,
-                            size: 16,
+                            size: 20,
                             color:
                                 _activeWorkSession != null
                                     ? AppColors.emerald
                                     : AppColors.primary,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1452,8 +1434,8 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                     ? 'جلسة عمل ميدانية جارية'
                                     : 'جلسات العمل الميدانية',
                                 style: GoogleFonts.cairo(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
                                   color:
                                       _activeWorkSession != null
                                           ? AppColors.emerald
@@ -1464,11 +1446,11 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                 _activeWorkSession != null
                                     ? (_activeWorkSession!['projectName'] ??
                                         'موقع العمل الميداني')
-                                    : 'بدء احتساب ساعات التواجد بالموقع واحتساب الاستراحات',
+                                    : 'احتساب ساعات التواجد بالموقع والاستراحات',
                                 style: GoogleFonts.cairo(
-                                  fontSize: 11,
+                                  fontSize: 11.5,
                                   height: 1.25,
-                                  color: const Color(0xFF64748B),
+                                  color: AppColors.textSecondary,
                                 ),
                                 maxLines: 2,
                                 softWrap: true,
@@ -1487,26 +1469,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                             ),
                           )
                         else if (_activeWorkSession != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.emerald.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: AppColors.emerald.withValues(alpha: 0.4),
-                              ),
-                            ),
-                            child: Text(
-                              _formatSessionTime(),
-                              style: GoogleFonts.outfit(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.emerald,
-                              ),
-                            ),
+                          MtiStatusBadge(
+                            label: _formatSessionTime(),
+                            color: AppColors.emerald,
+                            icon: Icons.fiber_manual_record_rounded,
                           ),
                       ],
                     ),
@@ -1517,8 +1483,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           Expanded(
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.emerald,
+                                backgroundColor: AppColors.primary,
                                 foregroundColor: Colors.white,
+                                elevation: 0,
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 11,
                                 ),
@@ -1528,13 +1495,13 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                               ),
                               icon: const Icon(
                                 Icons.play_arrow_rounded,
-                                size: 18,
+                                size: 19,
                               ),
                               label: Text(
-                                'بدء جلسة عمل جديدة ▶',
+                                'بدء جلسة عمل جديدة',
                                 style: GoogleFonts.cairo(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                               onPressed: _startSessionDialog,
@@ -1546,6 +1513,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.rose,
                                 foregroundColor: Colors.white,
+                                elevation: 0,
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 11,
                                 ),
@@ -1553,12 +1521,12 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                               ),
-                              icon: const Icon(Icons.stop_rounded, size: 18),
+                              icon: const Icon(Icons.stop_rounded, size: 19),
                               label: Text(
-                                'إنهاء الجلسة واحتساب الساعات ⏹',
+                                'إنهاء الجلسة واحتساب الساعات',
                                 style: GoogleFonts.cairo(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                               onPressed: _endSessionDialog,
@@ -1567,8 +1535,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         const SizedBox(width: 8),
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.secondary,
-                            side: const BorderSide(color: AppColors.secondary),
+                            foregroundColor: AppColors.brandNavy,
+                            side: const BorderSide(color: AppColors.cardBorder),
+                            backgroundColor: AppColors.surfaceSubtle,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 11,
@@ -1577,12 +1546,16 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          icon: const Icon(Icons.more_time_rounded, size: 16),
+                          icon: const Icon(
+                            Icons.more_time_rounded,
+                            size: 16,
+                            color: AppColors.primary,
+                          ),
                           label: Text(
                             'طلب إضافي',
                             style: GoogleFonts.cairo(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                           onPressed: _showOvertimeModal,
@@ -1653,53 +1626,41 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
               ),
 
               // User Status Header
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.88),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.95),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
+              MtiCard(
+                padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 26,
-                      backgroundColor: AppColors.royalBlue.withValues(
-                        alpha: 0.12,
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.brandNavy,
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
                         Icons.engineering_rounded,
-                        color: AppColors.royalBlue,
-                        size: 28,
+                        color: Colors.white,
+                        size: 24,
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'مرحباً بك في مساحة عملك الشخصية',
+                            'مساحة عملك الميدانية',
                             style: GoogleFonts.cairo(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF0F172A),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           Text(
-                            'تابع مهامك اليومية، تحديث نسب الإنجاز، واعتمادات الميدان لحظياً.',
+                            'تابع مهامك اليومية، نسب الإنجاز، واعتمادات الميدان لحظياً.',
                             style: GoogleFonts.cairo(
-                              fontSize: 12,
-                              color: const Color(0xFF475569),
+                              fontSize: 11.5,
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -1708,7 +1669,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
               // KPI Row
               Row(
@@ -1717,7 +1678,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     child: _buildStatBadge(
                       'قيد التنفيذ',
                       '$inProgressTasks',
-                      AppColors.statusInProgress,
+                      AppColors.primary,
                       Icons.play_circle_outline,
                     ),
                   ),
@@ -1726,7 +1687,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     child: _buildStatBadge(
                       'بانتظار البدء',
                       '$pendingTasks',
-                      AppColors.statusPending,
+                      AppColors.amber,
                       Icons.hourglass_empty_rounded,
                     ),
                   ),
@@ -1741,27 +1702,17 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
-              Text(
-                'المهام والتكليفات الميدانية المسندة إليك:',
-                style: GoogleFonts.cairo(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F172A),
-                ),
+              const MtiSectionHeader(
+                title: 'المهام والتكليفات الميدانية المسندة إليك',
               ),
-              const SizedBox(height: 12),
 
               if (myTasks.isEmpty)
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 40),
-                    child: Text(
-                      'لا توجد مهام معينة حالياً، جميع أعمالك مكتملة!',
-                      style: GoogleFonts.cairo(color: const Color(0xFF64748B)),
-                    ),
-                  ),
+                const MtiEmptyState(
+                  icon: Icons.task_alt_rounded,
+                  title: 'لا توجد مهام معينة حالياً',
+                  subtitle: 'جميع أعمالك وتكليفاتك الميدانية مكتملة',
                 )
               else
                 ...myTasks.map((t) => _buildMyTaskCard(t)),

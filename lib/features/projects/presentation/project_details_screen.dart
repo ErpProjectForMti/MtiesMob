@@ -522,30 +522,35 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.brandNavy,
+        iconTheme: const IconThemeData(color: AppColors.brandNavy),
+        actionsIconTheme: const IconThemeData(color: AppColors.primary),
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
           icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 20,
-            color: Color(0xFF0F172A),
+            Icons.arrow_back_rounded,
+            color: AppColors.brandNavy,
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           _project.name,
           style: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w800,
             fontSize: 16,
-            color: const Color(0xFF0F172A),
+            color: AppColors.brandNavy,
           ),
           overflow: TextOverflow.ellipsis,
         ),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: Color(0xFFE2E8F0)),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(
+            height: 1,
+            color: AppColors.neonBlue.withValues(alpha: 0.45),
+          ),
         ),
         actions: [
           IconButton(
@@ -557,12 +562,12 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primary,
                       ),
                     )
                     : const Icon(
                       Icons.refresh_rounded,
-                      color: Color(0xFF475569),
+                      color: AppColors.primary,
                     ),
             onPressed:
                 (_isLoadingDetails || _isUpdating) ? null : _fetchLatestDetails,
@@ -576,7 +581,7 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             PopupMenuButton<String>(
               icon: const Icon(
                 Icons.more_vert_rounded,
-                color: Color(0xFF475569),
+                color: AppColors.brandNavy,
               ),
               color: Colors.white,
               shape: RoundedRectangleBorder(

@@ -135,13 +135,13 @@ class AppTheme {
       primaryColor: AppColors.primary,
       canvasColor: AppColors.background,
       cardColor: AppColors.surface,
-      dividerColor: AppColors.cardBorder,
+      dividerColor: AppColors.divider,
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.cardBorder),
+          side: const BorderSide(color: AppColors.cardBorder, width: 1.3),
         ),
       ),
       colorScheme: const ColorScheme.light(
@@ -159,15 +159,17 @@ class AppTheme {
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.brandNavy,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        iconTheme: const IconThemeData(color: AppColors.brandNavy),
+        actionsIconTheme: const IconThemeData(color: AppColors.primary),
         titleTextStyle: GoogleFonts.cairo(
           fontSize: 16.5,
           fontWeight: FontWeight.w800,
-          color: AppColors.textPrimary,
+          color: AppColors.brandNavy,
         ),
       ),
       cardTheme: CardThemeData(
@@ -176,22 +178,34 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.cardBorder, width: 1),
+          side: const BorderSide(color: AppColors.cardBorder, width: 1.3),
         ),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: AppColors.primary,
-        unselectedLabelColor: AppColors.textMuted,
-        indicatorColor: AppColors.primary,
-        indicatorSize: TabBarIndicatorSize.label,
-        dividerColor: AppColors.cardBorder,
+        labelColor: Colors.white,
+        unselectedLabelColor: AppColors.brandNavy,
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: Colors.transparent,
+        indicator: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [AppColors.primary, AppColors.neonBlue],
+          ),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.neonBlue.withValues(alpha: 0.35),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
         labelStyle: GoogleFonts.cairo(
-          fontSize: 12.5,
+          fontSize: 12,
           fontWeight: FontWeight.w800,
         ),
         unselectedLabelStyle: GoogleFonts.cairo(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w600,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
         ),
       ),
       chipTheme: ChipThemeData(
@@ -330,12 +344,12 @@ class AppTheme {
   }
 }
 
-/// Shared clean Swiss card decoration helper (used across screens)
+/// Shared clean Swiss card decoration helper with neon-blue outline (used across screens)
 BoxDecoration appleGlassCard({
   double radius = 14,
   Color? color,
   Color? borderColor,
-  double borderWidth = 1.0,
+  double borderWidth = 1.3,
 }) {
   return BoxDecoration(
     color: color ?? AppColors.surface,
@@ -346,7 +360,7 @@ BoxDecoration appleGlassCard({
     ),
     boxShadow: [
       BoxShadow(
-        color: AppColors.brandNavy.withValues(alpha: 0.035),
+        color: AppColors.neonBlue.withValues(alpha: 0.14),
         blurRadius: 10,
         offset: const Offset(0, 3),
       ),

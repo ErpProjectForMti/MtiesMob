@@ -22,6 +22,8 @@ class AppColors {
   static const Color royalBlue50 = Color(0xFFE0F2FE);
 
   // Secondary & Semantic Accents
+  static const Color neonBlue = Color(0xFF38BDF8); // Electric Neon Sky-Blue (Card Borders & Pill Accents)
+  static const Color neonBlueSoft = Color(0xFFE0F2FE);
   static const Color secondary = Color(0xFF0EA5E9);
   static const Color teal = Color(0xFF0D9488);
   static const Color emerald = Color(0xFF059669); // Success / Checked-In / Approved
@@ -33,14 +35,15 @@ class AppColors {
   static const Color purple = Color(0xFF6366F1);
 
   // ===========================================================================
-  // TIER 2: SEMANTIC SURFACES & BORDERS (Crisp Swiss Light Mode)
+  // TIER 2: SEMANTIC SURFACES & BORDERS (Crisp Swiss Light Mode + Neon Blue Borders)
   // ===========================================================================
-  static const Color background = Color(0xFFF8FAFC); // Crisp Light Slate Canvas
+  static const Color background = Color(0xFFF1F5F9); // Crisp Cool Slate Canvas (Makes White Cards Pop)
   static const Color surface = Color(0xFFFFFFFF); // Pure White Surface
-  static const Color surfaceSubtle = Color(0xFFF1F5F9); // Subtle Pill / Segment Fill
+  static const Color surfaceSubtle = Color(0xFFF0F9FF); // Subtle Sky Pill Fill
   static const Color card = Color(0xFFFFFFFF); // Flat Crisp White Card
-  static const Color cardBorder = Color(0xFFE2E8F0); // 1px Hairline Border
-  static const Color borderStrong = Color(0xFFCBD5E1);
+  static const Color cardBorder = Color(0xFF38BDF8); // Electric Neon-Blue Card Outline
+  static const Color divider = Color(0xFFE2E8F0); // Subtle Internal Divider
+  static const Color borderStrong = Color(0xFF0EA5E9);
   static const Color inputBackground = Color(0xFFFFFFFF);
 
   // ===========================================================================

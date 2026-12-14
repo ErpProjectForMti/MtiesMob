@@ -1,5 +1,6 @@
 import 'dart:io';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,15 +38,25 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           title: Text(
             'التقارير اليومية للمواقع',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
+            ),
+          ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(
+              height: 1,
+              color: AppColors.neonBlue.withValues(alpha: 0.45),
             ),
           ),
           actions: [
@@ -53,7 +64,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
               tooltip: 'تحديث التقارير',
               icon: const Icon(
                 Icons.refresh_rounded,
-                color: AppColors.royalBlue,
+                color: AppColors.primary,
               ),
               onPressed: () => context.read<DailyReportsCubit>().loadReports(),
             ),
@@ -62,8 +73,12 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
         ),
         floatingActionButton: FloatingActionButton.extended(
           heroTag: 'daily_reports_create_fab',
-          backgroundColor: AppColors.royalBlue,
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         onPressed: () async {
           final cubit = context.read<DailyReportsCubit>();
           await Navigator.push(
@@ -77,7 +92,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
         icon: const Icon(Icons.add_photo_alternate_rounded, size: 20),
         label: Text(
           'إنشاء تقرير ميداني',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+          style: GoogleFonts.cairo(fontWeight: FontWeight.w800, fontSize: 13),
         ),
       ),
       body: CorporateGlassBackground(
@@ -86,10 +101,10 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
             // Filter Chips Bar
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.75),
-                border: const Border(
-                  bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                border: Border(
+                  bottom: BorderSide(color: AppColors.cardBorder, width: 1),
                 ),
               ),
             child: SingleChildScrollView(
@@ -127,50 +142,11 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                   }
 
                   if (state is DailyReportsError) {
-                    return LayoutBuilder(
-                      builder:
-                          (context, constraints) => SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: constraints.maxHeight,
-                              ),
-                              child: Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(24),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(
-                                        Icons.error_outline_rounded,
-                                        size: 48,
-                                        color: AppColors.rose,
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        state.message,
-                                        style: GoogleFonts.cairo(),
-                                      ),
-                                      const SizedBox(height: 16),
-                                      ElevatedButton(
-                                        onPressed:
-                                            () =>
-                                                context
-                                                    .read<DailyReportsCubit>()
-                                                    .loadReports(),
-                                        child: Text(
-                                          'إعادة المحاولة',
-                                          style: GoogleFonts.cairo(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                    return MtiErrorState(
+                      message: state.message,
+                      onRetry:
+                          () =>
+                              context.read<DailyReportsCubit>().loadReports(),
                     );
                   }
 

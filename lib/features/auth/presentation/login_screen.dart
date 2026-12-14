@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -127,96 +126,95 @@ class _LoginScreenState extends State<LoginScreen> {
                         builder: (context, state) {
                           final isLoading = state is AuthLoading;
 
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(28),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                  vertical: 28,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.74),
-                                  borderRadius: BorderRadius.circular(28),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                    width: 1.5,
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 28,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(
+                                color: AppColors.neonBlue,
+                                width: 1.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.neonBlue.withValues(
+                                    alpha: 0.22,
                                   ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0x140F172A),
-                                      blurRadius: 36,
-                                      offset: const Offset(0, 14),
-                                    ),
-                                    BoxShadow(
-                                      color: AppColors.royalBlue.withValues(
-                                        alpha: 0.1,
-                                      ),
-                                      blurRadius: 20,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
+                                  blurRadius: 28,
+                                  offset: const Offset(0, 10),
                                 ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    // Logo & Header Branding
-                                    Center(
-                                      child: Column(
-                                        children: [
-                                          Container(
-                                            width: 76,
-                                            height: 76,
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius:
-                                                  BorderRadius.circular(20),
-                                              border: Border.all(
-                                                color: Colors.white,
-                                                width: 2,
-                                              ),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: AppColors.royalBlue
-                                                      .withValues(alpha: 0.2),
-                                                  blurRadius: 20,
-                                                  offset: const Offset(0, 6),
-                                                ),
-                                              ],
-                                            ),
-                                            child: ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(18),
-                                              child: Image.asset(
-                                                AppAssets.logoWithSlogan,
-                                                fit: BoxFit.cover,
-                                              ),
-                                            ),
+                                BoxShadow(
+                                  color: AppColors.brandNavy.withValues(
+                                    alpha: 0.08,
+                                  ),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                // Logo & Header Branding
+                                Center(
+                                  child: Column(
+                                    children: [
+                                      Container(
+                                        width: 82,
+                                        height: 82,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            20,
                                           ),
-                                          const SizedBox(height: 14),
-                                          Text(
-                                            'منظومة MTI الهندسية',
-                                            style: GoogleFonts.cairo(
-                                              fontSize: 22,
-                                              fontWeight: FontWeight.w900,
-                                              color: const Color(0xFF0F172A),
-                                              letterSpacing: -0.3,
-                                            ),
+                                          border: Border.all(
+                                            color: AppColors.neonBlue,
+                                            width: 1.8,
                                           ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            'إدارة المشروعات والمواقع الميدانية الذكية',
-                                            style: GoogleFonts.cairo(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w700,
-                                              color: const Color(0xFF475569),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: AppColors.neonBlue
+                                                  .withValues(alpha: 0.28),
+                                              blurRadius: 18,
+                                              offset: const Offset(0, 5),
                                             ),
+                                          ],
+                                        ),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            18,
                                           ),
-                                        ],
+                                          child: Image.asset(
+                                            AppAssets.logoWithSlogan,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
                                       ),
-                                    ),
+                                      const SizedBox(height: 14),
+                                      Text(
+                                        'منظومة MTI الهندسية',
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w900,
+                                          color: AppColors.brandNavy,
+                                          letterSpacing: -0.3,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'إدارة المشروعات والمواقع الميدانية الذكية',
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                                     const SizedBox(height: 26),
 
                                     // Email / Username Input (High-Contrast Glassmorphic)
@@ -265,8 +263,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                             14,
                                           ),
                                           borderSide: const BorderSide(
-                                            color: Color(0xFFCBD5E1),
-                                            width: 1.5,
+                                            color: AppColors.neonBlue,
+                                            width: 1.3,
                                           ),
                                         ),
                                         focusedBorder: OutlineInputBorder(
@@ -343,8 +341,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                             14,
                                           ),
                                           borderSide: const BorderSide(
-                                            color: Color(0xFFCBD5E1),
-                                            width: 1.5,
+                                            color: AppColors.neonBlue,
+                                            width: 1.3,
                                           ),
                                         ),
                                         focusedBorder: OutlineInputBorder(
@@ -680,9 +678,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   ],
                                 ),
-                              ),
-                            ),
-                          );
+                              );
                         },
                       ),
                     ),

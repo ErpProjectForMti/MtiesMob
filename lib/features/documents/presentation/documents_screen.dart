@@ -1,4 +1,5 @@
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import 'dart:io';
 import 'package:dio/dio.dart';
@@ -48,30 +49,49 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           title: Text(
             'المستندات والمخططات الهندسية',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
             ),
           ),
-          actions: const [
-            HelpAppBarAction(topicId: 'documents_overview'),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(
+              height: 1,
+              color: AppColors.neonBlue.withValues(alpha: 0.45),
+            ),
+          ),
+          actions: [
+            IconButton(
+              tooltip: 'تحديث المستندات',
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
+              onPressed: () => context.read<DocumentsCubit>().loadDocuments(),
+            ),
+            const HelpAppBarAction(topicId: 'documents_overview'),
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(
           heroTag: 'documents_upload_fab',
-          backgroundColor: AppColors.royalBlue,
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         onPressed: () => _showUploadDocumentDialog(),
         icon: const Icon(Icons.cloud_upload_rounded, size: 20),
         label: Text(
           'رفع مستند نهائي',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+          style: GoogleFonts.cairo(fontWeight: FontWeight.w800, fontSize: 13),
         ),
       ),
       body: CorporateGlassBackground(
@@ -79,19 +99,19 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           children: [
             // Search Bar
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.75),
-                border: const Border(
-                  bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                border: Border(
+                  bottom: BorderSide(color: AppColors.cardBorder, width: 1),
                 ),
               ),
               child: Container(
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.85),
+                  color: AppColors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
+                  border: Border.all(color: AppColors.cardBorder, width: 1),
                 ),
               child: TextField(
                 controller: _searchController,
@@ -153,50 +173,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   }
 
                   if (state is DocumentsError) {
-                    return LayoutBuilder(
-                      builder:
-                          (context, constraints) => SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: constraints.maxHeight,
-                              ),
-                              child: Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(24),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(
-                                        Icons.folder_off_outlined,
-                                        size: 48,
-                                        color: AppColors.rose,
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        state.message,
-                                        style: GoogleFonts.cairo(),
-                                      ),
-                                      const SizedBox(height: 16),
-                                      ElevatedButton(
-                                        onPressed:
-                                            () =>
-                                                context
-                                                    .read<DocumentsCubit>()
-                                                    .loadDocuments(),
-                                        child: Text(
-                                          'إعادة المحاولة',
-                                          style: GoogleFonts.cairo(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                    return MtiErrorState(
+                      message: state.message,
+                      onRetry:
+                          () => context.read<DocumentsCubit>().loadDocuments(),
                     );
                   }
 

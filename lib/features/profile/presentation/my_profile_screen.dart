@@ -735,20 +735,24 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                     SliverAppBar(
                       expandedHeight: 320,
                       pinned: true,
-                      backgroundColor: Colors.white.withValues(alpha: 0.85),
+                      backgroundColor: AppColors.surface,
+                      foregroundColor: AppColors.brandNavy,
                       surfaceTintColor: Colors.transparent,
                       elevation: 0,
                       iconTheme: const IconThemeData(
-                        color: AppColors.royalBlue,
+                        color: AppColors.brandNavy,
+                      ),
+                      actionsIconTheme: const IconThemeData(
+                        color: AppColors.primary,
                       ),
                       title: Text(
                         innerBoxIsScrolled
                             ? profile.fullName
                             : 'الملف المهني الميداني',
                         style: GoogleFonts.cairo(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w800,
                           fontSize: 16,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.brandNavy,
                         ),
                       ),
                       actions: [

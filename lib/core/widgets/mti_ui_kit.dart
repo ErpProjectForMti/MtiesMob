@@ -32,13 +32,13 @@ class MtiCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
           color: borderColor ?? AppColors.cardBorder,
-          width: 1,
+          width: 1.35,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.brandNavy.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: (borderColor ?? AppColors.neonBlue).withValues(alpha: 0.14),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -540,4 +540,127 @@ class _MtiGeometricMarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Tab item model for [MtiPillTabBar].
+class MtiPillTabItem {
+  final String label;
+  final IconData? icon;
+
+  const MtiPillTabItem({required this.label, this.icon});
+}
+
+/// Modern rounded capsule/pill TabBar with neon-blue borders on unselected tabs
+/// and an Electric Cobalt → Neon Blue filled pill on the active tab.
+class MtiPillTabBar extends StatelessWidget implements PreferredSizeWidget {
+  final TabController controller;
+  final List<MtiPillTabItem> items;
+
+  const MtiPillTabBar({
+    super.key,
+    required this.controller,
+    required this.items,
+  });
+
+  @override
+  Size get preferredSize => const Size.fromHeight(56);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 56,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.neonBlue.withValues(alpha: 0.45),
+            width: 1,
+          ),
+        ),
+      ),
+      child: AnimatedBuilder(
+        animation: controller,
+        builder: (context, _) {
+          final activeIndex = controller.index;
+          return ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            itemCount: items.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final item = items[index];
+              final isSelected = activeIndex == index;
+              return InkWell(
+                onTap: () => controller.animateTo(index),
+                borderRadius: BorderRadius.circular(24),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient:
+                        isSelected
+                            ? const LinearGradient(
+                              colors: [AppColors.primary, AppColors.neonBlue],
+                              begin: Alignment.centerRight,
+                              end: Alignment.centerLeft,
+                            )
+                            : null,
+                    color: isSelected ? null : AppColors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color:
+                          isSelected
+                              ? AppColors.primary
+                              : AppColors.neonBlue.withValues(alpha: 0.75),
+                      width: 1.3,
+                    ),
+                    boxShadow:
+                        isSelected
+                            ? [
+                              BoxShadow(
+                                color: AppColors.neonBlue.withValues(
+                                  alpha: 0.35,
+                                ),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ]
+                            : null,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (item.icon != null) ...[
+                        Icon(
+                          item.icon,
+                          size: 16,
+                          color: isSelected ? Colors.white : AppColors.primary,
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                      Text(
+                        item.label,
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          fontWeight:
+                              isSelected ? FontWeight.w800 : FontWeight.w700,
+                          color:
+                              isSelected ? Colors.white : AppColors.brandNavy,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
 }

@@ -7,6 +7,7 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../home/presentation/main_navigation_screen.dart';
@@ -128,13 +129,15 @@ class _OrganizationScreenState extends State<OrganizationScreen>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           leading: IconButton(
             tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded),
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brandNavy),
             onPressed: () {
               if (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
@@ -146,9 +149,9 @@ class _OrganizationScreenState extends State<OrganizationScreen>
           title: Text(
             'الهيكل التنظيمي ومصفوفة RACI',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -156,33 +159,25 @@ class _OrganizationScreenState extends State<OrganizationScreen>
           actions: [
             IconButton(
               tooltip: 'تحديث',
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
               onPressed: _loadOrganizationData,
             ),
             const HelpAppBarAction(topicId: 'organization_overview'),
           ],
-          bottom: TabBar(
+          bottom: MtiPillTabBar(
             controller: _tabController,
-            labelColor: AppColors.royalBlue,
-            unselectedLabelColor: const Color(0xFF64748B),
-            indicatorColor: AppColors.royalBlue,
-            indicatorWeight: 3,
-            labelStyle: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-            tabs: const [
-              Tab(
-                icon: Icon(Icons.account_tree_outlined, size: 20),
-                text: 'الهيكل الإداري',
+            items: const [
+              MtiPillTabItem(
+                icon: Icons.account_tree_outlined,
+                label: 'الهيكل الإداري',
               ),
-              Tab(
-                icon: Icon(Icons.grid_view_rounded, size: 20),
-                text: 'مصفوفة RACI',
+              MtiPillTabItem(
+                icon: Icons.grid_view_rounded,
+                label: 'مصفوفة RACI',
               ),
-              Tab(
-                icon: Icon(Icons.groups_outlined, size: 20),
-                text: 'ضغط فرق العمل',
+              MtiPillTabItem(
+                icon: Icons.groups_outlined,
+                label: 'ضغط فرق العمل',
               ),
             ],
           ),

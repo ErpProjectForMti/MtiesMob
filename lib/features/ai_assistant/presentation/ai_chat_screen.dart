@@ -228,10 +228,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0B0F17),
+        backgroundColor: const Color(0xFF07152B),
         appBar: AppBar(
           title: const Text('MTI Intelligence AI'),
-          backgroundColor: const Color(0xFF0F172A),
+          backgroundColor: const Color(0xFF07152B),
+          foregroundColor: Colors.white,
           elevation: 0,
         ),
         body: Column(

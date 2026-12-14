@@ -405,7 +405,7 @@ class HelpAppBarAction extends StatelessWidget {
       tooltip: tooltip,
       icon: Icon(
         Icons.help_outline_rounded,
-        color: color ?? AppColors.primary,
+        color: color ?? IconTheme.of(context).color ?? AppColors.primary,
         size: 22,
       ),
       onPressed: () => AppHelpRegistry.showHelp(context, topicId),

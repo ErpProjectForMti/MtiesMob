@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 import '../../../core/utils/date_helper.dart';
@@ -406,13 +407,16 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
           leading: IconButton(
             tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.royalBlue),
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brandNavy),
             onPressed: () {
               if (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
@@ -424,17 +428,24 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
           title: Text(
             'مركز الاعتمادات والموافقات',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(
+              height: 1,
+              color: AppColors.neonBlue.withValues(alpha: 0.45),
+            ),
+          ),
           actions: [
             IconButton(
               tooltip: 'تحديث الاعتمادات',
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.royalBlue),
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
               onPressed: () => context.read<DailyReportsCubit>().loadReports(),
             ),
             const HelpAppBarAction(topicId: 'approvals_overview'),
@@ -445,48 +456,14 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
             builder: (context, state) {
               if (state is DailyReportsLoading) {
                 return const Center(
-                  child: CircularProgressIndicator(color: AppColors.royalBlue),
+                  child: CircularProgressIndicator(color: AppColors.primary),
                 );
               }
               if (state is DailyReportsError) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.error_outline_rounded,
-                          size: 48,
-                          color: AppColors.rose,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          state.message,
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.cairo(
-                            fontSize: 13,
-                            color: const Color(0xFF334155),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        ElevatedButton.icon(
-                          onPressed:
-                              () =>
-                                  context
-                                      .read<DailyReportsCubit>()
-                                      .loadReports(),
-                          icon: const Icon(Icons.refresh_rounded, size: 18),
-                          label: Text(
-                            'إعادة المحاولة',
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                return MtiErrorState(
+                  message: state.message,
+                  onRetry:
+                      () => context.read<DailyReportsCubit>().loadReports(),
                 );
               }
 

@@ -8,6 +8,7 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../home/presentation/main_navigation_screen.dart';
 
 class AdministrationScreen extends StatefulWidget {
@@ -173,13 +174,15 @@ class _AdministrationScreenState extends State<AdministrationScreen>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           leading: IconButton(
             tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded),
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brandNavy),
             onPressed: () {
               if (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
@@ -191,9 +194,9 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           title: Text(
             'إدارة النظام وسجل الرقابة',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -201,33 +204,25 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           actions: [
             IconButton(
               tooltip: 'تحديث بيانات الإدارة',
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
               onPressed: _loadData,
             ),
             const HelpAppBarAction(topicId: 'administration_overview'),
           ],
-          bottom: TabBar(
+          bottom: MtiPillTabBar(
             controller: _tabController,
-            labelColor: AppColors.royalBlue,
-            unselectedLabelColor: const Color(0xFF64748B),
-            indicatorColor: AppColors.royalBlue,
-            indicatorWeight: 3,
-            labelStyle: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-            tabs: const [
-              Tab(
-                icon: Icon(Icons.people_alt_outlined, size: 20),
-                text: 'المستخدمين والصلاحيات',
+            items: const [
+              MtiPillTabItem(
+                icon: Icons.people_alt_outlined,
+                label: 'المستخدمين والصلاحيات',
               ),
-              Tab(
-                icon: Icon(Icons.dataset_outlined, size: 20),
-                text: 'البيانات Master Data',
+              MtiPillTabItem(
+                icon: Icons.dataset_outlined,
+                label: 'البيانات Master Data',
               ),
-              Tab(
-                icon: Icon(Icons.history_edu_rounded, size: 20),
-                text: 'سجل الرقابة Audit',
+              MtiPillTabItem(
+                icon: Icons.history_edu_rounded,
+                label: 'سجل الرقابة Audit',
               ),
             ],
           ),

@@ -8,6 +8,7 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../attendance/logic/attendance_cubit.dart';
 import '../../daily_reports/presentation/create_report_screen.dart';
 import '../../home/presentation/main_navigation_screen.dart';
@@ -707,13 +708,15 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           leading: IconButton(
             tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded),
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brandNavy),
             onPressed: () {
               if (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
@@ -725,9 +728,9 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
           title: Text(
             'المواقع والعمليات الميدانية',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -735,29 +738,21 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
           actions: [
             IconButton(
               tooltip: 'تحديث المواقع',
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
               onPressed: _loadSites,
             ),
             const HelpAppBarAction(topicId: 'sites_overview'),
           ],
-          bottom: TabBar(
+          bottom: MtiPillTabBar(
             controller: _tabController,
-            labelColor: AppColors.royalBlue,
-            unselectedLabelColor: const Color(0xFF64748B),
-            indicatorColor: AppColors.royalBlue,
-            indicatorWeight: 3,
-            labelStyle: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
-            tabs: const [
-              Tab(
-                icon: Icon(Icons.pin_drop_rounded, size: 20),
-                text: 'دليل المواقع الميدانية',
+            items: const [
+              MtiPillTabItem(
+                icon: Icons.pin_drop_rounded,
+                label: 'دليل المواقع الميدانية',
               ),
-              Tab(
-                icon: Icon(Icons.security_rounded, size: 20),
-                text: 'التركيبات والاختبارات',
+              MtiPillTabItem(
+                icon: Icons.security_rounded,
+                label: 'التركيبات والاختبارات',
               ),
             ],
           ),

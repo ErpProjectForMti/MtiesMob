@@ -149,28 +149,38 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           title: Text(
             'المحادثات والشات الميداني',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(
+              height: 1,
+              color: AppColors.neonBlue.withValues(alpha: 0.45),
+            ),
+          ),
         actions: [
           IconButton(
             tooltip: 'إنشاء مجموعة عمل جديدة',
-            icon: const Icon(Icons.group_add_rounded, color: AppColors.secondary),
+            icon: const Icon(Icons.group_add_rounded, color: AppColors.primary),
             onPressed: () => _showNewGroupModal(context),
           ),
           IconButton(
             tooltip: 'تحديث المحادثات ودليل المستخدمين',
-            icon: const Icon(Icons.sync_rounded),
+            icon: const Icon(Icons.sync_rounded, color: AppColors.primary),
             onPressed: () {
               final user = context.read<AuthCubit>().currentUser;
               context.read<ChatCubit>().loadConversations(currentUserId: user?.id);
@@ -186,24 +196,32 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
         children: [
           FloatingActionButton.extended(
             heroTag: 'conversations_new_group_fab',
-            backgroundColor: AppColors.secondary,
+            backgroundColor: AppColors.brandNavy,
             foregroundColor: Colors.white,
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
             icon: const Icon(Icons.group_add_rounded, size: 20),
             label: Text(
               'مجموعة جديدة',
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+              style: GoogleFonts.cairo(fontWeight: FontWeight.w800, fontSize: 13),
             ),
             onPressed: () => _showNewGroupModal(context),
           ),
           const SizedBox(height: 10),
           FloatingActionButton.extended(
             heroTag: 'conversations_new_chat_fab',
-            backgroundColor: AppColors.royalBlue,
+            backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
             icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
             label: Text(
               'محادثة جديدة',
-              style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+              style: GoogleFonts.cairo(fontWeight: FontWeight.w800, fontSize: 13),
             ),
             onPressed: () => _showNewChatModal(context),
           ),

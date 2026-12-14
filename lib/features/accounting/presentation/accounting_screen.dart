@@ -12,6 +12,7 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../home/presentation/main_navigation_screen.dart';
@@ -261,13 +262,16 @@ class _AccountingScreenState extends State<AccountingScreen>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
           leading: IconButton(
             tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.royalBlue),
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brandNavy),
             onPressed: () {
               if (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
@@ -279,9 +283,9 @@ class _AccountingScreenState extends State<AccountingScreen>
           title: Text(
             'الإدارة المالية والمستخلصات',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -290,55 +294,43 @@ class _AccountingScreenState extends State<AccountingScreen>
             const HelpAppBarAction(topicId: 'accounting_overview'),
             IconButton(
               tooltip: 'تحديث البيانات المالية',
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.royalBlue),
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
               onPressed: () {
                 _loadExpenses();
                 _loadInvoices();
               },
             ),
           ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(48),
-            child: Container(
-              color: Colors.white.withValues(alpha: 0.55),
-              child: TabBar(
-                controller: _tabController,
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                labelColor: AppColors.royalBlue,
-                unselectedLabelColor: const Color(0xFF64748B),
-                indicatorColor: AppColors.royalBlue,
-                indicatorWeight: 3,
-                labelStyle: GoogleFonts.cairo(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-                tabs: const [
-                  Tab(
-                    icon: Icon(Icons.receipt_long_outlined, size: 20),
-                    text: 'المستخلصات والفواتير',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.request_quote_outlined, size: 20),
-                    text: 'العروض الفنية والمالية',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.trending_up_rounded, size: 20),
-                    text: 'التدفقات والمصروفات الميدانية',
-                  ),
-                ],
+          bottom: MtiPillTabBar(
+            controller: _tabController,
+            items: const [
+              MtiPillTabItem(
+                icon: Icons.receipt_long_outlined,
+                label: 'المستخلصات والفواتير',
               ),
-            ),
+              MtiPillTabItem(
+                icon: Icons.request_quote_outlined,
+                label: 'العروض الفنية والمالية',
+              ),
+              MtiPillTabItem(
+                icon: Icons.trending_up_rounded,
+                label: 'التدفقات والمصروفات الميدانية',
+              ),
+            ],
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
           heroTag: 'accounting_expense_fab',
-          backgroundColor: AppColors.royalBlue,
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
           label: Text(
             'تسجيل مصروف موقع',
-            style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold),
+            style: GoogleFonts.cairo(fontSize: 12.5, fontWeight: FontWeight.w800),
           ),
           onPressed: _showAddExpenseDialog,
         ),
@@ -575,37 +567,30 @@ class _AccountingScreenState extends State<AccountingScreen>
   }
 
   Widget _buildFinKpi(String label, String value, Color color) {
-    return Container(
+    return MtiCard(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      radius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: GoogleFonts.cairo(
               fontSize: 11,
-              color: const Color(0xFF64748B),
-              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             value,
-            style: GoogleFonts.cairo(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.outfit(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
               color: color,
             ),
           ),

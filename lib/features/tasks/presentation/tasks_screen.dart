@@ -1,4 +1,5 @@
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../auth/logic/auth_cubit.dart';
@@ -67,26 +68,32 @@ class _TasksScreenState extends State<TasksScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.brandNavy,
+        iconTheme: const IconThemeData(color: AppColors.brandNavy),
+        actionsIconTheme: const IconThemeData(color: AppColors.primary),
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
           'المهام والتكليفات الميدانية',
           style: GoogleFonts.cairo(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w800,
             fontSize: 16,
-            color: const Color(0xFF0F172A),
+            color: AppColors.brandNavy,
           ),
         ),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: Color(0xFFE2E8F0)),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(
+            height: 1,
+            color: AppColors.neonBlue.withValues(alpha: 0.45),
+          ),
         ),
         actions: [
           IconButton(
             tooltip: 'تحديث المهام',
-            icon: const Icon(Icons.refresh_rounded, color: Color(0xFF475569)),
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
             onPressed:
                 () => context.read<TasksCubit>().loadTasks(
                   status: _selectedFilter,
@@ -103,16 +110,19 @@ class _TasksScreenState extends State<TasksScreen> {
                       .projectIds
                       .isNotEmpty)
               ? FloatingActionButton.extended(
-                backgroundColor: AppColors.royalBlue,
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                elevation: 4,
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 icon: const Icon(Icons.add_task_rounded, color: Colors.white),
                 label: Text(
                   'تكليف مهمة جديدة',
                   style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w800,
                     fontSize: 13,
-                    color: Colors.white.withValues(alpha: 0.88),
+                    color: Colors.white,
                   ),
                 ),
                 onPressed: () {
@@ -233,61 +243,11 @@ class _TasksScreenState extends State<TasksScreen> {
                   }
 
                   if (state is TasksError) {
-                    return LayoutBuilder(
-                      builder:
-                          (context, constraints) => SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: constraints.maxHeight,
-                              ),
-                              child: Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(24),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(
-                                        Icons.error_outline_rounded,
-                                        size: 48,
-                                        color: AppColors.rose,
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        state.message,
-                                        textAlign: TextAlign.center,
-                                        style: GoogleFonts.cairo(
-                                          color: const Color(0xFF0F172A),
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 16),
-                                      ElevatedButton(
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppColors.royalBlue,
-                                          foregroundColor: Colors.white,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10),
-                                          ),
-                                        ),
-                                        onPressed:
-                                            () => context
-                                                .read<TasksCubit>()
-                                                .loadTasks(
-                                                  status: _selectedFilter,
-                                                ),
-                                        child: Text(
-                                          'إعادة المحاولة',
-                                          style: GoogleFonts.cairo(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
+                    return MtiErrorState(
+                      message: state.message,
+                      onRetry:
+                          () => context.read<TasksCubit>().loadTasks(
+                            status: _selectedFilter,
                           ),
                     );
                   }
@@ -444,18 +404,19 @@ class _TasksScreenState extends State<TasksScreen> {
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: AppColors.royalBlue,
-      backgroundColor: Colors.white,
+      showCheckmark: false,
+      selectedColor: AppColors.primary,
+      backgroundColor: AppColors.surface,
       labelStyle: GoogleFonts.cairo(
-        fontSize: 11,
+        fontSize: 11.5,
         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
-        color: isSelected ? Colors.white : const Color(0xFF475569),
+        color: isSelected ? Colors.white : AppColors.textSecondary,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(20),
         side: BorderSide(
-          color: isSelected ? AppColors.royalBlue : const Color(0xFFCBD5E1),
-          width: 1.2,
+          color: isSelected ? AppColors.primary : AppColors.cardBorder,
+          width: 1,
         ),
       ),
       onSelected: (_) => _onFilterSelected(value),
@@ -463,286 +424,213 @@ class _TasksScreenState extends State<TasksScreen> {
   }
 
   Widget _buildTaskCard(TaskModel task) {
-    Color tagBgColor = const Color(0xFFEFF6FF);
-    Color tagBorderColor = const Color(0xFFBFDBFE);
-    Color tagTextColor = const Color(0xFF2563EB);
+    Color priorityColor = AppColors.primary;
     String priorityText = 'متوسط';
 
     final prioLower = task.priority.toLowerCase();
     if (prioLower == 'urgent' || prioLower == 'عاجل') {
-      tagBgColor = const Color(0xFFFEF2F2);
-      tagBorderColor = const Color(0xFFFCA5A5);
-      tagTextColor = const Color(0xFFDC2626);
+      priorityColor = AppColors.rose;
       priorityText = 'عاجل طارئ';
     } else if (prioLower == 'high' || prioLower == 'مرتفع') {
-      tagBgColor = const Color(0xFFFFFBEB);
-      tagBorderColor = const Color(0xFFFCD34D);
-      tagTextColor = const Color(0xFFD97706);
+      priorityColor = AppColors.amber;
       priorityText = 'مرتفع';
     } else if (prioLower == 'low' || prioLower == 'منخفض') {
-      tagBgColor = const Color(0xFFECFDF5);
-      tagBorderColor = const Color(0xFF86EFAC);
-      tagTextColor = const Color(0xFF059669);
+      priorityColor = AppColors.emerald;
       priorityText = 'منخفض';
     }
 
-    return Container(
+    return MtiCard(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.80),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color:
-              task.isOverdue
-                  ? const Color(0xFFFCA5A5)
-                  : const Color(0xFFE2E8F0),
-          width: 1.5,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x060F172A),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => _showTaskDetailsSheet(task),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+      padding: const EdgeInsets.all(14),
+      radius: 14,
+      borderColor:
+          task.isOverdue ? const Color(0xFFFECACA) : AppColors.cardBorder,
+      onTap: () => _showTaskDetailsSheet(task),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          task.title,
-                          style: GoogleFonts.cairo(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0F172A),
-                          ),
-                        ),
-                        if (task.projectName != null ||
-                            task.siteName != null) ...[
-                          const SizedBox(height: 5),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.apartment_rounded,
-                                size: 14,
-                                color: Color(0xFF64748B),
-                              ),
-                              const SizedBox(width: 5),
-                              Expanded(
-                                child: Text(
-                                  task.projectName ?? task.siteName ?? '',
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF475569),
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tagBgColor,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: tagBorderColor),
-                    ),
-                    child: Text(
-                      priorityText,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      task.title,
                       style: GoogleFonts.cairo(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: tagTextColor,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              if (task.description != null &&
-                  task.description!.trim().isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  task.description!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.cairo(
-                    fontSize: 12,
-                    color: const Color(0xFF475569),
-                    height: 1.4,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 12),
-
-              // Progress Bar & Due Date
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        'نسبة الإنجاز: ',
-                        style: GoogleFonts.cairo(
-                          fontSize: 12,
-                          color: const Color(0xFF64748B),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        '${task.progressPercentage.toInt()}%',
-                        style: GoogleFonts.outfit(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0F172A),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (task.isOverdue)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF2F2),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFFFCA5A5)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                    if (task.projectName != null || task.siteName != null) ...[
+                      const SizedBox(height: 4),
+                      Row(
                         children: [
                           const Icon(
-                            Icons.alarm_rounded,
-                            size: 13,
-                            color: Color(0xFFDC2626),
+                            Icons.apartment_rounded,
+                            size: 13.5,
+                            color: AppColors.textMuted,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'متأخرة عن الموعد',
-                            style: GoogleFonts.cairo(
-                              fontSize: 10,
-                              color: const Color(0xFFDC2626),
-                              fontWeight: FontWeight.bold,
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              task.projectName ?? task.siteName ?? '',
+                              style: GoogleFonts.cairo(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textSecondary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
                       ),
-                    )
-                  else if (task.dueAt != null)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.calendar_today_rounded,
-                          size: 12,
-                          color: Color(0xFF64748B),
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          'الموعد: ${task.dueAt!.split('T').first}',
-                          style: GoogleFonts.outfit(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: (task.progressPercentage / 100).clamp(0.0, 1.0),
-                  backgroundColor: const Color(0xFFE2E8F0),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    task.isOverdue ? const Color(0xFFDC2626) : AppColors.royalBlue,
-                  ),
-                  minHeight: 6,
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(height: 14),
-
-              // Action Buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF0F172A),
-                        backgroundColor: Colors.transparent,
-                        side: const BorderSide(
-                          color: Color(0xFFCBD5E1),
-                          width: 1.2,
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 9),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      onPressed: () => _openUpdateTaskDialog(task),
-                      icon: const Icon(
-                        Icons.edit_note_rounded,
-                        size: 18,
-                        color: AppColors.royalBlue,
-                      ),
-                      label: Text(
-                        'تحديث حالة ونسبة الإنجاز',
-                        style: GoogleFonts.cairo(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0F172A),
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (context.read<AuthCubit>().currentUser?.canDelete ==
-                      true) ...[
-                    const SizedBox(width: 8),
-                    IconButton(
-                      tooltip: 'حذف المهمة',
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppColors.rose.withValues(alpha: 0.08),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      icon: const Icon(
-                        Icons.delete_outline_rounded,
-                        size: 20,
-                        color: AppColors.rose,
-                      ),
-                      onPressed: () => _confirmDeleteTask(task),
-                    ),
-                  ],
-                ],
-              ),
+              const SizedBox(width: 8),
+              MtiStatusBadge(label: priorityText, color: priorityColor),
             ],
           ),
-        ),
+          if (task.description != null &&
+              task.description!.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              task.description!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.cairo(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+                height: 1.4,
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+
+          // Progress Bar & Due Date
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    'نسبة الإنجاز: ',
+                    style: GoogleFonts.cairo(
+                      fontSize: 11.5,
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    '${task.progressPercentage.toInt()}%',
+                    style: GoogleFonts.outfit(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+              if (task.isOverdue)
+                const MtiStatusBadge(
+                  label: 'متأخرة عن الموعد',
+                  color: AppColors.rose,
+                  icon: Icons.alarm_rounded,
+                )
+              else if (task.dueAt != null)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.calendar_today_outlined,
+                      size: 12,
+                      color: AppColors.textMuted,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      task.dueAt!.split('T').first,
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: (task.progressPercentage / 100).clamp(0.0, 1.0),
+              backgroundColor: AppColors.surfaceSubtle,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                task.isOverdue ? AppColors.rose : AppColors.primary,
+              ),
+              minHeight: 6,
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Action Buttons
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.brandNavy,
+                    backgroundColor: AppColors.surfaceSubtle,
+                    side: const BorderSide(
+                      color: AppColors.cardBorder,
+                      width: 1,
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  onPressed: () => _openUpdateTaskDialog(task),
+                  icon: const Icon(
+                    Icons.edit_note_rounded,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                  label: Text(
+                    'تحديث حالة ونسبة الإنجاز',
+                    style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.brandNavy,
+                    ),
+                  ),
+                ),
+              ),
+              if (context.read<AuthCubit>().currentUser?.canDelete == true) ...[
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'حذف المهمة',
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.roseSoft,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    size: 20,
+                    color: AppColors.rose,
+                  ),
+                  onPressed: () => _confirmDeleteTask(task),
+                ),
+              ],
+            ],
+          ),
+        ],
       ),
     );
   }

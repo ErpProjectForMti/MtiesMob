@@ -11,6 +11,7 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../home/presentation/main_navigation_screen.dart';
@@ -164,7 +165,10 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
@@ -172,7 +176,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
             tooltip: 'العودة للرئيسية',
             icon: const Icon(
               Icons.arrow_back_rounded,
-              color: AppColors.royalBlue,
+              color: AppColors.brandNavy,
             ),
             onPressed: () {
               if (Navigator.of(context).canPop()) {
@@ -185,9 +189,9 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           title: Text(
             'المكتب الفني واللوحات الهندسية',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -198,47 +202,31 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
               tooltip: 'تحديث المخططات',
               icon: const Icon(
                 Icons.refresh_rounded,
-                color: AppColors.royalBlue,
+                color: AppColors.primary,
               ),
               onPressed: _loadAll,
             ),
           ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(48),
-            child: Container(
-              color: Colors.white.withValues(alpha: 0.55),
-              child: TabBar(
-                controller: _tabController,
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                labelColor: AppColors.royalBlue,
-                unselectedLabelColor: const Color(0xFF64748B),
-                indicatorColor: AppColors.royalBlue,
-                indicatorWeight: 3,
-                labelStyle: GoogleFonts.cairo(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-                tabs: const [
-                  Tab(
-                    icon: Icon(Icons.layers_outlined, size: 20),
-                    text: 'المخططات التنفيذية',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.verified_outlined, size: 20),
-                    text: 'المواصفات الفنية',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.calculate_outlined, size: 20),
-                    text: 'حصر الكميات (BOQ)',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.request_quote_outlined, size: 20),
-                    text: 'العروض الفنية والتجارية',
-                  ),
-                ],
+          bottom: MtiPillTabBar(
+            controller: _tabController,
+            items: const [
+              MtiPillTabItem(
+                icon: Icons.layers_outlined,
+                label: 'المخططات التنفيذية',
               ),
-            ),
+              MtiPillTabItem(
+                icon: Icons.verified_outlined,
+                label: 'المواصفات الفنية',
+              ),
+              MtiPillTabItem(
+                icon: Icons.calculate_outlined,
+                label: 'حصر الكميات (BOQ)',
+              ),
+              MtiPillTabItem(
+                icon: Icons.request_quote_outlined,
+                label: 'العروض الفنية والتجارية',
+              ),
+            ],
           ),
         ),
         floatingActionButton:
@@ -246,8 +234,12 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                 ? FloatingActionButton.extended(
                   heroTag: 'technical_office_add_fab',
                   onPressed: _onAddPressed,
-                  backgroundColor: AppColors.royalBlue,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   icon: const Icon(Icons.add_rounded),
                   label: Text(
                     _tabController.index == 0
@@ -258,8 +250,8 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         ? 'إضافة بند BOQ'
                         : 'إضافة عرض',
                     style: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12.5,
                     ),
                   ),
                 )

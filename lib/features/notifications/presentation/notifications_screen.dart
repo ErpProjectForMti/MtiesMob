@@ -53,15 +53,25 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           title: Text(
             'مركز الإشعارات والتنبيهات',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
+            ),
+          ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Container(
+              height: 1,
+              color: AppColors.neonBlue.withValues(alpha: 0.45),
             ),
           ),
           actions: [
@@ -75,23 +85,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: AppColors.royalBlue,
+                          color: AppColors.primary,
                         ),
                       )
                       : const Icon(
                         Icons.send_to_mobile_rounded,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primary,
                       ),
             ),
             TextButton.icon(
               onPressed: () => context.read<NotificationsCubit>().markAllAsRead(),
-              icon: const Icon(Icons.done_all, size: 18, color: AppColors.royalBlue),
+              icon: const Icon(Icons.done_all, size: 18, color: AppColors.primary),
               label: Text(
                 'تحديد الكل',
                 style: GoogleFonts.cairo(
                   fontSize: 12,
-                  color: AppColors.royalBlue,
-                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),

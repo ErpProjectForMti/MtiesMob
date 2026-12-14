@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
@@ -976,12 +977,15 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.brandNavy,
+          iconTheme: const IconThemeData(color: AppColors.brandNavy),
+          actionsIconTheme: const IconThemeData(color: AppColors.primary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
             tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded),
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brandNavy),
             onPressed: () {
               if (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
@@ -993,9 +997,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
           title: Text(
             'المواد والمستودعات والأنظمة الأمنية',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 16,
-              color: const Color(0xFF0F172A),
+              color: AppColors.brandNavy,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1004,49 +1008,44 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
             const HelpAppBarAction(topicId: 'materials_overview'),
             IconButton(
               tooltip: 'تحديث البيانات',
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
               onPressed: _loadAll,
             ),
           ],
-          bottom: TabBar(
+          bottom: MtiPillTabBar(
             controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelColor: AppColors.royalBlue,
-            unselectedLabelColor: const Color(0xFF64748B),
-            indicatorColor: AppColors.royalBlue,
-            labelStyle: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.inventory_2_outlined, size: 18),
-              text: 'أرصدة الكاميرات والشبكات',
-            ),
-            Tab(
-              icon: Icon(Icons.local_shipping_outlined, size: 18),
-              text: 'طلبات التوريد للمواقع',
-            ),
-            Tab(
-              icon: Icon(Icons.precision_manufacturing_outlined, size: 18),
-              text: 'أجهزة الفحص والتتبع',
-            ),
-          ],
-        ),
+            items: const [
+              MtiPillTabItem(
+                icon: Icons.inventory_2_outlined,
+                label: 'أرصدة الكاميرات والشبكات',
+              ),
+              MtiPillTabItem(
+                icon: Icons.local_shipping_outlined,
+                label: 'طلبات التوريد للمواقع',
+              ),
+              MtiPillTabItem(
+                icon: Icons.precision_manufacturing_outlined,
+                label: 'أجهزة الفحص والتتبع',
+              ),
+            ],
+          ),
       ),
       floatingActionButton:
           _tabController.index == 0
               ? FloatingActionButton.extended(
                 heroTag: 'materials_add_item_fab',
-                backgroundColor: AppColors.royalBlue,
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 icon: const Icon(Icons.add_box_rounded, size: 18),
                 label: Text(
                   'إضافة صنف',
                   style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12.5,
                   ),
                 ),
                 onPressed: _showAddMaterialDialog,
@@ -1054,14 +1053,18 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
               : _tabController.index == 1
               ? FloatingActionButton.extended(
                 heroTag: 'materials_supply_fab',
-                backgroundColor: AppColors.royalBlue,
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
                 label: Text(
                   'طلب توريد جديد',
                   style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12.5,
                   ),
                 ),
                 onPressed: _showAddRequestDialog,

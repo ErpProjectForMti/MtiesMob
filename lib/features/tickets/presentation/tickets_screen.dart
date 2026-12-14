@@ -6,6 +6,7 @@ import '../../../core/storage/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../auth/logic/auth_cubit.dart';
@@ -865,7 +866,10 @@ class _TicketsScreenState extends State<TicketsScreen>
           child: Scaffold(
             backgroundColor: Colors.transparent,
             appBar: AppBar(
-              backgroundColor: Colors.white.withValues(alpha: 0.75),
+              backgroundColor: AppColors.surface,
+              foregroundColor: AppColors.brandNavy,
+              iconTheme: const IconThemeData(color: AppColors.brandNavy),
+              actionsIconTheme: const IconThemeData(color: AppColors.primary),
               elevation: 0,
               scrolledUnderElevation: 0,
               surfaceTintColor: Colors.transparent,
@@ -873,7 +877,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                 tooltip: 'العودة للرئيسية',
                 icon: const Icon(
                   Icons.arrow_back_rounded,
-                  color: AppColors.royalBlue,
+                  color: AppColors.brandNavy,
                 ),
                 onPressed: () {
                   if (Navigator.of(context).canPop()) {
@@ -886,9 +890,9 @@ class _TicketsScreenState extends State<TicketsScreen>
               title: Text(
                 'تذاكر الدعم وبلاغات الأعطال',
                 style: GoogleFonts.cairo(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w800,
                   fontSize: 16,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.brandNavy,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -898,7 +902,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                   tooltip: 'فلاتر متقدمة',
                   icon: const Icon(
                     Icons.filter_list_rounded,
-                    color: AppColors.royalBlue,
+                    color: AppColors.primary,
                   ),
                   onPressed: _showFilterBottomSheet,
                 ),
@@ -907,49 +911,37 @@ class _TicketsScreenState extends State<TicketsScreen>
                   tooltip: 'تحديث التذاكر',
                   icon: const Icon(
                     Icons.refresh_rounded,
-                    color: AppColors.royalBlue,
+                    color: AppColors.primary,
                   ),
                   onPressed: _loadTickets,
                 ),
               ],
-              bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(48),
-                child: Container(
-                  color: Colors.white.withValues(alpha: 0.55),
-                  child: TabBar(
-                    controller: _tabController,
-                    isScrollable: true,
-                    tabAlignment: TabAlignment.start,
-                    labelColor: AppColors.royalBlue,
-                    unselectedLabelColor: const Color(0xFF64748B),
-                    indicatorColor: AppColors.royalBlue,
-                    indicatorWeight: 3,
-                    labelStyle: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                    tabs: [
-                      Tab(text: 'جميع التذاكر ($totalCount)'),
-                      Tab(text: 'مسندة إليّ ($myAssignedCount)'),
-                      Tab(text: 'قيد المعالجة ($inProgressCount)'),
-                      Tab(text: 'غير مسندة ($unassignedCount)'),
-                      Tab(text: 'تم الحل ($resolvedCount)'),
-                    ],
-                  ),
-                ),
+              bottom: MtiPillTabBar(
+                controller: _tabController,
+                items: [
+                  MtiPillTabItem(label: 'جميع التذاكر ($totalCount)'),
+                  MtiPillTabItem(label: 'مسندة إليّ ($myAssignedCount)'),
+                  MtiPillTabItem(label: 'قيد المعالجة ($inProgressCount)'),
+                  MtiPillTabItem(label: 'غير مسندة ($unassignedCount)'),
+                  MtiPillTabItem(label: 'تم الحل ($resolvedCount)'),
+                ],
               ),
             ),
             floatingActionButton:
                 _canCreateTicket
                     ? FloatingActionButton.extended(
                       heroTag: 'tickets_create_fab',
-                      backgroundColor: AppColors.royalBlue,
+                      backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       icon: const Icon(Icons.add_task_rounded, size: 20),
                       label: Text(
                         'فتح تذكرة عطل',
                         style: GoogleFonts.cairo(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w800,
                           fontSize: 13,
                         ),
                       ),
