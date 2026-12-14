@@ -11,6 +11,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/constants/api_constants.dart';
+import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_helper.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
@@ -147,14 +148,14 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.textPrimary,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
-          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           toolbarHeight: 64,
@@ -254,7 +255,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             children: [
               RefreshIndicator(
                 color: AppColors.royalBlue,
-                backgroundColor: Colors.white,
+                backgroundColor: AppColors.surface,
                 onRefresh: () async {
                   final attCubit = context.read<AttendanceCubit>();
                   final projCubit = context.read<ProjectsCubit>();
@@ -269,7 +270,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ),
               RefreshIndicator(
                 color: AppColors.royalBlue,
-                backgroundColor: Colors.white,
+                backgroundColor: AppColors.surface,
                 onRefresh: () async {
                   final attCubit = context.read<AttendanceCubit>();
                   final projCubit = context.read<ProjectsCubit>();
@@ -280,7 +281,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ),
               RefreshIndicator(
                 color: AppColors.royalBlue,
-                backgroundColor: Colors.white,
+                backgroundColor: AppColors.surface,
                 onRefresh: () async {
                   final attCubit = context.read<AttendanceCubit>();
                   final projCubit = context.read<ProjectsCubit>();
@@ -334,7 +335,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.info_outline_rounded,
                   color: AppColors.rose,
                   size: 22,
@@ -353,15 +354,37 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ],
             ),
           ),
-        // Hero Clock Card (Swiss MTI Minimalist)
+        // Hero Clock Card (with subtle MTI company building backdrop)
         MtiCard(
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+          padding: EdgeInsets.zero,
           radius: 16,
           borderColor:
               isCheckedIn
                   ? AppColors.emerald.withValues(alpha: 0.35)
                   : AppColors.cardBorder,
-          child: Column(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(15),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: AppColors.isDark ? 0.14 : 0.16,
+                      child: Image.asset(
+                        AppAssets.buildingExterior,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                        cacheWidth: 900,
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 20,
+                    horizontal: 16,
+                  ),
+                  child: Column(
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -519,6 +542,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ),
             ],
           ),
+                ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 20),
 
@@ -563,7 +590,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Column(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.event_busy_rounded,
                     size: 44,
                     color: AppColors.textMuted,
@@ -613,7 +640,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ),
               title: Row(
                 children: [
-                  const Icon(Icons.logout_rounded, color: AppColors.rose),
+                  Icon(Icons.logout_rounded, color: AppColors.rose),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -701,7 +728,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   ),
                   title: Row(
                     children: [
-                      const Icon(Icons.login_rounded, color: AppColors.emerald),
+                      Icon(Icons.login_rounded, color: AppColors.emerald),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -835,7 +862,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               color: AppColors.emeraldSoft,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.fingerprint_rounded,
               color: AppColors.emerald,
               size: 20,
@@ -873,7 +900,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 const SizedBox(height: 5),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.login_rounded,
                       size: 12,
                       color: AppColors.emerald,
@@ -888,7 +915,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Icon(
+                    Icon(
                       Icons.logout_rounded,
                       size: 12,
                       color: AppColors.rose,
@@ -917,7 +944,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                         style: GoogleFonts.outfit(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                         ),
                       ),
                     ),
@@ -957,9 +984,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.send_and_archive_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
@@ -999,7 +1026,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   Expanded(
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.cardBorder),
+                        side: BorderSide(color: AppColors.cardBorder),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -1008,10 +1035,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                           horizontal: 8,
                         ),
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.calendar_today_rounded,
                         size: 16,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                       label: Text(
                         DateHelper.formatArabic(_dailyLogDate),
@@ -1086,7 +1113,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   labelStyle: GoogleFonts.cairo(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -1228,7 +1255,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.cardBorder),
+        side: BorderSide(color: AppColors.cardBorder),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -1263,7 +1290,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.remove_circle_outline_rounded,
                     color: AppColors.rose,
                     size: 18,
@@ -1335,10 +1362,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                   setState(() => item.workingHours -= 0.5);
                                 }
                               },
-                              child: const Icon(
+                              child: Icon(
                                 Icons.remove,
                                 size: 16,
-                                color: AppColors.primary,
+                                color: AppColors.primaryText,
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -1355,10 +1382,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                               onTap: () {
                                 setState(() => item.workingHours += 0.5);
                               },
-                              child: const Icon(
+                              child: Icon(
                                 Icons.add,
                                 size: 16,
-                                color: AppColors.primary,
+                                color: AppColors.primaryText,
                               ),
                             ),
                           ],
@@ -1400,10 +1427,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                   setState(() => item.overtimeHours -= 0.5);
                                 }
                               },
-                              child: const Icon(
+                              child: Icon(
                                 Icons.remove,
                                 size: 16,
-                                color: AppColors.secondary,
+                                color: AppColors.primaryText,
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -1412,7 +1439,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                               style: GoogleFonts.outfit(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.secondary,
+                                color: AppColors.primaryText,
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -1420,10 +1447,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                               onTap: () {
                                 setState(() => item.overtimeHours += 0.5);
                               },
-                              child: const Icon(
+                              child: Icon(
                                 Icons.add,
                                 size: 16,
-                                color: AppColors.secondary,
+                                color: AppColors.primaryText,
                               ),
                             ),
                           ],
@@ -1454,7 +1481,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 fillColor: AppColors.inputBackground,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: AppColors.cardBorder),
+                  borderSide: BorderSide(color: AppColors.cardBorder),
                 ),
               ),
             ),
@@ -1635,9 +1662,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.date_range_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                           size: 22,
                         ),
                         const SizedBox(width: 8),
@@ -1673,7 +1700,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       style: GoogleFonts.cairo(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                     ),
                   ),
@@ -1857,7 +1884,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ],
               ],
             ),
-            const Divider(height: 18, color: AppColors.cardBorder),
+            Divider(height: 18, color: AppColors.cardBorder),
 
             // Metrics row: Hours, Overtime, Entries
             Row(
@@ -1963,7 +1990,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.verified_rounded,
                             size: 14,
                             color: AppColors.emerald,
@@ -1989,7 +2016,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.emerald,
-                    side: const BorderSide(color: AppColors.emerald),
+                    side: BorderSide(color: AppColors.emerald),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -2055,9 +2082,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ),
                 title: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.add_chart_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -2322,7 +2349,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ),
             title: Row(
               children: [
-                const Icon(Icons.warning_amber_rounded, color: AppColors.rose),
+                Icon(Icons.warning_amber_rounded, color: AppColors.rose),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -2425,9 +2452,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ),
                 title: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.lock_clock_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -2633,7 +2660,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.table_chart_rounded,
                       color: AppColors.emerald,
                     ),

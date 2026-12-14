@@ -45,14 +45,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.textPrimary,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
-          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           toolbarHeight: 64,
@@ -115,7 +115,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             // Search Bar
             Container(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surface,
                 border: Border(
                   bottom: BorderSide(color: AppColors.cardBorder, width: 1),
@@ -144,7 +144,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     fontSize: 11,
                     color: AppColors.textMuted,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search_rounded,
                     size: 18,
                     color: AppColors.textMuted,
@@ -152,7 +152,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   suffixIcon:
                       _searchQuery.isNotEmpty
                           ? IconButton(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.clear_rounded,
                               size: 16,
                               color: AppColors.textMuted,
@@ -234,10 +234,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                               color: AppColors.cardBorder,
                                             ),
                                           ),
-                                          child: const Icon(
+                                          child: Icon(
                                             Icons.draw_rounded,
                                             size: 44,
-                                            color: AppColors.primary,
+                                            color: AppColors.primaryText,
                                           ),
                                         ),
                                         const SizedBox(height: 16),
@@ -262,7 +262,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                         ElevatedButton.icon(
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: AppColors.primary,
-                                            foregroundColor: Colors.black87,
+                                            foregroundColor: AppColors.textPrimary,
                                           ),
                                           onPressed:
                                               () => _showUploadDocumentDialog(),
@@ -330,7 +330,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
+        side: BorderSide(color: AppColors.cardBorder, width: 1.2),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -386,14 +386,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     style: GoogleFonts.outfit(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            const Divider(height: 1, color: AppColors.cardBorder),
+            Divider(height: 1, color: AppColors.cardBorder),
             const SizedBox(height: 8),
 
             Row(
@@ -456,10 +456,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                         minHeight: 32,
                       ),
                       tooltip: 'نشر لبوابة العميل',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.share_outlined,
                         size: 18,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                       onPressed: () => _showPublishToCustomerDialog(doc),
                     ),
@@ -470,7 +470,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                         minHeight: 32,
                       ),
                       tooltip: 'إلغاء النشر من العميل',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.unpublished_outlined,
                         size: 18,
                         color: AppColors.rose,
@@ -517,13 +517,13 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   backgroundColor: AppColors.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
-                    side: const BorderSide(color: AppColors.cardBorder),
+                    side: BorderSide(color: AppColors.cardBorder),
                   ),
                   title: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.share_outlined,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                         size: 22,
                       ),
                       const SizedBox(width: 8),
@@ -584,7 +584,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                             fillColor: AppColors.card,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                 color: AppColors.cardBorder,
                               ),
                             ),
@@ -618,7 +618,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                             fillColor: AppColors.card,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                 color: AppColors.cardBorder,
                               ),
                             ),
@@ -639,7 +639,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.black87,
+                        foregroundColor: AppColors.textPrimary,
                       ),
                       onPressed:
                           isSubmitting
@@ -693,12 +693,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                               },
                       child:
                           isSubmitting
-                              ? const SizedBox(
+                              ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.black87,
+                                  color: AppColors.textPrimary,
                                 ),
                               )
                               : Text(
@@ -728,11 +728,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   backgroundColor: AppColors.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
-                    side: const BorderSide(color: AppColors.cardBorder),
+                    side: BorderSide(color: AppColors.cardBorder),
                   ),
                   title: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.unpublished_outlined,
                         color: AppColors.rose,
                         size: 22,
@@ -784,7 +784,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                             fillColor: AppColors.card,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                 color: AppColors.cardBorder,
                               ),
                             ),
@@ -817,7 +817,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                             fillColor: AppColors.card,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                 color: AppColors.cardBorder,
                               ),
                             ),
@@ -919,6 +919,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     String? selectedProjectId;
     String? selectedDocTypeId;
     String selectedCategory = 'SiteDocuments';
+    final customCategoryController = TextEditingController();
     List<ProjectModel> projects = [];
     List<Map<String, dynamic>> docTypes = [];
 
@@ -1188,11 +1189,28 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                             () => selectedCategory = v ?? 'SiteDocuments',
                           ),
                     ),
+                    if (selectedCategory == 'Other') ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: customCategoryController,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'حدد تصنيف المستند (أخرى) *',
+                          hintText: 'اكتب التصنيف المطلوب...',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          filled: true,
+                          fillColor: AppColors.card,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.black87,
+                        foregroundColor: Colors.white,
                         minimumSize: const Size.fromHeight(48),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -1254,14 +1272,39 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                   return;
                                 }
 
+                                if (selectedCategory == 'Other' &&
+                                    customCategoryController.text
+                                        .trim()
+                                        .isEmpty) {
+                                  ScaffoldMessenger.of(ctx).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'يرجى كتابة التصنيف المخصص (أخرى)',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: AppColors.rose,
+                                    ),
+                                  );
+                                  return;
+                                }
+
                                 setModalState(() => isUploading = true);
+
+                                final customCat =
+                                    customCategoryController.text.trim();
+                                final rawDesc = descController.text.trim();
+                                final finalDesc =
+                                    (selectedCategory == 'Other' &&
+                                            customCat.isNotEmpty)
+                                        ? '[تصنيف: $customCat]${rawDesc.isNotEmpty ? ' — $rawDesc' : ''}'
+                                        : rawDesc;
 
                                 final cubit = context.read<DocumentsCubit>();
                                 final messenger = ScaffoldMessenger.of(context);
                                 final success = await cubit.uploadDocument(
                                   projectId: selectedProjectId!,
                                   title: title,
-                                  description: descController.text.trim(),
+                                  description: finalDesc,
                                   documentTypeId: selectedDocTypeId!,
                                   documentFile: selectedFile!,
                                   category: selectedCategory,
@@ -1291,12 +1334,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                               },
                       child:
                           isUploading
-                              ? const SizedBox(
+                              ? SizedBox(
                                 width: 22,
                                 height: 22,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.black87,
+                                  color: AppColors.textPrimary,
                                 ),
                               )
                               : Text(

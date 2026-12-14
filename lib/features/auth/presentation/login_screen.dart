@@ -72,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final isDesktop = size.width > 700;
 
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: CorporateGlassBackground(
@@ -138,18 +138,21 @@ class _LoginScreenState extends State<LoginScreen> {
                                 color: AppColors.cardBorder,
                                 width: 1,
                               ),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: AppColors.cardEdge,
-                                  blurRadius: 0,
-                                  offset: Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: Color(0x14101828),
-                                  blurRadius: 22,
-                                  offset: Offset(0, 10),
-                                ),
-                              ],
+                              boxShadow:
+                                  AppColors.isDark
+                                      ? const []
+                                      : const [
+                                        BoxShadow(
+                                          color: AppColors.lightCardEdge,
+                                          blurRadius: 0,
+                                          offset: Offset(0, 2),
+                                        ),
+                                        BoxShadow(
+                                          color: Color(0x14101828),
+                                          blurRadius: 22,
+                                          offset: Offset(0, 10),
+                                        ),
+                                      ],
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -162,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         width: 82,
                                         height: 82,
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
+                                          color: AppColors.surface,
                                           borderRadius: BorderRadius.circular(
                                             20,
                                           ),
@@ -194,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         style: GoogleFonts.cairo(
                                           fontSize: 22,
                                           fontWeight: FontWeight.w900,
-                                          color: AppColors.brandNavy,
+                                          color: AppColors.textPrimary,
                                           letterSpacing: -0.3,
                                         ),
                                       ),
@@ -218,7 +221,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       style: GoogleFonts.cairo(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w800,
-                                        color: const Color(0xFF0F172A),
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 8),
@@ -229,11 +232,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                       style: GoogleFonts.cairo(
                                         fontSize: 14,
                                         fontWeight: FontWeight.bold,
-                                        color: const Color(0xFF0F172A),
+                                        color: AppColors.textPrimary,
                                       ),
                                       decoration: InputDecoration(
                                         filled: true,
-                                        fillColor: Colors.white.withValues(
+                                        fillColor: AppColors.surface.withValues(
                                           alpha: 0.95,
                                         ),
                                         hintText:
@@ -241,12 +244,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                         hintStyle: GoogleFonts.cairo(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
-                                          color: const Color(0xFF64748B),
+                                          color: AppColors.textSecondary,
                                         ),
-                                        prefixIcon: const Icon(
+                                        prefixIcon: Icon(
                                           Icons.alternate_email_rounded,
                                           size: 22,
-                                          color: Color(0xFF1E293B),
+                                          color: AppColors.textPrimary,
                                         ),
                                         contentPadding:
                                             const EdgeInsets.symmetric(
@@ -257,7 +260,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           borderRadius: BorderRadius.circular(
                                             14,
                                           ),
-                                          borderSide: const BorderSide(
+                                          borderSide: BorderSide(
                                             color: AppColors.outline,
                                             width: 1.5,
                                           ),
@@ -281,7 +284,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       style: GoogleFonts.cairo(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w800,
-                                        color: const Color(0xFF0F172A),
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 8),
@@ -292,24 +295,24 @@ class _LoginScreenState extends State<LoginScreen> {
                                       style: GoogleFonts.cairo(
                                         fontSize: 15,
                                         fontWeight: FontWeight.bold,
-                                        color: const Color(0xFF0F172A),
+                                        color: AppColors.textPrimary,
                                         letterSpacing:
                                             _obscurePassword ? 2.0 : 0.0,
                                       ),
                                       decoration: InputDecoration(
                                         filled: true,
-                                        fillColor: Colors.white.withValues(
+                                        fillColor: AppColors.surface.withValues(
                                           alpha: 0.95,
                                         ),
                                         hintText: '••••••••••••',
                                         hintStyle: GoogleFonts.cairo(
                                           fontSize: 14,
-                                          color: const Color(0xFF64748B),
+                                          color: AppColors.textSecondary,
                                         ),
-                                        prefixIcon: const Icon(
+                                        prefixIcon: Icon(
                                           Icons.lock_outline_rounded,
                                           size: 22,
-                                          color: Color(0xFF1E293B),
+                                          color: AppColors.textPrimary,
                                         ),
                                         suffixIcon: IconButton(
                                           icon: Icon(
@@ -317,7 +320,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 ? Icons.visibility_outlined
                                                 : Icons.visibility_off_outlined,
                                             size: 22,
-                                            color: const Color(0xFF1E293B),
+                                            color: AppColors.textPrimary,
                                           ),
                                           onPressed: () {
                                             setState(() {
@@ -335,7 +338,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           borderRadius: BorderRadius.circular(
                                             14,
                                           ),
-                                          borderSide: const BorderSide(
+                                          borderSide: BorderSide(
                                             color: AppColors.outline,
                                             width: 1.5,
                                           ),
@@ -377,7 +380,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                             style: GoogleFonts.cairo(
                                               fontSize: 13,
                                               fontWeight: FontWeight.w800,
-                                              color: AppColors.royalBlue,
+                                              color: AppColors.primaryText,
                                             ),
                                           ),
                                         ),
@@ -513,9 +516,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       const SizedBox(height: 20),
                                       Row(
                                         children: [
-                                          const Expanded(
+                                          Expanded(
                                             child: Divider(
-                                              color: Color(0xFFCBD5E1),
+                                              color: AppColors.cardBorder,
                                               thickness: 1,
                                             ),
                                           ),
@@ -528,13 +531,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                               style: GoogleFonts.cairo(
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w800,
-                                                color: const Color(0xFF64748B),
+                                                color: AppColors.textSecondary,
                                               ),
                                             ),
                                           ),
-                                          const Expanded(
+                                          Expanded(
                                             child: Divider(
-                                              color: Color(0xFFCBD5E1),
+                                              color: AppColors.cardBorder,
                                               thickness: 1,
                                             ),
                                           ),
@@ -556,7 +559,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                             vertical: 14,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.white.withValues(
+                                            color: AppColors.surface.withValues(
                                               alpha: 0.92,
                                             ),
                                             borderRadius: BorderRadius.circular(
@@ -595,7 +598,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 child: Icon(
                                                   _biometricIcon,
                                                   size: 26,
-                                                  color: AppColors.royalBlue,
+                                                  color: AppColors.primaryText,
                                                 ),
                                               ),
                                               const SizedBox(width: 14),
@@ -610,9 +613,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                                         fontSize: 14,
                                                         fontWeight:
                                                             FontWeight.w800,
-                                                        color: const Color(
-                                                          0xFF0F172A,
-                                                        ),
+                                                        color:
+                                                            AppColors
+                                                                .textPrimary,
                                                       ),
                                                     ),
                                                     if (_biometricUserName !=
@@ -627,18 +630,17 @@ class _LoginScreenState extends State<LoginScreen> {
                                                           fontWeight:
                                                               FontWeight.w800,
                                                           color:
-                                                              AppColors
-                                                                  .lightSuccess,
+                                                              AppColors.emerald,
                                                         ),
                                                       ),
                                                     ],
                                                   ],
                                                 ),
                                               ),
-                                              const Icon(
+                                              Icon(
                                                 Icons.arrow_forward_ios_rounded,
                                                 size: 16,
-                                                color: AppColors.royalBlue,
+                                                color: AppColors.primaryText,
                                               ),
                                             ],
                                           ),
@@ -652,10 +654,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.verified_user_rounded,
                                           size: 15,
-                                          color: AppColors.lightSuccess,
+                                          color: AppColors.emerald,
                                         ),
                                         const SizedBox(width: 6),
                                         Flexible(
@@ -665,7 +667,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                             style: GoogleFonts.cairo(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w700,
-                                              color: const Color(0xFF64748B),
+                                              color: AppColors.textSecondary,
                                             ),
                                           ),
                                         ),

@@ -34,18 +34,21 @@ class MtiCard extends StatelessWidget {
           color: borderColor ?? AppColors.cardBorder,
           width: 1,
         ),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.cardEdge,
-            blurRadius: 0,
-            offset: Offset(0, 2),
-          ),
-          BoxShadow(
-            color: Color(0x10101828),
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
-        ],
+        boxShadow:
+            AppColors.isDark
+                ? const []
+                : const [
+                  BoxShadow(
+                    color: AppColors.lightCardEdge,
+                    blurRadius: 0,
+                    offset: Offset(0, 2),
+                  ),
+                  BoxShadow(
+                    color: Color(0x10101828),
+                    blurRadius: 10,
+                    offset: Offset(0, 4),
+                  ),
+                ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -105,7 +108,7 @@ class MtiKpiTile extends StatelessWidget {
                 child: Icon(icon, size: 18, color: iconColor),
               ),
               if (onTap != null)
-                const Icon(
+                Icon(
                   Icons.chevron_left_rounded,
                   size: 18,
                   color: AppColors.textMuted,
@@ -174,18 +177,29 @@ class MtiStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final effectiveColor =
+        AppColors.isDark
+            ? (color == AppColors.primary
+                ? AppColors.darkPrimaryText
+                : color == AppColors.accent
+                ? AppColors.darkAccentText
+                : color)
+            : color;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: effectiveColor.withValues(alpha: AppColors.isDark ? 0.16 : 0.1),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
+        border: Border.all(
+          color: effectiveColor.withValues(alpha: 0.35),
+          width: 1,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
+            Icon(icon, size: 13, color: effectiveColor),
             const SizedBox(width: 4),
           ],
           Text(
@@ -195,7 +209,7 @@ class MtiStatusBadge extends StatelessWidget {
             style: GoogleFonts.cairo(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: color,
+              color: effectiveColor,
             ),
           ),
         ],
@@ -355,7 +369,7 @@ class MtiErrorState extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.rose.withValues(alpha: 0.3)),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.error_outline_rounded,
                 size: 28,
                 color: AppColors.rose,
@@ -575,7 +589,7 @@ class MtiHeaderIconButton extends StatelessWidget {
           color: AppColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: AppColors.cardBorder, width: 1),
+            side: BorderSide(color: AppColors.cardBorder, width: 1),
           ),
           child: InkWell(
             onTap: onPressed,
@@ -626,7 +640,8 @@ class MtiPillTabBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final useEqualWidth = items.length <= 3;
+    final useEqualWidth =
+        items.length <= 2 && items.every((e) => e.label.length <= 18);
 
     return Container(
       height: 56,

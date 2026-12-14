@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/constants/app_assets.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../../core/storage/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
@@ -82,14 +83,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       context: context,
       builder:
           (ctx) => AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
+              side: BorderSide(color: AppColors.cardBorder, width: 1.5),
             ),
             title: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.logout_rounded,
                   color: AppColors.rose,
                   size: 22,
@@ -100,6 +101,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ],
@@ -108,7 +110,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               'هل أنت متأكد من رغبتك في تسجيل الخروج من منظومة MTI؟',
               style: GoogleFonts.cairo(
                 fontSize: 13,
-                color: const Color(0xFF475569),
+                color: AppColors.textSecondary,
               ),
             ),
             actions: [
@@ -116,7 +118,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 onPressed: () => Navigator.pop(ctx),
                 child: Text(
                   'إلغاء',
-                  style: GoogleFonts.cairo(color: Color(0xFF64748B)),
+                  style: GoogleFonts.cairo(color: AppColors.textSecondary),
                 ),
               ),
               ElevatedButton(
@@ -147,14 +149,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final signalR = SignalRService();
 
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.textPrimary,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
-          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           toolbarHeight: 68,
@@ -244,7 +246,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ),
                       Text(
-                        'مرحباً، ${user?.fullName ?? "مهندس MTI"}',
+                        () {
+                          final raw = (user?.fullName ?? '').trim();
+                          final firstName =
+                              raw.isEmpty
+                                  ? 'مهندس MTI'
+                                  : raw.split(RegExp(r'\s+')).first;
+                          return 'مرحباً، $firstName';
+                        }(),
                         style: GoogleFonts.cairo(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w800,
@@ -266,52 +275,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
               initialData: signalR.isConnected,
               builder: (context, snapshot) {
                 final isOnline = snapshot.data ?? false;
-                return Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color:
-                          isOnline
-                              ? AppColors.emeraldSoft
-                              : AppColors.amberSoft,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color:
-                                isOnline
-                                    ? AppColors.emerald
-                                    : AppColors.amber,
-                            shape: BoxShape.circle,
-                          ),
+                if (isOnline) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.roseSoft,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: AppColors.accent.withValues(alpha: 0.25),
                         ),
-                        const SizedBox(width: 5),
-                        Text(
-                          isOnline ? 'متصل' : 'اتصال...',
-                          style: GoogleFonts.cairo(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color:
-                                isOnline
-                                    ? AppColors.emerald
-                                    : AppColors.amber,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: const BoxDecoration(
+                              color: AppColors.accent,
+                              shape: BoxShape.circle,
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 5),
+                          Text(
+                            'غير متصل',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.accent,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 );
               },
             ),
-            const SizedBox(width: 8),
             ValueListenableBuilder<int>(
               valueListenable: OfflineSyncService().pendingCountNotifier,
               builder: (context, pendingCount, _) {
@@ -322,7 +328,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: MtiHeaderIconButton(
                       icon: Icons.cloud_upload_outlined,
                       tooltip: 'مزامنة ($pendingCount)',
-                      iconColor: AppColors.primary,
+                      iconColor: AppColors.primaryText,
                       onPressed:
                           () => Navigator.push(
                             context,
@@ -352,7 +358,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.cardBorder, width: 1),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.more_vert_rounded,
                   color: AppColors.textPrimary,
                   size: 21,
@@ -360,10 +366,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               padding: EdgeInsets.zero,
               tooltip: 'خيارات الحساب والأمان',
-              color: Colors.white,
+              color: AppColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
-                side: const BorderSide(color: AppColors.cardBorder),
+                side: BorderSide(color: AppColors.cardBorder),
               ),
             onSelected: (value) {
               if (value == 'profile') {
@@ -399,9 +405,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     value: 'profile',
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.account_circle_outlined,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                           size: 20,
                         ),
                         const SizedBox(width: 10),
@@ -419,9 +425,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     value: 'people',
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.people_alt_outlined,
-                          color: AppColors.secondary,
+                          color: AppColors.primaryText,
                           size: 20,
                         ),
                         const SizedBox(width: 10),
@@ -439,7 +445,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     value: 'security',
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.fingerprint_rounded,
                           color: AppColors.emerald,
                           size: 20,
@@ -459,9 +465,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     value: 'help',
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.menu_book_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                           size: 20,
                         ),
                         const SizedBox(width: 10),
@@ -479,9 +485,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     value: 'sync',
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.cloud_sync_outlined,
-                          color: AppColors.secondary,
+                          color: AppColors.primaryText,
                           size: 20,
                         ),
                         const SizedBox(width: 10),
@@ -500,7 +506,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     value: 'logout',
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.logout_rounded,
                           color: AppColors.rose,
                           size: 20,
@@ -611,7 +617,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.search_rounded,
                             size: 20,
                             color: AppColors.textSecondary,
@@ -631,136 +637,305 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
 
-                    // Blue Field Operations Attendance Card (NewMockup 4.1 #3)
-                    Container(
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(22),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x521F4FD8),
-                            blurRadius: 24,
-                            offset: Offset(0, 12),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    // Quick Action Hero Banner with Official MTI Backdrop & Golden Glass Aesthetics
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: Stack(
                         children: [
-                          InkWell(
-                            onTap: () => _switchTab(17),
-                            borderRadius: BorderRadius.circular(14),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.16),
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  child: const Icon(
-                                    Icons.fingerprint_rounded,
-                                    color: Colors.white,
-                                    size: 24,
-                                  ),
+                          Positioned.fill(
+                            child: Image.asset(
+                              AppAssets.buildingExterior,
+                              fit: BoxFit.cover,
+                              cacheWidth: 900,
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    const Color(0xFF0F172A).withValues(alpha: 0.90),
+                                    const Color(0xFF1E293B).withValues(alpha: 0.85),
+                                    const Color(0xFF78350F).withValues(alpha: 0.70),
+                                  ],
+                                  stops: const [0.0, 0.60, 1.0],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'الحضور والانصراف',
-                                        style: GoogleFonts.cairo(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: Colors.white.withValues(
-                                            alpha: 0.85,
+                              ),
+                            ),
+                          ),
+                          // Golden Top Glass Sheen
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    const Color(0xFFF59E0B).withValues(alpha: 0.18),
+                                    Colors.transparent,
+                                    Colors.black.withValues(alpha: 0.20),
+                                  ],
+                                  begin: Alignment.topRight,
+                                  end: Alignment.bottomLeft,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: const Color(0xFFF59E0B).withValues(alpha: 0.55),
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        gradient: const LinearGradient(
+                                          colors: [
+                                            Color(0xFFFEF3C7),
+                                            Color(0xFFFDE68A),
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ),
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: const Color(0xFFF59E0B),
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: const Icon(
+                                        Icons.engineering_rounded,
+                                        color: Color(0xFFB45309),
+                                        size: 26,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 2.5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFF59E0B)
+                                                  .withValues(alpha: 0.20),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                              border: Border.all(
+                                                color: const Color(0xFFF59E0B)
+                                                    .withValues(alpha: 0.55),
+                                                width: 1,
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(
+                                                  Icons.stars_rounded,
+                                                  color: Color(0xFFFBBF24),
+                                                  size: 13,
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  'منظومة MTI الهندسية',
+                                                  style: GoogleFonts.cairo(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: const Color(
+                                                      0xFFFDE68A,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(height: 5),
+                                          Text(
+                                            'منظومة المشروعات والعمليات الميدانية',
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w900,
+                                              color: Colors.white,
+                                              height: 1.25,
+                                            ),
+                                            maxLines: 2,
+                                            softWrap: true,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'سجل تقارير اليوم، التكليفات، وبلاغات الأنظمة الأمنية',
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 11,
+                                              color: const Color(0xFFE2E8F0),
+                                            ),
+                                            maxLines: 2,
+                                            softWrap: true,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          gradient: const LinearGradient(
+                                            colors: [
+                                              Color(0xFFFBBF24),
+                                              Color(0xFFD97706),
+                                            ],
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                        child: ElevatedButton.icon(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.transparent,
+                                            shadowColor: Colors.transparent,
+                                            foregroundColor: const Color(
+                                              0xFF0F172A,
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 11,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                          onPressed: () => _switchTab(5),
+                                          icon: const Icon(
+                                            Icons.add_photo_alternate_rounded,
+                                            size: 17,
+                                            color: Color(0xFF0F172A),
+                                          ),
+                                          label: Text(
+                                            'تقرير موقع يومي',
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w900,
+                                              color: const Color(0xFF0F172A),
+                                            ),
                                           ),
                                         ),
                                       ),
-                                      Text(
-                                        'تسجيل الدوام وكشف المرتبات',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.cairo(
-                                          fontSize: 15.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        style: OutlinedButton.styleFrom(
+                                          backgroundColor: Colors.white
+                                              .withValues(alpha: 0.10),
+                                          foregroundColor: Colors.white,
+                                          side: BorderSide(
+                                            color: const Color(0xFFF59E0B)
+                                                .withValues(alpha: 0.50),
+                                            width: 1.2,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 11,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                        ),
+                                        onPressed: () => _switchTab(1),
+                                        icon: const Icon(
+                                          Icons.timer_rounded,
+                                          size: 17,
+                                          color: Color(0xFFFBBF24),
+                                        ),
+                                        label: Text(
+                                          'مساحة عملي',
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.white,
+                                          ),
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                                const Icon(
-                                  Icons.chevron_left_rounded,
-                                  color: Colors.white,
-                                  size: 22,
+                                const SizedBox(height: 10),
+                                InkWell(
+                                  onTap: () => _switchTab(17),
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8.5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.28,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: const Color(0xFFF59E0B)
+                                            .withValues(alpha: 0.35),
+                                        width: 1,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(
+                                          Icons.fingerprint_rounded,
+                                          size: 18,
+                                          color: Color(0xFFFBBF24),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            'سجل الحضور والدوام الميداني (دورة 24/25 والكشف اليومي)',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.bold,
+                                              color: const Color(0xFFFEF3C7),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        const Icon(
+                                          Icons.arrow_forward_ios_rounded,
+                                          size: 11,
+                                          color: Color(0xFFFBBF24),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: ElevatedButton.icon(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.white,
-                                    foregroundColor: AppColors.primary,
-                                    elevation: 0,
-                                    minimumSize: const Size(0, 46),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                  ),
-                                  onPressed: () => _switchTab(5),
-                                  icon: const Icon(
-                                    Icons.description_outlined,
-                                    size: 18,
-                                  ),
-                                  label: Text(
-                                    'تقرير يومي',
-                                    style: GoogleFonts.cairo(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: Colors.white,
-                                    side: const BorderSide(
-                                      color: Colors.white,
-                                      width: 1.5,
-                                    ),
-                                    minimumSize: const Size(0, 46),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                  ),
-                                  onPressed: () => _switchTab(1),
-                                  icon: const Icon(
-                                    Icons.work_outline_rounded,
-                                    size: 18,
-                                    color: Colors.white,
-                                  ),
-                                  label: Text(
-                                    'مساحة عملي',
-                                    style: GoogleFonts.cairo(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
                           ),
                         ],
                       ),
@@ -783,7 +958,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   color: AppColors.cardBorder,
                                   width: 1,
                                 ),
-                                boxShadow: const [
+                                boxShadow: [
                                   BoxShadow(
                                     color: AppColors.cardEdge,
                                     blurRadius: 0,
@@ -981,7 +1156,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.chat_bubble_outline_rounded,
                               size: 18,
                               color: AppColors.textMuted,
@@ -1016,9 +1191,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   color: AppColors.primarySoft,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.person_rounded,
-                                  color: AppColors.primary,
+                                  color: AppColors.primaryText,
                                   size: 20,
                                 ),
                               ),
@@ -1049,7 +1224,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ],
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.chevron_left_rounded,
                                 size: 18,
                                 color: AppColors.textMuted,
@@ -1114,7 +1289,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.cardBorder, width: 1),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
                 color: AppColors.cardEdge,
                 blurRadius: 0,
@@ -1176,7 +1351,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             color: isWarning ? AppColors.accent : AppColors.cardBorder,
             width: isWarning ? 1.5 : 1,
           ),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
               color: AppColors.cardEdge,
               blurRadius: 0,
@@ -1257,9 +1432,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   color: AppColors.primarySoft,
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.wb_sunny_outlined,
-                  color: AppColors.primary,
+                  color: AppColors.primaryText,
                   size: 21,
                 ),
               ),
@@ -1290,7 +1465,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
               ),
-              const MtiStatusBadge(
+              MtiStatusBadge(
                 label: '08:00',
                 color: AppColors.emerald,
                 icon: Icons.timer_outlined,
@@ -1298,7 +1473,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.cardBorder),
+          Divider(height: 1, color: AppColors.cardBorder),
           const SizedBox(height: 12),
           Row(
             children: [

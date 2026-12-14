@@ -70,8 +70,8 @@ class _TasksScreenState extends State<TasksScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.textPrimary,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
-        actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -153,9 +153,9 @@ class _TasksScreenState extends State<TasksScreen> {
           Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.88),
+              color: AppColors.surface,
               border: Border(
-                bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                bottom: BorderSide(color: AppColors.cardBorder, width: 1),
               ),
             ),
             child: Column(
@@ -164,15 +164,15 @@ class _TasksScreenState extends State<TasksScreen> {
                 Container(
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
+                    color: AppColors.surfaceSubtle,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
+                    border: Border.all(color: AppColors.cardBorder, width: 1.2),
                   ),
                   child: TextField(
                     controller: _searchController,
                     style: GoogleFonts.cairo(
                       fontSize: 13,
-                      color: const Color(0xFF0F172A),
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                     onChanged:
@@ -188,20 +188,20 @@ class _TasksScreenState extends State<TasksScreen> {
                       hintText: 'البحث باسم المهمة أو المشروع أو الموقع...',
                       hintStyle: GoogleFonts.cairo(
                         fontSize: 12,
-                        color: const Color(0xFF94A3B8),
+                        color: AppColors.textMuted,
                       ),
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.search_rounded,
                         size: 20,
-                        color: Color(0xFF64748B),
+                        color: AppColors.textSecondary,
                       ),
                       suffixIcon:
                           _searchQuery.isNotEmpty
                               ? IconButton(
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.clear_rounded,
                                   size: 18,
-                                  color: Color(0xFF64748B),
+                                  color: AppColors.textSecondary,
                                 ),
                                 onPressed: () {
                                   _searchController.clear();
@@ -244,7 +244,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     status: _selectedFilter,
                   ),
               color: AppColors.royalBlue,
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.surface,
               child: BlocBuilder<TasksCubit, TasksState>(
                 builder: (context, state) {
                   if (state is TasksLoading) {
@@ -299,10 +299,10 @@ class _TasksScreenState extends State<TasksScreen> {
                                         Container(
                                           padding: const EdgeInsets.all(18),
                                           decoration: BoxDecoration(
-                                            color: Colors.white.withValues(alpha: 0.88),
+                                            color: AppColors.surface,
                                             shape: BoxShape.circle,
                                             border: Border.all(
-                                              color: const Color(0xFFE2E8F0),
+                                              color: AppColors.cardBorder,
                                               width: 1.5,
                                             ),
                                             boxShadow: const [
@@ -313,10 +313,10 @@ class _TasksScreenState extends State<TasksScreen> {
                                               ),
                                             ],
                                           ),
-                                          child: const Icon(
+                                          child: Icon(
                                             Icons.assignment_turned_in_outlined,
                                             size: 46,
-                                            color: AppColors.royalBlue,
+                                            color: AppColors.primaryText,
                                           ),
                                         ),
                                         const SizedBox(height: 16),
@@ -325,7 +325,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                           style: GoogleFonts.cairo(
                                             fontSize: 16,
                                             fontWeight: FontWeight.bold,
-                                            color: const Color(0xFF0F172A),
+                                            color: AppColors.textPrimary,
                                           ),
                                         ),
                                         const SizedBox(height: 6),
@@ -334,7 +334,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                           textAlign: TextAlign.center,
                                           style: GoogleFonts.cairo(
                                             fontSize: 12,
-                                            color: const Color(0xFF64748B),
+                                            color: AppColors.textSecondary,
                                           ),
                                         ),
                                         const SizedBox(height: 18),
@@ -482,7 +482,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.apartment_rounded,
                             size: 13.5,
                             color: AppColors.textMuted,
@@ -544,13 +544,13 @@ class _TasksScreenState extends State<TasksScreen> {
                     style: GoogleFonts.outfit(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                   ),
                 ],
               ),
               if (task.isOverdue)
-                const MtiStatusBadge(
+                MtiStatusBadge(
                   label: 'متأخرة عن الموعد',
                   color: AppColors.rose,
                   icon: Icons.alarm_rounded,
@@ -559,7 +559,7 @@ class _TasksScreenState extends State<TasksScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_today_outlined,
                       size: 12,
                       color: AppColors.textMuted,
@@ -597,9 +597,9 @@ class _TasksScreenState extends State<TasksScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.brandNavy,
+                    foregroundColor: AppColors.textPrimary,
                     backgroundColor: AppColors.surfaceSubtle,
-                    side: const BorderSide(
+                    side: BorderSide(
                       color: AppColors.cardBorder,
                       width: 1,
                     ),
@@ -609,17 +609,17 @@ class _TasksScreenState extends State<TasksScreen> {
                     ),
                   ),
                   onPressed: () => _openUpdateTaskDialog(task),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.edit_note_rounded,
                     size: 18,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                   ),
                   label: Text(
                     'تحديث حالة ونسبة الإنجاز',
                     style: GoogleFonts.cairo(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.brandNavy,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -634,7 +634,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline_rounded,
                     size: 20,
                     color: AppColors.rose,
@@ -654,7 +654,7 @@ class _TasksScreenState extends State<TasksScreen> {
       context: context,
       builder:
           (ctx) => AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.surface,
             title: Text(
               'حذف المهمة',
               style: GoogleFonts.cairo(
@@ -712,7 +712,7 @@ class _TasksScreenState extends State<TasksScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -761,7 +761,7 @@ class _TasksScreenState extends State<TasksScreen> {
                               width: 40,
                               height: 4,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFCBD5E1),
+                                color: AppColors.cardBorder,
                                 borderRadius: BorderRadius.circular(2),
                               ),
                             ),
@@ -781,7 +781,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                   style: GoogleFonts.cairo(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: const Color(0xFF0F172A),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                               ),
@@ -802,7 +802,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                   style: GoogleFonts.cairo(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.royalBlue,
+                                    color: AppColors.primaryText,
                                   ),
                                 ),
                               ),
@@ -814,7 +814,7 @@ class _TasksScreenState extends State<TasksScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF475569),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                           if (task.projectName != null)
@@ -824,7 +824,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                 'المشروع: ${task.projectName}${task.siteName != null ? ' — ${task.siteName}' : ''}',
                                 style: GoogleFonts.cairo(
                                   fontSize: 12,
-                                  color: const Color(0xFF64748B),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ),
@@ -835,7 +835,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                 'المسؤول: ${task.assignedToName}',
                                 style: GoogleFonts.cairo(
                                   fontSize: 12,
-                                  color: const Color(0xFF64748B),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ),
@@ -844,10 +844,10 @@ class _TasksScreenState extends State<TasksScreen> {
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF8FAFC),
+                                color: AppColors.surfaceSubtle,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: const Color(0xFFE2E8F0),
+                                  color: AppColors.cardBorder,
                                 ),
                               ),
                               child: Text(
@@ -855,7 +855,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                 style: GoogleFonts.cairo(
                                   fontSize: 12,
                                   height: 1.5,
-                                  color: const Color(0xFF334155),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ),
@@ -926,7 +926,7 @@ class _TasksScreenState extends State<TasksScreen> {
                               'لا توجد تغييرات مسجلة بعد.',
                               style: GoogleFonts.cairo(
                                 fontSize: 12,
-                                color: const Color(0xFF94A3B8),
+                                color: AppColors.textMuted,
                               ),
                             )
                           else
@@ -945,10 +945,10 @@ class _TasksScreenState extends State<TasksScreen> {
                                 margin: const EdgeInsets.only(bottom: 8),
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF8FAFC),
+                                  color: AppColors.surfaceSubtle,
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
-                                    color: const Color(0xFFE2E8F0),
+                                    color: AppColors.cardBorder,
                                   ),
                                 ),
                                 child: Column(
@@ -963,14 +963,14 @@ class _TasksScreenState extends State<TasksScreen> {
                                           style: GoogleFonts.cairo(
                                             fontSize: 12,
                                             fontWeight: FontWeight.bold,
-                                            color: AppColors.royalBlue,
+                                            color: AppColors.primaryText,
                                           ),
                                         ),
                                         Text(
                                           at,
                                           style: GoogleFonts.outfit(
                                             fontSize: 11,
-                                            color: const Color(0xFF64748B),
+                                            color: AppColors.textSecondary,
                                           ),
                                         ),
                                       ],
@@ -981,7 +981,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                         reason,
                                         style: GoogleFonts.cairo(
                                           fontSize: 12,
-                                          color: const Color(0xFF334155),
+                                          color: AppColors.textSecondary,
                                         ),
                                       ),
                                     ],
@@ -1003,7 +1003,7 @@ class _TasksScreenState extends State<TasksScreen> {
                               'لا توجد تعليقات بعد.',
                               style: GoogleFonts.cairo(
                                 fontSize: 12,
-                                color: const Color(0xFF94A3B8),
+                                color: AppColors.textMuted,
                               ),
                             )
                           else
@@ -1026,7 +1026,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                       style: GoogleFonts.cairo(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
-                                        color: AppColors.royalBlue,
+                                        color: AppColors.primaryText,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -1034,7 +1034,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                       (item['content'] ?? '').toString(),
                                       style: GoogleFonts.cairo(
                                         fontSize: 12,
-                                        color: const Color(0xFF0F172A),
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
                                   ],

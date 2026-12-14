@@ -103,6 +103,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
   bool _isSignalRConnected = false;
 
   StreamSubscription? _signalRSub;
+  late final void Function(int) _switchTabCallback;
 
   @override
   void initState() {
@@ -122,7 +123,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
     AiAccessManager.notifier.addListener(_onAiAccessChanged);
 
-    MainNavigationScreen.onSwitchTab = (idx) {
+    _switchTabCallback = (idx) {
       if (mounted) {
         final user = context.read<AuthCubit>().currentUser;
 
@@ -133,6 +134,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
         }
       }
     };
+    MainNavigationScreen.onSwitchTab = _switchTabCallback;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AiAccessManager.checkUserAiAccess();
@@ -195,7 +197,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
     _signalRSub?.cancel();
 
-    if (MainNavigationScreen.onSwitchTab != null) {
+    if (identical(MainNavigationScreen.onSwitchTab, _switchTabCallback)) {
       MainNavigationScreen.onSwitchTab = null;
     }
 
@@ -559,7 +561,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
       isScrollControlled: true,
 
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
 
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -589,7 +591,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                     height: 4,
 
                     decoration: BoxDecoration(
-                      color: const Color(0xFFCBD5E1),
+                      color: AppColors.cardBorder,
 
                       borderRadius: BorderRadius.circular(2),
                     ),
@@ -599,10 +601,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.grid_view_rounded,
 
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
 
                         size: 22,
                       ),
@@ -639,7 +641,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                     ],
                   ),
 
-                  const Divider(height: 16, color: AppColors.cardBorder),
+                  Divider(height: 16, color: AppColors.cardBorder),
 
                   // Dedicated Field Guide Hub Card
                   InkWell(
@@ -691,10 +693,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                               borderRadius: BorderRadius.circular(8),
                             ),
 
-                            child: const Icon(
+                            child: Icon(
                               Icons.menu_book_rounded,
 
-                              color: AppColors.primary,
+                              color: AppColors.primaryText,
 
                               size: 20,
                             ),
@@ -763,7 +765,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
                                 fontWeight: FontWeight.bold,
 
-                                color: Colors.black87,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ),
@@ -813,7 +815,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                                 borderRadius: BorderRadius.circular(8),
                               ),
 
-                              child: const Icon(
+                              child: Icon(
                                 Icons.fingerprint_rounded,
 
                                 color: AppColors.emerald,
@@ -862,7 +864,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                               ),
                             ),
 
-                            const Icon(
+                            Icon(
                               Icons.arrow_back_ios_new_rounded,
 
                               size: 13,
@@ -922,7 +924,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
                                       fontWeight: FontWeight.bold,
 
-                                      color: AppColors.primary,
+                                      color: AppColors.primaryText,
                                     ),
                                   ),
 
@@ -1132,7 +1134,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
 
-              side: const BorderSide(color: AppColors.cardBorder),
+              side: BorderSide(color: AppColors.cardBorder),
             ),
 
             title: Text(
@@ -1196,7 +1198,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                 shape: BoxShape.circle,
               ),
 
-              child: const Icon(
+              child: Icon(
                 Icons.lock_person_rounded,
 
                 size: 60,
@@ -1241,7 +1243,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
 
-                foregroundColor: Colors.black87,
+                foregroundColor: AppColors.textPrimary,
 
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
@@ -1405,7 +1407,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
             // Enterprise Topbar
             _buildEnterpriseTopbar(user),
 
-            const Divider(height: 1, thickness: 1, color: AppColors.cardBorder),
+            Divider(height: 1, thickness: 1, color: AppColors.cardBorder),
 
             // Main Content Area with Sidebar
             Expanded(
@@ -1413,7 +1415,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                 children: [
                   _buildEnterpriseSidebar(user),
 
-                  const VerticalDivider(
+                  VerticalDivider(
                     thickness: 1,
 
                     width: 1,
@@ -1493,7 +1495,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                 : null,
 
         bottomNavigationBar: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.surface,
             border: Border(
               top: BorderSide(color: AppColors.cardBorder, width: 1),
@@ -1642,10 +1644,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
               borderRadius: BorderRadius.circular(10),
             ),
 
-            child: const Icon(
+            child: Icon(
               Icons.engineering_rounded,
 
-              color: Colors.black87,
+              color: AppColors.textPrimary,
 
               size: 24,
             ),
@@ -1753,7 +1755,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
 
-              side: const BorderSide(color: AppColors.cardBorder),
+              side: BorderSide(color: AppColors.cardBorder),
 
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -1798,12 +1800,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                 margin: const EdgeInsets.only(left: 10),
 
                 child: ActionChip(
-                  avatar: const Icon(
+                  avatar: Icon(
                     Icons.cloud_upload_outlined,
 
                     size: 16,
 
-                    color: AppColors.secondary,
+                    color: AppColors.primaryText,
                   ),
 
                   label: Text(
@@ -1814,7 +1816,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
                       fontWeight: FontWeight.bold,
 
-                      color: AppColors.secondary,
+                      color: AppColors.primaryText,
                     ),
                   ),
 
@@ -1946,7 +1948,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                         style: GoogleFonts.outfit(
                           fontWeight: FontWeight.bold,
 
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
 
                           fontSize: 13,
                         ),
@@ -1982,7 +1984,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                           style: GoogleFonts.cairo(
                             fontSize: 10,
 
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                         ),
                       ],
@@ -1999,10 +2001,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
           IconButton(
             tooltip: 'الأمان وتسجيل الدخول الحيوي',
 
-            icon: const Icon(
+            icon: Icon(
               Icons.shield_outlined,
 
-              color: AppColors.primary,
+              color: AppColors.primaryText,
 
               size: 20,
             ),
@@ -2020,7 +2022,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
           IconButton(
             tooltip: 'تسجيل الخروج',
 
-            icon: const Icon(
+            icon: Icon(
               Icons.logout_rounded,
 
               color: AppColors.rose,
@@ -2093,7 +2095,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
             ),
           ),
 
-          const Divider(height: 1, thickness: 1, color: AppColors.cardBorder),
+          Divider(height: 1, thickness: 1, color: AppColors.cardBorder),
 
           // Navigation List
           Expanded(

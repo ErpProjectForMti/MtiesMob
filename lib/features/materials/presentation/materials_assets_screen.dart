@@ -341,7 +341,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -383,9 +383,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                               color: AppColors.primary.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.add_shopping_cart_rounded,
-                              color: AppColors.primary,
+                              color: AppColors.primaryText,
                               size: 22,
                             ),
                           ),
@@ -407,9 +407,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         isExpanded: true,
                         decoration: InputDecoration(
                           labelText: 'المشروع *',
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.apartment_rounded,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -459,9 +459,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         isExpanded: true,
                         decoration: InputDecoration(
                           labelText: 'الموقع الميداني *',
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.location_on_rounded,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -529,9 +529,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                           isExpanded: true,
                           decoration: InputDecoration(
                             labelText: 'الصنف / المادة المطلوبة *',
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.inventory_rounded,
-                              color: AppColors.primary,
+                              color: AppColors.primaryText,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
@@ -571,9 +571,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                                   ),
                               decoration: InputDecoration(
                                 labelText: 'الكمية المطلوبة *',
-                                prefixIcon: const Icon(
+                                prefixIcon: Icon(
                                   Icons.numbers_rounded,
-                                  color: AppColors.primary,
+                                  color: AppColors.primaryText,
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
@@ -628,9 +628,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         maxLines: 2,
                         decoration: InputDecoration(
                           labelText: 'ملاحظات وتفاصيل التوريد (اختياري)',
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.notes_rounded,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -765,7 +765,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -973,14 +973,14 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.textPrimary,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
-          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           toolbarHeight: 64,
@@ -1155,9 +1155,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                 fontSize: 12,
                 color: AppColors.textSecondary,
               ),
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search_rounded,
-                color: AppColors.primary,
+                color: AppColors.primaryText,
                 size: 20,
               ),
               suffixIcon:
@@ -1173,18 +1173,18 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                       )
                       : null,
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.85),
+              fillColor: AppColors.surface,
               contentPadding: const EdgeInsets.symmetric(
                 vertical: 0,
                 horizontal: 12,
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                borderSide: BorderSide(color: AppColors.cardBorder, width: 1.2),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                borderSide: BorderSide(color: AppColors.cardBorder, width: 1.2),
               ),
             ),
             onChanged: (val) => setState(() => _searchQuery = val),
@@ -1211,7 +1211,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                   style: GoogleFonts.cairo(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                   ),
                 ),
               ),
@@ -1232,7 +1232,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                   color:
                       isLow
                           ? AppColors.rose.withValues(alpha: 0.5)
-                          : Colors.white.withValues(alpha: 0.9),
+                          : AppColors.surface,
                   width: 1.2,
                 ),
               ),
@@ -1338,7 +1338,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                   style: GoogleFonts.cairo(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.secondary,
+                    color: AppColors.primaryText,
                   ),
                 ),
               ),
@@ -1362,12 +1362,11 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         )));
             return Card(
               margin: const EdgeInsets.only(bottom: 10),
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.surface,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.9),
+                side: BorderSide(color: AppColors.cardBorder,
                   width: 1.2,
                 ),
               ),
@@ -1452,7 +1451,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                             child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.rose,
-                                side: const BorderSide(color: AppColors.rose),
+                                side: BorderSide(color: AppColors.rose),
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 8,
                                 ),
@@ -1523,14 +1522,14 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
+                side: BorderSide(color: AppColors.cardBorder, width: 1.2),
               ),
               child: ListTile(
                 leading: CircleAvatar(
                   backgroundColor: AppColors.primary.withValues(alpha: 0.15),
-                  child: const Icon(
+                  child: Icon(
                     Icons.handyman_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                     size: 18,
                   ),
                 ),

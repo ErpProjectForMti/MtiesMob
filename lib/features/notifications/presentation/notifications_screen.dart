@@ -49,12 +49,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   void _navigateToNotificationSource(AppNotificationModel notif) {
+    final entityType = (notif.entityType ?? '').trim().toLowerCase();
+    final typeLower = notif.type.trim().toLowerCase();
     final combined =
-        '${notif.entityType ?? ''} ${notif.type} ${notif.title} ${notif.body}'
-            .toLowerCase();
+        '$entityType $typeLower ${notif.title} ${notif.body}'.toLowerCase();
 
     int targetTab = 0;
-    if (combined.contains('chat') ||
+
+    // Backend 2026-12-14: Distinguish CorrectionRequested / ApprovalRequested by entityType
+    if (typeLower == 'approvalrequested') {
+      targetTab = 2; // Approvals Center
+    } else if (entityType == 'dailysitereport') {
+      targetTab = 5; // Daily Reports
+    } else if (entityType == 'document') {
+      targetTab = 8; // Documents
+    } else if (combined.contains('chat') ||
         combined.contains('message') ||
         combined.contains('conversation') ||
         combined.contains('رسالة') ||
@@ -157,14 +166,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.textPrimary,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
-          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           toolbarHeight: 64,
@@ -181,7 +190,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             Center(
               child: MtiHeaderIconButton(
                 icon: Icons.done_all_rounded,
-                iconColor: AppColors.primary,
+                iconColor: AppColors.primaryText,
                 tooltip: 'تحديد الكل كمقروء',
                 onPressed:
                     () => context.read<NotificationsCubit>().markAllAsRead(),
@@ -244,7 +253,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.notifications_off_outlined,
                                 size: 48,
                                 color: AppColors.rose,
@@ -352,11 +361,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                                     color: AppColors.cardBorder,
                                                   ),
                                                 ),
-                                                child: const Icon(
+                                                child: Icon(
                                                   Icons
                                                       .notifications_none_rounded,
                                                   size: 46,
-                                                  color: AppColors.royalBlue,
+                                                  color: AppColors.primaryText,
                                                 ),
                                               ),
                                               const SizedBox(height: 18),
@@ -580,7 +589,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   const SizedBox(height: 4),
                   Text(
                     notif.body,
-                    maxLines: 3,
+                    maxLines: 6,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.cairo(
                       fontSize: 12.5,
@@ -610,7 +619,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         style: GoogleFonts.cairo(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                         ),
                       ),
                     ],

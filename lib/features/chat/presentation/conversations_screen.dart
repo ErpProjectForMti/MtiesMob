@@ -146,14 +146,14 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.textPrimary,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
-          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           toolbarHeight: 64,
@@ -247,9 +247,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                       fontSize: 13,
                       color: AppColors.textMuted,
                     ),
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.search,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                     suffixIcon:
                         _searchQuery.isNotEmpty
@@ -262,15 +262,15 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                             )
                             : null,
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.85),
+                    fillColor: AppColors.surface,
                     contentPadding: const EdgeInsets.symmetric(vertical: 0),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                      borderSide: BorderSide(color: AppColors.cardBorder, width: 1.2),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                      borderSide: BorderSide(color: AppColors.cardBorder, width: 1.2),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -316,7 +316,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.chat_bubble_outline,
                                           size: 48,
                                           color: AppColors.rose,
@@ -372,10 +372,10 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                                     color: AppColors.cardBorder,
                                   ),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.forum_outlined,
                                   size: 48,
-                                  color: AppColors.primary,
+                                  color: AppColors.primaryText,
                                 ),
                               ),
                             ),
@@ -403,7 +403,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                               child: ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primary,
-                                  foregroundColor: Colors.black87,
+                                  foregroundColor: AppColors.textPrimary,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 20,
                                     vertical: 12,
@@ -442,7 +442,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
 
           if (_isOpeningChat)
             Container(
-              color: Colors.black54,
+              color: AppColors.textSecondary,
               child: Center(
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -520,7 +520,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
+              Icon(
                 Icons.search_off_rounded,
                 size: 54,
                 color: AppColors.textMuted,
@@ -588,7 +588,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: AppColors.primary),
+          Icon(icon, size: 16, color: AppColors.primaryText),
           const SizedBox(width: 8),
           Text(
             title,
@@ -610,7 +610,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
               style: GoogleFonts.outfit(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: AppColors.primary,
+                color: AppColors.primaryText,
               ),
             ),
           ),
@@ -644,7 +644,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                     : 'M',
                 style: GoogleFonts.cairo(
                   fontWeight: FontWeight.bold,
-                  color: AppColors.royalBlue,
+                  color: AppColors.primaryText,
                   fontSize: 16,
                 ),
               ),
@@ -704,7 +704,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                 Container(
                   width: 6,
                   height: 6,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.emerald,
                   ),
@@ -725,13 +725,13 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
               'آخر ظهور: ${DateHelper.formatConversationTime(user.lastSeenAt)}',
               style: GoogleFonts.cairo(
                 fontSize: 11,
-                color: const Color(0xFF64748B),
+                color: AppColors.textSecondary,
               ),
             )
           else if (user.phoneNumber != null && user.phoneNumber!.isNotEmpty)
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.phone_rounded,
                   size: 13,
                   color: AppColors.emerald,
@@ -757,9 +757,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
             ),
         ],
       ),
-      trailing: const Icon(
+      trailing: Icon(
         Icons.chat_bubble_outline_rounded,
-        color: AppColors.primary,
+        color: AppColors.primaryText,
         size: 20,
       ),
       onTap: onTap,
@@ -775,16 +775,16 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
       );
     }
     if (isDelivered) {
-      return const Icon(
+      return Icon(
         Icons.done_all_rounded,
         size: 16,
-        color: Color(0xFF94A3B8), // Delivered Gray
+        color: AppColors.textMuted, // Delivered Gray
       );
     }
-    return const Icon(
+    return Icon(
       Icons.done_rounded,
       size: 16,
-      color: Color(0xFF94A3B8), // Sent Gray
+      color: AppColors.textMuted, // Sent Gray
     );
   }
 
@@ -823,12 +823,11 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
         hasTime ? DateHelper.formatConversationTime(conv.lastMessageTime) : '';
 
     return Card(
-      color: Colors.white.withValues(alpha: 0.85),
+      color: AppColors.surface,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: Colors.white.withValues(alpha: 0.9),
+        side: BorderSide(color: AppColors.cardBorder,
           width: 1.2,
         ),
       ),
@@ -891,7 +890,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                 style: GoogleFonts.cairo(
                   fontWeight: FontWeight.bold,
                   fontSize: 14.5,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.textPrimary,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -905,7 +904,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                   fontWeight: FontWeight.w600,
                   color: conv.unreadCount > 0
                       ? AppColors.royalBlue
-                      : const Color(0xFF64748B),
+                      : AppColors.textSecondary,
                 ),
               ),
             if (conv.unreadCount > 0) ...[
@@ -942,7 +941,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                       shape: BoxShape.circle,
                       color: conv.isOnline
                           ? AppColors.emerald
-                          : const Color(0xFF94A3B8),
+                          : AppColors.textMuted,
                     ),
                   ),
                   const SizedBox(width: 5),
@@ -955,7 +954,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                       fontWeight: conv.isOnline ? FontWeight.bold : FontWeight.w500,
                       color: conv.isOnline
                           ? AppColors.emerald
-                          : const Color(0xFF64748B),
+                          : AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -979,8 +978,8 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                     style: GoogleFonts.cairo(
                       fontSize: 12.5,
                       color: conv.unreadCount > 0
-                          ? const Color(0xFF0F172A)
-                          : const Color(0xFF475569),
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary,
                       fontWeight: conv.unreadCount > 0
                           ? FontWeight.bold
                           : FontWeight.normal,
@@ -1111,9 +1110,9 @@ class _NewChatBottomSheetState extends State<_NewChatBottomSheet> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.person_add_alt_1_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -1141,9 +1140,9 @@ class _NewChatBottomSheetState extends State<_NewChatBottomSheet> {
                     fontSize: 13,
                     color: AppColors.textMuted,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                   ),
                   suffixIcon: _modalQuery.isNotEmpty
                       ? IconButton(
@@ -1158,7 +1157,7 @@ class _NewChatBottomSheetState extends State<_NewChatBottomSheet> {
                   fillColor: AppColors.card,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
+                    borderSide: BorderSide(
                       color: AppColors.cardBorder,
                     ),
                   ),

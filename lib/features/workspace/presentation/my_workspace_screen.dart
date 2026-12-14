@@ -144,7 +144,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -162,9 +162,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.more_time_rounded,
-                          color: AppColors.secondary,
+                          color: AppColors.primaryText,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -190,7 +190,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                 child: Text(
                                   'لا توجد طلبات عمل إضافي مسجلة حتى الآن',
                                   style: GoogleFonts.cairo(
-                                    color: const Color(0xFF64748B),
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                               )
@@ -216,10 +216,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                   return Container(
                                     padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFF8FAFC),
+                                      color: AppColors.surfaceSubtle,
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: const Color(0xFFE2E8F0),
+                                        color: AppColors.cardBorder,
                                       ),
                                     ),
                                     child: Column(
@@ -245,7 +245,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                               style: GoogleFonts.outfit(
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 13,
-                                                color: AppColors.secondary,
+                                                color: AppColors.primaryText,
                                               ),
                                             ),
                                           ],
@@ -255,7 +255,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                           'الموقع: $site | التاريخ: ${DateHelper.formatArabic(r['date']?.toString())} | الحالة: $status',
                                           style: GoogleFonts.cairo(
                                             fontSize: 11,
-                                            color: const Color(0xFF64748B),
+                                            color: AppColors.textSecondary,
                                           ),
                                         ),
                                         if (reason.isNotEmpty)
@@ -263,7 +263,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                             'السبب: $reason',
                                             style: GoogleFonts.cairo(
                                               fontSize: 11,
-                                              color: const Color(0xFF475569),
+                                              color: AppColors.textSecondary,
                                             ),
                                           ),
                                       ],
@@ -286,7 +286,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -312,9 +312,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.history_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -346,7 +346,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         'إجمالي الساعات المسجلة: ${_formatDurationHours(totalHrs)} | الإضافي: ${_formatDurationHours(overtimeHrs)}\nتُحسب الجلسة بخصم دقائق الراحة من مدة التواجد، وما يزيد عن الدوام الأساسي يُسجل كساعات إضافية.',
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: const Color(0xFF475569),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -357,7 +357,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                 child: Text(
                                   'لا توجد جلسات عمل مسجلة حتى الآن',
                                   style: GoogleFonts.cairo(
-                                    color: const Color(0xFF64748B),
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                               )
@@ -385,10 +385,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                   return Container(
                                     padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFF8FAFC),
+                                      color: AppColors.surfaceSubtle,
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: const Color(0xFFE2E8F0),
+                                        color: AppColors.cardBorder,
                                       ),
                                     ),
                                     child: Column(
@@ -425,14 +425,14 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                                           'الموقع: ${s['siteName'] ?? '—'} | التاريخ: ${DateHelper.formatArabic(s['date']?.toString())}',
                                           style: GoogleFonts.cairo(
                                             fontSize: 11,
-                                            color: const Color(0xFF64748B),
+                                            color: AppColors.textSecondary,
                                           ),
                                         ),
                                         Text(
                                           'أساسي: $reg | إضافي: $ot | راحة: $brk د | الحالة: ${s['status'] ?? '—'}',
                                           style: GoogleFonts.cairo(
                                             fontSize: 11,
-                                            color: const Color(0xFF475569),
+                                            color: AppColors.textSecondary,
                                           ),
                                         ),
                                       ],
@@ -523,14 +523,14 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           (ctx) => StatefulBuilder(
             builder: (context, setDialogState) {
               return AlertDialog(
-                backgroundColor: Colors.white,
+                backgroundColor: AppColors.surface,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
-                  side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
+                  side: BorderSide(color: AppColors.cardBorder, width: 1.5),
                 ),
                 title: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.play_circle_fill_rounded,
                       color: AppColors.emerald,
                     ),
@@ -556,7 +556,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         'اختر المشروع والموقع الميداني للبدء في احتساب ساعات العمل الفعلي:',
                         style: GoogleFonts.cairo(
                           fontSize: 12,
-                          color: const Color(0xFF475569),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -813,14 +813,14 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
       context: context,
       builder:
           (ctx) => AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.5),
+              side: BorderSide(color: AppColors.cardBorder, width: 1.5),
             ),
             title: Row(
               children: [
-                const Icon(Icons.stop_circle_rounded, color: AppColors.rose),
+                Icon(Icons.stop_circle_rounded, color: AppColors.rose),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -843,7 +843,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     style: GoogleFonts.outfit(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1006,19 +1006,19 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           (ctx) => StatefulBuilder(
             builder:
                 (_, setDialogState) => AlertDialog(
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
-                    side: const BorderSide(
-                      color: Color(0xFFCBD5E1),
+                    side: BorderSide(
+                      color: AppColors.cardBorder,
                       width: 1.5,
                     ),
                   ),
                   title: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.more_time_rounded,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -1042,7 +1042,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           'ساعات العمل الإضافي المنجزة بعد الدوام الرسمي:',
                           style: GoogleFonts.cairo(
                             fontSize: 12,
-                            color: const Color(0xFF475569),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -1282,7 +1282,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     final currentUserId = user?.id ?? '';
 
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -1292,8 +1292,8 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           surfaceTintColor: Colors.transparent,
           toolbarHeight: 64,
           leadingWidth: 66,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
-          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           leading: Center(
             child: MtiHeaderIconButton(
               icon: Icons.arrow_back_rounded,
@@ -1545,8 +1545,8 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         const SizedBox(width: 8),
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.brandNavy,
-                            side: const BorderSide(color: AppColors.cardBorder),
+                            foregroundColor: AppColors.textPrimary,
+                            side: BorderSide(color: AppColors.cardBorder),
                             backgroundColor: AppColors.surfaceSubtle,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
@@ -1556,10 +1556,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.more_time_rounded,
                             size: 16,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                           label: Text(
                             'طلب إضافي',
@@ -1587,10 +1587,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           onPressed: _showSessionHistorySheet,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.history_rounded,
                             size: 15,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                           label: Text(
                             _recentSessions.isEmpty
@@ -1599,7 +1599,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                             style: GoogleFonts.cairo(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
+                              color: AppColors.primaryText,
                             ),
                           ),
                         ),
@@ -1613,10 +1613,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           onPressed: _showOvertimeHistorySheet,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.more_time_rounded,
                             size: 15,
-                            color: AppColors.secondary,
+                            color: AppColors.primaryText,
                           ),
                           label: Text(
                             _myOvertimeRequests.isEmpty
@@ -1625,7 +1625,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                             style: GoogleFonts.cairo(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.secondary,
+                              color: AppColors.primaryText,
                             ),
                           ),
                         ),
@@ -1644,7 +1644,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppColors.brandNavy,
+                        color: AppColors.textPrimary,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
@@ -1742,9 +1742,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.88),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Column(
         children: [
@@ -1767,7 +1767,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
               fontSize: 11,
               height: 1.2,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF475569),
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -1804,9 +1804,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        border: Border.all(color: AppColors.cardBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -1850,7 +1850,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -1886,7 +1886,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.cairo(
                       fontSize: 12,
-                      color: const Color(0xFF475569),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -1895,7 +1895,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: progress / 100.0,
-                    backgroundColor: const Color(0xFFE2E8F0),
+                    backgroundColor: AppColors.cardBorder,
                     valueColor: AlwaysStoppedAnimation<Color>(
                       progress >= 100 ? AppColors.emerald : AppColors.royalBlue,
                     ),
@@ -1912,7 +1912,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         style: GoogleFonts.cairo(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1928,7 +1928,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           color:
                               task.isOverdue
                                   ? AppColors.rose
-                                  : const Color(0xFF64748B),
+                                  : AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -1944,7 +1944,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.person_outline_rounded,
                               size: 13,
                               color: AppColors.emerald,
@@ -1971,7 +1971,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       'انقر للتحديث والتحكم ✎',
                       style: GoogleFonts.cairo(
                         fontSize: 10,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -2023,7 +2023,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 style: GoogleFonts.cairo(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -2031,7 +2031,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.8),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
@@ -2039,7 +2039,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     textAlign: TextAlign.center,
                     style: GoogleFonts.cairo(
                       fontSize: 13,
-                      color: const Color(0xFF64748B),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),
@@ -2047,10 +2047,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 (p) => Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: AppColors.cardBorder,
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -2069,29 +2069,29 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         backgroundColor: AppColors.royalBlue.withValues(
                           alpha: 0.12,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.apartment_rounded,
-                          color: AppColors.royalBlue,
+                          color: AppColors.primaryText,
                         ),
                       ),
                       title: Text(
                         p.name,
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         'كود: ${p.code} | نسبة الإنجاز: ${p.completionPercentage.toInt()}%',
                         style: GoogleFonts.cairo(
                           fontSize: 12,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
-                      trailing: const Icon(
+                      trailing: Icon(
                         Icons.arrow_forward_ios_rounded,
                         size: 14,
-                        color: Color(0xFF94A3B8),
+                        color: AppColors.textMuted,
                       ),
                       onTap: () {
                         Navigator.push(
@@ -2112,7 +2112,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   style: GoogleFonts.cairo(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF0F172A),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -2120,10 +2120,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                   (s) => Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.95),
+                        color: AppColors.cardBorder,
                       ),
                     ),
                     child: Material(
@@ -2135,7 +2135,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           backgroundColor: AppColors.emerald.withValues(
                             alpha: 0.12,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.location_on_rounded,
                             color: AppColors.emerald,
                           ),
@@ -2151,7 +2151,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           s.location ?? s.code ?? 'موقع ميداني',
                           style: GoogleFonts.cairo(
                             fontSize: 11,
-                            color: const Color(0xFF64748B),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ),
@@ -2196,7 +2196,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 style: GoogleFonts.cairo(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -2204,15 +2204,15 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.8),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Column(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.description_outlined,
                         size: 40,
-                        color: Color(0xFF94A3B8),
+                        color: AppColors.textMuted,
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -2220,7 +2220,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         textAlign: TextAlign.center,
                         style: GoogleFonts.cairo(
                           fontSize: 13,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -2230,10 +2230,10 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 (r) => Container(
                   margin: const EdgeInsets.only(bottom: 10),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: AppColors.cardBorder,
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -2252,14 +2252,14 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                         r.projectName ?? 'مشروع إنشائي',
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         'التاريخ: ${DateHelper.formatArabic(r.reportDate)} | الحالة: ${r.statusText}',
                         style: GoogleFonts.cairo(
                           fontSize: 12,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                       onTap: () => _showReportDetailsDialog(r),
@@ -2350,9 +2350,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.88),
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+            border: Border.all(color: AppColors.cardBorder),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.04),
@@ -2369,7 +2369,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 style: GoogleFonts.cairo(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.royalBlue,
+                  color: AppColors.primaryText,
                 ),
               ),
               const SizedBox(height: 6),
@@ -2377,7 +2377,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                 'إجمالي مهامك: ${myTasks.length} (مكتمل: $completedTasks) • تقاريرك: ${myReports.length} (معتمد: $approvedReports)',
                 style: GoogleFonts.cairo(
                   fontSize: 12,
-                  color: const Color(0xFF475569),
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 16),
@@ -2435,7 +2435,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
           label,
           style: GoogleFonts.cairo(
             fontSize: 12,
-            color: const Color(0xFF475569),
+            color: AppColors.textSecondary,
           ),
         ),
       ],
@@ -2468,7 +2468,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE2E8F0),
+                        color: AppColors.cardBorder,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -2482,9 +2482,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           color: AppColors.primary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.assignment_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                           size: 24,
                         ),
                       ),
@@ -2498,14 +2498,14 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                               style: GoogleFonts.cairo(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFF0F172A),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             Text(
                               'التاريخ: ${DateHelper.formatArabic(r.reportDate)}',
                               style: GoogleFonts.cairo(
                                 fontSize: 12,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -2543,7 +2543,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       ),
                     ],
                   ),
-                  const Divider(height: 24, color: Color(0xFFE2E8F0)),
+                  Divider(height: 24, color: AppColors.cardBorder),
 
                   // Metadata Badges
                   Wrap(
@@ -2587,9 +2587,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.88),
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: AppColors.cardBorder),
                       ),
                       child: Text(
                         r.workCompleted!,
@@ -2606,7 +2606,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       style: GoogleFonts.cairo(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.secondary,
+                        color: AppColors.primaryText,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -2614,9 +2614,9 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.88),
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: AppColors.cardBorder),
                       ),
                       child: Text(
                         r.workInProgress!,
@@ -2632,7 +2632,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                       style: GoogleFonts.cairo(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF0F172A),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -2658,7 +2658,7 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: const BorderSide(color: Color(0xFFE2E8F0)),
+                        side: BorderSide(color: AppColors.cardBorder),
                       ),
                       icon: const Icon(Icons.close_rounded, size: 18),
                       label: Text(

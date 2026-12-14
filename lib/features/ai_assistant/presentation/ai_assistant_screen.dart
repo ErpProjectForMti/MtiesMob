@@ -118,7 +118,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
     final ImageSource? source = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -134,7 +134,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     style: GoogleFonts.cairo(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF0F172A),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -160,11 +160,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     onTap: () => Navigator.pop(ctx, ImageSource.camera),
                   ),
                   ListTile(
-                    leading: const CircleAvatar(
+                    leading: CircleAvatar(
                       backgroundColor: Color(0xFFEDE9FE),
                       child: Icon(
                         Icons.photo_library_rounded,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                       ),
                     ),
                     title: Text(
@@ -308,11 +308,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               backgroundColor: AppColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: AppColors.rose, width: 1.5),
+                side: BorderSide(color: AppColors.rose, width: 1.5),
               ),
               title: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.shield_outlined,
                     color: AppColors.rose,
                     size: 22,
@@ -333,7 +333,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 style: GoogleFonts.cairo(
                   fontSize: 12.5,
                   height: 1.5,
-                  color: const Color(0xFF334155),
+                  color: AppColors.textSecondary,
                 ),
               ),
               actions: [
@@ -371,7 +371,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             ),
             title: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.timer_outlined,
                   color: AppColors.rose,
                   size: 24,
@@ -413,9 +413,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.info_outline,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                         size: 18,
                       ),
                       const SizedBox(width: 8),
@@ -423,7 +423,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         child: Text(
                           'الخدمة مجانية تماماً لكافة مهندسي وفنيي MTI وتتجدد الحصص دورياً.',
                           style: GoogleFonts.cairo(
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),
@@ -439,7 +439,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 onPressed: () => Navigator.pop(ctx),
                 child: Text(
                   'حسناً، فهمت',
-                  style: GoogleFonts.cairo(color: AppColors.primary),
+                  style: GoogleFonts.cairo(color: AppColors.primaryText),
                 ),
               ),
               ElevatedButton(
@@ -491,11 +491,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       builder: (context, state) {
         if (!AiAccessManager.isAiFeatureVisible) {
           return Theme(
-            data: AppTheme.lightTheme,
+            data: AppTheme.currentTheme,
             child: Scaffold(
               backgroundColor: Colors.transparent,
               appBar: AppBar(
-                backgroundColor: Colors.white.withValues(alpha: 0.75),
+                backgroundColor: AppColors.surface,
                 elevation: 0,
                 scrolledUnderElevation: 0,
                 surfaceTintColor: Colors.transparent,
@@ -503,7 +503,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   'المساعد الذكي (MTI Intelligence)',
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF0F172A),
+                    color: AppColors.textPrimary,
                     fontSize: 16,
                   ),
                 ),
@@ -516,10 +516,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.9),
+                        border: Border.all(color: AppColors.cardBorder,
                         ),
                         boxShadow: [
                           BoxShadow(
@@ -540,7 +539,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                               color: AppColors.rose.withValues(alpha: 0.15),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.lock_person_rounded,
                               color: AppColors.rose,
                               size: 54,
@@ -552,7 +551,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF0F172A),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -561,7 +560,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                             textAlign: TextAlign.center,
                             style: GoogleFonts.cairo(
                               fontSize: 13,
-                              color: const Color(0xFF475569),
+                              color: AppColors.textSecondary,
                               height: 1.5,
                             ),
                           ),
@@ -604,7 +603,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         }
 
         return Theme(
-          data: AppTheme.lightTheme,
+          data: AppTheme.currentTheme,
           child: Scaffold(
             key: _scaffoldKey,
             backgroundColor: Colors.transparent,
@@ -620,7 +619,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   Divider(
                     height: 1,
                     thickness: 1,
-                    color: Colors.white.withValues(alpha: 0.6),
+                    color: AppColors.surface,
                   ),
                   Expanded(
                     child:
@@ -644,14 +643,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     return AppBar(
       backgroundColor: AppColors.background,
       foregroundColor: AppColors.textPrimary,
-      iconTheme: const IconThemeData(color: AppColors.textPrimary),
-      actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+      iconTheme: IconThemeData(color: AppColors.textPrimary),
+      actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
       toolbarHeight: 64,
       leading: IconButton(
-        icon: const Icon(Icons.history_rounded, color: AppColors.textPrimary),
+        icon: Icon(Icons.history_rounded, color: AppColors.textPrimary),
         tooltip: 'المحادثات السابقة',
         onPressed: () => _scaffoldKey.currentState?.openDrawer(),
       ),
@@ -664,9 +663,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               color: AppColors.royalBlue.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.psychology_rounded,
-              color: AppColors.royalBlue,
+              color: AppColors.primaryText,
               size: 20,
             ),
           ),
@@ -680,7 +679,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   'MTI Intelligence 2.0',
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF0F172A),
+                    color: AppColors.textPrimary,
                     fontSize: 14,
                   ),
                   maxLines: 1,
@@ -690,7 +689,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   state.currentConversation?.title ??
                       'استشارات وحلول هندسية فورية',
                   style: GoogleFonts.cairo(
-                    color: const Color(0xFF64748B),
+                    color: AppColors.textSecondary,
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
                   ),
@@ -704,9 +703,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       ),
       actions: [
         IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.pie_chart_outline_rounded,
-            color: AppColors.secondary,
+            color: AppColors.primaryText,
           ),
           tooltip: 'الحصص والاستهلاك',
           onPressed: () {
@@ -717,7 +716,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           },
         ),
         IconButton(
-          icon: const Icon(Icons.school_outlined, color: AppColors.emerald),
+          icon: Icon(Icons.school_outlined, color: AppColors.emerald),
           tooltip: 'مساهمة معرفية',
           onPressed: () {
             Navigator.push(
@@ -729,9 +728,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           },
         ),
         IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.add_comment_rounded,
-            color: AppColors.royalBlue,
+            color: AppColors.primaryText,
           ),
           tooltip: 'محادثة جديدة',
           onPressed: () {
@@ -763,12 +762,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           decoration: BoxDecoration(
             color: AppColors.emerald.withValues(alpha: 0.12),
             border: Border(
-              bottom: BorderSide(color: Colors.white.withValues(alpha: 0.85)),
+              bottom: BorderSide(color: AppColors.cardBorder),
             ),
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.verified_rounded,
                 color: AppColors.emerald,
                 size: 16,
@@ -784,10 +783,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 10,
-                color: Color(0xFF64748B),
+                color: AppColors.textSecondary,
               ),
             ],
           ),
@@ -822,9 +821,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.65),
+          color: AppColors.surface,
           border: Border(
-            bottom: BorderSide(color: Colors.white.withValues(alpha: 0.85)),
+            bottom: BorderSide(color: AppColors.cardBorder),
           ),
         ),
         child: Column(
@@ -852,7 +851,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       color:
                           state.isDailyQuotaExceeded
                               ? AppColors.rose
-                              : const Color(0xFF0F172A),
+                              : AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -865,10 +864,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(
+                Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 10,
-                  color: Color(0xFF64748B),
+                  color: AppColors.textSecondary,
                 ),
               ],
             ),
@@ -878,7 +877,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               child: LinearProgressIndicator(
                 value: ratio,
                 minHeight: 5,
-                backgroundColor: const Color(0xFFE2E8F0),
+                backgroundColor: AppColors.cardBorder,
                 valueColor: AlwaysStoppedAnimation<Color>(statusColor),
               ),
             ),
@@ -896,14 +895,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: AppColors.cardBorder)),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.psychology_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                     size: 24,
                   ),
                   const SizedBox(width: 10),
@@ -918,9 +917,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.add_circle_outline_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                     onPressed: () {
                       Navigator.pop(context);
@@ -947,7 +946,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       )
                       : RefreshIndicator(
                         color: AppColors.royalBlue,
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.surface,
                         onRefresh: () async {
                           final user = context.read<AuthCubit>().currentUser;
                           await context.read<AiChatCubit>().init(user);
@@ -957,7 +956,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           itemCount: state.conversations.length,
                           separatorBuilder:
-                              (_, __) => const Divider(
+                              (_, __) => Divider(
                                 height: 1,
                                 color: AppColors.cardBorder,
                               ),
@@ -1039,7 +1038,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                                     ),
                                     const SizedBox(width: 4),
                                     IconButton(
-                                      icon: const Icon(
+                                      icon: Icon(
                                         Icons.delete_outline_rounded,
                                         size: 16,
                                         color: AppColors.textMuted,
@@ -1090,7 +1089,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             ),
             title: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.delete_outline_rounded,
                   color: AppColors.rose,
                   size: 22,
@@ -1148,7 +1147,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       color: AppColors.rose.withValues(alpha: 0.15),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.warning_amber_rounded,
             color: AppColors.rose,
             size: 18,
@@ -1185,18 +1184,18 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             label: Text(cat),
             selected: isSelected,
             labelStyle: GoogleFonts.cairo(
-              color: isSelected ? Colors.white : const Color(0xFF334155),
+              color: isSelected ? Colors.white : AppColors.textSecondary,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
               fontSize: 11,
             ),
-            backgroundColor: Colors.white.withValues(alpha: 0.8),
+            backgroundColor: AppColors.surface,
             selectedColor: AppColors.royalBlue,
             showCheckmark: false,
             side: BorderSide(
               color:
                   isSelected
                       ? AppColors.royalBlue
-                      : Colors.white.withValues(alpha: 0.9),
+                      : AppColors.surface,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -1226,7 +1225,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.surface,
               shape: BoxShape.circle,
               border: Border.all(
                 color: AppColors.royalBlue.withValues(alpha: 0.3),
@@ -1239,10 +1238,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 ),
               ],
             ),
-            child: const Icon(
+            child: Icon(
               Icons.psychology_rounded,
               size: 54,
-              color: AppColors.royalBlue,
+              color: AppColors.primaryText,
             ),
           ),
           const SizedBox(height: 16),
@@ -1251,7 +1250,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             style: GoogleFonts.cairo(
               fontSize: 17,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF0F172A),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 6),
@@ -1260,7 +1259,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             textAlign: TextAlign.center,
             style: GoogleFonts.cairo(
               fontSize: 12,
-              color: const Color(0xFF475569),
+              color: AppColors.textSecondary,
               height: 1.5,
             ),
           ),
@@ -1272,7 +1271,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               style: GoogleFonts.cairo(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: const Color(0xFF334155),
+                color: AppColors.textSecondary,
               ),
             ),
           ),
@@ -1290,10 +1289,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.9),
+                    border: Border.all(color: AppColors.cardBorder,
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -1305,9 +1303,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.lightbulb_outline_rounded,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                         size: 18,
                       ),
                       const SizedBox(width: 10),
@@ -1317,13 +1315,13 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           style: GoogleFonts.cairo(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward_ios_rounded,
-                        color: Color(0xFF64748B),
+                        color: AppColors.textSecondary,
                         size: 12,
                       ),
                     ],
@@ -1340,7 +1338,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   Widget _buildMessagesList(AiChatState state) {
     return RefreshIndicator(
       color: AppColors.royalBlue,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       onRefresh: () async {
         final conv = state.currentConversation;
         if (conv != null) {
@@ -1407,7 +1405,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           maxWidth: MediaQuery.of(context).size.width * 0.90,
         ),
         decoration: BoxDecoration(
-          color: isUser ? null : Colors.white.withValues(alpha: 0.88),
+          color: isUser ? null : AppColors.surface,
           gradient:
               isUser
                   ? const LinearGradient(
@@ -1426,7 +1424,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             color:
                 isUser
                     ? Colors.transparent
-                    : Colors.white.withValues(alpha: 0.95),
+                    : AppColors.surface,
           ),
           boxShadow: [
             BoxShadow(
@@ -1457,7 +1455,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         color:
                             isUser
                                 ? Colors.white.withValues(alpha: 0.15)
-                                : const Color(0xFFF1F5F9),
+                                : AppColors.surfaceSubtle,
                         borderRadius: BorderRadius.circular(8),
                         border: Border(
                           right: BorderSide(
@@ -1488,7 +1486,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                                 color:
                                     isUser
                                         ? Colors.white70
-                                        : const Color(0xFF475569),
+                                        : AppColors.textSecondary,
                               ),
                             ),
                           ),
@@ -1682,7 +1680,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       styleSheet: MarkdownStyleSheet(
                         p: GoogleFonts.cairo(
                           color:
-                              isUser ? Colors.white : const Color(0xFF0F172A),
+                              isUser ? Colors.white : AppColors.textPrimary,
                           fontSize: 13,
                           height: 1.5,
                           fontWeight: FontWeight.w500,
@@ -1704,14 +1702,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         ),
                         h4: GoogleFonts.cairo(
                           color:
-                              isUser ? Colors.white : const Color(0xFF0F172A),
+                              isUser ? Colors.white : AppColors.textPrimary,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
                         strong: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           color:
-                              isUser ? Colors.white : const Color(0xFF0F172A),
+                              isUser ? Colors.white : AppColors.textPrimary,
                         ),
                         tableHead: GoogleFonts.cairo(
                           fontSize: 12,
@@ -1721,11 +1719,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         tableBody: GoogleFonts.cairo(
                           fontSize: 12,
                           color:
-                              isUser ? Colors.white70 : const Color(0xFF334155),
+                              isUser ? Colors.white70 : AppColors.textSecondary,
                         ),
                         tableBorder: TableBorder.all(
                           color:
-                              isUser ? Colors.white24 : const Color(0xFFCBD5E1),
+                              isUser ? Colors.white24 : AppColors.cardBorder,
                           width: 0.8,
                         ),
                         tableColumnWidth: const IntrinsicColumnWidth(),
@@ -1735,24 +1733,24 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         ),
                         code: GoogleFonts.firaCode(
                           color:
-                              isUser ? Colors.white : const Color(0xFF0F172A),
+                              isUser ? Colors.white : AppColors.textPrimary,
                           backgroundColor:
                               isUser
                                   ? Colors.white.withValues(alpha: 0.2)
-                                  : const Color(0xFFE2E8F0),
+                                  : AppColors.cardBorder,
                           fontSize: 12,
                         ),
                         codeblockDecoration: BoxDecoration(
                           color:
                               isUser
                                   ? Colors.black.withValues(alpha: 0.2)
-                                  : const Color(0xFFF1F5F9),
+                                  : AppColors.surfaceSubtle,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color:
                                 isUser
                                     ? Colors.white.withValues(alpha: 0.2)
-                                    : const Color(0xFFCBD5E1),
+                                    : AppColors.cardBorder,
                           ),
                         ),
                         listBullet: GoogleFonts.cairo(
@@ -1760,14 +1758,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         ),
                         blockquote: GoogleFonts.cairo(
                           color:
-                              isUser ? Colors.white70 : const Color(0xFF334155),
+                              isUser ? Colors.white70 : AppColors.textSecondary,
                           fontStyle: FontStyle.italic,
                         ),
                         blockquoteDecoration: BoxDecoration(
                           color:
                               isUser
                                   ? Colors.white.withValues(alpha: 0.1)
-                                  : Colors.white.withValues(alpha: 0.7),
+                                  : AppColors.surface,
                           border: Border(
                             right: BorderSide(
                               color:
@@ -1787,13 +1785,13 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   if (isAssistant && msg.citations.isNotEmpty) ...[
                     Divider(
                       height: 20,
-                      color: Colors.white.withValues(alpha: 0.8),
+                      color: AppColors.surface,
                     ),
                     _buildCitationsSection(msg.citations),
                   ] else if (isAssistant && msg.references.isNotEmpty) ...[
                     Divider(
                       height: 20,
-                      color: Colors.white.withValues(alpha: 0.8),
+                      color: AppColors.surface,
                     ),
                     _buildSourceReferencesSection(msg.references),
                   ],
@@ -2069,7 +2067,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.link_rounded,
                         size: 11,
                         color: AppColors.textMuted,
@@ -2724,10 +2722,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.attachment_rounded,
                     size: 14,
-                    color: AppColors.secondary,
+                    color: AppColors.primaryText,
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -2747,7 +2745,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   Widget _buildMessageActions(AiMessageModel msg) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: AppColors.cardBorder)),
       ),
       child: Wrap(
@@ -2764,7 +2762,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 runSpacing: 4,
                 children: [
                   ActionChip(
-                    avatar: const Icon(
+                    avatar: Icon(
                       Icons.picture_as_pdf,
                       size: 14,
                       color: AppColors.rose,
@@ -2783,7 +2781,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     onPressed: () => _exportMessageDocument(msg.id, 'pdf'),
                   ),
                   ActionChip(
-                    avatar: const Icon(
+                    avatar: Icon(
                       Icons.table_chart,
                       size: 14,
                       color: AppColors.emerald,
@@ -2802,10 +2800,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     onPressed: () => _exportMessageDocument(msg.id, 'excel'),
                   ),
                   ActionChip(
-                    avatar: const Icon(
+                    avatar: Icon(
                       Icons.article,
                       size: 14,
-                      color: AppColors.royalBlue,
+                      color: AppColors.primaryText,
                     ),
                     label: Text(
                       'Word (.docx)',
@@ -2852,10 +2850,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.reply_rounded,
                   size: 16,
-                  color: AppColors.royalBlue,
+                  color: AppColors.primaryText,
                 ),
                 tooltip: 'اقتباس ورد',
                 padding: EdgeInsets.zero,
@@ -2864,7 +2862,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               ),
               const SizedBox(width: 8),
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.copy_rounded,
                   size: 15,
                   color: AppColors.textMuted,
@@ -2921,16 +2919,16 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               const SizedBox(width: 8),
               PopupMenuButton<String>(
                 tooltip: 'تصدير المستند (Excel / Word / PowerPoint)',
-                icon: const Icon(
+                icon: Icon(
                   Icons.file_download_outlined,
                   size: 16,
-                  color: AppColors.royalBlue,
+                  color: AppColors.primaryText,
                 ),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
-                  side: const BorderSide(color: Color(0xFFE2E8F0)),
+                  side: BorderSide(color: AppColors.cardBorder),
                 ),
                 onSelected: (format) => _exportMessageDocument(msg.id, format),
                 itemBuilder:
@@ -2939,7 +2937,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         value: 'excel',
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.table_chart_rounded,
                               color: AppColors.emerald,
                               size: 18,
@@ -2959,9 +2957,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                         value: 'word',
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.description_rounded,
-                              color: AppColors.secondary,
+                              color: AppColors.primaryText,
                               size: 18,
                             ),
                             const SizedBox(width: 8),
@@ -3052,7 +3050,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      color: Colors.white.withValues(alpha: 0.8),
+      color: AppColors.surface,
       child: SizedBox(
         height: 38,
         child: ListView(
@@ -3062,7 +3060,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               margin: const EdgeInsets.only(left: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F172A),
+                color: AppColors.textPrimary,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Center(
@@ -3085,17 +3083,17 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     size: 16,
                     color: Color(0xFF0284C7),
                   ),
-                  backgroundColor: Colors.white.withValues(alpha: 0.9),
+                  backgroundColor: AppColors.surface,
                   side: const BorderSide(color: Color(0xFFBAE6FD)),
                   label: Text(
                     att.fileName,
                     style: GoogleFonts.cairo(
-                      color: const Color(0xFF0F172A),
+                      color: AppColors.textPrimary,
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  deleteIcon: const Icon(
+                  deleteIcon: Icon(
                     Icons.close_rounded,
                     size: 14,
                     color: AppColors.rose,
@@ -3110,22 +3108,22 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               (att) => Padding(
                 padding: const EdgeInsets.only(left: 6),
                 child: Chip(
-                  avatar: const Icon(
+                  avatar: Icon(
                     Icons.description_outlined,
                     size: 16,
-                    color: AppColors.royalBlue,
+                    color: AppColors.primaryText,
                   ),
-                  backgroundColor: Colors.white.withValues(alpha: 0.9),
+                  backgroundColor: AppColors.surface,
                   side: const BorderSide(color: Color(0xFFDDD6FE)),
                   label: Text(
                     att.fileName,
                     style: GoogleFonts.cairo(
-                      color: const Color(0xFF0F172A),
+                      color: AppColors.textPrimary,
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  deleteIcon: const Icon(
+                  deleteIcon: Icon(
                     Icons.close_rounded,
                     size: 14,
                     color: AppColors.rose,
@@ -3148,9 +3146,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.surface,
         border: Border(
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+          top: BorderSide(color: AppColors.cardBorder),
         ),
         boxShadow: [
           BoxShadow(
@@ -3174,7 +3172,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: AppColors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(12),
                   border: const Border(
                     right: BorderSide(color: AppColors.royalBlue, width: 4),
@@ -3182,10 +3180,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.reply_rounded,
                       size: 16,
-                      color: AppColors.royalBlue,
+                      color: AppColors.primaryText,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -3197,7 +3195,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.royalBlue,
+                              color: AppColors.primaryText,
                             ),
                           ),
                           Text(
@@ -3209,17 +3207,17 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.cairo(
                               fontSize: 11,
-                              color: const Color(0xFF475569),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
                         size: 16,
-                        color: Color(0xFF64748B),
+                        color: AppColors.textSecondary,
                       ),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -3259,7 +3257,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                             'جارٍ رفع المرفقات إلى السحابة...',
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: AppColors.royalBlue,
+                          color: AppColors.primaryText,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -3332,9 +3330,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                                   color: AppColors.royalBlue,
                                 ),
                               )
-                              : const Icon(
+                              : Icon(
                                 Icons.attach_file_rounded,
-                                color: AppColors.royalBlue,
+                                color: AppColors.primaryText,
                                 size: 22,
                               ),
                       tooltip: 'إرفاق مستندات (حد 5)',
@@ -3381,13 +3379,13 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       color:
                           isExceeded
                               ? Colors.white.withValues(alpha: 0.5)
-                              : Colors.white.withValues(alpha: 0.92),
+                              : AppColors.surface,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color:
                             isExceeded
                                 ? AppColors.rose.withValues(alpha: 0.5)
-                                : Colors.white.withValues(alpha: 0.95),
+                                : AppColors.surface,
                       ),
                     ),
                     child: TextField(
@@ -3395,7 +3393,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                       maxLines: null,
                       enabled: !isExceeded && !state.isLoading,
                       style: GoogleFonts.cairo(
-                        color: const Color(0xFF0F172A),
+                        color: AppColors.textPrimary,
                         fontSize: 13,
                       ),
                       decoration: InputDecoration(
@@ -3407,7 +3405,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                           color:
                               isExceeded
                                   ? AppColors.rose.withValues(alpha: 0.7)
-                                  : const Color(0xFF64748B),
+                                  : AppColors.textSecondary,
                           fontSize: 12,
                         ),
                         border: InputBorder.none,
@@ -3424,7 +3422,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   decoration: BoxDecoration(
                     color:
                         isExceeded
-                            ? const Color(0xFFCBD5E1)
+                            ? AppColors.cardBorder
                             : AppColors.royalBlue,
                     shape: BoxShape.circle,
                     boxShadow:
@@ -3457,7 +3455,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                                   : Icons.send_rounded,
                               color:
                                   isExceeded
-                                      ? const Color(0xFF64748B)
+                                      ? AppColors.textSecondary
                                       : Colors.white,
                               size: 20,
                             ),
@@ -3584,9 +3582,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             ),
             title: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.edit_note_rounded,
-                  color: AppColors.royalBlue,
+                  color: AppColors.primaryText,
                   size: 22,
                 ),
                 const SizedBox(width: 8),
@@ -3621,7 +3619,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     fillColor: AppColors.background,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.cardBorder),
+                      borderSide: BorderSide(color: AppColors.cardBorder),
                     ),
                     contentPadding: const EdgeInsets.all(10),
                   ),
@@ -3688,9 +3686,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             ),
             title: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.file_download_outlined,
-                  color: AppColors.royalBlue,
+                  color: AppColors.primaryText,
                   size: 22,
                 ),
                 const SizedBox(width: 8),
@@ -3723,7 +3721,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     fillColor: AppColors.background,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.cardBorder),
+                      borderSide: BorderSide(color: AppColors.cardBorder),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 10,

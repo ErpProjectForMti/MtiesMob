@@ -107,7 +107,7 @@ class _ChatAttachmentPreviewState extends State<ChatAttachmentPreview> {
         decoration: BoxDecoration(
           color: widget.isMine
               ? Colors.white.withValues(alpha: 0.12)
-              : const Color(0xFFF1F5F9),
+              : AppColors.surfaceSubtle,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -126,7 +126,7 @@ class _ChatAttachmentPreviewState extends State<ChatAttachmentPreview> {
               style: GoogleFonts.cairo(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: widget.isMine ? Colors.white70 : const Color(0xFF64748B),
+                color: widget.isMine ? Colors.white70 : AppColors.textSecondary,
               ),
             ),
           ],
@@ -251,12 +251,12 @@ class _ChatAttachmentPreviewState extends State<ChatAttachmentPreview> {
       decoration: BoxDecoration(
         color: widget.isMine
             ? Colors.white.withValues(alpha: 0.15)
-            : const Color(0xFFF1F5F9),
+            : AppColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: widget.isMine
               ? Colors.white.withValues(alpha: 0.2)
-              : const Color(0xFFE2E8F0),
+              : AppColors.cardBorder,
         ),
       ),
       child: Row(
@@ -280,7 +280,7 @@ class _ChatAttachmentPreviewState extends State<ChatAttachmentPreview> {
                   style: GoogleFonts.cairo(
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
-                    color: widget.isMine ? Colors.white : const Color(0xFF0F172A),
+                    color: widget.isMine ? Colors.white : AppColors.textPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -292,7 +292,7 @@ class _ChatAttachmentPreviewState extends State<ChatAttachmentPreview> {
                     style: GoogleFonts.outfit(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
-                      color: widget.isMine ? Colors.white70 : const Color(0xFF64748B),
+                      color: widget.isMine ? Colors.white70 : AppColors.textSecondary,
                     ),
                   ),
                 ],

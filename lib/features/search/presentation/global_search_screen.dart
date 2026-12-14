@@ -143,7 +143,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -152,28 +152,28 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           elevation: 0,
           surfaceTintColor: Colors.transparent,
           toolbarHeight: 64,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
           title: TextField(
             controller: _searchController,
             autofocus: true,
             style: GoogleFonts.cairo(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF0F172A),
+              color: AppColors.textPrimary,
             ),
             onChanged: _onSearchChanged,
             decoration: InputDecoration(
               hintText: 'ابحث في المشاريع، المواقع، التقارير، التذاكر...',
               hintStyle: GoogleFonts.cairo(
                 fontSize: 12,
-                color: const Color(0xFF64748B),
+                color: AppColors.textSecondary,
               ),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search_rounded,
-                color: AppColors.royalBlue,
+                color: AppColors.primaryText,
                 size: 22,
               ),
               suffixIcon:
@@ -198,7 +198,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               // Filter Chips Bar
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: Colors.white.withValues(alpha: 0.65),
+                color: AppColors.surface,
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -211,13 +211,13 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                               label: Text(c['label']!),
                               selected: isSel,
                               selectedColor: AppColors.royalBlue,
-                              backgroundColor: Colors.white.withValues(alpha: 0.85),
+                              backgroundColor: AppColors.surface,
                               labelStyle: GoogleFonts.cairo(
                                 fontSize: 11,
                                 color:
                                     isSel
                                         ? Colors.white
-                                        : const Color(0xFF334155),
+                                        : AppColors.textSecondary,
                                 fontWeight:
                                     isSel ? FontWeight.bold : FontWeight.w600,
                               ),
@@ -227,7 +227,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                                   color:
                                       isSel
                                           ? AppColors.royalBlue
-                                          : Colors.white.withValues(alpha: 0.95),
+                                          : AppColors.surface,
                                 ),
                               ),
                               onSelected: (val) {
@@ -254,7 +254,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                     style: GoogleFonts.cairo(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF0F172A),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),
@@ -272,7 +272,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                                 Icon(
                                   Icons.manage_search_rounded,
                                   size: 64,
-                                  color: AppColors.royalBlue.withValues(alpha: 0.5),
+                                  color: AppColors.primaryText.withValues(alpha: 0.5),
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
@@ -280,7 +280,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                                   style: GoogleFonts.cairo(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
-                                    color: const Color(0xFF0F172A),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 6),
@@ -289,7 +289,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                                   textAlign: TextAlign.center,
                                   style: GoogleFonts.cairo(
                                     fontSize: 12,
-                                    color: const Color(0xFF64748B),
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                               ],
@@ -303,7 +303,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.cloud_off_rounded,
                                   size: 48,
                                   color: AppColors.rose,
@@ -315,7 +315,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                                   style: GoogleFonts.cairo(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14,
-                                    color: const Color(0xFF0F172A),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 14),
@@ -347,10 +347,10 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.search_off_rounded,
                                   size: 48,
-                                  color: Color(0xFF94A3B8),
+                                  color: AppColors.textMuted,
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
@@ -358,7 +358,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                                   style: GoogleFonts.cairo(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14,
-                                    color: const Color(0xFF0F172A),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -366,7 +366,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                                   'تأكد من كتابة الكلمة بشكل صحيح أو غيّر تصنيف البحث.',
                                   style: GoogleFonts.cairo(
                                     fontSize: 11,
-                                    color: const Color(0xFF64748B),
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                               ],
@@ -375,7 +375,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                         )
                         : RefreshIndicator(
                             color: AppColors.royalBlue,
-                            backgroundColor: Colors.white,
+                            backgroundColor: AppColors.surface,
                             onRefresh: () => _performSearch(_searchController.text),
                             child: ListView.builder(
                               physics: const AlwaysScrollableScrollPhysics(),
@@ -390,10 +390,9 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                         return Container(
                           margin: const EdgeInsets.only(bottom: 10),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.85),
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.95),
+                            border: Border.all(color: AppColors.cardBorder,
                             ),
                             boxShadow: [
                               BoxShadow(
@@ -415,7 +414,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                               style: GoogleFonts.cairo(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
-                                color: const Color(0xFF0F172A),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             subtitle: Text(
@@ -424,7 +423,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                             trailing: Container(

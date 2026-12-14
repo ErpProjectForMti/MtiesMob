@@ -36,7 +36,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white.withValues(alpha: 0.95),
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -82,7 +82,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                             style: GoogleFonts.outfit(
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
-                              color: AppColors.primary,
+                              color: AppColors.primaryText,
                             ),
                           ),
                         ),
@@ -107,7 +107,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                         ),
                         const Spacer(),
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close_rounded,
                             size: 20,
                             color: AppColors.textMuted,
@@ -142,7 +142,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                         color: AppColors.textMuted,
                       ),
                     ),
-                    const Divider(height: 24, color: AppColors.cardBorder),
+                    Divider(height: 24, color: AppColors.cardBorder),
 
                     // Reply box
                     Text(
@@ -175,12 +175,12 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                       ),
                       icon:
                           isSending
-                              ? const SizedBox(
+                              ? SizedBox(
                                 width: 16,
                                 height: 16,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.black87,
+                                  color: AppColors.textPrimary,
                                 ),
                               )
                               : const Icon(Icons.send_rounded, size: 16),
@@ -300,7 +300,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
             // Filter Bar
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              color: Colors.white.withValues(alpha: 0.65),
+              color: AppColors.surface,
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -327,7 +327,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.assignment_turned_in_outlined,
                                 size: 48,
                                 color: AppColors.emerald,
@@ -361,10 +361,9 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                           return Container(
                             margin: const EdgeInsets.only(bottom: 10),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.85),
+                              color: AppColors.surface,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.95),
+                              border: Border.all(color: AppColors.cardBorder,
                               ),
                               boxShadow: [
                                 BoxShadow(
@@ -394,7 +393,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                                             style: GoogleFonts.outfit(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 12,
-                                              color: AppColors.royalBlue,
+                                              color: AppColors.primaryText,
                                             ),
                                           ),
                                           Container(
@@ -427,16 +426,16 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                                         style: GoogleFonts.cairo(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 13,
-                                          color: const Color(0xFF0F172A),
+                                          color: AppColors.textPrimary,
                                         ),
                                       ),
                                       const SizedBox(height: 4),
                                       Row(
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.apartment_rounded,
                                             size: 12,
-                                            color: Color(0xFF64748B),
+                                            color: AppColors.textSecondary,
                                           ),
                                           const SizedBox(width: 4),
                                           Expanded(
@@ -446,7 +445,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                                               overflow: TextOverflow.ellipsis,
                                               style: GoogleFonts.cairo(
                                                 fontSize: 11,
-                                                color: const Color(0xFF64748B),
+                                                color: AppColors.textSecondary,
                                               ),
                                             ),
                                           ),
@@ -462,7 +461,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                                             style: GoogleFonts.cairo(
                                               fontSize: 10,
                                               fontWeight: FontWeight.w600,
-                                              color: const Color(0xFF334155),
+                                              color: AppColors.textSecondary,
                                             ),
                                           ),
                                           Text(
@@ -471,7 +470,7 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
                                             ),
                                             style: GoogleFonts.cairo(
                                               fontSize: 10,
-                                              color: const Color(0xFF64748B),
+                                              color: AppColors.textSecondary,
                                             ),
                                           ),
                                         ],
@@ -502,20 +501,20 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
           color:
               isSelected
                   ? AppColors.royalBlue
-                  : Colors.white.withValues(alpha: 0.85),
+                  : AppColors.surface,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color:
                 isSelected
                     ? AppColors.royalBlue
-                    : Colors.white.withValues(alpha: 0.95),
+                    : AppColors.surface,
           ),
         ),
         child: Text(
           label,
           style: GoogleFonts.cairo(
             fontSize: 11,
-            color: isSelected ? Colors.white : const Color(0xFF334155),
+            color: isSelected ? Colors.white : AppColors.textSecondary,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
           ),
         ),

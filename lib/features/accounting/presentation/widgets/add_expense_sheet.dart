@@ -17,7 +17,7 @@ class AddExpenseSheet extends StatefulWidget {
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -297,7 +297,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -310,9 +310,9 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       color: AppColors.royalBlue.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.receipt_long_rounded,
-                      color: AppColors.royalBlue,
+                      color: AppColors.primaryText,
                       size: 20,
                     ),
                   ),
@@ -323,7 +323,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       style: GoogleFonts.cairo(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
-                        color: const Color(0xFF0F172A),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -587,7 +587,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                 style: GoogleFonts.cairo(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF334155),
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -646,7 +646,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.check_circle_rounded,
                       size: 16,
                       color: AppColors.emerald,
@@ -674,10 +674,10 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.description_rounded,
                       size: 16,
-                      color: AppColors.royalBlue,
+                      color: AppColors.primaryText,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -686,7 +686,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: AppColors.royalBlue,
+                          color: AppColors.primaryText,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

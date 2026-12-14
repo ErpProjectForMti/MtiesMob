@@ -50,10 +50,10 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.5),
+        side: BorderSide(color: AppColors.cardBorder, width: 1.5),
       ),
       child: Padding(
         padding: const EdgeInsets.all(22),
@@ -67,7 +67,7 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                 style: GoogleFonts.cairo(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
@@ -78,10 +78,10 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                 style: GoogleFonts.cairo(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF475569),
+                  color: AppColors.textSecondary,
                 ),
               ),
-              const Divider(color: Color(0xFFF1F5F9), height: 24),
+              Divider(color: AppColors.surfaceSubtle, height: 24),
 
               // Status Dropdown
               Text(
@@ -89,26 +89,26 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                 style: GoogleFonts.cairo(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF475569),
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
+                  border: Border.all(color: AppColors.cardBorder, width: 1.2),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _status,
-                    dropdownColor: Colors.white,
+                    dropdownColor: AppColors.surface,
                     isExpanded: true,
                     style: GoogleFonts.cairo(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF0F172A),
+                      color: AppColors.textPrimary,
                     ),
                     items:
                         _statusOptions
@@ -141,7 +141,7 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                     style: GoogleFonts.cairo(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF475569),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   Text(
@@ -149,7 +149,7 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                     style: GoogleFonts.outfit(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.royalBlue,
+                      color: AppColors.primaryText,
                     ),
                   ),
                 ],
@@ -160,7 +160,7 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                 max: 100,
                 divisions: 20,
                 activeColor: AppColors.royalBlue,
-                inactiveColor: const Color(0xFFE2E8F0),
+                inactiveColor: AppColors.cardBorder,
                 onChanged: (val) {
                   setState(() {
                     _progress = val;
@@ -180,7 +180,7 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                 style: GoogleFonts.cairo(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF475569),
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -189,13 +189,13 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                 maxLines: 3,
                 style: GoogleFonts.cairo(
                   fontSize: 13,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.textPrimary,
                 ),
                 decoration: InputDecoration(
                   hintText: 'اكتب مستجدات الأعمال هنا...',
                   hintStyle: GoogleFonts.cairo(
                     fontSize: 12,
-                    color: const Color(0xFF94A3B8),
+                    color: AppColors.textMuted,
                   ),
                 ),
               ),
@@ -208,7 +208,7 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                        side: BorderSide(color: AppColors.cardBorder, width: 1.2),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -218,7 +218,7 @@ class _UpdateTaskDialogState extends State<UpdateTaskDialog> {
                         'إلغاء',
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),

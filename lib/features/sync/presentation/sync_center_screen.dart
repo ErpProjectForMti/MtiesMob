@@ -105,7 +105,7 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
         _pendingExpenses.length;
 
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -114,8 +114,8 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
           elevation: 0,
           surfaceTintColor: Colors.transparent,
           toolbarHeight: 64,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
-          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           title: Text(
             'مركز المزامنة (Sync)',
             style: GoogleFonts.cairo(
@@ -127,7 +127,7 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
           actions: [
             IconButton(
               tooltip: 'تحديث الطابور',
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
+              icon: Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
               onPressed: _isSyncing ? null : _loadQueueData,
             ),
             const HelpAppBarAction(topicId: 'sync_center_overview'),
@@ -137,9 +137,9 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
         bottomNavigationBar: Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.88),
+            color: AppColors.surface,
             border: Border(
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+              top: BorderSide(color: AppColors.cardBorder),
             ),
             boxShadow: [
               BoxShadow(
@@ -154,7 +154,7 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF0F172A),
+                    foregroundColor: AppColors.textPrimary,
                     side: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
@@ -216,7 +216,7 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
         body: CorporateGlassBackground(
           child: RefreshIndicator(
             color: AppColors.royalBlue,
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.surface,
             onRefresh: _loadQueueData,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -228,7 +228,7 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: (isSignalROnline
@@ -280,7 +280,7 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
                                   : 'العمليات الميدانية تحفظ محلياً في الطابور وسيتم رفعها تلقائياً فور عودة الإنترنت.',
                               style: GoogleFonts.cairo(
                                 fontSize: 10,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -461,9 +461,9 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.85),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+          border: Border.all(color: AppColors.cardBorder),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -481,7 +481,7 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
               style: GoogleFonts.outfit(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: const Color(0xFF0F172A),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 2),
@@ -489,7 +489,7 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
               label,
               style: GoogleFonts.cairo(
                 fontSize: 9,
-                color: const Color(0xFF64748B),
+                color: AppColors.textSecondary,
                 fontWeight: FontWeight.w600,
               ),
               textAlign: TextAlign.center,
@@ -505,14 +505,14 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
   Widget _buildSectionHeader(String title, int count, IconData icon) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: AppColors.royalBlue),
+        Icon(icon, size: 18, color: AppColors.primaryText),
         const SizedBox(width: 8),
         Text(
           title,
           style: GoogleFonts.cairo(
             fontWeight: FontWeight.bold,
             fontSize: 14,
-            color: const Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(width: 6),
@@ -522,13 +522,13 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
             color:
                 count > 0
                     ? AppColors.royalBlue.withValues(alpha: 0.12)
-                    : Colors.white.withValues(alpha: 0.7),
+                    : AppColors.surface,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color:
                   count > 0
                       ? AppColors.royalBlue.withValues(alpha: 0.25)
-                      : Colors.white.withValues(alpha: 0.9),
+                      : AppColors.surface,
             ),
           ),
           child: Text(
@@ -536,7 +536,7 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
             style: GoogleFonts.cairo(
               fontSize: 10,
               fontWeight: FontWeight.bold,
-              color: count > 0 ? AppColors.royalBlue : const Color(0xFF64748B),
+              color: count > 0 ? AppColors.royalBlue : AppColors.textSecondary,
             ),
           ),
         ),
@@ -549,14 +549,14 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.65),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Center(
         child: Text(
           message,
-          style: GoogleFonts.cairo(fontSize: 11, color: const Color(0xFF64748B)),
+          style: GoogleFonts.cairo(fontSize: 11, color: AppColors.textSecondary),
         ),
       ),
     );
@@ -572,9 +572,9 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        border: Border.all(color: AppColors.cardBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -594,14 +594,14 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
           style: GoogleFonts.cairo(
             fontWeight: FontWeight.bold,
             fontSize: 12,
-            color: const Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         subtitle: Text(
           subtitle,
           style: GoogleFonts.cairo(
             fontSize: 10,
-            color: const Color(0xFF64748B),
+            color: AppColors.textSecondary,
           ),
         ),
         trailing: Container(

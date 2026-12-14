@@ -53,7 +53,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -62,7 +62,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
           elevation: 0,
           surfaceTintColor: Colors.transparent,
           toolbarHeight: 64,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
           title: Text(
             'استهلاك وحصص الذكاء الاصطناعي',
             style: GoogleFonts.cairo(
@@ -73,7 +73,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
           ),
           actions: [
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.refresh_rounded,
                 color: AppColors.textPrimary,
               ),
@@ -97,7 +97,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.error_outline_rounded,
                             color: AppColors.rose,
                             size: 48,
@@ -184,13 +184,13 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color:
               isUnlimited
                   ? AppColors.emerald.withValues(alpha: 0.4)
-                  : Colors.white.withValues(alpha: 0.95),
+                  : AppColors.surface,
         ),
         boxShadow: [
           BoxShadow(
@@ -231,7 +231,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                         'الحصص والاستهلاك الهندسي الميداني',
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                           fontSize: 15,
                         ),
                       ),
@@ -266,7 +266,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                       ? 'حسابك مصنف بصلاحيات غير محدودة (VIP / Admin) بدون أي قيود استهلاك على عدد التوكنز اليومية أو الشهرية.'
                       : 'الخدمة مجانية تماماً للمهندسين وتعتمد على الحصص اليومية والشهرية (Token Quotas) لضمان جودة الأداء الميداني.',
                   style: GoogleFonts.cairo(
-                    color: const Color(0xFF334155),
+                    color: AppColors.textSecondary,
                     fontSize: 12,
                     height: 1.4,
                   ),
@@ -313,9 +313,9 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        border: Border.all(color: AppColors.cardBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -336,7 +336,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                   title,
                   style: GoogleFonts.cairo(
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF0F172A),
+                    color: AppColors.textPrimary,
                     fontSize: 14,
                   ),
                 ),
@@ -434,13 +434,13 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.7),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.timer_outlined,
                   color: AppColors.textMuted,
                   size: 18,
@@ -486,9 +486,9 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.75),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+        border: Border.all(color: AppColors.cardBorder),
       ),
       child: Row(
         children: [
@@ -527,9 +527,9 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        border: Border.all(color: AppColors.cardBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -543,7 +543,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.security_rounded,
                 color: AppColors.emerald,
                 size: 20,
@@ -553,7 +553,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
                 'حوكمة الحصص وسرية البيانات الهندسية',
                 style: GoogleFonts.cairo(
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.textPrimary,
                   fontSize: 13,
                 ),
               ),
@@ -566,7 +566,7 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
             '• الاستفسارات والملفات المرفقة تُعالج مشفرة ولا يتم تخزين مفاتيح سرية على الهاتف المحمول.\n'
             '• يتم تحديث الحصص تلقائياً عبر الخادم لتوزيع الموارد بعدالة وسلاسة على كافة المواقع الميدانية.',
             style: GoogleFonts.cairo(
-              color: const Color(0xFF334155),
+              color: AppColors.textSecondary,
               fontSize: 11,
               height: 1.6,
             ),

@@ -239,5 +239,14 @@ class ApiConstants {
   static const String orgRaci = '/api/organization/raci';
   static const String orgWorkloadTeams = '/api/organization/workload/teams';
   static const String orgWorkloadUsers = '/api/organization/workload/users';
+  static const String orgWorkloadProjects =
+      '/api/organization/workload/projects';
   static const String orgDelegations = '/api/organization/delegations';
+
+  // Reports, Analytics (BI) & Activity
+  static const String reportsDashboardStats = '/api/reports/dashboard-stats';
+  static const String reportsEngineerStats = '/api/reports/engineer-stats';
+  static const String reportsCatalog = '/api/reports/catalog';
+  static const String reportsExport = '/api/reports/export';
+  static const String activityTimeline = '/api/activity';
 }

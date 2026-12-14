@@ -232,7 +232,7 @@ class _MediaAttachmentThumbnailState extends State<MediaAttachmentThumbnail> {
                               (ctx, url, err) => Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.broken_image_rounded,
                                     size: 54,
                                     color: AppColors.rose,
@@ -294,7 +294,7 @@ class _MediaAttachmentThumbnailState extends State<MediaAttachmentThumbnail> {
                             ),
                           ),
                       errorWidget:
-                          (ctx, url, err) => const Center(
+                          (ctx, url, err) => Center(
                             child: Icon(
                               Icons.broken_image,
                               size: 30,

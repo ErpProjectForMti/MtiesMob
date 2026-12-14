@@ -34,14 +34,14 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.textPrimary,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
-          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           toolbarHeight: 64,
@@ -113,7 +113,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
             // Filter Chips Bar
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surface,
                 border: Border(
                   bottom: BorderSide(color: AppColors.cardBorder, width: 1),
@@ -196,10 +196,10 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                                               color: AppColors.cardBorder,
                                             ),
                                           ),
-                                          child: const Icon(
+                                          child: Icon(
                                             Icons.description_outlined,
                                             size: 44,
-                                            color: AppColors.primary,
+                                            color: AppColors.primaryText,
                                           ),
                                         ),
                                         const SizedBox(height: 16),
@@ -224,7 +224,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                                         ElevatedButton.icon(
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: AppColors.primary,
-                                            foregroundColor: Colors.black87,
+                                            foregroundColor: AppColors.textPrimary,
                                           ),
                                           onPressed: () async {
                                             final cubit =
@@ -348,10 +348,10 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_today_rounded,
                       size: 13,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -379,7 +379,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.lock_rounded,
                               size: 10,
                               color: AppColors.emerald,
@@ -430,7 +430,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                           color: AppColors.rose.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.picture_as_pdf_rounded,
                           size: 14,
                           color: AppColors.rose,
@@ -458,10 +458,10 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.videocam_rounded,
                         size: 13,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -469,7 +469,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                         style: GoogleFonts.cairo(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                         ),
                       ),
                     ],
@@ -525,14 +525,14 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
             ],
 
             const SizedBox(height: 10),
-            const Divider(height: 1, color: AppColors.cardBorder),
+            Divider(height: 1, color: AppColors.cardBorder),
             const SizedBox(height: 8),
 
             // Bottom meta
             Row(
               children: [
                 if (report.projectName != null) ...[
-                  const Icon(
+                  Icon(
                     Icons.business_rounded,
                     size: 12,
                     color: AppColors.textMuted,
@@ -569,7 +569,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.photo_library_rounded,
                             size: 12,
                             color: AppColors.emerald,
@@ -687,10 +687,9 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
               initialData: initialReport,
               builder: (_, snapshot) {
                 final report = snapshot.data ?? initialReport;
+                // Backend 2026-12-14: PUT is only allowed on Draft or Reviewed (not Approved/Rejected)
                 final canEdit =
-                    (report.isDraft ||
-                        report.isRejected ||
-                        report.isReviewed) &&
+                    (report.isDraft || report.isReviewed) &&
                     !report.isImmutable;
                 final isLoadingDetails =
                     snapshot.connectionState == ConnectionState.waiting;
@@ -749,7 +748,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                           style: GoogleFonts.cairo(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.royalBlue,
+                            color: AppColors.primaryText,
                           ),
                         ),
                       ),
@@ -816,7 +815,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                     ),
                   ],
                   const SizedBox(height: 18),
-                  const Divider(color: AppColors.cardBorder),
+                  Divider(color: AppColors.cardBorder),
                   const SizedBox(height: 10),
 
                   // Action buttons based on status & role
@@ -936,7 +935,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.rose,
-                            side: const BorderSide(color: AppColors.rose),
+                            side: BorderSide(color: AppColors.rose),
                           ),
                           onPressed: () {
                             Navigator.pop(ctx);
@@ -956,7 +955,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                           Navigator.pop(ctx);
                           _openReportPdf(report.id);
                         },
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.picture_as_pdf_rounded,
                           size: 17,
                           color: AppColors.rose,
@@ -1030,7 +1029,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
             style: GoogleFonts.cairo(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: AppColors.royalBlue,
+              color: AppColors.primaryText,
             ),
           ),
           const SizedBox(height: 4),
@@ -1070,7 +1069,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1249,7 +1248,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1349,7 +1348,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),

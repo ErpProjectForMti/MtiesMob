@@ -57,7 +57,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
         (user != null && user.hasPermission('Projects.Create'));
 
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         floatingActionButton:
@@ -97,8 +97,8 @@ class _ProjectsScreenState extends State<ProjectsScreen>
         appBar: AppBar(
           backgroundColor: AppColors.background,
           foregroundColor: AppColors.textPrimary,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
-          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           toolbarHeight: 64,
@@ -274,11 +274,11 @@ class _ProjectsScreenState extends State<ProjectsScreen>
             hintText: 'ابحث باسم المشروع، الكود، أو الوصف الفني...',
             hintStyle: GoogleFonts.cairo(
               fontSize: 12,
-              color: Color(0xFF64748B),
+              color: AppColors.textSecondary,
             ),
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.search_rounded,
-              color: AppColors.primary,
+              color: AppColors.primaryText,
             ),
             suffixIcon:
                 _searchQuery.isNotEmpty
@@ -291,22 +291,22 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                     )
                     : null,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: AppColors.surface,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 14,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: Color(0xFFCBD5E1),
+              borderSide: BorderSide(
+                color: AppColors.cardBorder,
                 width: 1.5,
               ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: Color(0xFFCBD5E1),
+              borderSide: BorderSide(
+                color: AppColors.cardBorder,
                 width: 1.5,
               ),
             ),
@@ -511,7 +511,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.location_on_outlined,
                               size: 13,
                               color: AppColors.textSecondary,
@@ -545,7 +545,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           style: GoogleFonts.outfit(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                         ),
                       ),
@@ -599,7 +599,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                       style: GoogleFonts.outfit(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                     ),
                   ],
@@ -622,7 +622,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.calendar_today_outlined,
                         size: 13,
                         color: AppColors.textMuted,
@@ -655,10 +655,10 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                        const Icon(
+                        Icon(
                           Icons.dashboard_customize_rounded,
                           size: 16,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                         ),
                         const SizedBox(width: 8),
                         Text(
@@ -666,7 +666,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           style: GoogleFonts.cairo(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                         ),
                       ],
@@ -700,9 +700,9 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.88),
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            border: Border.all(color: AppColors.cardBorder),
                           ),
                           child: const Icon(
                             Icons.location_on_rounded,
@@ -716,7 +716,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           style: GoogleFonts.cairo(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -725,7 +725,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           textAlign: TextAlign.center,
                           style: GoogleFonts.cairo(
                             fontSize: 12,
-                            color: const Color(0xFF475569),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -747,7 +747,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
           margin: const EdgeInsets.only(bottom: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: Color(0xFFE2E8F0)),
+            side: BorderSide(color: AppColors.cardBorder),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
@@ -777,7 +777,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           style: GoogleFonts.cairo(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: const Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -788,7 +788,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                 'كود: ${site.code}',
                                 style: GoogleFonts.outfit(
                                   fontSize: 11,
-                                  color: AppColors.primary,
+                                  color: AppColors.primaryText,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -802,7 +802,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.cairo(
                                     fontSize: 11,
-                                    color: Color(0xFF64748B),
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                               ),
@@ -861,7 +861,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2E8F0),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -895,7 +895,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                             site.location!,
                             style: GoogleFonts.cairo(
                               fontSize: 11,
-                              color: Color(0xFF64748B),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                       ],
@@ -911,7 +911,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                     color: AppColors.emerald.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.how_to_reg_rounded,
                     color: AppColors.emerald,
                     size: 22,
@@ -928,7 +928,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   'إثبات الحضور الميداني بنقرة زر',
                   style: GoogleFonts.cairo(
                     fontSize: 11,
-                    color: Color(0xFF64748B),
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 onTap: () async {
@@ -954,7 +954,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   }
                 },
               ),
-              const Divider(height: 10, color: Color(0xFFE2E8F0)),
+              Divider(height: 10, color: AppColors.cardBorder),
               ListTile(
                 leading: Container(
                   padding: const EdgeInsets.all(8),
@@ -962,9 +962,9 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                     color: AppColors.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.post_add_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                     size: 22,
                   ),
                 ),
@@ -979,7 +979,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   'توثيق الأعمال بالصور لهذا الموقع تحديداً',
                   style: GoogleFonts.cairo(
                     fontSize: 11,
-                    color: Color(0xFF64748B),
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 onTap: () {
@@ -1155,7 +1155,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
             }
 
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1259,7 +1259,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                             style: GoogleFonts.cairo(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF334155),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ),
@@ -1374,7 +1374,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                     'لا يوجد أعضاء مسجلون في الأقسام المختارة.',
                                     style: GoogleFonts.cairo(
                                       fontSize: 11,
-                                      color: const Color(0xFF64748B),
+                                      color: AppColors.textSecondary,
                                     ),
                                   )
                                 else if (visibleUsers.isNotEmpty) ...[
@@ -1383,7 +1383,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                     style: GoogleFonts.cairo(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFF334155),
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
@@ -1425,7 +1425,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                     style: GoogleFonts.cairo(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFF334155),
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
@@ -1503,10 +1503,10 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                               decoration: InputDecoration(
                                 labelText: 'تحديد مدير للمشروع (اختياري)',
                                 labelStyle: GoogleFonts.cairo(fontSize: 12),
-                                prefixIcon: const Icon(
+                                prefixIcon: Icon(
                                   Icons.admin_panel_settings_outlined,
                                   size: 18,
-                                  color: AppColors.royalBlue,
+                                  color: AppColors.primaryText,
                                 ),
                               ),
                               items: [
@@ -1516,7 +1516,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                     'بدون تحديد (الكل مهندسو موقع)',
                                     style: GoogleFonts.cairo(
                                       fontSize: 12,
-                                      color: const Color(0xFF64748B),
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                                 ),

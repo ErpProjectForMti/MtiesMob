@@ -64,7 +64,7 @@ class CustomerDocumentsScreen extends StatelessWidget {
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.cardBorder, width: 1),
-              boxShadow: const [
+              boxShadow: [
                 BoxShadow(
                   color: AppColors.cardEdge,
                   blurRadius: 0,
@@ -79,7 +79,7 @@ class CustomerDocumentsScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.security_rounded,
                   color: AppColors.emerald,
                   size: 20,
@@ -91,7 +91,7 @@ class CustomerDocumentsScreen extends StatelessWidget {
                     style: GoogleFonts.cairo(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF334155),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),
@@ -105,7 +105,7 @@ class CustomerDocumentsScreen extends StatelessWidget {
             style: GoogleFonts.cairo(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF0F172A),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 10),
@@ -116,7 +116,7 @@ class CustomerDocumentsScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 60),
                 child: Column(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.folder_off_outlined,
                       size: 48,
                       color: AppColors.textMuted,
@@ -135,10 +135,9 @@ class CustomerDocumentsScreen extends StatelessWidget {
               (doc) => Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.85),
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.95),
+                  border: Border.all(color: AppColors.cardBorder,
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -157,9 +156,9 @@ class CustomerDocumentsScreen extends StatelessWidget {
                         backgroundColor: AppColors.secondary.withValues(
                           alpha: 0.15,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.picture_as_pdf_rounded,
-                          color: AppColors.secondary,
+                          color: AppColors.primaryText,
                           size: 20,
                         ),
                       ),
@@ -175,7 +174,7 @@ class CustomerDocumentsScreen extends StatelessWidget {
                               style: GoogleFonts.cairo(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
-                                color: const Color(0xFF0F172A),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -185,7 +184,7 @@ class CustomerDocumentsScreen extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -193,9 +192,9 @@ class CustomerDocumentsScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.download_rounded,
-                          color: AppColors.royalBlue,
+                          color: AppColors.primaryText,
                         ),
                         tooltip: 'تحميل المستند',
                         onPressed: () => _downloadDocument(context, doc),

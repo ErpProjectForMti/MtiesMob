@@ -281,7 +281,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
           barrierDismissible: false,
           builder:
               (ctx) => AlertDialog(
-                backgroundColor: Colors.white,
+                backgroundColor: AppColors.surface,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
@@ -299,7 +299,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.w900,
                           fontSize: 16,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -311,7 +311,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                   style: GoogleFonts.cairo(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF475569),
+                    color: AppColors.textSecondary,
                     height: 1.5,
                   ),
                 ),
@@ -356,7 +356,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -402,7 +402,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                         color: AppColors.cardBorder,
                         width: 1,
                       ),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
                           color: AppColors.cardEdge,
                           blurRadius: 0,
@@ -454,7 +454,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                           style: GoogleFonts.cairo(
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
-                            color: const Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -464,7 +464,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                           style: GoogleFonts.cairo(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF475569),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 22),
@@ -479,7 +479,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                                 color:
                                     _currentStep >= 2
                                         ? AppColors.royalBlue
-                                        : const Color(0xFFCBD5E1),
+                                        : AppColors.cardBorder,
                               ),
                             ),
                             _buildStepCircle(2, 'رمز التحقق'),
@@ -489,7 +489,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                                 color:
                                     _currentStep >= 3
                                         ? AppColors.royalBlue
-                                        : const Color(0xFFCBD5E1),
+                                        : AppColors.cardBorder,
                               ),
                             ),
                             _buildStepCircle(3, 'كلمة المرور'),
@@ -541,7 +541,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -553,21 +553,21 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF0F172A),
+                              color: AppColors.textPrimary,
                             ),
                             decoration: InputDecoration(
                               filled: true,
-                              fillColor: const Color(0xFFF8FAFC),
+                              fillColor: AppColors.surfaceSubtle,
                               hintText: '+201012345678',
                               hintStyle: GoogleFonts.cairo(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.phone_iphone_rounded,
                                 size: 22,
-                                color: Color(0xFF1E293B),
+                                color: AppColors.textPrimary,
                               ),
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16,
@@ -575,8 +575,8 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFF94A3B8),
+                                borderSide: BorderSide(
+                                  color: AppColors.textMuted,
                                   width: 1.5,
                                 ),
                               ),
@@ -595,7 +595,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF475569),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 24),
@@ -642,7 +642,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -656,23 +656,23 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                               fontSize: 26,
                               letterSpacing: 8,
                               fontWeight: FontWeight.w900,
-                              color: const Color(0xFF0F172A),
+                              color: AppColors.textPrimary,
                             ),
                             decoration: InputDecoration(
                               filled: true,
-                              fillColor: const Color(0xFFF8FAFC),
+                              fillColor: AppColors.surfaceSubtle,
                               hintText: '000000',
                               hintStyle: GoogleFonts.outfit(
                                 fontSize: 24,
                                 letterSpacing: 8,
                                 fontWeight: FontWeight.w700,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                               counterText: '',
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.pin_rounded,
                                 size: 22,
-                                color: Color(0xFF1E293B),
+                                color: AppColors.textPrimary,
                               ),
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16,
@@ -680,8 +680,8 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFF94A3B8),
+                                borderSide: BorderSide(
+                                  color: AppColors.textMuted,
                                   width: 1.5,
                                 ),
                               ),
@@ -702,7 +702,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                                 'صلاحية الكود: ${_formatTimer()}',
                                 style: GoogleFonts.cairo(
                                   fontSize: 12,
-                                  color: AppColors.royalBlue,
+                                  color: AppColors.primaryText,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -717,7 +717,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                                     color:
                                         _secondsRemaining <= 0
                                             ? AppColors.royalBlue
-                                            : const Color(0xFF94A3B8),
+                                            : AppColors.textMuted,
                                   ),
                                 ),
                               ),
@@ -767,7 +767,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -778,23 +778,23 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF0F172A),
+                              color: AppColors.textPrimary,
                               letterSpacing: _obscurePassword ? 2.0 : 0.0,
                             ),
                             decoration: InputDecoration(
                               filled: true,
-                              fillColor: const Color(0xFFF8FAFC),
+                              fillColor: AppColors.surfaceSubtle,
                               hintText:
                                   'أدخل كلمة مرور قوية (6 خانات على الأقل)',
                               hintStyle: GoogleFonts.cairo(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.lock_rounded,
                                 size: 22,
-                                color: Color(0xFF1E293B),
+                                color: AppColors.textPrimary,
                               ),
                               suffixIcon: IconButton(
                                 icon: Icon(
@@ -802,7 +802,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                                       ? Icons.visibility_outlined
                                       : Icons.visibility_off_outlined,
                                   size: 22,
-                                  color: const Color(0xFF1E293B),
+                                  color: AppColors.textPrimary,
                                 ),
                                 onPressed:
                                     () => setState(
@@ -816,8 +816,8 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFF94A3B8),
+                                borderSide: BorderSide(
+                                  color: AppColors.textMuted,
                                   width: 1.5,
                                 ),
                               ),
@@ -836,7 +836,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -847,22 +847,22 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF0F172A),
+                              color: AppColors.textPrimary,
                               letterSpacing: _obscurePassword ? 2.0 : 0.0,
                             ),
                             decoration: InputDecoration(
                               filled: true,
-                              fillColor: const Color(0xFFF8FAFC),
+                              fillColor: AppColors.surfaceSubtle,
                               hintText: 'أعد كتابة كلمة المرور للتأكيد',
                               hintStyle: GoogleFonts.cairo(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.lock_outline_rounded,
                                 size: 22,
-                                color: Color(0xFF1E293B),
+                                color: AppColors.textPrimary,
                               ),
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16,
@@ -870,8 +870,8 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(14),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFF94A3B8),
+                                borderSide: BorderSide(
+                                  color: AppColors.textMuted,
                                   width: 1.5,
                                 ),
                               ),
@@ -947,13 +947,13 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                     ? AppColors.lightSuccess
                     : isActive
                     ? AppColors.royalBlue
-                    : const Color(0xFFF1F5F9),
+                    : AppColors.surfaceSubtle,
             shape: BoxShape.circle,
             border: Border.all(
               color:
                   isActive || isDone
                       ? Colors.transparent
-                      : const Color(0xFF94A3B8),
+                      : AppColors.textMuted,
               width: 1.5,
             ),
             boxShadow:
@@ -981,7 +981,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                         fontSize: 13,
                         fontWeight: FontWeight.w900,
                         color:
-                            isActive ? Colors.white : const Color(0xFF475569),
+                            isActive ? Colors.white : AppColors.textSecondary,
                       ),
                     ),
           ),
@@ -991,7 +991,7 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
           label,
           style: GoogleFonts.cairo(
             fontSize: 11,
-            color: isActive ? AppColors.royalBlue : const Color(0xFF475569),
+            color: isActive ? AppColors.royalBlue : AppColors.textSecondary,
             fontWeight: isActive ? FontWeight.w900 : FontWeight.w700,
           ),
         ),

@@ -170,7 +170,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -180,8 +180,8 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           surfaceTintColor: Colors.transparent,
           toolbarHeight: 64,
           leadingWidth: 66,
-          iconTheme: const IconThemeData(color: AppColors.textPrimary),
-          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           leading: Center(
             child: MtiHeaderIconButton(
               icon: Icons.arrow_back_rounded,
@@ -246,19 +246,19 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                     children: [
                       RefreshIndicator(
                         color: AppColors.royalBlue,
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.surface,
                         onRefresh: _loadData,
                         child: _buildUsersTab(),
                       ),
                       RefreshIndicator(
                         color: AppColors.royalBlue,
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.surface,
                         onRefresh: _loadData,
                         child: _buildMasterDataTab(),
                       ),
                       RefreshIndicator(
                         color: AppColors.royalBlue,
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.surface,
                         onRefresh: _loadData,
                         child: _buildAuditTab(),
                       ),
@@ -294,7 +294,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 style: GoogleFonts.cairo(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -329,16 +329,16 @@ class _AdministrationScreenState extends State<AdministrationScreen>
         TextField(
           controller: _userSearchController,
           onChanged: (val) => setState(() => _userSearchQuery = val.trim()),
-          style: GoogleFonts.cairo(fontSize: 13, color: const Color(0xFF0F172A)),
+          style: GoogleFonts.cairo(fontSize: 13, color: AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: 'ابحث بالاسم، البريد الإلكتروني، أو الموبايل...',
             hintStyle: GoogleFonts.cairo(
               fontSize: 12,
-              color: const Color(0xFF64748B),
+              color: AppColors.textSecondary,
             ),
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.search_rounded,
-              color: AppColors.royalBlue,
+              color: AppColors.primaryText,
             ),
             suffixIcon:
                 _userSearchQuery.isNotEmpty
@@ -351,18 +351,18 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                     )
                     : null,
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.85),
+            fillColor: AppColors.surface,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 12,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+              borderSide: BorderSide(color: AppColors.cardBorder),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+              borderSide: BorderSide(color: AppColors.cardBorder),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -381,7 +381,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Text(
                 'لا يوجد مستخدمين مطابقين للبحث',
-                style: GoogleFonts.cairo(color: const Color(0xFF64748B)),
+                style: GoogleFonts.cairo(color: AppColors.textSecondary),
               ),
             ),
           )
@@ -398,9 +398,9 @@ class _AdministrationScreenState extends State<AdministrationScreen>
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+                border: Border.all(color: AppColors.cardBorder),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.04),
@@ -433,7 +433,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                 : 'U',
                             style: GoogleFonts.cairo(
                               fontWeight: FontWeight.bold,
-                              color: AppColors.royalBlue,
+                              color: AppColors.primaryText,
                               fontSize: 16,
                             ),
                           ),
@@ -450,7 +450,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                 style: GoogleFonts.cairo(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
-                                  color: const Color(0xFF0F172A),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -475,7 +475,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                         overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.outfit(
                                           fontSize: 11,
-                                          color: const Color(0xFF64748B),
+                                          color: AppColors.textSecondary,
                                         ),
                                       ),
                                     ),
@@ -502,7 +502,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                             style: GoogleFonts.cairo(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.royalBlue,
+                              color: AppColors.primaryText,
                             ),
                           ),
                         ),
@@ -561,7 +561,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           style: GoogleFonts.cairo(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -595,9 +595,9 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              border: Border.all(color: AppColors.cardBorder),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
@@ -639,7 +639,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                     style: GoogleFonts.cairo(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
-                                      color: const Color(0xFF0F172A),
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                 ),
@@ -670,16 +670,16 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(
+                      Icon(
                         Icons.edit_note_rounded,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                         size: 22,
                       ),
                     ],
@@ -731,7 +731,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           style: GoogleFonts.cairo(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -739,9 +739,9 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           (l) => Container(
             margin: const EdgeInsets.only(bottom: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              border: Border.all(color: AppColors.cardBorder),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
@@ -764,7 +764,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                         backgroundColor: AppColors.emerald.withValues(
                           alpha: 0.15,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.security_rounded,
                           color: AppColors.emerald,
                           size: 18,
@@ -782,7 +782,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                               style: GoogleFonts.cairo(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
-                                color: const Color(0xFF0F172A),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -792,7 +792,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.outfit(
                                 fontSize: 11,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -857,15 +857,15 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 usernameTaken ? AppColors.rose : AppColors.emerald;
 
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.95),
+              backgroundColor: AppColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
               title: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.person_add_rounded,
-                    color: AppColors.royalBlue,
+                    color: AppColors.primaryText,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -1243,7 +1243,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white.withValues(alpha: 0.95),
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -1275,7 +1275,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                       style: GoogleFonts.cairo(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                     ),
                   ),
@@ -1296,7 +1296,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                           role.toString(),
                           style: GoogleFonts.cairo(
                             fontSize: 12,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -1323,7 +1323,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                   ),
                 ],
               ),
-              const Divider(height: 24, color: AppColors.cardBorder),
+              Divider(height: 24, color: AppColors.cardBorder),
 
               if (email.toString().isNotEmpty)
                 _buildAdminInfoRow(
@@ -1350,12 +1350,12 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: const BorderSide(color: AppColors.cardBorder),
+                        side: BorderSide(color: AppColors.cardBorder),
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.lock_reset_rounded,
                         size: 18,
-                        color: AppColors.secondary,
+                        color: AppColors.primaryText,
                       ),
                       label: Text(
                         'إعادة تعيين كلمة المرور',
@@ -1435,7 +1435,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
       context: context,
       builder:
           (ctx) => AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.surface,
             title: Text(
               'حذف المستخدم',
               style: GoogleFonts.cairo(
@@ -1539,7 +1539,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1711,7 +1711,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -2012,7 +2012,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white.withValues(alpha: 0.96),
+      backgroundColor: AppColors.surface.withValues(alpha: 0.96),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -2086,7 +2086,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                       ),
                     ],
                   ),
-                  const Divider(height: 20, color: AppColors.cardBorder),
+                  Divider(height: 20, color: AppColors.cardBorder),
                   if (sheetStatusMsg != null) ...[
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -2155,7 +2155,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                         textAlign: TextAlign.center,
                         style: GoogleFonts.cairo(
                           fontSize: 12,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     )
@@ -2208,7 +2208,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                           code,
                                           style: GoogleFonts.outfit(
                                             fontSize: 11,
-                                            color: const Color(0xFF64748B),
+                                            color: AppColors.textSecondary,
                                           ),
                                         ),
                                     ],
@@ -2223,7 +2223,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                     color:
                                         active
                                             ? AppColors.emerald
-                                            : const Color(0xFF94A3B8),
+                                            : AppColors.textMuted,
                                     size: 28,
                                   ),
                                   onPressed:
@@ -2263,7 +2263,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                 ),
                                 IconButton(
                                   tooltip: 'حذف',
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.delete_outline_rounded,
                                     color: AppColors.rose,
                                     size: 20,
@@ -2382,7 +2382,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -2538,7 +2538,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   void _showAuditLogDetails(dynamic l) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white.withValues(alpha: 0.95),
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -2562,7 +2562,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.security_rounded,
                     color: AppColors.emerald,
                     size: 24,
@@ -2580,7 +2580,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                   ),
                 ],
               ),
-              const Divider(height: 24, color: AppColors.cardBorder),
+              Divider(height: 24, color: AppColors.cardBorder),
 
               _buildAdminInfoRow(
                 Icons.event_note_rounded,
@@ -2612,7 +2612,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: AppColors.cardBorder),
                 ),
                 onPressed: () => Navigator.pop(ctx),
                 child: Text('إغلاق', style: GoogleFonts.cairo()),
@@ -2630,7 +2630,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: AppColors.royalBlue),
+          Icon(icon, size: 16, color: AppColors.primaryText),
           const SizedBox(width: 8),
           Text(
             label,
