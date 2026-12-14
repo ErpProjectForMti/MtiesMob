@@ -360,26 +360,24 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
+          toolbarHeight: 64,
           title: Text(
             'استعادة كلمة المرور',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w900,
-              fontSize: 16,
-              color: const Color(0xFF0F172A),
+              fontWeight: FontWeight.w800,
+              fontSize: 19,
+              color: AppColors.textPrimary,
             ),
           ),
           centerTitle: true,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
-            color: const Color(0xFF0F172A),
+            icon: const Icon(Icons.arrow_back_rounded),
+            color: AppColors.textPrimary,
             onPressed: () => Navigator.pop(context),
-          ),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(1),
-            child: Container(color: const Color(0xFFCBD5E1), height: 1),
           ),
         ),
         body: CorporateGlassBackground(
@@ -398,17 +396,22 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
                       vertical: 28,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: const Color(0xFFCBD5E1),
-                        width: 1.5,
+                        color: AppColors.cardBorder,
+                        width: 1,
                       ),
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0x0C0F172A),
-                          blurRadius: 28,
-                          offset: Offset(0, 8),
+                          color: AppColors.cardEdge,
+                          blurRadius: 0,
+                          offset: Offset(0, 2),
+                        ),
+                        BoxShadow(
+                          color: Color(0x10101828),
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
                         ),
                       ],
                     ),

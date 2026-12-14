@@ -61,14 +61,19 @@ class CustomerDocumentsScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
-              boxShadow: [
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.cardBorder, width: 1),
+              boxShadow: const [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+                  color: AppColors.cardEdge,
+                  blurRadius: 0,
+                  offset: Offset(0, 2),
+                ),
+                BoxShadow(
+                  color: Color(0x10101828),
+                  blurRadius: 10,
+                  offset: Offset(0, 4),
                 ),
               ],
             ),

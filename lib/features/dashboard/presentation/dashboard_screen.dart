@@ -1,7 +1,9 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/network/signalr_service.dart';
+import '../../../core/storage/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/widgets/mti_ui_kit.dart';
@@ -10,6 +12,8 @@ import '../../../core/help/field_guide_screen.dart';
 import '../../auth/presentation/security_settings_dialog.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../auth/data/user_model.dart';
+import '../../profile/logic/profile_cubit.dart';
+import '../../profile/logic/profile_state.dart';
 import '../../profile/presentation/my_profile_screen.dart';
 import '../../profile/presentation/people_directory_screen.dart';
 import '../data/engineer_stats_model.dart';
@@ -164,32 +168,63 @@ class _DashboardScreenState extends State<DashboardScreen> {
             borderRadius: BorderRadius.circular(14),
             child: Row(
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x381F4FD8),
-                        blurRadius: 12,
-                        offset: Offset(0, 4),
+                BlocBuilder<ProfileCubit, ProfileState>(
+                  builder: (context, profileState) {
+                    final loadedPic =
+                        profileState is ProfileLoaded
+                            ? profileState.profile.profilePictureUrl
+                            : null;
+                    final avatarUrl =
+                        (loadedPic != null && loadedPic.isNotEmpty)
+                            ? loadedPic
+                            : (user?.avatarUrl ?? '');
+
+                    Widget fallbackInitial() => Center(
+                      child: Text(
+                        (user?.fullName.trim().isNotEmpty ?? false)
+                            ? user!.fullName.trim()[0].toUpperCase()
+                            : 'M',
+                        style: GoogleFonts.cairo(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
                       ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Text(
-                      (user?.fullName.trim().isNotEmpty ?? false)
-                          ? user!.fullName.trim()[0].toUpperCase()
-                          : 'M',
-                      style: GoogleFonts.cairo(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                    );
+
+                    return Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: AppColors.cardBorder,
+                          width: 1,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x281F4FD8),
+                            blurRadius: 10,
+                            offset: Offset(0, 3),
+                          ),
+                        ],
                       ),
-                    ),
-                  ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(13),
+                        child:
+                            avatarUrl.isNotEmpty
+                                ? CachedNetworkImage(
+                                  imageUrl: avatarUrl,
+                                  httpHeaders: StorageService.authHeaders,
+                                  fit: BoxFit.cover,
+                                  placeholder: (_, __) => fallbackInitial(),
+                                  errorWidget: (_, __, ___) => fallbackInitial(),
+                                )
+                                : fallbackInitial(),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(width: 10),
                 Expanded(

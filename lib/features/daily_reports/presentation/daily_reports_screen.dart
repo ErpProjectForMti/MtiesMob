@@ -284,22 +284,24 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
     final isSelected = _selectedFilter == value;
     return InkWell(
       onTap: () => setState(() => _selectedFilter = value),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(999),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        height: 36,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.royalBlue : Colors.white.withValues(alpha: 0.8),
-          borderRadius: BorderRadius.circular(10),
+          color: isSelected ? AppColors.chipActive : AppColors.surface,
+          borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: isSelected ? AppColors.royalBlue : const Color(0xFFCBD5E1),
-            width: 1.2,
+            color: isSelected ? AppColors.chipActive : AppColors.outline,
+            width: 1.5,
           ),
         ),
         child: Text(
           label,
           style: GoogleFonts.cairo(
-            fontSize: 11,
-            color: isSelected ? Colors.white : const Color(0xFF334155),
+            fontSize: 13,
+            color: isSelected ? Colors.white : AppColors.tabText,
             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
           ),
         ),
@@ -326,18 +328,16 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
 
     final workTypeLabel = report.workType ?? 'أعمال أمنية ميدانية';
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      color: Colors.white.withValues(alpha: 0.80),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => _showReportDetailsSheet(context, report),
-        child: Padding(
+      decoration: appleGlassCard(radius: 18),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => _showReportDetailsSheet(context, report),
+          child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -592,6 +592,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
             ),
           ],
         ),
+      ),
       ),
       ),
     );

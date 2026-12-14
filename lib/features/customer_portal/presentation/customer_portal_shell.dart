@@ -190,30 +190,24 @@ class _CustomerPortalShellState extends State<CustomerPortalShell>
             backgroundColor: Colors.transparent,
 
             appBar: AppBar(
-              backgroundColor: Colors.white.withValues(alpha: 0.75),
-
+              backgroundColor: AppColors.background,
+              foregroundColor: AppColors.textPrimary,
               elevation: 0,
-
               surfaceTintColor: Colors.transparent,
-
-              iconTheme: const IconThemeData(color: AppColors.royalBlue),
-
+              toolbarHeight: 64,
+              iconTheme: const IconThemeData(color: AppColors.textPrimary),
+              actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-
                 children: [
                   Text(
                     'بوابة عملاء MTI الهندسية',
-
                     style: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
-
-                      fontSize: 15,
-
-                      color: const Color(0xFF0F172A),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                      color: AppColors.textPrimary,
                     ),
                   ),
-
                   Text(
                     user != null
                         ? '${user.fullName} • وصول عميل معتمد'

@@ -247,29 +247,50 @@ class _CustomerTicketsScreenState extends State<CustomerTicketsScreen> {
         }).toList();
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.royalBlue,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_comment_rounded),
-        label: Text(
-          'فتح تذكرة جديدة',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+      floatingActionButton: Container(
+        height: 50,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x66D6283A),
+              blurRadius: 18,
+              offset: Offset(0, 8),
+            ),
+          ],
         ),
-        onPressed: () {
-          final cubit = context.read<CustomerPortalCubit>();
-          showDialog(
-            context: context,
-            builder:
-                (c) => BlocProvider.value(
-                  value: cubit,
-                  child: CreateCustomerTicketDialog(
-                    projects: widget.projects,
-                    sites: widget.sites,
-                    cubit: cubit,
+        child: FloatingActionButton.extended(
+          heroTag: 'customer_tickets_create_fab',
+          backgroundColor: AppColors.accent,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+          ),
+          icon: const Icon(Icons.add_comment_rounded),
+          label: Text(
+            'فتح تذكرة جديدة',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.w800,
+              fontSize: 13.5,
+            ),
+          ),
+          onPressed: () {
+            final cubit = context.read<CustomerPortalCubit>();
+            showDialog(
+              context: context,
+              builder:
+                  (c) => BlocProvider.value(
+                    value: cubit,
+                    child: CreateCustomerTicketDialog(
+                      projects: widget.projects,
+                      sites: widget.sites,
+                      cubit: cubit,
+                    ),
                   ),
-                ),
-          );
-        },
+            );
+          },
+        ),
       ),
       body: RefreshIndicator(
         onRefresh: () async => widget.onRefresh(),

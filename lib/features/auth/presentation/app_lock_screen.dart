@@ -106,17 +106,22 @@ class _AppLockScreenState extends State<AppLockScreen>
                   child: Container(
                     padding: const EdgeInsets.all(28),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.78),
-                      borderRadius: BorderRadius.circular(28),
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: AppColors.lightBorder,
-                        width: 1.5,
+                        color: AppColors.cardBorder,
+                        width: 1,
                       ),
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0x0C0F172A),
-                          blurRadius: 30,
-                          offset: Offset(0, 10),
+                          color: AppColors.cardEdge,
+                          blurRadius: 0,
+                          offset: Offset(0, 2),
+                        ),
+                        BoxShadow(
+                          color: Color(0x10101828),
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
                         ),
                       ],
                     ),

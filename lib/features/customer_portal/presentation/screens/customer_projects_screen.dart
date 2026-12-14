@@ -51,16 +51,19 @@ class CustomerProjectsScreen extends StatelessWidget {
               return Container(
                 margin: const EdgeInsets.only(bottom: 14),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.95),
-                  ),
-                  boxShadow: [
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.cardBorder, width: 1),
+                  boxShadow: const [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
+                      color: AppColors.cardEdge,
+                      blurRadius: 0,
+                      offset: Offset(0, 2),
+                    ),
+                    BoxShadow(
+                      color: Color(0x10101828),
                       blurRadius: 10,
-                      offset: const Offset(0, 3),
+                      offset: Offset(0, 4),
                     ),
                   ],
                 ),
