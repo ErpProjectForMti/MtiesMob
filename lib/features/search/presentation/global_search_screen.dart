@@ -147,10 +147,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          toolbarHeight: 64,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
           title: TextField(
             controller: _searchController,
             autofocus: true,

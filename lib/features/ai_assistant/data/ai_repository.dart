@@ -249,13 +249,30 @@ class AiRepository {
       debugPrint(
         '[AiRepository] Send message dio error: $dioErr | data: ${dioErr.response?.data}',
       );
-      final errMsg =
+      final rawErr =
           errData is Map<String, dynamic>
-              ? (errData['messageAr'] ?? errData['message'] ?? dioErr.message)
-              : dioErr.message;
-      throw Exception(
-        errMsg ?? 'حدث خطأ أثناء التواصل مع خادم الذكاء الاصطناعي',
-      );
+              ? (errData['messageAr'] ??
+                      errData['message'] ??
+                      errData['detail'] ??
+                      dioErr.message)
+                  ?.toString()
+              : (errData?.toString() ?? dioErr.message);
+      final lowerErr = (rawErr ?? '').toLowerCase();
+      if (lowerErr.contains('resource_exhausted') ||
+          lowerErr.contains('toomanyrequests') ||
+          lowerErr.contains('quota exceeded') ||
+          lowerErr.contains('rate-limits')) {
+        throw Exception(
+          'تم استنفاد حصة مزوّد الذكاء الاصطناعي (Gemini Free Tier) اليومية على الخادم. يرجى تحديث مفتاح الـ API أو ترقية الباقة على السيرفر.',
+        );
+      }
+      final safeMsg =
+          (rawErr != null && rawErr.trim().isNotEmpty)
+              ? (rawErr.trim().length > 180
+                  ? '${rawErr.trim().substring(0, 180)}...'
+                  : rawErr.trim())
+              : 'حدث خطأ أثناء التواصل مع خادم الذكاء الاصطناعي';
+      throw Exception(safeMsg);
     } catch (e) {
       if (e is AiQuotaExceededException ||
           e is AiProviderUnconfiguredException ||

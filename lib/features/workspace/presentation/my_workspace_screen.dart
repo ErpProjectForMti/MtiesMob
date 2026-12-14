@@ -1286,51 +1286,57 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.brandNavy,
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.brandNavy),
-          actionsIconTheme: const IconThemeData(color: AppColors.primary),
-          leading: IconButton(
-            tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brandNavy),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                MainNavigationScreen.onSwitchTab?.call(0);
-              }
-            },
+          toolbarHeight: 64,
+          leadingWidth: 66,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          leading: Center(
+            child: MtiHeaderIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: 'العودة للرئيسية',
+              onPressed: () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                } else {
+                  MainNavigationScreen.onSwitchTab?.call(0);
+                }
+              },
+            ),
           ),
           title: Text(
             'مساحة عملي الميدانية',
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: AppColors.brandNavy,
+              fontSize: 19,
+              color: AppColors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           actions: [
-            IconButton(
-              tooltip: 'تسجيل مصروف ميداني',
-              icon: const Icon(
-                Icons.receipt_long_rounded,
-                color: AppColors.emerald,
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.receipt_long_rounded,
+                iconColor: AppColors.emerald,
+                tooltip: 'تسجيل مصروف ميداني',
+                onPressed: () => AddExpenseSheet.show(context),
               ),
-              onPressed: () => AddExpenseSheet.show(context),
             ),
+            const SizedBox(width: 8),
             const HelpAppBarAction(topicId: 'workspace_overview'),
+            const SizedBox(width: 10),
           ],
           bottom: MtiPillTabBar(
             controller: _tabController,
             items: const [
-              MtiPillTabItem(label: 'نظرة عامة والمهام', icon: Icons.task_alt_rounded),
-              MtiPillTabItem(label: 'مشاريعي ومواقعي', icon: Icons.apartment_rounded),
-              MtiPillTabItem(label: 'تقاريري اليومية', icon: Icons.description_outlined),
-              MtiPillTabItem(label: 'سجل الإنجاز الشخصي', icon: Icons.insights_rounded),
+              MtiPillTabItem(label: 'نظرة عامة والمهام'),
+              MtiPillTabItem(label: 'مشاريعي ومواقعي'),
+              MtiPillTabItem(label: 'تقاريري اليومية'),
+              MtiPillTabItem(label: 'سجل الإنجاز الشخصي'),
             ],
           ),
         ),
@@ -1511,21 +1517,25 @@ class _MyWorkspaceScreenState extends State<MyWorkspaceScreen>
                           Expanded(
                             child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.rose,
+                                backgroundColor: AppColors.accent,
                                 foregroundColor: Colors.white,
                                 elevation: 0,
                                 padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
                                   vertical: 11,
                                 ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
                               icon: const Icon(Icons.stop_rounded, size: 19),
                               label: Text(
                                 'إنهاء الجلسة واحتساب الساعات',
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
                                 style: GoogleFonts.cairo(
-                                  fontSize: 12.5,
+                                  fontSize: 12,
+                                  height: 1.25,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),

@@ -642,12 +642,16 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   PreferredSizeWidget _buildAppBar(AiChatState state) {
     return AppBar(
-      backgroundColor: Colors.white.withValues(alpha: 0.75),
+      backgroundColor: AppColors.background,
+      foregroundColor: AppColors.textPrimary,
+      iconTheme: const IconThemeData(color: AppColors.textPrimary),
+      actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
+      toolbarHeight: 64,
       leading: IconButton(
-        icon: const Icon(Icons.history_rounded, color: AppColors.royalBlue),
+        icon: const Icon(Icons.history_rounded, color: AppColors.textPrimary),
         tooltip: 'المحادثات السابقة',
         onPressed: () => _scaffoldKey.currentState?.openDrawer(),
       ),

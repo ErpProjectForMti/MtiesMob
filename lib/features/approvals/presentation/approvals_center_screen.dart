@@ -407,48 +407,49 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.brandNavy,
-          iconTheme: const IconThemeData(color: AppColors.brandNavy),
-          actionsIconTheme: const IconThemeData(color: AppColors.primary),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
-          leading: IconButton(
-            tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brandNavy),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                MainNavigationScreen.onSwitchTab?.call(0);
-              }
-            },
+          toolbarHeight: 64,
+          leadingWidth: 66,
+          leading: Center(
+            child: MtiHeaderIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: 'العودة للرئيسية',
+              onPressed: () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                } else {
+                  MainNavigationScreen.onSwitchTab?.call(0);
+                }
+              },
+            ),
           ),
           title: Text(
-            'مركز الاعتمادات والموافقات',
+            'مركز الاعتمادات',
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: AppColors.brandNavy,
+              fontSize: 19,
+              color: AppColors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(1),
-            child: Container(
-              height: 1,
-              color: AppColors.neonBlue.withValues(alpha: 0.45),
-            ),
-          ),
           actions: [
-            IconButton(
-              tooltip: 'تحديث الاعتمادات',
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
-              onPressed: () => context.read<DailyReportsCubit>().loadReports(),
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث الاعتمادات',
+                onPressed: () => context.read<DailyReportsCubit>().loadReports(),
+              ),
             ),
+            const SizedBox(width: 8),
             const HelpAppBarAction(topicId: 'approvals_overview'),
+            const SizedBox(width: 10),
           ],
         ),
         body: CorporateGlassBackground(

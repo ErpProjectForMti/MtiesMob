@@ -20,7 +20,7 @@ class MtiCard extends StatelessWidget {
     this.onTap,
     this.color,
     this.borderColor,
-    this.radius = 14,
+    this.radius = 18,
   });
 
   @override
@@ -32,13 +32,18 @@ class MtiCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
           color: borderColor ?? AppColors.cardBorder,
-          width: 1.35,
+          width: 1,
         ),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: (borderColor ?? AppColors.neonBlue).withValues(alpha: 0.14),
+            color: AppColors.cardEdge,
+            blurRadius: 0,
+            offset: Offset(0, 2),
+          ),
+          BoxShadow(
+            color: Color(0x10101828),
             blurRadius: 10,
-            offset: const Offset(0, 3),
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -542,6 +547,59 @@ class _MtiGeometricMarkPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+/// Square 44x44 bordered icon button matching NewMockup Section 3.1.
+class MtiHeaderIconButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final Color? iconColor;
+  final Widget? child;
+
+  const MtiHeaderIconButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.iconColor,
+    this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: tooltip,
+      button: true,
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: const BorderSide(color: AppColors.cardBorder, width: 1),
+          ),
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Center(
+                child:
+                    child ??
+                    Icon(
+                      icon,
+                      size: 21,
+                      color: iconColor ?? AppColors.textPrimary,
+                    ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Tab item model for [MtiPillTabBar].
 class MtiPillTabItem {
   final String label;
@@ -550,8 +608,9 @@ class MtiPillTabItem {
   const MtiPillTabItem({required this.label, this.icon});
 }
 
-/// Modern rounded capsule/pill TabBar with neon-blue borders on unselected tabs
-/// and an Electric Cobalt → Neon Blue filled pill on the active tab.
+/// Full-capsule Pill TabBar matching NewMockup Section 3.2:
+/// Sits directly on `#F2F4F9`, height 44, inactive = white + 1.5px `#C5CEE0` + `#33405A`,
+/// active = solid `#1F4FD8` + white text.
 class MtiPillTabBar extends StatelessWidget implements PreferredSizeWidget {
   final TabController controller;
   final List<MtiPillTabItem> items;
@@ -567,97 +626,91 @@ class MtiPillTabBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final useEqualWidth = items.length <= 3;
+
     return Container(
       height: 56,
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.neonBlue.withValues(alpha: 0.45),
-            width: 1,
-          ),
-        ),
-      ),
+      color: AppColors.background,
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
       child: AnimatedBuilder(
-        animation: controller,
+        animation: controller.animation ?? controller,
         builder: (context, _) {
-          final activeIndex = controller.index;
-          return ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
-            itemBuilder: (context, index) {
-              final item = items[index];
-              final isSelected = activeIndex == index;
-              return InkWell(
-                onTap: () => controller.animateTo(index),
-                borderRadius: BorderRadius.circular(24),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  curve: Curves.easeOut,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient:
-                        isSelected
-                            ? const LinearGradient(
-                              colors: [AppColors.primary, AppColors.neonBlue],
-                              begin: Alignment.centerRight,
-                              end: Alignment.centerLeft,
-                            )
-                            : null,
-                    color: isSelected ? null : AppColors.surfaceSubtle,
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color:
-                          isSelected
-                              ? AppColors.primary
-                              : AppColors.neonBlue.withValues(alpha: 0.75),
-                      width: 1.3,
-                    ),
-                    boxShadow:
-                        isSelected
-                            ? [
-                              BoxShadow(
-                                color: AppColors.neonBlue.withValues(
-                                  alpha: 0.35,
-                                ),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ]
-                            : null,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (item.icon != null) ...[
-                        Icon(
-                          item.icon,
-                          size: 16,
-                          color: isSelected ? Colors.white : AppColors.primary,
-                        ),
-                        const SizedBox(width: 6),
-                      ],
-                      Text(
-                        item.label,
-                        style: GoogleFonts.cairo(
-                          fontSize: 12,
-                          fontWeight:
-                              isSelected ? FontWeight.w800 : FontWeight.w700,
-                          color:
-                              isSelected ? Colors.white : AppColors.brandNavy,
-                        ),
-                      ),
-                    ],
+          final activeIndex =
+              (controller.animation?.value.round() ?? controller.index).clamp(
+                0,
+                items.length - 1,
+              );
+
+          Widget buildPill(int index) {
+            final item = items[index];
+            final isSelected = activeIndex == index;
+            return InkWell(
+              onTap: () => controller.animateTo(index),
+              borderRadius: BorderRadius.circular(999),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 90),
+                curve: Curves.easeOut,
+                height: 44,
+                padding: EdgeInsets.symmetric(
+                  horizontal: useEqualWidth ? 10 : 16,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.primary : AppColors.surface,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: isSelected ? AppColors.primary : AppColors.outline,
+                    width: 1.5,
                   ),
                 ),
-              );
-            },
+                child: Row(
+                  mainAxisSize:
+                      useEqualWidth ? MainAxisSize.max : MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (item.icon != null) ...[
+                      Icon(
+                        item.icon,
+                        size: 16,
+                        color: isSelected ? Colors.white : AppColors.tabText,
+                      ),
+                      const SizedBox(width: 5),
+                    ],
+                    Flexible(
+                      child: Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.cairo(
+                          fontSize: 12.5,
+                          fontWeight:
+                              isSelected ? FontWeight.w800 : FontWeight.w700,
+                          color: isSelected ? Colors.white : AppColors.tabText,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          if (useEqualWidth) {
+            return Row(
+              children: [
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(child: buildPill(i)),
+                ],
+              ],
+            );
+          }
+
+          return ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: items.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (_, index) => buildPill(index),
           );
         },
       ),

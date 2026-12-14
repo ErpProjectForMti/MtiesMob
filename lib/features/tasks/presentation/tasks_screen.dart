@@ -68,38 +68,37 @@ class _TasksScreenState extends State<TasksScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.brandNavy,
-        iconTheme: const IconThemeData(color: AppColors.brandNavy),
-        actionsIconTheme: const IconThemeData(color: AppColors.primary),
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.textPrimary,
+        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        toolbarHeight: 64,
+        titleSpacing: 18,
         title: Text(
-          'المهام والتكليفات الميدانية',
+          'المهام والتكليفات',
           style: GoogleFonts.cairo(
             fontWeight: FontWeight.w800,
-            fontSize: 16,
-            color: AppColors.brandNavy,
-          ),
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(
-            height: 1,
-            color: AppColors.neonBlue.withValues(alpha: 0.45),
+            fontSize: 19,
+            color: AppColors.textPrimary,
           ),
         ),
         actions: [
-          IconButton(
-            tooltip: 'تحديث المهام',
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
-            onPressed:
-                () => context.read<TasksCubit>().loadTasks(
-                  status: _selectedFilter,
-                ),
+          Center(
+            child: MtiHeaderIconButton(
+              icon: Icons.refresh_rounded,
+              tooltip: 'تحديث المهام',
+              onPressed:
+                  () => context.read<TasksCubit>().loadTasks(
+                    status: _selectedFilter,
+                  ),
+            ),
           ),
+          const SizedBox(width: 8),
           const HelpAppBarAction(topicId: 'tasks_overview'),
+          const SizedBox(width: 10),
         ],
       ),
       floatingActionButton:
@@ -109,28 +108,42 @@ class _TasksScreenState extends State<TasksScreen> {
                       .managedInfo
                       .projectIds
                       .isNotEmpty)
-              ? FloatingActionButton.extended(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+              ? Container(
+                height: 50,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x66D6283A),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
                 ),
-                icon: const Icon(Icons.add_task_rounded, color: Colors.white),
-                label: Text(
-                  'تكليف مهمة جديدة',
-                  style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    color: Colors.white,
+                child: FloatingActionButton.extended(
+                  heroTag: 'tasks_create_fab',
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
                   ),
+                  icon: const Icon(Icons.add_task_rounded, color: Colors.white),
+                  label: Text(
+                    'تكليف مهمة جديدة',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                      color: Colors.white,
+                    ),
+                  ),
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (ctx) => const CreateTaskDialog(),
+                    );
+                  },
                 ),
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (ctx) => const CreateTaskDialog(),
-                  );
-                },
               )
               : null,
       body: CorporateGlassBackground(
@@ -405,18 +418,19 @@ class _TasksScreenState extends State<TasksScreen> {
       label: Text(label),
       selected: isSelected,
       showCheckmark: false,
-      selectedColor: AppColors.primary,
+      selectedColor: AppColors.chipActive,
       backgroundColor: AppColors.surface,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       labelStyle: GoogleFonts.cairo(
-        fontSize: 11.5,
+        fontSize: 13,
         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
-        color: isSelected ? Colors.white : AppColors.textSecondary,
+        color: isSelected ? Colors.white : AppColors.tabText,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(999),
         side: BorderSide(
-          color: isSelected ? AppColors.primary : AppColors.cardBorder,
-          width: 1,
+          color: isSelected ? AppColors.chipActive : AppColors.outline,
+          width: 1.5,
         ),
       ),
       onSelected: (_) => _onFilterSelected(value),

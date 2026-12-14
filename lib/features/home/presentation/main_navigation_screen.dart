@@ -96,6 +96,7 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen>
     with WidgetsBindingObserver {
   int _currentIndex = 0;
+  final Set<int> _visitedTabs = {0};
 
   bool _isSidebarCollapsed = false;
 
@@ -537,6 +538,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     }
 
     setState(() {
+      _visitedTabs.add(index);
       _currentIndex = index;
     });
   }
@@ -1299,61 +1301,99 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
         },
       ),
 
-      const MyWorkspaceScreen(),
+      _visitedTabs.contains(1)
+          ? const MyWorkspaceScreen()
+          : const SizedBox.shrink(),
 
-      _isModuleAllowed(2, user)
+      !_visitedTabs.contains(2)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(2, user)
           ? const ApprovalsCenterScreen()
           : _buildAccessDeniedView('مركز الاعتمادات والموافقات'),
 
-      const ProjectsScreen(),
+      _visitedTabs.contains(3)
+          ? const ProjectsScreen()
+          : const SizedBox.shrink(),
 
-      _isModuleAllowed(4, user)
+      !_visitedTabs.contains(4)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(4, user)
           ? const SitesOperationsScreen()
           : _buildAccessDeniedView('إدارة المواقع والعمليات'),
 
-      _isModuleAllowed(5, user)
+      !_visitedTabs.contains(5)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(5, user)
           ? const DailyReportsScreen()
           : _buildAccessDeniedView('التقارير اليومية للمواقع'),
 
-      const TasksScreen(),
+      _visitedTabs.contains(6)
+          ? const TasksScreen()
+          : const SizedBox.shrink(),
 
-      _isModuleAllowed(7, user)
+      !_visitedTabs.contains(7)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(7, user)
           ? const TechnicalOfficeScreen()
           : _buildAccessDeniedView('المكتب الفني والـ CAD'),
 
-      const DocumentsScreen(),
+      _visitedTabs.contains(8)
+          ? const DocumentsScreen()
+          : const SizedBox.shrink(),
 
-      _isModuleAllowed(9, user)
+      !_visitedTabs.contains(9)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(9, user)
           ? const MaterialsAssetsScreen()
           : _buildAccessDeniedView('إدارة المواد والمستودعات'),
 
-      _isModuleAllowed(10, user)
+      !_visitedTabs.contains(10)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(10, user)
           ? const AccountingScreen()
           : _buildAccessDeniedView('الإدارة المالية والمستخلصات'),
 
-      const ConversationsScreen(),
+      _visitedTabs.contains(11)
+          ? const ConversationsScreen()
+          : const SizedBox.shrink(),
 
-      const NotificationsScreen(),
+      _visitedTabs.contains(12)
+          ? const NotificationsScreen()
+          : const SizedBox.shrink(),
 
-      _isModuleAllowed(13, user)
+      !_visitedTabs.contains(13)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(13, user)
           ? const OrganizationScreen()
           : _buildAccessDeniedView('الهيكل التنظيمي ومصفوفة RACI'),
 
-      _isModuleAllowed(14, user)
+      !_visitedTabs.contains(14)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(14, user)
           ? const AdministrationScreen()
           : _buildAccessDeniedView('إدارة النظام والرقابة'),
 
-      _isModuleAllowed(15, user)
+      !_visitedTabs.contains(15)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(15, user)
           ? const AnalyticsReportsScreen()
           : _buildAccessDeniedView('التقارير والتحليلات المتقدمة'),
 
-      const TicketsScreen(),
+      _visitedTabs.contains(16)
+          ? const TicketsScreen()
+          : const SizedBox.shrink(),
 
-      const AttendanceScreen(),
+      _visitedTabs.contains(17)
+          ? const AttendanceScreen()
+          : const SizedBox.shrink(),
 
-      const PeopleDirectoryScreen(),
+      _visitedTabs.contains(18)
+          ? const PeopleDirectoryScreen()
+          : const SizedBox.shrink(),
 
-      _isModuleAllowed(19, user)
+      !_visitedTabs.contains(19)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(19, user)
           ? const AiAssistantScreen()
           : _buildAccessDeniedView('المساعد الذكي (MTI Intelligence)'),
     ];
@@ -1480,37 +1520,97 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
             elevation: 0,
             type: BottomNavigationBarType.fixed,
             selectedLabelStyle: GoogleFonts.cairo(
-              fontSize: 11.5,
+              fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
             unselectedLabelStyle: GoogleFonts.cairo(
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
-            items: const [
+            items: [
               BottomNavigationBarItem(
-                icon: Icon(Icons.home_outlined),
-                activeIcon: Icon(Icons.home_rounded),
+                icon: const Padding(
+                  padding: EdgeInsets.only(bottom: 2),
+                  child: Icon(Icons.home_outlined),
+                ),
+                activeIcon: Container(
+                  width: 48,
+                  height: 28,
+                  margin: const EdgeInsets.only(bottom: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Icon(Icons.home_rounded, size: 22),
+                ),
                 label: 'الرئيسية',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.business_center_outlined),
-                activeIcon: Icon(Icons.business_center_rounded),
+                icon: const Padding(
+                  padding: EdgeInsets.only(bottom: 2),
+                  child: Icon(Icons.business_center_outlined),
+                ),
+                activeIcon: Container(
+                  width: 48,
+                  height: 28,
+                  margin: const EdgeInsets.only(bottom: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Icon(Icons.business_center_rounded, size: 22),
+                ),
                 label: 'المشاريع',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.assignment_outlined),
-                activeIcon: Icon(Icons.assignment_rounded),
+                icon: const Padding(
+                  padding: EdgeInsets.only(bottom: 2),
+                  child: Icon(Icons.assignment_outlined),
+                ),
+                activeIcon: Container(
+                  width: 48,
+                  height: 28,
+                  margin: const EdgeInsets.only(bottom: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Icon(Icons.assignment_rounded, size: 22),
+                ),
                 label: 'المهام',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.chat_bubble_outline_rounded),
-                activeIcon: Icon(Icons.chat_bubble_rounded),
+                icon: const Padding(
+                  padding: EdgeInsets.only(bottom: 2),
+                  child: Icon(Icons.chat_bubble_outline_rounded),
+                ),
+                activeIcon: Container(
+                  width: 48,
+                  height: 28,
+                  margin: const EdgeInsets.only(bottom: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Icon(Icons.chat_bubble_rounded, size: 22),
+                ),
                 label: 'المحادثات',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.grid_view_outlined),
-                activeIcon: Icon(Icons.grid_view_rounded),
+                icon: const Padding(
+                  padding: EdgeInsets.only(bottom: 2),
+                  child: Icon(Icons.grid_view_outlined),
+                ),
+                activeIcon: Container(
+                  width: 48,
+                  height: 28,
+                  margin: const EdgeInsets.only(bottom: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Icon(Icons.grid_view_rounded, size: 22),
+                ),
                 label: 'الأقسام',
               ),
             ],

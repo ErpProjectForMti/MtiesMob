@@ -24,15 +24,19 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
+          toolbarHeight: 64,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
           leading: IconButton(
             tooltip: 'العودة للرئيسية',
             icon: const Icon(
               Icons.arrow_back_rounded,
-              color: AppColors.royalBlue,
+              color: AppColors.textPrimary,
             ),
             onPressed: () {
               if (Navigator.of(context).canPop()) {
@@ -43,11 +47,11 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen> {
             },
           ),
           title: Text(
-            'التقارير والتحليلات المتقدمة (BI)',
+            'التقارير والتحليلات (BI)',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: const Color(0xFF0F172A),
+              fontWeight: FontWeight.w800,
+              fontSize: 19,
+              color: AppColors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

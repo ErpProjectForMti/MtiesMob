@@ -866,55 +866,55 @@ class _TicketsScreenState extends State<TicketsScreen>
           child: Scaffold(
             backgroundColor: Colors.transparent,
             appBar: AppBar(
-              backgroundColor: AppColors.surface,
-              foregroundColor: AppColors.brandNavy,
-              iconTheme: const IconThemeData(color: AppColors.brandNavy),
-              actionsIconTheme: const IconThemeData(color: AppColors.primary),
+              backgroundColor: AppColors.background,
+              foregroundColor: AppColors.textPrimary,
+              iconTheme: const IconThemeData(color: AppColors.textPrimary),
+              actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
               elevation: 0,
               scrolledUnderElevation: 0,
               surfaceTintColor: Colors.transparent,
-              leading: IconButton(
-                tooltip: 'العودة للرئيسية',
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: AppColors.brandNavy,
+              toolbarHeight: 64,
+              leadingWidth: 66,
+              leading: Center(
+                child: MtiHeaderIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: 'العودة للرئيسية',
+                  onPressed: () {
+                    if (Navigator.of(context).canPop()) {
+                      Navigator.of(context).pop();
+                    } else {
+                      MainNavigationScreen.onSwitchTab?.call(0);
+                    }
+                  },
                 ),
-                onPressed: () {
-                  if (Navigator.of(context).canPop()) {
-                    Navigator.of(context).pop();
-                  } else {
-                    MainNavigationScreen.onSwitchTab?.call(0);
-                  }
-                },
               ),
               title: Text(
-                'تذاكر الدعم وبلاغات الأعطال',
+                'البلاغات والدعم الفني',
                 style: GoogleFonts.cairo(
                   fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                  color: AppColors.brandNavy,
+                  fontSize: 19,
+                  color: AppColors.textPrimary,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               actions: [
-                IconButton(
-                  tooltip: 'فلاتر متقدمة',
-                  icon: const Icon(
-                    Icons.filter_list_rounded,
-                    color: AppColors.primary,
+                Center(
+                  child: MtiHeaderIconButton(
+                    icon: Icons.filter_list_rounded,
+                    tooltip: 'فلاتر متقدمة',
+                    onPressed: _showFilterBottomSheet,
                   ),
-                  onPressed: _showFilterBottomSheet,
                 ),
-                const HelpAppBarAction(topicId: 'tickets_overview'),
-                IconButton(
-                  tooltip: 'تحديث التذاكر',
-                  icon: const Icon(
-                    Icons.refresh_rounded,
-                    color: AppColors.primary,
+                const SizedBox(width: 8),
+                Center(
+                  child: MtiHeaderIconButton(
+                    icon: Icons.refresh_rounded,
+                    tooltip: 'تحديث التذاكر',
+                    onPressed: _loadTickets,
                   ),
-                  onPressed: _loadTickets,
                 ),
+                const SizedBox(width: 10),
               ],
               bottom: MtiPillTabBar(
                 controller: _tabController,
@@ -929,23 +929,36 @@ class _TicketsScreenState extends State<TicketsScreen>
             ),
             floatingActionButton:
                 _canCreateTicket
-                    ? FloatingActionButton.extended(
-                      heroTag: 'tickets_create_fab',
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                    ? Container(
+                      height: 50,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x66D6283A),
+                            blurRadius: 18,
+                            offset: Offset(0, 8),
+                          ),
+                        ],
                       ),
-                      icon: const Icon(Icons.add_task_rounded, size: 20),
-                      label: Text(
-                        'فتح تذكرة عطل',
-                        style: GoogleFonts.cairo(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
+                      child: FloatingActionButton.extended(
+                        heroTag: 'tickets_create_fab',
+                        backgroundColor: AppColors.accent,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(999),
                         ),
+                        icon: const Icon(Icons.add_task_rounded, size: 20),
+                        label: Text(
+                          'فتح تذكرة عطل',
+                          style: GoogleFonts.cairo(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                        onPressed: _showNewTicketModal,
                       ),
-                      onPressed: _showNewTicketModal,
                     )
                     : null,
             body: CorporateGlassBackground(

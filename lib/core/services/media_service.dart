@@ -89,13 +89,23 @@ class MediaService {
       );
 
       if (authResponse.statusCode == 200 && authResponse.data != null) {
-        final authData = authResponse.data;
+        final rawAuth = authResponse.data;
+        final authData =
+            (rawAuth is Map && rawAuth['data'] is Map)
+                ? rawAuth['data'] as Map
+                : (rawAuth is Map ? rawAuth : const {});
         final mediaFileId = authData['mediaFileId']?.toString();
         final uploadUrl = authData['uploadUrl']?.toString();
 
         if (mediaFileId != null && uploadUrl != null && uploadUrl.isNotEmpty) {
-          // Direct PUT to S3 Backblaze B2 (clean Dio without application auth headers)
-          final s3Dio = Dio();
+          // Direct PUT to S3 Backblaze B2 (clean Dio with safe timeouts)
+          final s3Dio = Dio(
+            BaseOptions(
+              connectTimeout: const Duration(seconds: 20),
+              sendTimeout: const Duration(seconds: 60),
+              receiveTimeout: const Duration(seconds: 20),
+            ),
+          );
           final s3Response = await s3Dio.put(
             uploadUrl,
             data: Stream.fromIterable([fileBytes]),

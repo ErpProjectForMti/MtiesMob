@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/data/user_model.dart';
 import '../../auth/logic/auth_cubit.dart';
@@ -735,15 +736,15 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                     SliverAppBar(
                       expandedHeight: 320,
                       pinned: true,
-                      backgroundColor: AppColors.surface,
-                      foregroundColor: AppColors.brandNavy,
+                      backgroundColor: AppColors.background,
+                      foregroundColor: AppColors.textPrimary,
                       surfaceTintColor: Colors.transparent,
                       elevation: 0,
                       iconTheme: const IconThemeData(
-                        color: AppColors.brandNavy,
+                        color: AppColors.textPrimary,
                       ),
                       actionsIconTheme: const IconThemeData(
-                        color: AppColors.primary,
+                        color: AppColors.textPrimary,
                       ),
                       title: Text(
                         innerBoxIsScrolled
@@ -751,8 +752,8 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                             : 'الملف المهني الميداني',
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                          color: AppColors.brandNavy,
+                          fontSize: 18,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       actions: [
@@ -1031,22 +1032,13 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                           ],
                         ),
                       ),
-                      bottom: TabBar(
+                      bottom: MtiPillTabBar(
                         controller: _tabController,
-                        isScrollable: true,
-                        labelColor: AppColors.royalBlue,
-                        unselectedLabelColor: const Color(0xFF64748B),
-                        indicatorColor: AppColors.royalBlue,
-                        indicatorWeight: 3,
-                        labelStyle: GoogleFonts.cairo(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        tabs: const [
-                          Tab(text: 'البيانات الوظيفية'),
-                          Tab(text: 'معلومات الاتصال'),
-                          Tab(text: 'المهارات والخبرات'),
-                          Tab(text: 'المشاريع والمواقع'),
+                        items: const [
+                          MtiPillTabItem(label: 'البيانات الوظيفية'),
+                          MtiPillTabItem(label: 'معلومات الاتصال'),
+                          MtiPillTabItem(label: 'المهارات والخبرات'),
+                          MtiPillTabItem(label: 'المشاريع والمواقع'),
                         ],
                       ),
                     ),

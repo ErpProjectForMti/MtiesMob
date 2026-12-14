@@ -522,17 +522,18 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.brandNavy,
-        iconTheme: const IconThemeData(color: AppColors.brandNavy),
-        actionsIconTheme: const IconThemeData(color: AppColors.primary),
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.textPrimary,
+        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
+        toolbarHeight: 64,
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_rounded,
-            color: AppColors.brandNavy,
+            color: AppColors.textPrimary,
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -540,17 +541,10 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
           _project.name,
           style: GoogleFonts.cairo(
             fontWeight: FontWeight.w800,
-            fontSize: 16,
-            color: AppColors.brandNavy,
+            fontSize: 18,
+            color: AppColors.textPrimary,
           ),
           overflow: TextOverflow.ellipsis,
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(
-            height: 1,
-            color: AppColors.neonBlue.withValues(alpha: 0.45),
-          ),
         ),
         actions: [
           IconButton(

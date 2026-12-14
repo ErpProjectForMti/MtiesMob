@@ -68,26 +68,29 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          toolbarHeight: 64,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'دليل الزملاء وفريق العمل',
                 style: GoogleFonts.cairo(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: const Color(0xFF0F172A),
+                  fontWeight: FontWeight.w800,
+                  fontSize: 18,
+                  color: AppColors.textPrimary,
                 ),
               ),
               Text(
-                'شبكة المهندسين والإداريين بشركة MTI Engineering Solutions',
+                'شبكة المهندسين والإداريين بشركة MTI',
                 style: GoogleFonts.cairo(
-                  fontSize: 10,
-                  color: const Color(0xFF64748B),
+                  fontSize: 11.5,
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
@@ -95,10 +98,11 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
           actions: [
             IconButton(
               tooltip: 'تحديث القائمة',
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
               onPressed: _loadEmployees,
             ),
             const HelpAppBarAction(topicId: 'directory_overview'),
+            const SizedBox(width: 10),
           ],
         ),
         body: CorporateGlassBackground(

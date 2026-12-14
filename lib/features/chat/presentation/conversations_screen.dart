@@ -1,4 +1,5 @@
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -149,83 +150,81 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.brandNavy,
-          iconTheme: const IconThemeData(color: AppColors.brandNavy),
-          actionsIconTheme: const IconThemeData(color: AppColors.primary),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
+          toolbarHeight: 64,
+          titleSpacing: 18,
           title: Text(
-            'المحادثات والشات الميداني',
+            'المحادثات الميدانية',
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: AppColors.brandNavy,
+              fontSize: 19,
+              color: AppColors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(1),
-            child: Container(
-              height: 1,
-              color: AppColors.neonBlue.withValues(alpha: 0.45),
+        actions: [
+          Center(
+            child: MtiHeaderIconButton(
+              icon: Icons.group_add_rounded,
+              tooltip: 'إنشاء مجموعة عمل جديدة',
+              onPressed: () => _showNewGroupModal(context),
             ),
           ),
-        actions: [
-          IconButton(
-            tooltip: 'إنشاء مجموعة عمل جديدة',
-            icon: const Icon(Icons.group_add_rounded, color: AppColors.primary),
-            onPressed: () => _showNewGroupModal(context),
+          const SizedBox(width: 8),
+          Center(
+            child: MtiHeaderIconButton(
+              icon: Icons.sync_rounded,
+              tooltip: 'تحديث المحادثات ودليل المستخدمين',
+              onPressed: () {
+                final user = context.read<AuthCubit>().currentUser;
+                context.read<ChatCubit>().loadConversations(
+                  currentUserId: user?.id,
+                );
+                _fetchContacts();
+              },
+            ),
           ),
-          IconButton(
-            tooltip: 'تحديث المحادثات ودليل المستخدمين',
-            icon: const Icon(Icons.sync_rounded, color: AppColors.primary),
-            onPressed: () {
-              final user = context.read<AuthCubit>().currentUser;
-              context.read<ChatCubit>().loadConversations(currentUserId: user?.id);
-              _fetchContacts();
-            },
-          ),
+          const SizedBox(width: 8),
           const HelpAppBarAction(topicId: 'chat_overview'),
+          const SizedBox(width: 12),
         ],
       ),
-      floatingActionButton: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          FloatingActionButton.extended(
-            heroTag: 'conversations_new_group_fab',
-            backgroundColor: AppColors.brandNavy,
-            foregroundColor: Colors.white,
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+      floatingActionButton: Container(
+        height: 50,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x66D6283A),
+              blurRadius: 18,
+              offset: Offset(0, 8),
             ),
-            icon: const Icon(Icons.group_add_rounded, size: 20),
-            label: Text(
-              'مجموعة جديدة',
-              style: GoogleFonts.cairo(fontWeight: FontWeight.w800, fontSize: 13),
-            ),
-            onPressed: () => _showNewGroupModal(context),
+          ],
+        ),
+        child: FloatingActionButton.extended(
+          heroTag: 'conversations_new_chat_fab',
+          backgroundColor: AppColors.accent,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
           ),
-          const SizedBox(height: 10),
-          FloatingActionButton.extended(
-            heroTag: 'conversations_new_chat_fab',
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+          icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
+          label: Text(
+            'محادثة جديدة',
+            style: GoogleFonts.cairo(
+              fontWeight: FontWeight.w800,
+              fontSize: 13.5,
             ),
-            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
-            label: Text(
-              'محادثة جديدة',
-              style: GoogleFonts.cairo(fontWeight: FontWeight.w800, fontSize: 13),
-            ),
-            onPressed: () => _showNewChatModal(context),
           ),
-        ],
+          onPressed: () => _showNewChatModal(context),
+        ),
       ),
       body: CorporateGlassBackground(
         child: Stack(

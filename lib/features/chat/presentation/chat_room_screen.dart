@@ -12,6 +12,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_helper.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../data/chat_model.dart';
 import '../logic/chat_cubit.dart';
@@ -177,6 +178,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       attachmentMediaIds: mediaIds,
       currentUserId: user?.id,
       senderName: user?.fullName,
+      conversationId: widget.conversation.id,
     );
 
     if (customContent == null) {
@@ -396,10 +398,31 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             customContent: '[VOICE_NOTE:$mediaId]',
             mediaIds: [mediaId],
           );
+        } else if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'تعذر رفع الرسالة الصوتية، يرجى المحاولة مرة أخرى',
+                style: GoogleFonts.cairo(),
+              ),
+              backgroundColor: AppColors.accent,
+            ),
+          );
         }
       }
     } catch (e) {
       debugPrint('[ChatRoomScreen] Error stopping voice record: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'حدث خطأ أثناء إرسال الرسالة الصوتية',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.accent,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isUploading = false);
     }
@@ -530,10 +553,32 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         entityType: 'ChatMessage',
       );
 
-      if (id != null) {
+      if (id != null && mounted) {
         _sendMessage(mediaIds: [id]);
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'تعذر رفع الصورة، تأكد من الاتصال بالإنترنت وحاول مرة أخرى',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.accent,
+          ),
+        );
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[ChatRoomScreen] _uploadAndSend error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'فشل رفع الصورة',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.accent,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isUploading = false);
     }
@@ -546,10 +591,32 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         entityType: 'ChatMessage',
       );
 
-      if (id != null) {
+      if (id != null && mounted) {
         _sendMessage(mediaIds: [id]);
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'تعذر رفع المستند، تأكد من الاتصال بالإنترنت وحاول مرة أخرى',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.accent,
+          ),
+        );
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[ChatRoomScreen] _uploadAndSendDocument error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'فشل رفع المستند',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.accent,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isUploading = false);
     }
@@ -575,15 +642,21 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            backgroundColor: Colors.white.withValues(alpha: 0.88),
+            backgroundColor: AppColors.background,
+            foregroundColor: AppColors.textPrimary,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
-              onPressed: () {
-                context.read<ChatCubit>().closeConversation();
-                Navigator.of(context).maybePop();
-              },
+            toolbarHeight: 68,
+            leadingWidth: 66,
+            leading: Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: 'رجوع للمحادثات',
+                onPressed: () {
+                  context.read<ChatCubit>().closeConversation();
+                  Navigator.of(context).maybePop();
+                },
+              ),
             ),
             title: InkWell(
               onTap: () {

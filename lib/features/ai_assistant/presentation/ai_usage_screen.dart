@@ -57,24 +57,25 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          toolbarHeight: 64,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
           title: Text(
             'استهلاك وحصص الذكاء الاصطناعي',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF0F172A),
-              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+              fontSize: 18,
             ),
           ),
-          centerTitle: true,
           actions: [
             IconButton(
               icon: const Icon(
                 Icons.refresh_rounded,
-                color: AppColors.royalBlue,
+                color: AppColors.textPrimary,
               ),
               tooltip: 'تحديث البيانات',
               onPressed: _fetchUsage,

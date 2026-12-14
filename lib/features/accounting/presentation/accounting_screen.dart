@@ -262,77 +262,92 @@ class _AccountingScreenState extends State<AccountingScreen>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.brandNavy,
-          iconTheme: const IconThemeData(color: AppColors.brandNavy),
-          actionsIconTheme: const IconThemeData(color: AppColors.primary),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
-          leading: IconButton(
-            tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brandNavy),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                MainNavigationScreen.onSwitchTab?.call(0);
-              }
-            },
+          toolbarHeight: 64,
+          leadingWidth: 66,
+          leading: Center(
+            child: MtiHeaderIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: 'العودة للرئيسية',
+              onPressed: () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                } else {
+                  MainNavigationScreen.onSwitchTab?.call(0);
+                }
+              },
+            ),
           ),
           title: Text(
             'الإدارة المالية والمستخلصات',
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: AppColors.brandNavy,
+              fontSize: 19,
+              color: AppColors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           actions: [
-            const HelpAppBarAction(topicId: 'accounting_overview'),
-            IconButton(
-              tooltip: 'تحديث البيانات المالية',
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
-              onPressed: () {
-                _loadExpenses();
-                _loadInvoices();
-              },
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث البيانات المالية',
+                onPressed: () {
+                  _loadExpenses();
+                  _loadInvoices();
+                },
+              ),
             ),
+            const SizedBox(width: 8),
+            const HelpAppBarAction(topicId: 'accounting_overview'),
+            const SizedBox(width: 10),
           ],
           bottom: MtiPillTabBar(
             controller: _tabController,
             items: const [
-              MtiPillTabItem(
-                icon: Icons.receipt_long_outlined,
-                label: 'المستخلصات والفواتير',
-              ),
-              MtiPillTabItem(
-                icon: Icons.request_quote_outlined,
-                label: 'العروض الفنية والمالية',
-              ),
-              MtiPillTabItem(
-                icon: Icons.trending_up_rounded,
-                label: 'التدفقات والمصروفات الميدانية',
-              ),
+              MtiPillTabItem(label: 'المستخلصات'),
+              MtiPillTabItem(label: 'العروض المالية'),
+              MtiPillTabItem(label: 'المصروفات'),
             ],
           ),
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          heroTag: 'accounting_expense_fab',
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          elevation: 2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+        floatingActionButton: Container(
+          height: 50,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x66D6283A),
+                blurRadius: 18,
+                offset: Offset(0, 8),
+              ),
+            ],
           ),
-          icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
-          label: Text(
-            'تسجيل مصروف موقع',
-            style: GoogleFonts.cairo(fontSize: 12.5, fontWeight: FontWeight.w800),
+          child: FloatingActionButton.extended(
+            heroTag: 'accounting_expense_fab',
+            backgroundColor: AppColors.accent,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
+            icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
+            label: Text(
+              'تسجيل مصروف موقع',
+              style: GoogleFonts.cairo(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            onPressed: _showAddExpenseDialog,
           ),
-          onPressed: _showAddExpenseDialog,
         ),
         body: CorporateGlassBackground(
           child: Column(

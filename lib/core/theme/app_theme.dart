@@ -3,7 +3,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 class AppTheme {
-  static ThemeData get darkTheme {
+  static ThemeData? _cachedDarkTheme;
+  static ThemeData? _cachedLightTheme;
+
+  static ThemeData get darkTheme => _cachedDarkTheme ??= _buildDarkTheme();
+
+  static ThemeData _buildDarkTheme() {
     final baseTextTheme = ThemeData.dark().textTheme;
     final cairoTheme = GoogleFonts.cairoTextTheme(baseTextTheme);
 
@@ -124,7 +129,9 @@ class AppTheme {
     );
   }
 
-  static ThemeData get lightTheme {
+  static ThemeData get lightTheme => _cachedLightTheme ??= _buildLightTheme();
+
+  static ThemeData _buildLightTheme() {
     final baseTextTheme = ThemeData.light().textTheme;
     final cairoTheme = GoogleFonts.cairoTextTheme(baseTextTheme);
 
@@ -158,18 +165,18 @@ class AppTheme {
         displayColor: AppColors.textPrimary,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.brandNavy,
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        iconTheme: const IconThemeData(color: AppColors.brandNavy),
-        actionsIconTheme: const IconThemeData(color: AppColors.primary),
+        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
         titleTextStyle: GoogleFonts.cairo(
-          fontSize: 16.5,
+          fontSize: 19,
           fontWeight: FontWeight.w800,
-          color: AppColors.brandNavy,
+          color: AppColors.textPrimary,
         ),
       ),
       cardTheme: CardThemeData(
@@ -177,52 +184,43 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.cardBorder, width: 1.3),
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: AppColors.cardBorder, width: 1),
         ),
       ),
       tabBarTheme: TabBarThemeData(
         labelColor: Colors.white,
-        unselectedLabelColor: AppColors.brandNavy,
+        unselectedLabelColor: AppColors.tabText,
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
         indicator: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.primary, AppColors.neonBlue],
-          ),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.neonBlue.withValues(alpha: 0.35),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          color: AppColors.primary,
+          borderRadius: BorderRadius.circular(999),
         ),
         labelStyle: GoogleFonts.cairo(
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: FontWeight.w800,
         ),
         unselectedLabelStyle: GoogleFonts.cairo(
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: FontWeight.w700,
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.surfaceSubtle,
-        selectedColor: AppColors.primary,
+        backgroundColor: AppColors.surface,
+        selectedColor: AppColors.chipActive,
         labelStyle: GoogleFonts.cairo(
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: FontWeight.w700,
-          color: AppColors.textSecondary,
+          color: AppColors.tabText,
         ),
         secondaryLabelStyle: GoogleFonts.cairo(
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: FontWeight.w700,
           color: Colors.white,
         ),
-        side: const BorderSide(color: AppColors.cardBorder),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        side: const BorderSide(color: AppColors.outline, width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.surface,
@@ -344,12 +342,13 @@ class AppTheme {
   }
 }
 
-/// Shared clean Swiss card decoration helper with neon-blue outline (used across screens)
+/// Shared 2-layer tactile card decoration matching NewMockup UI Spec
+/// (`0 2px 0 #E3E8F2, 0 10px 22px rgba(16,24,40,.08)`).
 BoxDecoration appleGlassCard({
-  double radius = 14,
+  double radius = 18,
   Color? color,
   Color? borderColor,
-  double borderWidth = 1.3,
+  double borderWidth = 1.0,
 }) {
   return BoxDecoration(
     color: color ?? AppColors.surface,
@@ -358,11 +357,16 @@ BoxDecoration appleGlassCard({
       color: borderColor ?? AppColors.cardBorder,
       width: borderWidth,
     ),
-    boxShadow: [
+    boxShadow: const [
       BoxShadow(
-        color: AppColors.neonBlue.withValues(alpha: 0.14),
+        color: AppColors.cardEdge,
+        blurRadius: 0,
+        offset: Offset(0, 2),
+      ),
+      BoxShadow(
+        color: Color(0x10101828),
         blurRadius: 10,
-        offset: const Offset(0, 3),
+        offset: Offset(0, 4),
       ),
     ],
   );

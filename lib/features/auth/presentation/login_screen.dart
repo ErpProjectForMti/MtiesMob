@@ -133,25 +133,21 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(28),
+                              borderRadius: BorderRadius.circular(24),
                               border: Border.all(
-                                color: AppColors.neonBlue,
-                                width: 1.5,
+                                color: AppColors.cardBorder,
+                                width: 1,
                               ),
-                              boxShadow: [
+                              boxShadow: const [
                                 BoxShadow(
-                                  color: AppColors.neonBlue.withValues(
-                                    alpha: 0.22,
-                                  ),
-                                  blurRadius: 28,
-                                  offset: const Offset(0, 10),
+                                  color: AppColors.cardEdge,
+                                  blurRadius: 0,
+                                  offset: Offset(0, 2),
                                 ),
                                 BoxShadow(
-                                  color: AppColors.brandNavy.withValues(
-                                    alpha: 0.08,
-                                  ),
-                                  blurRadius: 20,
-                                  offset: const Offset(0, 4),
+                                  color: Color(0x14101828),
+                                  blurRadius: 22,
+                                  offset: Offset(0, 10),
                                 ),
                               ],
                             ),
@@ -171,15 +167,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                             20,
                                           ),
                                           border: Border.all(
-                                            color: AppColors.neonBlue,
-                                            width: 1.8,
+                                            color: AppColors.cardBorder,
+                                            width: 1.5,
                                           ),
-                                          boxShadow: [
+                                          boxShadow: const [
                                             BoxShadow(
-                                              color: AppColors.neonBlue
-                                                  .withValues(alpha: 0.28),
-                                              blurRadius: 18,
-                                              offset: const Offset(0, 5),
+                                              color: Color(0x14101828),
+                                              blurRadius: 16,
+                                              offset: Offset(0, 6),
                                             ),
                                           ],
                                         ),
@@ -263,8 +258,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                             14,
                                           ),
                                           borderSide: const BorderSide(
-                                            color: AppColors.neonBlue,
-                                            width: 1.3,
+                                            color: AppColors.outline,
+                                            width: 1.5,
                                           ),
                                         ),
                                         focusedBorder: OutlineInputBorder(
@@ -341,8 +336,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                             14,
                                           ),
                                           borderSide: const BorderSide(
-                                            color: AppColors.neonBlue,
-                                            width: 1.3,
+                                            color: AppColors.outline,
+                                            width: 1.5,
                                           ),
                                         ),
                                         focusedBorder: OutlineInputBorder(

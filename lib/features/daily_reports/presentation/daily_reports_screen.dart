@@ -38,63 +38,75 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.brandNavy,
-          iconTheme: const IconThemeData(color: AppColors.brandNavy),
-          actionsIconTheme: const IconThemeData(color: AppColors.primary),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
+          toolbarHeight: 64,
+          titleSpacing: 18,
           title: Text(
-            'التقارير اليومية للمواقع',
+            'التقارير اليومية',
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: AppColors.brandNavy,
-            ),
-          ),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(1),
-            child: Container(
-              height: 1,
-              color: AppColors.neonBlue.withValues(alpha: 0.45),
+              fontSize: 19,
+              color: AppColors.textPrimary,
             ),
           ),
           actions: [
-            IconButton(
-              tooltip: 'تحديث التقارير',
-              icon: const Icon(
-                Icons.refresh_rounded,
-                color: AppColors.primary,
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث التقارير',
+                onPressed: () => context.read<DailyReportsCubit>().loadReports(),
               ),
-              onPressed: () => context.read<DailyReportsCubit>().loadReports(),
             ),
+            const SizedBox(width: 8),
             const HelpAppBarAction(topicId: 'reports_overview'),
+            const SizedBox(width: 10),
           ],
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          heroTag: 'daily_reports_create_fab',
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          elevation: 2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+        floatingActionButton: Container(
+          height: 50,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x66D6283A),
+                blurRadius: 18,
+                offset: Offset(0, 8),
+              ),
+            ],
           ),
-        onPressed: () async {
-          final cubit = context.read<DailyReportsCubit>();
-          await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const CreateReportScreen()),
-          );
-          if (mounted) {
-            cubit.loadReports();
-          }
-        },
-        icon: const Icon(Icons.add_photo_alternate_rounded, size: 20),
-        label: Text(
-          'إنشاء تقرير ميداني',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.w800, fontSize: 13),
+          child: FloatingActionButton.extended(
+            heroTag: 'daily_reports_create_fab',
+            backgroundColor: AppColors.accent,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
+            onPressed: () async {
+              final cubit = context.read<DailyReportsCubit>();
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CreateReportScreen()),
+              );
+              if (mounted) {
+                cubit.loadReports();
+              }
+            },
+            icon: const Icon(Icons.add_photo_alternate_rounded, size: 20),
+            label: Text(
+              'إنشاء تقرير ميداني',
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.w800,
+                fontSize: 13.5,
+              ),
+            ),
+          ),
         ),
-      ),
       body: CorporateGlassBackground(
         child: Column(
           children: [

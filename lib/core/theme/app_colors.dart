@@ -5,53 +5,59 @@ import 'package:flutter/material.dart';
 /// and Swiss Industrial Minimalism for high-contrast field readability (WCAG AA >= 4.5:1).
 class AppColors {
   // ===========================================================================
-  // TIER 1: BRAND & PRIMARY TOKENS
+  // TIER 1: BRAND & PRIMARY TOKENS (Exact NewMockup UI Spec)
   // ===========================================================================
-  static const Color brandNavy = Color(0xFF07152B); // Hero headers, Login, Drawer
-  static const Color brandNavyElevated = Color(0xFF0F213D);
-  static const Color brandCrimson = Color(0xFFDC2626); // Controlled brand accent (<=5%)
+  static const Color brandNavy = Color(0xFF101828); // Deep Ink / Headings
+  static const Color brandNavyElevated = Color(0xFF1D2939);
+  static const Color brandCrimson = Color(0xFFD6283A); // MTI Red Accent (FABs, AI bar, alerts)
+  static const Color accent = Color(0xFFD6283A);
+  static const Color accentDark = Color(0xFFB01F31);
 
-  static const Color primary = Color(0xFF0284C7); // MTI Electric Cobalt Blue (Primary CTA)
-  static const Color primaryDark = Color(0xFF0369A1);
-  static const Color primaryLight = Color(0xFFE0F2FE);
-  static const Color primarySoft = Color(0xFFF0F9FF);
+  static const Color primary = Color(0xFF1F4FD8); // MTI Royal Blue (Primary CTA, Active Tabs)
+  static const Color primaryDark = Color(0xFF173EB0);
+  static const Color primaryLight = Color(0xFFE4ECFF);
+  static const Color primarySoft = Color(0xFFE4ECFF);
 
   // Engineering Authority Blue Aliases (Backward Compatible)
-  static const Color royalBlue = Color(0xFF0284C7);
-  static const Color royalBlueDark = Color(0xFF0369A1);
-  static const Color royalBlue50 = Color(0xFFE0F2FE);
+  static const Color royalBlue = Color(0xFF1F4FD8);
+  static const Color royalBlueDark = Color(0xFF173EB0);
+  static const Color royalBlue50 = Color(0xFFE4ECFF);
 
-  // Secondary & Semantic Accents
-  static const Color neonBlue = Color(0xFF38BDF8); // Electric Neon Sky-Blue (Card Borders & Pill Accents)
-  static const Color neonBlueSoft = Color(0xFFE0F2FE);
-  static const Color secondary = Color(0xFF0EA5E9);
+  // Secondary & Semantic Accents (WCAG AA >= 4.5:1 outdoor contrast)
+  static const Color neonBlue = Color(0xFFD5DCE9); // Legacy alias -> clean cardBorder
+  static const Color neonBlueSoft = Color(0xFFE4ECFF);
+  static const Color secondary = Color(0xFF1F4FD8);
   static const Color teal = Color(0xFF0D9488);
-  static const Color emerald = Color(0xFF059669); // Success / Checked-In / Approved
-  static const Color emeraldSoft = Color(0xFFECFDF5);
-  static const Color amber = Color(0xFFD97706); // Warning / Pending Review
-  static const Color amberSoft = Color(0xFFFFFBEB);
-  static const Color rose = Color(0xFFDC2626); // Danger / Rejected / Overdue
-  static const Color roseSoft = Color(0xFFFEF2F2);
-  static const Color purple = Color(0xFF6366F1);
+  static const Color emerald = Color(0xFF0B6B4A); // Success / Online / Checked-In
+  static const Color emeraldSoft = Color(0xFFDDF4EA);
+  static const Color amber = Color(0xFF8A4B06); // Warning / Late / Pending
+  static const Color amberSoft = Color(0xFFFDEBD0);
+  static const Color rose = Color(0xFFA31B2B); // Danger / Overdue
+  static const Color roseSoft = Color(0xFFFFF5F6);
+  static const Color purple = Color(0xFF4F46E5);
 
   // ===========================================================================
-  // TIER 2: SEMANTIC SURFACES & BORDERS (Crisp Swiss Light Mode + Neon Blue Borders)
+  // TIER 2: SEMANTIC SURFACES & BORDERS (Exact NewMockup 2-Layer Card Spec)
   // ===========================================================================
-  static const Color background = Color(0xFFF1F5F9); // Crisp Cool Slate Canvas (Makes White Cards Pop)
-  static const Color surface = Color(0xFFFFFFFF); // Pure White Surface
-  static const Color surfaceSubtle = Color(0xFFF0F9FF); // Subtle Sky Pill Fill
-  static const Color card = Color(0xFFFFFFFF); // Flat Crisp White Card
-  static const Color cardBorder = Color(0xFF38BDF8); // Electric Neon-Blue Card Outline
-  static const Color divider = Color(0xFFE2E8F0); // Subtle Internal Divider
-  static const Color borderStrong = Color(0xFF0EA5E9);
+  static const Color background = Color(0xFFF2F4F9); // Cool Bluish-Gray Canvas
+  static const Color surface = Color(0xFFFFFFFF); // Pure White Card Surface
+  static const Color surfaceSubtle = Color(0xFFF2F4F9);
+  static const Color card = Color(0xFFFFFFFF);
+  static const Color cardBorder = Color(0xFFD5DCE9); // 1px Crisp Card Border
+  static const Color cardEdge = Color(0xFFE3E8F2); // 2px Solid Bottom Edge Shadow
+  static const Color outline = Color(0xFFC5CEE0); // 1.5px Tabs & Inputs Border
+  static const Color divider = Color(0xFFE3E8F2);
+  static const Color borderStrong = Color(0xFFC5CEE0);
   static const Color inputBackground = Color(0xFFFFFFFF);
+  static const Color chipActive = Color(0xFF101828); // Dark Ink Active Filter Chip
 
   // ===========================================================================
   // TIER 2: SEMANTIC TYPOGRAPHY (High-Contrast Outdoor Legibility)
   // ===========================================================================
-  static const Color textPrimary = Color(0xFF0F172A); // Deep Slate Ink
-  static const Color textSecondary = Color(0xFF475569); // Medium Slate
-  static const Color textMuted = Color(0xFF64748B); // Muted Metadata (WCAG AA)
+  static const Color textPrimary = Color(0xFF101828); // Ink
+  static const Color textSecondary = Color(0xFF4A566E); // Muted (Darker for sunlight)
+  static const Color textMuted = Color(0xFF4A566E);
+  static const Color tabText = Color(0xFF33405A); // Inactive Tab Text
 
   // ===========================================================================
   // TIER 3: STATUS TOKENS

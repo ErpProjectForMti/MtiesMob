@@ -109,25 +109,29 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          toolbarHeight: 64,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
           title: Text(
-            'مركز المزامنة وطابور الأوفلاين (Sync Center)',
+            'مركز المزامنة (Sync)',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: const Color(0xFF0F172A),
+              fontWeight: FontWeight.w800,
+              fontSize: 19,
+              color: AppColors.textPrimary,
             ),
           ),
           actions: [
             IconButton(
               tooltip: 'تحديث الطابور',
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
               onPressed: _isSyncing ? null : _loadQueueData,
             ),
             const HelpAppBarAction(topicId: 'sync_center_overview'),
+            const SizedBox(width: 10),
           ],
         ),
         bottomNavigationBar: Container(

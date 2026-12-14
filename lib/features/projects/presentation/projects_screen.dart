@@ -62,60 +62,77 @@ class _ProjectsScreenState extends State<ProjectsScreen>
         backgroundColor: Colors.transparent,
         floatingActionButton:
             canCreateProject
-                ? FloatingActionButton.extended(
-                  heroTag: 'projects_create_fab',
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                ? Container(
+                  height: 50,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x66D6283A),
+                        blurRadius: 18,
+                        offset: Offset(0, 8),
+                      ),
+                    ],
                   ),
-                  onPressed: _showCreateProjectDialog,
-                  icon: const Icon(Icons.add_rounded, size: 22),
-                  label: Text(
-                    'مشروع جديد',
-                    style: GoogleFonts.cairo(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13,
+                  child: FloatingActionButton.extended(
+                    heroTag: 'projects_create_fab',
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    onPressed: _showCreateProjectDialog,
+                    icon: const Icon(Icons.add_rounded, size: 22),
+                    label: Text(
+                      'مشروع جديد',
+                      style: GoogleFonts.cairo(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
                     ),
                   ),
                 )
                 : null,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.brandNavy,
-          iconTheme: const IconThemeData(color: AppColors.brandNavy),
-          actionsIconTheme: const IconThemeData(color: AppColors.primary),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
+          toolbarHeight: 64,
+          titleSpacing: 18,
           title: Text(
-            'المشروعات والمواقع الميدانية',
+            'المشروعات والمواقع',
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: AppColors.brandNavy,
+              fontSize: 19,
+              color: AppColors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           actions: [
-            const HelpAppBarAction(topicId: 'projects_overview'),
-            IconButton(
-              tooltip: 'تحديث البيانات',
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
-              onPressed:
-                  () => context.read<ProjectsCubit>().loadProjectsAndSites(),
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث البيانات',
+                onPressed:
+                    () => context.read<ProjectsCubit>().loadProjectsAndSites(),
+              ),
             ),
+            const SizedBox(width: 8),
+            const HelpAppBarAction(topicId: 'projects_overview'),
+            const SizedBox(width: 10),
           ],
           bottom: MtiPillTabBar(
             controller: _tabController,
             items: const [
               MtiPillTabItem(
-                icon: Icons.apartment_rounded,
                 label: 'المشروعات الهندسية',
               ),
               MtiPillTabItem(
-                icon: Icons.location_on_rounded,
                 label: 'المواقع الميدانية',
               ),
             ],
@@ -394,18 +411,19 @@ class _ProjectsScreenState extends State<ProjectsScreen>
       label: Text(label),
       selected: isSelected,
       showCheckmark: false,
-      selectedColor: AppColors.primary,
+      selectedColor: AppColors.chipActive,
       backgroundColor: AppColors.surface,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       labelStyle: GoogleFonts.cairo(
-        fontSize: 11.5,
+        fontSize: 13,
         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
-        color: isSelected ? Colors.white : AppColors.textSecondary,
+        color: isSelected ? Colors.white : AppColors.tabText,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(999),
         side: BorderSide(
-          color: isSelected ? AppColors.primary : AppColors.cardBorder,
-          width: 1,
+          color: isSelected ? AppColors.chipActive : AppColors.outline,
+          width: 1.5,
         ),
       ),
       onSelected: (_) => setState(() => _selectedStatusFilter = value),
@@ -591,11 +609,11 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: (project.progressPercentage / 100).clamp(0.0, 1.0),
-                    backgroundColor: AppColors.surfaceSubtle,
+                    backgroundColor: AppColors.cardEdge,
                     valueColor: const AlwaysStoppedAnimation<Color>(
                       AppColors.primary,
                     ),
-                    minHeight: 7,
+                    minHeight: 8,
                   ),
                 ),
 

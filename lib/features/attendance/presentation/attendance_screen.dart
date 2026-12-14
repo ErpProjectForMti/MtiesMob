@@ -33,9 +33,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  // Digital Clock Timer
+  // Digital Clock Timer (isolated via ValueNotifier — zero full-screen rebuilds per second!)
   Timer? _clockTimer;
-  DateTime _currentTime = DateTime.now();
+  final ValueNotifier<DateTime> _currentTimeNotifier = ValueNotifier(
+    DateTime.now(),
+  );
 
   // Tab 2: Daily Dispatch State
   DateTime _dailyLogDate = DateTime.now();
@@ -92,7 +94,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _currentTime = DateTime.now());
+      if (mounted) _currentTimeNotifier.value = DateTime.now();
     });
 
     context.read<AttendanceCubit>().loadAllData();
@@ -103,6 +105,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   @override
   void dispose() {
     _clockTimer?.cancel();
+    _currentTimeNotifier.dispose();
     _tabController.dispose();
     _dailyLogNotesController.dispose();
     super.dispose();
@@ -148,64 +151,62 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.brandNavy,
-          iconTheme: const IconThemeData(color: AppColors.brandNavy),
-          actionsIconTheme: const IconThemeData(color: AppColors.primary),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          leading: IconButton(
-            tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brandNavy),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                MainNavigationScreen.onSwitchTab?.call(0);
-              }
-            },
+          toolbarHeight: 64,
+          leadingWidth: 66,
+          leading: Center(
+            child: MtiHeaderIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: 'العودة للرئيسية',
+              onPressed: () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                } else {
+                  MainNavigationScreen.onSwitchTab?.call(0);
+                }
+              },
+            ),
           ),
           title: Text(
             'الحضور وسجلات الدوام',
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: AppColors.brandNavy,
+              fontSize: 19,
+              color: AppColors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           actions: [
-            const HelpAppBarAction(topicId: 'attendance_overview'),
-            IconButton(
-              tooltip: 'تحديث السجلات',
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
-              onPressed: () => context.read<AttendanceCubit>().loadAllData(),
-            ),
-            IconButton(
-              tooltip: 'تصدير كشف الحضور لبرنامج Excel',
-              icon: const Icon(
-                Icons.file_download_outlined,
-                color: AppColors.emerald,
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث السجلات',
+                onPressed: () => context.read<AttendanceCubit>().loadAllData(),
               ),
-              onPressed: _showExportDialog,
             ),
+            const SizedBox(width: 8),
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.file_download_outlined,
+                iconColor: AppColors.emerald,
+                tooltip: 'تصدير كشف الحضور لبرنامج Excel',
+                onPressed: _showExportDialog,
+              ),
+            ),
+            const SizedBox(width: 14),
           ],
           bottom: MtiPillTabBar(
             controller: _tabController,
             items: const [
-              MtiPillTabItem(
-                icon: Icons.fingerprint_rounded,
-                label: 'تسجيل الحضور اللحظي',
-              ),
-              MtiPillTabItem(
-                icon: Icons.send_and_archive_rounded,
-                label: 'كشف الحضور اليومي للموقع',
-              ),
-              MtiPillTabItem(
-                icon: Icons.calendar_month_rounded,
-                label: 'دورة الحضور الشهرية (24/25)',
-              ),
+              MtiPillTabItem(label: 'الحضور اللحظي'),
+              MtiPillTabItem(label: 'كشف الموقع'),
+              MtiPillTabItem(label: 'كشف المرتبات'),
             ],
           ),
       ),
@@ -309,9 +310,6 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         !isCheckedIn &&
         todayRecord != null &&
         todayRecord.checkOutTime != null;
-    final hours = _currentTime.hour.toString().padLeft(2, '0');
-    final minutes = _currentTime.minute.toString().padLeft(2, '0');
-    final seconds = _currentTime.second.toString().padLeft(2, '0');
 
     final currentUser = context.watch<AuthCubit>().currentUser;
     final isCustomer = currentUser?.isCustomer ?? false;
@@ -394,43 +392,76 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ),
               const SizedBox(height: 14),
 
-              // Live Digital Clock in Outfit font
-              Text(
-                '$hours:$minutes:$seconds',
-                style: GoogleFonts.outfit(
-                  fontSize: 44,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.8,
-                  color:
-                      isCheckedIn ? AppColors.emerald : AppColors.brandNavy,
-                ),
+              // Live Digital Clock in Outfit 52pt (ValueListenableBuilder — only repaints clock!)
+              ValueListenableBuilder<DateTime>(
+                valueListenable: _currentTimeNotifier,
+                builder: (context, now, _) {
+                  final hours = now.hour.toString().padLeft(2, '0');
+                  final minutes = now.minute.toString().padLeft(2, '0');
+                  final seconds = now.second.toString().padLeft(2, '0');
+                  return Column(
+                    children: [
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          '$hours:$minutes:$seconds',
+                          style: GoogleFonts.outfit(
+                            fontSize: 52,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.5,
+                            color:
+                                isCheckedIn
+                                    ? AppColors.emerald
+                                    : AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        DateHelper.formatArabic(now),
+                        style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
-              const SizedBox(height: 2),
-              Text(
-                DateHelper.formatArabic(_currentTime),
-                style: GoogleFonts.cairo(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
-              // Punch Button
-              SizedBox(
+              // Full-width 56px Check-In (#0B6B4A green) / Check-Out (#D6283A red) Button
+              Container(
                 width: double.infinity,
-                height: 50,
+                height: 56,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow:
+                      isCompletedToday
+                          ? null
+                          : [
+                            BoxShadow(
+                              color:
+                                  isCheckedIn
+                                      ? const Color(0x66D6283A)
+                                      : const Color(0x590B6B4A),
+                              blurRadius: 18,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                ),
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor:
                         isCompletedToday
                             ? AppColors.textMuted
                             : isCheckedIn
-                            ? AppColors.rose
-                            : AppColors.primary,
+                            ? AppColors.accent
+                            : AppColors.emerald,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     elevation: 0,
                   ),

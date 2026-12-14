@@ -708,40 +708,48 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.brandNavy,
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.brandNavy),
-          actionsIconTheme: const IconThemeData(color: AppColors.primary),
-          leading: IconButton(
-            tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.brandNavy),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                MainNavigationScreen.onSwitchTab?.call(0);
-              }
-            },
+          toolbarHeight: 64,
+          leadingWidth: 66,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
+          leading: Center(
+            child: MtiHeaderIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: 'العودة للرئيسية',
+              onPressed: () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                } else {
+                  MainNavigationScreen.onSwitchTab?.call(0);
+                }
+              },
+            ),
           ),
           title: Text(
-            'المواقع والعمليات الميدانية',
+            'المواقع والعمليات',
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: AppColors.brandNavy,
+              fontSize: 19,
+              color: AppColors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           actions: [
-            IconButton(
-              tooltip: 'تحديث المواقع',
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.primary),
-              onPressed: _loadSites,
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث المواقع',
+                onPressed: _loadSites,
+              ),
             ),
+            const SizedBox(width: 8),
             const HelpAppBarAction(topicId: 'sites_overview'),
+            const SizedBox(width: 10),
           ],
           bottom: MtiPillTabBar(
             controller: _tabController,

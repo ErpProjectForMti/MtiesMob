@@ -401,14 +401,32 @@ class HelpAppBarAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: tooltip,
-      icon: Icon(
-        Icons.help_outline_rounded,
-        color: color ?? IconTheme.of(context).color ?? AppColors.primary,
-        size: 22,
+    return Center(
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: const BorderSide(color: AppColors.cardBorder, width: 1),
+          ),
+          child: InkWell(
+            onTap: () => AppHelpRegistry.showHelp(context, topicId),
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Center(
+                child: Icon(
+                  Icons.help_outline_rounded,
+                  color: color ?? AppColors.textPrimary,
+                  size: 21,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-      onPressed: () => AppHelpRegistry.showHelp(context, topicId),
     );
   }
 }

@@ -1,4 +1,5 @@
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +8,7 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_helper.dart';
+import '../../home/presentation/main_navigation_screen.dart';
 import '../data/notification_model.dart';
 import '../logic/notifications_cubit.dart';
 
@@ -46,6 +48,112 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  void _navigateToNotificationSource(AppNotificationModel notif) {
+    final combined =
+        '${notif.entityType ?? ''} ${notif.type} ${notif.title} ${notif.body}'
+            .toLowerCase();
+
+    int targetTab = 0;
+    if (combined.contains('chat') ||
+        combined.contains('message') ||
+        combined.contains('conversation') ||
+        combined.contains('رسالة') ||
+        combined.contains('محادثة') ||
+        combined.contains('شات')) {
+      targetTab = 11; // Conversations
+    } else if (combined.contains('ticket') ||
+        combined.contains('بلاغ') ||
+        combined.contains('عطل') ||
+        combined.contains('تذكرة')) {
+      targetTab = 16; // Tickets
+    } else if (combined.contains('task') ||
+        combined.contains('مهم') ||
+        combined.contains('تكليف')) {
+      targetTab = 6; // Tasks
+    } else if (combined.contains('approval') ||
+        combined.contains('اعتماد') ||
+        combined.contains('موافق')) {
+      targetTab = 2; // Approvals Center
+    } else if (combined.contains('report') || combined.contains('تقرير')) {
+      targetTab = 5; // Daily Reports
+    } else if (combined.contains('attendance') ||
+        combined.contains('overtime') ||
+        combined.contains('حضور') ||
+        combined.contains('إضافي') ||
+        combined.contains('انصراف')) {
+      targetTab = 17; // Attendance
+    } else if (combined.contains('expense') ||
+        combined.contains('invoice') ||
+        combined.contains('مصروف') ||
+        combined.contains('مستخلص') ||
+        combined.contains('فاتور')) {
+      targetTab = 10; // Accounting
+    } else if (combined.contains('material') ||
+        combined.contains('supply') ||
+        combined.contains('توريد') ||
+        combined.contains('مواد')) {
+      targetTab = 9; // Materials
+    } else if (combined.contains('drawing') ||
+        combined.contains('boq') ||
+        combined.contains('مكتب فني') ||
+        combined.contains('مقايس')) {
+      targetTab = 7; // Technical Office
+    } else if (combined.contains('document') ||
+        combined.contains('مستند') ||
+        combined.contains('مخطط')) {
+      targetTab = 8; // Documents
+    } else if (combined.contains('site') || combined.contains('موقع')) {
+      targetTab = 4; // Sites
+    } else if (combined.contains('project') || combined.contains('مشروع')) {
+      targetTab = 3; // Projects
+    }
+
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+    MainNavigationScreen.onSwitchTab?.call(targetTab);
+  }
+
+  Future<void> _confirmClearAll() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(
+              'مسح جميع الإشعارات',
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+              ),
+            ),
+            content: Text(
+              'هل تريد مسح جميع الإشعارات من القائمة؟',
+              style: GoogleFonts.cairo(fontSize: 13.5),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text('إلغاء', style: GoogleFonts.cairo()),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  'مسح الكل',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
+          ),
+    );
+    if (confirmed == true && mounted) {
+      await context.read<NotificationsCubit>().clearAllNotifications();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Theme(
@@ -53,59 +161,61 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.brandNavy,
-          iconTheme: const IconThemeData(color: AppColors.brandNavy),
-          actionsIconTheme: const IconThemeData(color: AppColors.primary),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: const IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
+          toolbarHeight: 64,
+          titleSpacing: 18,
           title: Text(
-            'مركز الإشعارات والتنبيهات',
+            'الإشعارات والتنبيهات',
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: AppColors.brandNavy,
-            ),
-          ),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(1),
-            child: Container(
-              height: 1,
-              color: AppColors.neonBlue.withValues(alpha: 0.45),
+              fontSize: 19,
+              color: AppColors.textPrimary,
             ),
           ),
           actions: [
-            IconButton(
-              tooltip: 'اختبار إشعار فوري (FCM Test)',
-              onPressed: _isSendingTestPush ? null : _triggerTestPush,
-              icon:
-                  _isSendingTestPush
-                      ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.primary,
-                        ),
-                      )
-                      : const Icon(
-                        Icons.send_to_mobile_rounded,
-                        color: AppColors.primary,
-                      ),
-            ),
-            TextButton.icon(
-              onPressed: () => context.read<NotificationsCubit>().markAllAsRead(),
-              icon: const Icon(Icons.done_all, size: 18, color: AppColors.primary),
-              label: Text(
-                'تحديد الكل',
-                style: GoogleFonts.cairo(
-                  fontSize: 12,
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w800,
-                ),
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.done_all_rounded,
+                iconColor: AppColors.primary,
+                tooltip: 'تحديد الكل كمقروء',
+                onPressed:
+                    () => context.read<NotificationsCubit>().markAllAsRead(),
               ),
             ),
-            const HelpAppBarAction(topicId: 'notifications_overview'),
+            const SizedBox(width: 6),
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.delete_sweep_outlined,
+                iconColor: AppColors.accent,
+                tooltip: 'مسح جميع الإشعارات',
+                onPressed: _confirmClearAll,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.send_to_mobile_rounded,
+                tooltip: 'اختبار إشعار فوري',
+                onPressed: _isSendingTestPush ? null : _triggerTestPush,
+                child:
+                    _isSendingTestPush
+                        ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.primary,
+                          ),
+                        )
+                        : null,
+              ),
+            ),
+            const SizedBox(width: 12),
           ],
         ),
         body: CorporateGlassBackground(
@@ -305,18 +415,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: AppColors.royalBlue,
-      backgroundColor: Colors.white.withValues(alpha: 0.8),
+      showCheckmark: false,
+      selectedColor: AppColors.chipActive,
+      backgroundColor: AppColors.surface,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       labelStyle: GoogleFonts.cairo(
-        fontSize: 11,
+        fontSize: 13,
         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
-        color: isSelected ? Colors.white : const Color(0xFF475569),
+        color: isSelected ? Colors.white : AppColors.tabText,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(999),
         side: BorderSide(
-          color: isSelected ? AppColors.royalBlue : const Color(0xFFCBD5E1),
-          width: 1.2,
+          color: isSelected ? AppColors.chipActive : AppColors.outline,
+          width: 1.5,
         ),
       ),
       onSelected: (_) => setState(() => _selectedFilter = value),
@@ -324,126 +436,189 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildNotificationCard(AppNotificationModel notif) {
-    final isTaskOverdue = notif.type.toLowerCase().contains('overdue');
-    final isTicket = notif.type.toLowerCase().contains('ticket');
-    final isApproval = notif.type.toLowerCase().contains('approval');
+    final lower = '${notif.entityType ?? ''} ${notif.type}'.toLowerCase();
+    final isTaskOverdue = lower.contains('overdue');
+    final isTicket = lower.contains('ticket');
+    final isApproval = lower.contains('approval');
+    final isChat =
+        lower.contains('chat') ||
+        lower.contains('message') ||
+        lower.contains('conversation');
 
     Color iconBgColor;
     IconData iconData;
     if (isTaskOverdue) {
-      iconBgColor = AppColors.rose;
+      iconBgColor = AppColors.accent;
       iconData = Icons.warning_amber_rounded;
+    } else if (isChat) {
+      iconBgColor = AppColors.emerald;
+      iconData = Icons.chat_bubble_rounded;
     } else if (isTicket) {
       iconBgColor = AppColors.primary;
       iconData = Icons.confirmation_number_rounded;
     } else if (isApproval) {
-      iconBgColor = AppColors.secondary;
+      iconBgColor = AppColors.amber;
       iconData = Icons.rate_review_rounded;
     } else {
-      iconBgColor = AppColors.teal;
+      iconBgColor = AppColors.primary;
       iconData = Icons.notifications_active_rounded;
     }
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      color: notif.isRead
-          ? Colors.white.withValues(alpha: 0.78)
-          : Colors.white.withValues(alpha: 0.92),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: notif.isRead
-              ? Colors.white.withValues(alpha: 0.9)
-              : AppColors.royalBlue.withValues(alpha: 0.45),
-          width: notif.isRead ? 1.2 : 1.5,
+    return Dismissible(
+      key: ValueKey('notif_${notif.id}'),
+      direction: DismissDirection.horizontal,
+      onDismissed: (_) {
+        context.read<NotificationsCubit>().deleteNotification(notif.id);
+      },
+      background: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: BoxDecoration(
+          color: AppColors.accent,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        alignment: AlignmentDirectional.centerStart,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.delete_outline_rounded, color: Colors.white),
+            const SizedBox(width: 8),
+            Text(
+              'مسح الإشعار',
+              style: GoogleFonts.cairo(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+              ),
+            ),
+          ],
         ),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+      secondaryBackground: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: BoxDecoration(
+          color: AppColors.accent,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        alignment: AlignmentDirectional.centerEnd,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'مسح الإشعار',
+              style: GoogleFonts.cairo(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(Icons.delete_outline_rounded, color: Colors.white),
+          ],
+        ),
+      ),
+      child: MtiCard(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(14),
+        borderColor: notif.isRead ? AppColors.cardBorder : AppColors.primary,
         onTap: () {
           if (!notif.isRead) {
             context.read<NotificationsCubit>().markAsRead(notif.id);
           }
+          _navigateToNotificationSource(notif);
         },
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: iconBgColor.withValues(alpha: 0.15),
-                child: Icon(iconData, color: iconBgColor, size: 18),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: iconBgColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            notif.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.cairo(
-                              fontWeight:
-                                  notif.isRead
-                                      ? FontWeight.w600
-                                      : FontWeight.bold,
-                              fontSize: 13,
-                              color:
-                                  notif.isRead
-                                      ? const Color(0xFF334155)
-                                      : const Color(0xFF0F172A),
-                            ),
+              child: Icon(iconData, color: iconBgColor, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          notif.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(
+                            fontWeight:
+                                notif.isRead
+                                    ? FontWeight.w700
+                                    : FontWeight.w800,
+                            fontSize: 13.5,
+                            color: AppColors.textPrimary,
                           ),
                         ),
-                        if (!notif.isRead) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      notif.body,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.cairo(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                        height: 1.3,
                       ),
+                      if (!notif.isRead) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          width: 8,
+                          height: 8,
+                          margin: const EdgeInsets.only(top: 5),
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    notif.body,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.cairo(
+                      fontSize: 12.5,
+                      color: AppColors.textSecondary,
+                      height: 1.35,
                     ),
-                    if (notif.createdAt != null &&
-                        DateHelper.formatConversationTime(
-                          notif.createdAt,
-                        ).isNotEmpty) ...[
-                      const SizedBox(height: 6),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      if (notif.createdAt != null &&
+                          DateHelper.formatConversationTime(
+                            notif.createdAt,
+                          ).isNotEmpty)
+                        Text(
+                          DateHelper.formatConversationTime(notif.createdAt),
+                          style: GoogleFonts.outfit(
+                            fontSize: 11,
+                            color: AppColors.textMuted,
+                          ),
+                        )
+                      else
+                        const SizedBox.shrink(),
                       Text(
-                        DateHelper.formatConversationTime(notif.createdAt),
-                        style: GoogleFonts.outfit(
-                          fontSize: 10,
-                          color: AppColors.textMuted,
+                        'فتح المصدر ←',
+                        style: GoogleFonts.cairo(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
                         ),
                       ),
                     ],
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

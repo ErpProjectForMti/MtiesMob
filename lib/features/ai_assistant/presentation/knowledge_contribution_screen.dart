@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../data/ai_models.dart';
 import '../logic/knowledge_contribution_cubit.dart';
 import '../logic/knowledge_contribution_state.dart';
@@ -232,37 +233,25 @@ class _KnowledgeContributionScreenState
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          toolbarHeight: 64,
+          iconTheme: const IconThemeData(color: AppColors.textPrimary),
           title: Text(
             'المساهمة المعرفية الهندسية',
             style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF0F172A),
-              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+              fontSize: 19,
             ),
           ),
-          centerTitle: true,
-          bottom: TabBar(
+          bottom: MtiPillTabBar(
             controller: _tabController,
-            indicatorColor: AppColors.royalBlue,
-            labelColor: AppColors.royalBlue,
-            unselectedLabelColor: const Color(0xFF64748B),
-            labelStyle: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
-            tabs: const [
-              Tab(
-                icon: Icon(Icons.add_task_rounded, size: 20),
-                text: 'مساهمة جديدة',
-              ),
-              Tab(
-                icon: Icon(Icons.history_edu_rounded, size: 20),
-                text: 'مساهماتي السابقة',
-              ),
+            items: const [
+              MtiPillTabItem(label: 'مساهمة جديدة'),
+              MtiPillTabItem(label: 'مساهماتي السابقة'),
             ],
           ),
         ),
@@ -533,26 +522,26 @@ class _KnowledgeContributionScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.attach_file_rounded,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'المرفقات وسجلات الأعطال (Logs / Images)',
-                    style: GoogleFonts.cairo(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
+              const Icon(
+                Icons.attach_file_rounded,
+                color: AppColors.primary,
+                size: 20,
               ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'المرفقات وسجلات الأعطال (Logs / Images)',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.cairo(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
               TextButton.icon(
                 onPressed: state.isUploadingAttachment ? null : _pickAttachment,
                 icon:
@@ -568,9 +557,17 @@ class _KnowledgeContributionScreenState
                         : const Icon(Icons.add_rounded, size: 18),
                 label: Text(
                   'إضافة ملف',
-                  style: GoogleFonts.cairo(fontSize: 12),
+                  style: GoogleFonts.cairo(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(44, 36),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
               ),
             ],
           ),
