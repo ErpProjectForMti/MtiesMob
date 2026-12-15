@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_tasks_desc"
+    android:initialLayout="@layout/mti_tasks_widget"
+    android:previewLayout="@layout/mti_tasks_widget"
+    android:minWidth="250dp"
+    android:minHeight="160dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#030C22</color>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_card_bg">#F2F4F9</color>
+    <color name="widget_border">#D8DFEE</color>
+    <color name="widget_text_primary">#0F172A</color>
+    <color name="widget_text_secondary">#475569</color>
+    <color name="widget_primary">#1F4FD8</color>
+    <color name="widget_accent">#D6283A</color>
+    <color name="widget_emerald">#059669</color>
+    <color name="widget_amber">#D97706</color>
 </resources>

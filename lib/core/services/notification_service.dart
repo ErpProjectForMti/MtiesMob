@@ -1,4 +1,5 @@
 import '../network/signalr_service.dart';
+import 'home_widget_service.dart';
 import '../../features/home/presentation/main_navigation_screen.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -19,6 +20,7 @@ import '../storage/storage_service.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  WidgetsFlutterBinding.ensureInitialized();
   debugPrint('Handling background message: ${message.messageId}');
   debugPrint(
     'Background Notification: ${message.notification?.title} - ${message.notification?.body}',
@@ -37,6 +39,22 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       } catch (e) {
         debugPrint('[BackgroundHandler] Error updating badge: $e');
       }
+    }
+  }
+
+  // Wake up & refresh ALL Home Screen Widgets directly from backend API
+  // WITHOUT needing the user to open the app!
+  try {
+    await HomeWidgetService.refreshAllFromServerInBackground();
+  } catch (_) {
+    final msgType = (message.data['type'] ?? '').toString().toLowerCase();
+    if (msgType.contains('task')) {
+      final taskTitle =
+          message.notification?.body ??
+          message.notification?.title ??
+          message.data['title']?.toString() ??
+          'مهمة ميدانية جديدة';
+      await HomeWidgetService.notifyTaskFromPush(taskTitle);
     }
   }
 }

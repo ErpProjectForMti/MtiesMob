@@ -14,7 +14,12 @@ import '../../../core/constants/api_constants.dart';
 
 import '../../../core/network/signalr_service.dart';
 
+import '../../../core/services/home_widget_service.dart';
 import '../../../core/services/notification_service.dart';
+import '../../accounting/presentation/widgets/add_expense_sheet.dart';
+import '../../daily_reports/presentation/create_report_screen.dart';
+import '../../attendance/logic/attendance_cubit.dart';
+import '../../tasks/logic/tasks_cubit.dart';
 
 import '../../../core/theme/app_colors.dart';
 
@@ -147,12 +152,40 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
       context.read<ChatCubit>().loadConversations();
 
+      // Sync Tasks & Attendance so Home Screen Widgets are live immediately
+      context.read<TasksCubit>().loadTasks(silent: true);
+      context.read<AttendanceCubit>().loadAllData();
+      HomeWidgetService.initializeDeepLinks(_handleHomeWidgetUri);
+
       final currentUser = context.read<AuthCubit>().currentUser;
 
       if (currentUser != null) {
         showBiometricEnrollmentPromptIfNeeded(context, currentUser);
       }
     });
+  }
+
+  void _handleHomeWidgetUri(Uri uri) {
+    if (!mounted) return;
+    final user = context.read<AuthCubit>().currentUser;
+    if (user == null) return;
+    final action = uri.queryParameters['action'];
+    if (action == 'create_report') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const CreateReportScreen()),
+      );
+      return;
+    }
+    if (action == 'add_expense') {
+      AddExpenseSheet.show(context);
+      return;
+    }
+    final tabParam = uri.queryParameters['tab'];
+    final tabIdx = int.tryParse(tabParam ?? '');
+    if (tabIdx != null) {
+      _onSelectTab(tabIdx.clamp(0, 19), user);
+    }
   }
 
   void _onAiAccessChanged() {
@@ -196,6 +229,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     AiAccessManager.notifier.removeListener(_onAiAccessChanged);
 
     _signalRSub?.cancel();
+    HomeWidgetService.disposeDeepLinks();
 
     if (identical(MainNavigationScreen.onSwitchTab, _switchTabCallback)) {
       MainNavigationScreen.onSwitchTab = null;

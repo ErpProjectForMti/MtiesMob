@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../../core/network/dio_client.dart';
+import '../../../core/services/home_widget_service.dart';
 import '../data/attendance_models.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/storage/storage_service.dart';
@@ -112,6 +113,12 @@ class AttendanceCubit extends Cubit<AttendanceState> {
           _todayRecord = null;
           _isCheckedIn = false;
         }
+        HomeWidgetService.syncAttendance(
+          isCheckedIn: _isCheckedIn,
+          checkInTime: _todayRecord?.checkInTime,
+          projectName: _todayRecord?.projectName,
+          workingHours: _todayRecord?.workingHours ?? 0.0,
+        );
       }
     } catch (_) {}
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'core/services/home_widget_service.dart';
 import 'core/services/notification_service.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
@@ -38,8 +39,9 @@ void main() async {
   // Launch UI immediately without blocking on Firebase/FCM network initialization
   runApp(MtiEngineeringApp(initialThemeMode: initialThemeMode));
 
-  // Initialize notifications and Firebase messaging in the background
+  // Initialize notifications, Firebase messaging, and headless Home Widget sync
   unawaited(NotificationService().initialize());
+  unawaited(HomeWidgetService.registerBackgroundCallback());
 }
 
 class MtiEngineeringApp extends StatefulWidget {
@@ -118,6 +120,19 @@ class _MtiEngineeringAppState extends State<MtiEngineeringApp>
             navigatorKey: NotificationService.navigatorKey,
             title: 'MTIES',
             debugShowCheckedModeBanner: false,
+            onGenerateRoute: (settings) {
+              // Deep-link URIs from Home Screen Widgets (e.g. /?tab=6, /?action=create_report)
+              // are handled directly by HomeWidgetService in MainNavigationScreen.
+              return null;
+            },
+            onUnknownRoute: (_) => MaterialPageRoute(
+              builder: (ctx) {
+                final authState = ctx.read<AuthCubit>().state;
+                return authState is Authenticated
+                    ? const MainNavigationScreen()
+                    : const LoginScreen();
+              },
+            ),
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: themeMode,
@@ -143,6 +158,7 @@ class _MtiEngineeringAppState extends State<MtiEngineeringApp>
                     context.read<NotificationsCubit>().reset();
                     context.read<AttendanceCubit>().reset();
                     context.read<ProfileCubit>().reset();
+                    HomeWidgetService.clearAll();
                   }
                 },
                 builder: (context, state) {

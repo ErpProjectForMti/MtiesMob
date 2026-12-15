@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../../core/network/dio_client.dart';
+import '../../../core/services/home_widget_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
@@ -128,6 +129,19 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen>
 
     if (mounted) {
       setState(() => _isLoadingExtras = false);
+      final repState = context.read<DailyReportsCubit>().state;
+      final pendingReportsCount =
+          repState is DailyReportsLoaded
+              ? repState.reports
+                  .where((r) => r.status.toLowerCase() == 'submitted')
+                  .length
+              : 0;
+      HomeWidgetService.syncApprovals(
+        reports: pendingReportsCount,
+        documents: _pendingDocs.length,
+        overtime: _overtimeItems.length,
+        expenses: _expenseItems.length,
+      );
     }
   }
 

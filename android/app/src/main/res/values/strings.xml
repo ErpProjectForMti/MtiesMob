@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_attendance_label">MTI • الحضور والدوام</string>
+    <string name="widget_attendance_desc">متابعة حالة الحضور والانصراف واختصارات العمل الميداني</string>
+    <string name="widget_approvals_label">MTI • مركز الاعتمادات</string>
+    <string name="widget_approvals_desc">عداد فوري للتقارير والمستندات والإضافي والمصروفات المعلقة</string>
+    <string name="widget_tasks_label">MTI • مهامي الميدانية</string>
+    <string name="widget_tasks_desc">متابعة المهام النشطة والعاجلة بتحديث فوري عبر SignalR</string>
+    <string name="widget_shortcuts_label">MTI • اختصارات سريعة</string>
+    <string name="widget_shortcuts_desc">وصول فوري للحضور والتقارير والمصروفات والمحادثات</string>
+</resources>

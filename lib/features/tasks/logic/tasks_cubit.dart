@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/signalr_service.dart';
+import '../../../core/services/home_widget_service.dart';
 import '../data/task_model.dart';
 import '../data/tasks_repository.dart';
 
@@ -70,6 +71,9 @@ class TasksCubit extends Cubit<TasksState> {
     try {
       final tasks = await _repository.getTasks(status: status);
       emit(TasksLoaded(tasks: tasks, selectedFilter: status));
+      if (status == null) {
+        HomeWidgetService.syncTasks(tasks);
+      }
     } catch (e) {
       if (state is! TasksLoaded) {
         emit(TasksError(e.toString().replaceAll('Exception: ', '')));
