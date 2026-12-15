@@ -1,5 +1,5 @@
 import '../../../core/widgets/corporate_glass_background.dart';
-import 'dart:ui';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../core/storage/storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -801,18 +801,28 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
             children: [
               if (_project.coverImageUrl != null &&
                   _project.coverImageUrl!.isNotEmpty)
-                Image.network(
-                  _project.coverImageUrl!,
-                  headers: StorageService.authHeaders,
+                CachedNetworkImage(
+                  imageUrl: _project.coverImageUrl!,
+                  httpHeaders: StorageService.authHeaders,
                   height: 150,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  errorBuilder:
+                  memCacheWidth: 900,
+                  placeholder:
+                      (_, __) => Image.asset(
+                        AppAssets.buildingExterior,
+                        height: 150,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        cacheWidth: 720,
+                      ),
+                  errorWidget:
                       (_, __, ___) => Image.asset(
                         AppAssets.buildingExterior,
                         height: 150,
                         width: double.infinity,
                         fit: BoxFit.cover,
+                        cacheWidth: 720,
                       ),
                 )
               else
@@ -821,6 +831,7 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                   height: 150,
                   width: double.infinity,
                   fit: BoxFit.cover,
+                  cacheWidth: 720,
                 ),
               Positioned.fill(
                 child: Container(
@@ -839,46 +850,40 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
               Positioned(
                 top: 12,
                 left: 12,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: statusColor.withValues(alpha: 0.4),
-                          width: 1,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: statusColor.withValues(alpha: 0.4),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: statusColor,
+                          shape: BoxShape.circle,
                         ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: statusColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            statusLabel,
-                            style: GoogleFonts.cairo(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: statusColor,
-                            ),
-                          ),
-                        ],
+                      const SizedBox(width: 6),
+                      Text(
+                        statusLabel,
+                        style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: statusColor,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -886,31 +891,25 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                 Positioned(
                   top: 12,
                   right: 12,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: AppColors.royalBlue.withValues(alpha: 0.3),
-                            width: 1,
-                          ),
-                        ),
-                        child: Text(
-                          _project.code!,
-                          style: GoogleFonts.outfit(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primaryText,
-                          ),
-                        ),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.royalBlue.withValues(alpha: 0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: Text(
+                      _project.code!,
+                      style: GoogleFonts.outfit(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primaryText,
                       ),
                     ),
                   ),

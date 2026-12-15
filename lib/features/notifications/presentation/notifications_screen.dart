@@ -56,9 +56,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
     int targetTab = 0;
 
-    // Backend 2026-12-14: Distinguish CorrectionRequested / ApprovalRequested by entityType
-    if (typeLower == 'approvalrequested') {
+    // Backend 2026-12-14 & 2026-12-15: Route precisely by entityType + type
+    if (typeLower == 'approvalrequested' ||
+        typeLower == 'overtimesubmitted' ||
+        typeLower == 'expensesubmitted') {
       targetTab = 2; // Approvals Center
+    } else if (entityType == 'overtimerequest') {
+      targetTab = 17; // Attendance & Overtime
+    } else if (entityType == 'projectexpense') {
+      targetTab = 10; // Accounting & Expenses
+    } else if (entityType == 'attendancesheet' ||
+        typeLower.contains('attendancesheet')) {
+      targetTab = 17; // Attendance Sheets
     } else if (entityType == 'dailysitereport') {
       targetTab = 5; // Daily Reports
     } else if (entityType == 'document') {

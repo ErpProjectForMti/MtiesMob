@@ -39,29 +39,29 @@ class CorporateGlassBackground extends StatelessWidget {
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                    child: Opacity(
-                      opacity: effectiveOpacity,
-                      child: ShaderMask(
-                        shaderCallback: (rect) {
-                          return const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black,
-                              Colors.black,
-                              Colors.transparent,
-                            ],
-                            stops: [0.0, 0.12, 0.88, 1.0],
-                          ).createShader(rect);
-                        },
-                        blendMode: BlendMode.dstIn,
-                        child: Image.asset(
-                          AppAssets.buildingExterior,
-                          fit: BoxFit.fitWidth,
-                          alignment: Alignment.center,
-                          cacheWidth: 1080,
+                    child: ShaderMask(
+                      shaderCallback: (rect) {
+                        return const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Colors.black,
+                            Colors.black,
+                            Colors.transparent,
+                          ],
+                          stops: [0.0, 0.12, 0.88, 1.0],
+                        ).createShader(rect);
+                      },
+                      blendMode: BlendMode.dstIn,
+                      child: Image.asset(
+                        AppAssets.buildingExterior,
+                        fit: BoxFit.fitWidth,
+                        alignment: Alignment.center,
+                        opacity: AlwaysStoppedAnimation<double>(
+                          effectiveOpacity,
                         ),
+                        cacheWidth: 720,
                       ),
                     ),
                   ),

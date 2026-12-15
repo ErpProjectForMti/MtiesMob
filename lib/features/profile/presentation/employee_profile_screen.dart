@@ -534,9 +534,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                                                 style: GoogleFonts.cairo(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.bold,
-                                                  color: const Color(
-                                                    0xFF0F172A,
-                                                  ),
+                                                  color: AppColors.textPrimary,
                                                 ),
                                               ),
                                             ],
@@ -596,9 +594,7 @@ class _EmployeeProfileScreenState extends State<EmployeeProfileScreen> {
                                                 style: GoogleFonts.cairo(
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.bold,
-                                                  color: const Color(
-                                                    0xFF0F172A,
-                                                  ),
+                                                  color: AppColors.textPrimary,
                                                 ),
                                               ),
                                             ],

@@ -19,8 +19,6 @@ import 'features/documents/logic/documents_cubit.dart';
 import 'features/home/presentation/main_navigation_screen.dart';
 import 'features/notifications/logic/notifications_cubit.dart';
 import 'features/profile/logic/profile_cubit.dart';
-import 'features/auth/presentation/app_lock_gate.dart';
-import 'features/auth/services/app_lock_manager.dart';
 import 'features/projects/logic/projects_cubit.dart';
 import 'features/tasks/logic/tasks_cubit.dart';
 import 'features/tickets/logic/tickets_cubit.dart';
@@ -28,13 +26,14 @@ import 'features/tickets/logic/tickets_cubit.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Keep decoded image cache lean on mobile RAM
+  PaintingBinding.instance.imageCache.maximumSize = 120;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 60 << 20;
+
   // Initialize notifications and Firebase messaging
   await NotificationService().initialize();
 
-  // Initialize App Lock Lifecycle Manager
-  AppLockManager().initialize();
-
-  // Load saved appearance preference (Light by default, supports Dark & System)
+  // Load saved appearance preference (System by default, supports Light & Dark)
   final initialThemeMode = await ThemeCubit.loadSavedMode();
 
   runApp(MtiEngineeringApp(initialThemeMode: initialThemeMode));
@@ -124,9 +123,7 @@ class _MtiEngineeringAppState extends State<MtiEngineeringApp>
               child: BlocBuilder<AuthCubit, AuthState>(
                 builder: (context, state) {
                   if (state is Authenticated) {
-                    return const AppLockGate(
-                      child: MainNavigationScreen(),
-                    );
+                    return const MainNavigationScreen();
                   }
                   if (state is AuthInitial) {
                     return Scaffold(

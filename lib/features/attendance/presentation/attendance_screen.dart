@@ -34,14 +34,23 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   TabController? _tabController;
   bool _canManageSiteSheet = false;
 
-  bool _computeCanManageSiteSheet(BuildContext context) {
-    final user = context.read<AuthCubit>().currentUser;
+  bool _computeCanManageSiteSheet(BuildContext context, {bool listen = false}) {
+    final user =
+        listen
+            ? context.watch<AuthCubit>().currentUser
+            : context.read<AuthCubit>().currentUser;
     if (user == null) return false;
-    return user.isAdmin ||
+    if (user.isAdmin ||
         user.isGeneralManager ||
-        user.isProjectManager ||
-        user.isHR ||
-        user.hasPermission('Attendance.Manage');
+        user.hasPermission('Attendance.Approve')) {
+      return true;
+    }
+    final managed =
+        listen
+            ? context.watch<ProjectsCubit>().managedInfo
+            : context.read<ProjectsCubit>().managedInfo;
+    return user.hasPermission('Attendance.Review') &&
+        (managed.isAdmin || managed.projectIds.isNotEmpty);
   }
 
   TabController _ensureTabController(bool canManage) {
@@ -68,8 +77,12 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       TextEditingController();
   final List<DailyLogEntry> _dailyEntries = [];
 
-  // Real users fetched from /api/Users (GUIDs) for site sheet workers & recipients
+  // Real users fetched from /api/Users (GUIDs) for sheet approvers
   List<Map<String, String>> _recipients = [];
+  // Project-scoped team members fetched from GET /api/attendance/team?projectId=...
+  List<Map<String, String>> _projectTeamMembers = [];
+  String? _loadedTeamProjectId;
+  bool _isLoadingProjectTeam = false;
 
   @override
   void initState() {
@@ -141,8 +154,62 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     }
   }
 
+  Future<void> _fetchProjectTeam(String projectId) async {
+    if (projectId.isEmpty || _loadedTeamProjectId == projectId) return;
+    _loadedTeamProjectId = projectId;
+    if (mounted) setState(() => _isLoadingProjectTeam = true);
+    try {
+      final res = await DioClient().dio.get(
+        ApiConstants.attendanceTeam,
+        queryParameters: {'projectId': projectId},
+      );
+      final raw = res.data;
+      final List rawList =
+          raw is List
+              ? raw
+              : (raw is Map && raw['data'] is List
+                  ? raw['data'] as List
+                  : const []);
+      final list =
+          rawList
+              .whereType<Map>()
+              .map((u) {
+                final id =
+                    u['userId']?.toString() ?? u['id']?.toString() ?? '';
+                final name = u['fullName']?.toString() ?? 'عضو فريق';
+                final title = u['jobTitle']?.toString() ?? '';
+                final code = u['employeeCode']?.toString() ?? '';
+                final suffix =
+                    title.isNotEmpty
+                        ? ' ($title)'
+                        : (code.isNotEmpty ? ' ($code)' : '');
+                return {'id': id, 'name': '$name$suffix'};
+              })
+              .where((u) => (u['id'] ?? '').isNotEmpty)
+              .toList();
+
+      if (mounted) {
+        setState(() {
+          _projectTeamMembers = list;
+          _isLoadingProjectTeam = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoadingProjectTeam = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final nextCanManage = _computeCanManageSiteSheet(context, listen: true);
+    if (nextCanManage != _canManageSiteSheet) {
+      _canManageSiteSheet = nextCanManage;
+      if (_canManageSiteSheet && _recipients.isEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _fetchUsersForRecipients();
+        });
+      }
+    }
     return Theme(
       data: AppTheme.currentTheme,
       child: Scaffold(
@@ -1079,8 +1146,12 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                   ),
                                 )
                                 .toList(),
-                        onChanged:
-                            (val) => setState(() => _selectedProjectId = val),
+                        onChanged: (val) {
+                          setState(() => _selectedProjectId = val);
+                          if (val != null && val.isNotEmpty) {
+                            _fetchProjectTeam(val);
+                          }
+                        },
                       ),
                     ),
                 ],
@@ -1512,17 +1583,25 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   }
 
   void _showAddWorkerDialog() {
+    final activeProjectId = _selectedProjectId;
+    if (activeProjectId != null &&
+        activeProjectId.isNotEmpty &&
+        _loadedTeamProjectId != activeProjectId) {
+      _fetchProjectTeam(activeProjectId);
+    }
+    final sourcePool =
+        _projectTeamMembers.isNotEmpty ? _projectTeamMembers : _recipients;
     final available =
-        _recipients
+        sourcePool
             .where((r) => !_dailyEntries.any((e) => e.userId == r['id']))
             .toList();
     if (available.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _recipients.isEmpty
-                ? 'جاري تحميل قائمة الموظفين من الخادم، حاول بعد لحظات.'
-                : 'تم إضافة جميع الموظفين المتاحين في الكشف بالفعل.',
+            _isLoadingProjectTeam || sourcePool.isEmpty
+                ? 'جاري تحميل أعضاء المشروع من الخادم، حاول بعد لحظات.'
+                : 'تم إضافة جميع أعضاء المشروع المتاحين في الكشف بالفعل.',
             style: GoogleFonts.cairo(),
           ),
           backgroundColor: AppColors.amber,
@@ -2004,7 +2083,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                 .currentUser
                                 ?.isGeneralManager ==
                             true ||
-                        context.read<AuthCubit>().currentUser?.isHR ==
+                        context
+                                .read<AuthCubit>()
+                                .currentUser
+                                ?.hasPermission('Attendance.Approve') ==
                             true)) ...[
                   Expanded(
                     child: ElevatedButton.icon(
@@ -2504,7 +2586,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   }
 
   void _showCloseAndSubmitDialog(MonthlySheetModel sheet) {
-    String? recipient = _recipients.isNotEmpty ? _recipients.first['id'] : null;
+    String? recipient;
     final notesCtrl = TextEditingController(
       text: 'تمت مراجعة ساعات وتوقيعات الموقع واعتمادها',
     );
@@ -2544,18 +2626,18 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'سيتم قفل دورة الشيت وإرسالها رسمياً للموارد البشرية (HR) لاعتماد صرف المرتبات.',
+                        'سيتم قفل دورة الشيت وإرسالها رسمياً للاعتماد. إذا لم تختر معتمداً محدداً، سيصل الإشعار تلقائياً للمدير العام وكل من لديه صلاحية اعتماد الحضور.',
                         style: GoogleFonts.cairo(
                           fontSize: 12,
                           color: AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
+                      DropdownButtonFormField<String?>(
                         value: recipient,
                         isExpanded: true,
                         decoration: InputDecoration(
-                          labelText: 'مسؤول الموارد البشرية (HR)',
+                          labelText: 'المسؤول المعتمد (اختياري)',
                           labelStyle: GoogleFonts.cairo(fontSize: 11),
                           filled: true,
                           fillColor: AppColors.card,
@@ -2564,19 +2646,30 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                           ),
                         ),
                         dropdownColor: AppColors.card,
-                        items:
-                            _recipients
-                                .map(
-                                  (r) => DropdownMenuItem(
-                                    value: r['id'],
-                                    child: Text(
-                                      r['name']!,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.cairo(fontSize: 11),
-                                    ),
-                                  ),
-                                )
-                                .toList(),
+                        items: [
+                          DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text(
+                              'تلقائي (المدير العام والمعتمدين)',
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primaryText,
+                              ),
+                            ),
+                          ),
+                          ..._recipients.map(
+                            (r) => DropdownMenuItem<String?>(
+                              value: r['id'],
+                              child: Text(
+                                r['name']!,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.cairo(fontSize: 11),
+                              ),
+                            ),
+                          ),
+                        ],
                         onChanged:
                             (val) => setDialogState(() => recipient = val),
                       ),
@@ -2620,7 +2713,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                         messenger.showSnackBar(
                           SnackBar(
                             content: Text(
-                              'تم إغلاق دورة الشيت وإرسالها رسمياً للـ HR بنجاح 🚀',
+                              'تم إغلاق دورة الشيت وإرسالها للاعتماد بنجاح 🚀',
                               style: GoogleFonts.cairo(),
                             ),
                             backgroundColor: AppColors.emerald,

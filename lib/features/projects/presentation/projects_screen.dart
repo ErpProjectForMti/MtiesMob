@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../core/storage/storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -464,19 +465,28 @@ class _ProjectsScreenState extends State<ProjectsScreen>
             ),
             child:
                 hasCustomCover
-                    ? Image.network(
-                      project.coverImageUrl!,
-                      headers: StorageService.authHeaders,
+                    ? CachedNetworkImage(
+                      imageUrl: project.coverImageUrl!,
+                      httpHeaders: StorageService.authHeaders,
                       height: 110,
                       width: double.infinity,
                       fit: BoxFit.cover,
-                      errorBuilder:
+                      memCacheWidth: 800,
+                      placeholder:
+                          (_, __) => Image.asset(
+                            AppAssets.buildingExterior,
+                            height: 110,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            cacheWidth: 720,
+                          ),
+                      errorWidget:
                           (_, __, ___) => Image.asset(
                             AppAssets.buildingExterior,
                             height: 110,
                             width: double.infinity,
                             fit: BoxFit.cover,
-                            cacheWidth: 900,
+                            cacheWidth: 720,
                           ),
                     )
                     : Image.asset(
@@ -484,7 +494,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                       height: 110,
                       width: double.infinity,
                       fit: BoxFit.cover,
-                      cacheWidth: 900,
+                      cacheWidth: 720,
                     ),
           ),
 

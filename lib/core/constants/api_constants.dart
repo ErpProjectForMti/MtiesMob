@@ -79,6 +79,7 @@ class ApiConstants {
   static String attendanceSheetPdf(String sheetId) =>
       '$baseUrl/api/attendance/sheets/$sheetId/pdf';
   static const String attendanceDailyLog = '/api/attendance/daily-log';
+  static const String attendanceTeam = '/api/attendance/team';
   static const String attendanceExport = '/api/attendance/export';
   static const String attendanceSheetsExport = '/api/attendance/sheets/export';
 

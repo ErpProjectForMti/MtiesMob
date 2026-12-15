@@ -1365,7 +1365,18 @@ class _AccountingScreenState extends State<AccountingScreen>
                   }
                 },
               ),
-              if ((inv['id']?.toString() ?? '').isNotEmpty) ...[
+              if ((inv['id']?.toString() ?? '').isNotEmpty &&
+                  (context.read<AuthCubit>().currentUser?.isAdmin == true ||
+                      context
+                              .read<AuthCubit>()
+                              .currentUser
+                              ?.isGeneralManager ==
+                          true ||
+                      context
+                              .read<AuthCubit>()
+                              .currentUser
+                              ?.hasPermission('Invoices.Manage') ==
+                          true)) ...[
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
