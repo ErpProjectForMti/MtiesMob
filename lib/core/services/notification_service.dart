@@ -19,13 +19,23 @@ import '../network/dio_client.dart';
 import '../storage/storage_service.dart';
 
 @pragma('vm:entry-point')
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   WidgetsFlutterBinding.ensureInitialized();
-  debugPrint('Handling background message: ${message.messageId}');
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
+  } catch (e) {
+    debugPrint('[BackgroundHandler] Firebase init note: $e');
+  }
+
+  debugPrint('[BackgroundHandler] Handling message: ${message.messageId}');
   debugPrint(
-    'Background Notification: ${message.notification?.title} - ${message.notification?.body}',
+    '[BackgroundHandler] Notification: ${message.notification?.title} - ${message.notification?.body}',
   );
-  debugPrint('Background Data: ${message.data}');
+  debugPrint('[BackgroundHandler] Data: ${message.data}');
 
   final rawBadge = message.data['badge'] ?? message.data['unreadCount'];
   if (rawBadge != null) {
@@ -44,10 +54,11 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
   // Wake up & refresh ALL Home Screen Widgets directly from backend API
   // WITHOUT needing the user to open the app!
-  try {
-    await HomeWidgetService.refreshAllFromServerInBackground();
-  } catch (_) {
-    final msgType = (message.data['type'] ?? '').toString().toLowerCase();
+  final synced = await HomeWidgetService.refreshAllFromServerInBackground();
+  if (!synced) {
+    final msgType =
+        '${message.data['type'] ?? ''} ${message.data['entityType'] ?? ''}'
+            .toLowerCase();
     if (msgType.contains('task')) {
       final taskTitle =
           message.notification?.body ??
@@ -207,7 +218,7 @@ class NotificationService {
       _isFirebaseInitialized = true;
       if (!kIsWeb) {
         FirebaseMessaging.onBackgroundMessage(
-          _firebaseMessagingBackgroundHandler,
+          firebaseMessagingBackgroundHandler,
         );
       }
 
@@ -259,6 +270,9 @@ class NotificationService {
               message.data['type']?.toString() ??
               '';
           SignalRService().notifyLocalRealtimeEvent(entityType, message.data);
+
+          // Keep Home Screen Widgets synced immediately on any incoming push
+          unawaited(HomeWidgetService.refreshAllFromServerInBackground());
 
           // Update app launcher badge directly from the payload without extra HTTP calls
           final rawBadge = message.data['badge'] ?? message.data['unreadCount'];

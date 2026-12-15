@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:home_widget/home_widget.dart';
 import '../../features/attendance/data/attendance_models.dart';
 import '../../features/tasks/data/task_model.dart';
 import '../constants/api_constants.dart';
+import '../network/dio_client.dart';
 import '../storage/storage_service.dart';
 import '../utils/date_helper.dart';
 
@@ -86,23 +86,20 @@ class HomeWidgetService {
 
   /// Headless server sync that works even when the app is completely closed
   /// (triggered by FCM background push OR tapping ↻ on any Home Screen Widget).
-  static Future<void> refreshAllFromServerInBackground() async {
-    if (kIsWeb) return;
+  /// Returns `true` if tasks were successfully synced from the server.
+  static Future<bool> refreshAllFromServerInBackground() async {
+    if (kIsWeb) return false;
+    bool tasksSynced = false;
     try {
       final token = await StorageService().getAccessToken();
-      if (token == null || token.isEmpty) return;
+      if (token == null || token.isEmpty) {
+        debugPrint('[HomeWidgetBG] No access token found — skipping sync.');
+        return false;
+      }
 
-      final dio = Dio(
-        BaseOptions(
-          baseUrl: ApiConstants.baseUrl,
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 10),
-          headers: {
-            'Authorization': 'Bearer $token',
-            'Accept': 'application/json',
-          },
-        ),
-      );
+      // Use DioClient so expired tokens automatically refresh via /api/auth/refresh
+      // and fallback baseUrl is honored even in a headless background isolate.
+      final dio = DioClient().dio;
 
       // 1. Fetch fresh Tasks -> update MtiTasksWidgetProvider
       final tasksFuture = () async {
@@ -118,6 +115,10 @@ class HomeWidgetService {
                     )
                     .toList();
             await syncTasks(tasks);
+            tasksSynced = true;
+            debugPrint(
+              '[HomeWidgetBG] Synced ${tasks.length} tasks to MtiTasksWidgetProvider.',
+            );
           }
         } catch (e) {
           debugPrint('[HomeWidgetBG] tasks fetch error: $e');
@@ -272,9 +273,13 @@ class HomeWidgetService {
       }();
 
       await Future.wait([tasksFuture, attendanceFuture, approvalsFuture]);
-      debugPrint('[HomeWidgetBG] Background sync completed for all widgets.');
+      debugPrint(
+        '[HomeWidgetBG] Background sync completed (tasksSynced=$tasksSynced).',
+      );
+      return tasksSynced;
     } catch (e) {
       debugPrint('[HomeWidgetBG] refreshAllFromServerInBackground error: $e');
+      return false;
     }
   }
 

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -32,6 +34,12 @@ void main() async {
   // Keep decoded image cache lean on mobile RAM
   PaintingBinding.instance.imageCache.maximumSize = 120;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 60 << 20;
+
+  // Register FCM background handler immediately at top-level startup
+  // so Android/iOS persist the Dart callback handle even if the app is closed quickly.
+  if (!kIsWeb) {
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  }
 
   // Load saved appearance preference (System by default, supports Light & Dark)
   final initialThemeMode = await ThemeCubit.loadSavedMode();
@@ -125,13 +133,13 @@ class _MtiEngineeringAppState extends State<MtiEngineeringApp>
               // are handled directly by HomeWidgetService in MainNavigationScreen.
               return null;
             },
-            onUnknownRoute: (_) => MaterialPageRoute(
-              builder: (ctx) {
-                final authState = ctx.read<AuthCubit>().state;
-                return authState is Authenticated
+            onUnknownRoute: (_) => PageRouteBuilder(
+              transitionDuration: Duration.zero,
+              pageBuilder: (ctx, __, ___) => BlocBuilder<AuthCubit, AuthState>(
+                builder: (_, authState) => authState is Authenticated
                     ? const MainNavigationScreen()
-                    : const LoginScreen();
-              },
+                    : const LoginScreen(),
+              ),
             ),
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
@@ -147,7 +155,11 @@ class _MtiEngineeringAppState extends State<MtiEngineeringApp>
               key: ValueKey<bool>(resolvedIsDark),
               child: BlocConsumer<AuthCubit, AuthState>(
                 listener: (context, state) {
-                  if (state is Unauthenticated) {
+                  if (state is Authenticated) {
+                    // Pop any stray deep-link route so root MainNavigationScreen is visible
+                    NotificationService.navigatorKey.currentState
+                        ?.popUntil((route) => route.isFirst);
+                  } else if (state is Unauthenticated) {
                     // Clear all user-scoped cubit caches so switching accounts
                     // (e.g. Admin -> Engineer) never leaks previous user's data.
                     context.read<ProjectsCubit>().reset();
@@ -159,6 +171,8 @@ class _MtiEngineeringAppState extends State<MtiEngineeringApp>
                     context.read<AttendanceCubit>().reset();
                     context.read<ProfileCubit>().reset();
                     HomeWidgetService.clearAll();
+                    NotificationService.navigatorKey.currentState
+                        ?.popUntil((route) => route.isFirst);
                   }
                 },
                 builder: (context, state) {
