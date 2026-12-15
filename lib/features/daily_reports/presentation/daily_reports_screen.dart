@@ -44,16 +44,11 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
           actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          toolbarHeight: 64,
-          titleSpacing: 18,
-          title: Text(
-            'التقارير اليومية',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
+          title: const MtiAppBarTitle('التقارير اليومية'),
           actions: [
             Center(
               child: MtiHeaderIconButton(
@@ -62,7 +57,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                 onPressed: () => context.read<DailyReportsCubit>().loadReports(),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'reports_overview'),
             const SizedBox(width: 10),
           ],

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import '../services/ai_chat_service.dart';
@@ -230,7 +231,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
       child: Scaffold(
         backgroundColor: const Color(0xFF07152B),
         appBar: AppBar(
-          title: const Text('MTI Intelligence AI'),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
+          title: const MtiAppBarTitle('MTI Intelligence AI', color: Colors.white),
           backgroundColor: const Color(0xFF07152B),
           foregroundColor: Colors.white,
           elevation: 0,

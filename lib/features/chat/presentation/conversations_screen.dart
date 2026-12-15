@@ -156,18 +156,11 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
           actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          toolbarHeight: 64,
-          titleSpacing: 18,
-          title: Text(
-            'المحادثات الميدانية',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
+          title: const MtiAppBarTitle('المحادثات الميدانية'),
         actions: [
           Center(
             child: MtiHeaderIconButton(
@@ -176,7 +169,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
               onPressed: () => _showNewGroupModal(context),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           Center(
             child: MtiHeaderIconButton(
               icon: Icons.sync_rounded,
@@ -190,9 +183,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
               },
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           const HelpAppBarAction(topicId: 'chat_overview'),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
         ],
       ),
       floatingActionButton: Container(

@@ -10,7 +10,6 @@ import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 
 class OrganizationScreen extends StatefulWidget {
   const OrganizationScreen({super.key});
@@ -824,33 +823,13 @@ class _OrganizationScreenState extends State<OrganizationScreen>
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          toolbarHeight: 64,
-          leadingWidth: 66,
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
           iconTheme: IconThemeData(color: AppColors.textPrimary),
           actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
-          leading: Center(
-            child: MtiHeaderIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: 'العودة للرئيسية',
-              onPressed: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  MainNavigationScreen.onSwitchTab?.call(0);
-                }
-              },
-            ),
-          ),
-          title: Text(
-            'الهيكل التنظيمي و RACI',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('الهيكل التنظيمي و RACI'),
           actions: [
             Center(
               child: MtiHeaderIconButton(
@@ -859,7 +838,7 @@ class _OrganizationScreenState extends State<OrganizationScreen>
                 onPressed: _loadOrganizationData,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'organization_overview'),
             const SizedBox(width: 10),
           ],

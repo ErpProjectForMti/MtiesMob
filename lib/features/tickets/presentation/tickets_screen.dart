@@ -10,7 +10,6 @@ import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../auth/logic/auth_cubit.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 import '../data/ticket_model.dart';
 import '../logic/tickets_cubit.dart';
 import '../data/ticket_repository.dart';
@@ -873,31 +872,11 @@ class _TicketsScreenState extends State<TicketsScreen>
               elevation: 0,
               scrolledUnderElevation: 0,
               surfaceTintColor: Colors.transparent,
-              toolbarHeight: 64,
-              leadingWidth: 66,
-              leading: Center(
-                child: MtiHeaderIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: 'العودة للرئيسية',
-                  onPressed: () {
-                    if (Navigator.of(context).canPop()) {
-                      Navigator.of(context).pop();
-                    } else {
-                      MainNavigationScreen.onSwitchTab?.call(0);
-                    }
-                  },
-                ),
-              ),
-              title: Text(
-                'البلاغات والدعم الفني',
-                style: GoogleFonts.cairo(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 19,
-                  color: AppColors.textPrimary,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              toolbarHeight: 60,
+              leadingWidth: 54,
+              titleSpacing: 4,
+              leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+              title: const MtiAppBarTitle('البلاغات والدعم الفني'),
               actions: [
                 Center(
                   child: MtiHeaderIconButton(
@@ -906,7 +885,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                     onPressed: _showFilterBottomSheet,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 Center(
                   child: MtiHeaderIconButton(
                     icon: Icons.refresh_rounded,

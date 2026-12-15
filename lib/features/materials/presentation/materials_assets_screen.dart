@@ -10,7 +10,6 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 import '../../projects/logic/projects_cubit.dart';
 
 class MaterialsAssetsScreen extends StatefulWidget {
@@ -983,31 +982,11 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
           actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          toolbarHeight: 64,
-          leadingWidth: 66,
-          leading: Center(
-            child: MtiHeaderIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: 'العودة للرئيسية',
-              onPressed: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  MainNavigationScreen.onSwitchTab?.call(0);
-                }
-              },
-            ),
-          ),
-          title: Text(
-            'المواد والمستودعات',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('المواد والمستودعات'),
           actions: [
             Center(
               child: MtiHeaderIconButton(
@@ -1016,7 +995,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                 onPressed: _loadAll,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'materials_overview'),
             const SizedBox(width: 10),
           ],

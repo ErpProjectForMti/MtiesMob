@@ -7,6 +7,7 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 
 class ForgotPasswordOtpScreen extends StatefulWidget {
   const ForgotPasswordOtpScreen({super.key});
@@ -364,21 +365,12 @@ class _ForgotPasswordOtpScreenState extends State<ForgotPasswordOtpScreen> {
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          toolbarHeight: 64,
-          title: Text(
-            'استعادة كلمة المرور',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
+          title: const MtiAppBarTitle('استعادة كلمة المرور'),
           centerTitle: true,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            color: AppColors.textPrimary,
-            onPressed: () => Navigator.pop(context),
-          ),
         ),
         body: CorporateGlassBackground(
           child: SafeArea(

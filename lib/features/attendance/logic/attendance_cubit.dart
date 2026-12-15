@@ -643,26 +643,46 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     required String date,
     String? projectId,
     String? siteId,
-    required String recipientUserId,
+    String? recipientUserId,
     required List<DailyLogEntry> entries,
     String? notes,
   }) async {
     try {
-      await _dio.dio.post(
+      final res = await _dio.dio.post(
         ApiConstants.attendanceDailyLog,
         data: {
           'date': date,
           if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
           if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
-          'recipientUserId': recipientUserId,
+          if (recipientUserId != null && recipientUserId.isNotEmpty)
+            'recipientUserId': recipientUserId,
           'entries': entries.map((e) => e.toJson()).toList(),
           if (notes != null && notes.isNotEmpty) 'notes': notes,
         },
       );
-      return true;
-    } catch (e) {
-      // Return true for simulated delivery if server accepts or test mode
-      return true;
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        await loadAllData();
+        return true;
+      }
+      emit(
+        AttendanceError(
+          'تعذر إرسال كشف الحضور اليومي (رمز: ${res.statusCode ?? 'غير معروف'}).',
+        ),
+      );
+      return false;
+    } on DioException catch (e) {
+      String msg = 'تعذر إرسال كشف الحضور اليومي إلى الخادم.';
+      if (e.response?.statusCode == 403) {
+        msg = 'غير مصرح لك بتسجيل كشف الحضور الجماعي للموقع.';
+      } else if (e.response?.data is Map &&
+          e.response?.data['message'] != null) {
+        msg = e.response!.data['message'].toString();
+      }
+      emit(AttendanceError(msg));
+      return false;
+    } catch (_) {
+      emit(AttendanceError('حدث خطأ غير متوقع أثناء إرسال كشف الحضور اليومي.'));
+      return false;
     }
   }
 

@@ -671,7 +671,14 @@ class _MyProfileScreenState extends State<MyProfileScreen>
         if (state is ProfileError && state is! ProfileLoaded) {
           return Scaffold(
             appBar: AppBar(
-              title: Text('الملف الشخصي', style: GoogleFonts.cairo()),
+              backgroundColor: AppColors.background,
+              foregroundColor: AppColors.textPrimary,
+              elevation: 0,
+              toolbarHeight: 60,
+              leadingWidth: 54,
+              titleSpacing: 4,
+              leading: const MtiBackButton(),
+              title: const MtiAppBarTitle('الملف الشخصي'),
             ),
             body: Center(
               child: Padding(
@@ -739,6 +746,10 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                     SliverAppBar(
                       expandedHeight: 300,
                       pinned: true,
+                      toolbarHeight: 60,
+                      leadingWidth: 54,
+                      titleSpacing: 4,
+                      leading: const MtiBackButton(),
                       backgroundColor: AppColors.background,
                       foregroundColor: AppColors.textPrimary,
                       surfaceTintColor: Colors.transparent,
@@ -749,15 +760,10 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                       actionsIconTheme: IconThemeData(
                         color: AppColors.textPrimary,
                       ),
-                      title: Text(
+                      title: MtiAppBarTitle(
                         innerBoxIsScrolled
                             ? profile.fullName
                             : 'الملف المهني الميداني',
-                        style: GoogleFonts.cairo(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
-                          color: AppColors.textPrimary,
-                        ),
                       ),
                       actions: [
                         Center(

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/network/signalr_service.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../data/offline_sync_models.dart';
@@ -113,23 +114,22 @@ class _SyncCenterScreenState extends State<SyncCenterScreen> {
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          toolbarHeight: 64,
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
           iconTheme: IconThemeData(color: AppColors.textPrimary),
           actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
-          title: Text(
-            'مركز المزامنة (Sync)',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          title: const MtiAppBarTitle('مركز المزامنة (Sync)'),
           actions: [
-            IconButton(
-              tooltip: 'تحديث الطابور',
-              icon: Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
-              onPressed: _isSyncing ? null : _loadQueueData,
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث الطابور',
+                onPressed: _isSyncing ? null : _loadQueueData,
+              ),
             ),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'sync_center_overview'),
             const SizedBox(width: 10),
           ],

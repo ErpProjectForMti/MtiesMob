@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_colors.dart';
+import '../../features/home/presentation/main_navigation_screen.dart';
 
 /// Crisp Swiss-style flat card with 1px hairline border and subtle elevation.
 class MtiCard extends StatelessWidget {
@@ -561,7 +562,7 @@ class _MtiGeometricMarkPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Square 44x44 bordered icon button matching NewMockup Section 3.1.
+/// Square 38x38 bordered icon button matching NewMockup Section 3.1.
 class MtiHeaderIconButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
@@ -588,26 +589,90 @@ class MtiHeaderIconButton extends StatelessWidget {
         child: Material(
           color: AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             side: BorderSide(color: AppColors.cardBorder, width: 1),
           ),
           child: InkWell(
             onTap: onPressed,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             child: SizedBox(
-              width: 44,
-              height: 44,
+              width: 38,
+              height: 38,
               child: Center(
                 child:
                     child ??
                     Icon(
                       icon,
-                      size: 21,
+                      size: 19,
                       color: iconColor ?? AppColors.textPrimary,
                     ),
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Unified back button for all screens (pops pushed routes, or returns to Home tab).
+class MtiBackButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  final String tooltip;
+
+  const MtiBackButton({
+    super.key,
+    this.onPressed,
+    this.tooltip = 'رجوع',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: MtiHeaderIconButton(
+        icon: Icons.arrow_back_rounded,
+        tooltip: tooltip,
+        onPressed:
+            onPressed ??
+            () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                MainNavigationScreen.onSwitchTab?.call(0);
+              }
+            },
+      ),
+    );
+  }
+}
+
+/// AppBar title that never truncates with "..." or hides behind action icons.
+/// Renders at full size when space allows, and scales smoothly down for long titles.
+class MtiAppBarTitle extends StatelessWidget {
+  final String title;
+  final double fontSize;
+  final Color? color;
+
+  const MtiAppBarTitle(
+    this.title, {
+    super.key,
+    this.fontSize = 17.5,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        title,
+        maxLines: 1,
+        softWrap: false,
+        style: GoogleFonts.cairo(
+          fontWeight: FontWeight.w800,
+          fontSize: fontSize,
+          color: color ?? AppColors.textPrimary,
         ),
       ),
     );

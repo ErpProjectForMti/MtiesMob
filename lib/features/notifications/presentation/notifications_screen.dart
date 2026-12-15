@@ -176,16 +176,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          toolbarHeight: 64,
-          titleSpacing: 18,
-          title: Text(
-            'الإشعارات والتنبيهات',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
+          title: const MtiAppBarTitle('الإشعارات والتنبيهات'),
           actions: [
             Center(
               child: MtiHeaderIconButton(

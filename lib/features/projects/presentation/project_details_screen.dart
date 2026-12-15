@@ -8,6 +8,7 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../attendance/logic/attendance_cubit.dart';
 import '../../auth/logic/auth_cubit.dart';
@@ -530,23 +531,11 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        toolbarHeight: 64,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.textPrimary,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          _project.name,
-          style: GoogleFonts.cairo(
-            fontWeight: FontWeight.w800,
-            fontSize: 18,
-            color: AppColors.textPrimary,
-          ),
-          overflow: TextOverflow.ellipsis,
-        ),
+        toolbarHeight: 60,
+        leadingWidth: 54,
+        titleSpacing: 4,
+        leading: const MtiBackButton(),
+        title: MtiAppBarTitle(_project.name),
         actions: [
           IconButton(
             tooltip: 'تحديث بيانات المشروع',

@@ -237,16 +237,12 @@ class _KnowledgeContributionScreenState
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          toolbarHeight: 64,
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
           iconTheme: IconThemeData(color: AppColors.textPrimary),
-          title: Text(
-            'المساهمة المعرفية الهندسية',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
-              fontSize: 19,
-            ),
-          ),
+          title: const MtiAppBarTitle('المساهمة المعرفية الهندسية'),
           bottom: MtiPillTabBar(
             controller: _tabController,
             items: const [

@@ -3,6 +3,7 @@ import '../../../core/storage/storage_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
@@ -72,24 +73,23 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          toolbarHeight: 64,
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
           iconTheme: IconThemeData(color: AppColors.textPrimary),
           actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                'دليل الزملاء وفريق العمل',
-                style: GoogleFonts.cairo(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
-                  color: AppColors.textPrimary,
-                ),
-              ),
+              const MtiAppBarTitle('دليل الزملاء وفريق العمل', fontSize: 16.5),
               Text(
                 'شبكة المهندسين والإداريين بشركة MTI',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.cairo(
-                  fontSize: 11.5,
+                  fontSize: 11,
                   color: AppColors.textSecondary,
                 ),
               ),

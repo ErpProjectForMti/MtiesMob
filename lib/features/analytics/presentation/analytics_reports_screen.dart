@@ -12,7 +12,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/widgets/mti_ui_kit.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 
 class AnalyticsReportsScreen extends StatefulWidget {
   const AnalyticsReportsScreen({super.key});
@@ -330,33 +329,13 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen>
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
-          toolbarHeight: 64,
-          leadingWidth: 66,
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
           iconTheme: IconThemeData(color: AppColors.textPrimary),
           actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
-          leading: Center(
-            child: MtiHeaderIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: 'العودة للرئيسية',
-              onPressed: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  MainNavigationScreen.onSwitchTab?.call(0);
-                }
-              },
-            ),
-          ),
-          title: Text(
-            'التقارير والتحليلات (BI)',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('التقارير والتحليلات (BI)'),
           actions: [
             Center(
               child: MtiHeaderIconButton(
@@ -365,7 +344,7 @@ class _AnalyticsReportsScreenState extends State<AnalyticsReportsScreen>
                 onPressed: _loadAnalyticsData,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'analytics_overview'),
             const SizedBox(width: 10),
           ],

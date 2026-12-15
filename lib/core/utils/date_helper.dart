@@ -34,19 +34,26 @@ class DateHelper {
     }
 
     str = str.replaceAllMapped(RegExp(r'\.(\d{6})\d+'), (m) => '.${m[1]}');
+    var normalized = str.contains(' ') ? str.replaceFirst(' ', 'T') : str;
+
+    // Backend (ASP.NET Core / EF) stores & returns UTC DateTimes often without trailing 'Z'.
+    // Treat timezone-naive ISO datetime strings (containing 'T') as UTC so .toLocal()
+    // converts accurately to local time (e.g. Egypt UTC+2).
+    final hasTimePart = normalized.contains('T');
+    final hasTz =
+        normalized.endsWith('Z') ||
+        normalized.endsWith('z') ||
+        RegExp(r'[+-]\d{2}:?\d{2}$').hasMatch(normalized);
+    if (hasTimePart && !hasTz) {
+      normalized = '${normalized}Z';
+    }
 
     try {
-      final dt = DateTime.parse(str).toLocal();
+      final dt = DateTime.parse(normalized).toLocal();
       if (dt.year < 2000) return null;
       return dt;
     } catch (_) {
-      try {
-        final dt = DateTime.parse(str.replaceFirst(' ', 'T')).toLocal();
-        if (dt.year < 2000) return null;
-        return dt;
-      } catch (_) {
-        return null;
-      }
+      return null;
     }
   }
 

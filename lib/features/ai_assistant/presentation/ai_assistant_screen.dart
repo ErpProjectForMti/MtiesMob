@@ -9,6 +9,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
@@ -495,19 +496,16 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             child: Scaffold(
               backgroundColor: Colors.transparent,
               appBar: AppBar(
-                backgroundColor: AppColors.surface,
+                backgroundColor: AppColors.background,
+                foregroundColor: AppColors.textPrimary,
                 elevation: 0,
                 scrolledUnderElevation: 0,
                 surfaceTintColor: Colors.transparent,
-                title: Text(
-                  'المساعد الذكي (MTI Intelligence)',
-                  style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                    fontSize: 16,
-                  ),
-                ),
-                centerTitle: true,
+                toolbarHeight: 60,
+                leadingWidth: 54,
+                titleSpacing: 4,
+                leading: const MtiBackButton(),
+                title: const MtiAppBarTitle('المساعد الذكي (MTI Intelligence)'),
               ),
               body: CorporateGlassBackground(
                 child: Center(
@@ -648,12 +646,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
-      toolbarHeight: 64,
-      leading: IconButton(
-        icon: Icon(Icons.history_rounded, color: AppColors.textPrimary),
-        tooltip: 'المحادثات السابقة',
-        onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-      ),
+      toolbarHeight: 60,
+      leadingWidth: 54,
+      titleSpacing: 4,
+      leading: const MtiBackButton(),
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -666,7 +662,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             child: Icon(
               Icons.psychology_rounded,
               color: AppColors.primaryText,
-              size: 20,
+              size: 18,
             ),
           ),
           const SizedBox(width: 8),
@@ -675,15 +671,19 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  'MTI Intelligence 2.0',
-                  style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                    fontSize: 14,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    'MTI Intelligence 2.0',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                    ),
+                    maxLines: 1,
+                    softWrap: false,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   state.currentConversation?.title ??
@@ -702,6 +702,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         ],
       ),
       actions: [
+        IconButton(
+          icon: Icon(Icons.history_rounded, color: AppColors.textPrimary),
+          tooltip: 'المحادثات السابقة',
+          onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+        ),
         IconButton(
           icon: Icon(
             Icons.pie_chart_outline_rounded,

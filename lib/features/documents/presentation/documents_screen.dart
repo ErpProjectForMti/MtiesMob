@@ -13,6 +13,7 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
+import '../../auth/logic/auth_cubit.dart';
 import '../../projects/data/project_model.dart';
 import '../../projects/data/projects_repository.dart';
 import '../data/document_model.dart';
@@ -55,16 +56,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          toolbarHeight: 64,
-          titleSpacing: 18,
-          title: Text(
-            'المستندات والمخططات',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
+          title: const MtiAppBarTitle('المستندات والمخططات'),
           actions: [
             Center(
               child: MtiHeaderIconButton(
@@ -73,7 +69,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 onPressed: () => context.read<DocumentsCubit>().loadDocuments(),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'documents_overview'),
             const SizedBox(width: 10),
           ],
@@ -497,10 +493,322 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 ),
               ],
             ),
+            // Lifecycle Action Strip (Review / Request Correction / Upload New Version)
+            Builder(
+              builder: (_) {
+                final user = context.read<AuthCubit>().currentUser;
+                final canReview =
+                    user != null &&
+                    (user.isAdmin ||
+                        user.isGeneralManager ||
+                        user.isProjectManager ||
+                        user.isTechnicalOffice ||
+                        user.hasPermission('Documents.Approve'));
+                final st = (doc.status ?? '').toLowerCase();
+                final isSubmitted = st == 'submitted' || st == 'underreview';
+                final isApprovedOrRejected =
+                    st == 'approved' || st == 'rejected';
+                final canUploadNewVersion =
+                    st == 'correctionrequested' || st == 'draft';
+
+                if (!((canReview && (isSubmitted || isApprovedOrRejected)) ||
+                    canUploadNewVersion)) {
+                  return const SizedBox.shrink();
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      if (canReview && isSubmitted) ...[
+                        ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.emerald,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: const Size(0, 34),
+                          ),
+                          onPressed:
+                              () => _reviewDocumentAction(doc, 'Approved'),
+                          icon: const Icon(Icons.check_rounded, size: 15),
+                          label: Text(
+                            'اعتماد',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.amber,
+                            side: BorderSide(color: AppColors.amber),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: const Size(0, 34),
+                          ),
+                          onPressed:
+                              () => _reviewDocumentAction(
+                                doc,
+                                'CorrectionRequested',
+                              ),
+                          icon: const Icon(Icons.edit_note_rounded, size: 15),
+                          label: Text(
+                            'طلب تعديل',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.accent,
+                            side: BorderSide(color: AppColors.accent),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: const Size(0, 34),
+                          ),
+                          onPressed:
+                              () => _reviewDocumentAction(doc, 'Rejected'),
+                          icon: const Icon(Icons.close_rounded, size: 15),
+                          label: Text(
+                            'رفض',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (canReview && isApprovedOrRejected)
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.amber,
+                            side: BorderSide(color: AppColors.amber),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: const Size(0, 34),
+                          ),
+                          onPressed:
+                              () => _reviewDocumentAction(
+                                doc,
+                                'CorrectionRequested',
+                              ),
+                          icon: const Icon(Icons.edit_note_rounded, size: 15),
+                          label: Text(
+                            'طلب تعديل',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      if (canUploadNewVersion)
+                        ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: const Size(0, 34),
+                          ),
+                          onPressed: () => _uploadNewDocumentVersion(doc),
+                          icon: const Icon(Icons.upload_file_rounded, size: 15),
+                          label: Text(
+                            'رفع نسخة معدّلة',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _reviewDocumentAction(DocumentModel doc, String status) async {
+    final needsReason = status == 'CorrectionRequested' || status == 'Rejected';
+    final reasonCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    final confirmedReason = await showDialog<String>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: Text(
+              status == 'Approved'
+                  ? 'اعتماد المستند'
+                  : status == 'CorrectionRequested'
+                  ? 'طلب تعديل على المستند'
+                  : 'رفض المستند',
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            content: Form(
+              key: formKey,
+              child: TextFormField(
+                controller: reasonCtrl,
+                maxLines: 3,
+                validator:
+                    needsReason
+                        ? (v) =>
+                            (v == null || v.trim().isEmpty)
+                                ? 'يرجى كتابة سبب طلب التعديل أو الرفض'
+                                : null
+                        : null,
+                decoration: InputDecoration(
+                  labelText:
+                      needsReason
+                          ? 'السبب والملاحظات المطلوبة *'
+                          : 'ملاحظات الاعتماد (اختياري)',
+                  labelStyle: GoogleFonts.cairo(fontSize: 12),
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text('إلغاء', style: GoogleFonts.cairo()),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      status == 'Approved'
+                          ? AppColors.emerald
+                          : status == 'CorrectionRequested'
+                          ? AppColors.amber
+                          : AppColors.accent,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  if (!formKey.currentState!.validate()) return;
+                  Navigator.pop(ctx, reasonCtrl.text.trim());
+                },
+                child: Text(
+                  'تأكيد',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+    );
+    reasonCtrl.dispose();
+    if (confirmedReason == null || !mounted) return;
+
+    try {
+      await DioClient().dio.post(
+        '${ApiConstants.documents}/${doc.id}/review',
+        data: {
+          'status': status,
+          'reason': confirmedReason.isEmpty ? null : confirmedReason,
+        },
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            status == 'Approved'
+                ? 'تم اعتماد المستند بنجاح'
+                : status == 'CorrectionRequested'
+                ? 'تم إرسال طلب التعديل لصاحب المستند'
+                : 'تم رفض المستند',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+          ),
+          backgroundColor:
+              status == 'Rejected' ? AppColors.accent : AppColors.emerald,
+        ),
+      );
+      context.read<DocumentsCubit>().loadDocuments();
+    } on DioException catch (e) {
+      String msg = 'تعذر تنفيذ المراجعة على المستند.';
+      if (e.response?.data is Map && e.response?.data['message'] != null) {
+        msg = e.response!.data['message'].toString();
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(msg, style: GoogleFonts.cairo()),
+          backgroundColor: AppColors.accent,
+        ),
+      );
+    }
+  }
+
+  Future<void> _uploadNewDocumentVersion(DocumentModel doc) async {
+    final picked = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf', 'dwg', 'dxf', 'xlsx', 'docx', 'jpg', 'png'],
+    );
+    if (picked == null || picked.files.single.path == null || !mounted) return;
+
+    final file = File(picked.files.single.path!);
+    final fileName = file.path.split(Platform.pathSeparator).last;
+    try {
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(file.path, filename: fileName),
+        'notes': 'رفع نسخة معدّلة استجابةً لملاحظات المراجعة',
+      });
+      await DioClient().dio.post(
+        '${ApiConstants.documents}/${doc.id}/versions',
+        data: formData,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'تم رفع النسخة الجديدة بنجاح وإعادة إرسال المستند للاعتماد',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+          ),
+          backgroundColor: AppColors.emerald,
+        ),
+      );
+      context.read<DocumentsCubit>().loadDocuments();
+    } on DioException catch (e) {
+      String msg = 'تعذر رفع النسخة الجديدة.';
+      if (e.response?.statusCode == 403) {
+        msg = 'رفع نسخة جديدة متاح لصاحب المستند أو المدير فقط.';
+      } else if (e.response?.data is Map &&
+          e.response?.data['message'] != null) {
+        msg = e.response!.data['message'].toString();
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(msg, style: GoogleFonts.cairo()),
+          backgroundColor: AppColors.accent,
+        ),
+      );
+    }
   }
 
   void _showPublishToCustomerDialog(DocumentModel doc) {

@@ -12,10 +12,10 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/fullscreen_image_viewer.dart';
 import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 import 'widgets/add_expense_sheet.dart';
 
 class AccountingScreen extends StatefulWidget {
@@ -175,14 +175,25 @@ class _AccountingScreenState extends State<AccountingScreen>
                         item['siteName']?.toString() ??
                         item['site']?.toString() ??
                         '—',
-                    'amount': _formatMoney(item['amount'] ?? 0),
+                    'amount': _formatMoney(
+                      (item['total'] != null &&
+                              (double.tryParse(item['total'].toString()) ?? 0) >
+                                  0)
+                          ? item['total']
+                          : (item['amount'] ?? 0),
+                    ),
                     'rawAmount':
-                        (item['amount'] is num)
-                            ? (item['amount'] as num).toDouble()
-                            : (double.tryParse(
-                                  item['amount']?.toString() ?? '0',
-                                ) ??
-                                0.0),
+                        (item['total'] is num && (item['total'] as num) > 0)
+                            ? (item['total'] as num).toDouble()
+                            : ((item['amount'] is num)
+                                ? (item['amount'] as num).toDouble()
+                                : (double.tryParse(
+                                      item['amount']?.toString() ?? '0',
+                                    ) ??
+                                    0.0)),
+                    'receiptMediaFileId':
+                        item['receiptMediaFileId']?.toString() ?? '',
+                    'receiptUrl': item['receiptUrl']?.toString() ?? '',
                     'status': status,
                     'statusColor': col,
                     'date':
@@ -277,31 +288,11 @@ class _AccountingScreenState extends State<AccountingScreen>
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
-          toolbarHeight: 64,
-          leadingWidth: 66,
-          leading: Center(
-            child: MtiHeaderIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: 'العودة للرئيسية',
-              onPressed: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  MainNavigationScreen.onSwitchTab?.call(0);
-                }
-              },
-            ),
-          ),
-          title: Text(
-            'الإدارة المالية والمستخلصات',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('الإدارة المالية والمستخلصات'),
           actions: [
             Center(
               child: MtiHeaderIconButton(
@@ -313,7 +304,7 @@ class _AccountingScreenState extends State<AccountingScreen>
                 },
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'accounting_overview'),
             const SizedBox(width: 10),
           ],
@@ -2068,50 +2059,102 @@ class _AccountingScreenState extends State<AccountingScreen>
               _buildAccRow('المبلغ الإجمالي للمصروف:', exp['amount'] as String),
 
               const SizedBox(height: 14),
-              // Receipt proof container
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.receipt_long_rounded,
-                      color: AppColors.emerald,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+              // Real Receipt Proof Container (opens actual image/PDF if attached)
+              Builder(
+                builder: (_) {
+                  final receiptUrl =
+                      (exp['receiptUrl']?.toString() ?? '').trim();
+                  final mediaId =
+                      (exp['receiptMediaFileId']?.toString() ?? '').trim();
+                  final resolvedUrl =
+                      receiptUrl.isNotEmpty
+                          ? (receiptUrl.startsWith('http')
+                              ? receiptUrl
+                              : '${ApiConstants.baseUrl}$receiptUrl')
+                          : (mediaId.isNotEmpty
+                              ? ApiConstants.mediaDownload(mediaId)
+                              : '');
+                  final hasReceipt = resolvedUrl.isNotEmpty;
+
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap:
+                        !hasReceipt
+                            ? null
+                            : () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (_) => FullScreenImageViewer(
+                                        imageUrl: resolvedUrl,
+                                        title: 'إيصال المصروف',
+                                      ),
+                                ),
+                              );
+                            },
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.card,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color:
+                              hasReceipt
+                                  ? AppColors.emerald.withValues(alpha: 0.45)
+                                  : AppColors.cardBorder,
+                        ),
+                      ),
+                      child: Row(
                         children: [
-                          Text(
-                            'الفاتورة وإيصال الدفع مرفق وموثق',
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
+                          Icon(
+                            hasReceipt
+                                ? Icons.receipt_long_rounded
+                                : Icons.receipt_outlined,
+                            color:
+                                hasReceipt
+                                    ? AppColors.emerald
+                                    : AppColors.textMuted,
+                            size: 22,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  hasReceipt
+                                      ? 'إيصال الدفع مرفق — انقر للمعاينة'
+                                      : 'لا يوجد ملف إيصال مرفق لهذا المصروف',
+                                  style: GoogleFonts.cairo(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  hasReceipt
+                                      ? 'عرض صورة أو مستند الإيصال الأصلي'
+                                      : 'يمكن للمهندس إرفاق الإيصال عند تسجيل المصروف',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 10.5,
+                                    color: AppColors.textMuted,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          Text(
-                            'مرفوع بنظام ERP ومعتمد من مهندس الموقع',
-                            style: GoogleFonts.cairo(
-                              fontSize: 10,
-                              color: AppColors.textMuted,
+                          if (hasReceipt)
+                            Icon(
+                              Icons.open_in_new_rounded,
+                              color: AppColors.primaryText,
+                              size: 18,
                             ),
-                          ),
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.check_circle_rounded,
-                      color: AppColors.emerald,
-                      size: 18,
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
 
               const SizedBox(height: 18),

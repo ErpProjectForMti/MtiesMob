@@ -75,16 +75,11 @@ class _TasksScreenState extends State<TasksScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        toolbarHeight: 64,
-        titleSpacing: 18,
-        title: Text(
-          'المهام والتكليفات',
-          style: GoogleFonts.cairo(
-            fontWeight: FontWeight.w800,
-            fontSize: 19,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        toolbarHeight: 60,
+        leadingWidth: 54,
+        titleSpacing: 4,
+        leading: const MtiBackButton(),
+        title: const MtiAppBarTitle('المهام والتكليفات'),
         actions: [
           Center(
             child: MtiHeaderIconButton(
@@ -96,7 +91,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           const HelpAppBarAction(topicId: 'tasks_overview'),
           const SizedBox(width: 10),
         ],

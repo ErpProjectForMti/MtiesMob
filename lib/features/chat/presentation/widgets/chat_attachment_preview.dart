@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:open_filex/open_filex.dart';
 import '../../../../core/services/media_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/fullscreen_image_viewer.dart';
 import 'voice_note_player.dart';
 
 class ChatAttachmentPreview extends StatefulWidget {
@@ -185,11 +186,22 @@ class _ChatAttachmentPreviewState extends State<ChatAttachmentPreview> {
       );
     }
 
-    // 2. Image Preview
+    // 2. Image Preview (opens in-app with pinch-to-zoom)
     if (_isImagePath(path)) {
       final file = File(path);
       return GestureDetector(
-        onTap: () => OpenFilex.open(path),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (_) => FullScreenImageViewer(
+                    imagePath: path,
+                    title: 'معاينة الصورة',
+                  ),
+            ),
+          );
+        },
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Stack(

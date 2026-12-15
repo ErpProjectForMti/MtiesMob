@@ -9,7 +9,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/widgets/mti_ui_kit.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 
 class AdministrationScreen extends StatefulWidget {
   const AdministrationScreen({super.key});
@@ -24,11 +23,22 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   final DioClient _dio = DioClient();
   final TextEditingController _userSearchController = TextEditingController();
   List<dynamic> _users = [];
+  List<Map<String, dynamic>> _departments = [];
   List<dynamic> _auditLogs = [];
   List<String> _availablePermissions = [];
   List<dynamic> _masterDataItems = [];
   bool _isLoading = false;
   String _userSearchQuery = '';
+
+  String _formatDateYmd(DateTime dt) =>
+      '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+
+  DateTime? _parseDateSafe(dynamic raw) {
+    if (raw == null) return null;
+    final s = raw.toString().trim();
+    if (s.isEmpty) return null;
+    return DateTime.tryParse(s);
+  }
 
   static const List<Map<String, String>> _standardRoles = [
     {'key': 'GeneralManager', 'label': 'مدير عام'},
@@ -128,6 +138,18 @@ class _AdministrationScreenState extends State<AdministrationScreen>
       }(),
       () async {
         try {
+          final deptRes = await _dio.dio.get(ApiConstants.orgDepartments);
+          if (deptRes.statusCode == 200) {
+            _departments =
+                _extractList(deptRes.data)
+                    .whereType<Map>()
+                    .map((e) => Map<String, dynamic>.from(e))
+                    .toList();
+          }
+        } catch (_) {}
+      }(),
+      () async {
+        try {
           final auditRes = await _dio.dio.get(ApiConstants.auditLogs);
           if (auditRes.statusCode == 200) {
             _auditLogs = _extractList(auditRes.data);
@@ -178,33 +200,13 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          toolbarHeight: 64,
-          leadingWidth: 66,
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
           iconTheme: IconThemeData(color: AppColors.textPrimary),
           actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
-          leading: Center(
-            child: MtiHeaderIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: 'العودة للرئيسية',
-              onPressed: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  MainNavigationScreen.onSwitchTab?.call(0);
-                }
-              },
-            ),
-          ),
-          title: Text(
-            'إدارة النظام والرقابة',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('إدارة النظام والرقابة'),
           actions: [
             Center(
               child: MtiHeaderIconButton(
@@ -213,7 +215,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 onPressed: _loadData,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'administration_overview'),
             const SizedBox(width: 10),
           ],
@@ -816,7 +818,11 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     final emailController = TextEditingController();
     final passwordController = TextEditingController();
     final phoneController = TextEditingController();
-    String selectedRole = 'SiteEngineer';
+    final jobTitleController = TextEditingController();
+    final employeeCodeController = TextEditingController();
+    String? selectedDepartmentId;
+    DateTime? hireDate = DateTime.now();
+    final Set<String> selectedRoles = {'SiteEngineer'};
     bool isSaving = false;
     bool obscurePassword = true;
 
@@ -1043,35 +1049,153 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                         ),
                       ),
                       const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
-                        value: selectedRole,
-                        isExpanded: true,
+                      TextFormField(
+                        controller: jobTitleController,
+                        style: GoogleFonts.cairo(fontSize: 13),
                         decoration: InputDecoration(
-                          labelText: 'الدور والصلاحية',
+                          labelText: 'المسمى الوظيفي',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
                           prefixIcon: const Icon(
-                            Icons.security_outlined,
+                            Icons.work_outline_rounded,
                             size: 18,
                           ),
                         ),
-                        items:
-                            roles
-                                .map(
-                                  (r) => DropdownMenuItem(
-                                    value: r['key'],
-                                    child: Text(
-                                      r['label']!,
-                                      style: GoogleFonts.cairo(fontSize: 11),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                        onChanged: (val) {
-                          if (val != null) {
-                            setDialogState(() => selectedRole = val);
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: employeeCodeController,
+                        style: GoogleFonts.outfit(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'كود الموظف (Employee Code)',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          prefixIcon: const Icon(
+                            Icons.tag_rounded,
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                      if (_departments.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String?>(
+                          initialValue: selectedDepartmentId,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: 'القسم الإداري / الهندسي',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            prefixIcon: const Icon(
+                              Icons.account_tree_outlined,
+                              size: 18,
+                            ),
+                          ),
+                          items: [
+                            DropdownMenuItem<String?>(
+                              value: null,
+                              child: Text(
+                                'بدون قسم محدد',
+                                style: GoogleFonts.cairo(fontSize: 12),
+                              ),
+                            ),
+                            ..._departments.map(
+                              (d) => DropdownMenuItem<String?>(
+                                value: d['id']?.toString(),
+                                child: Text(
+                                  (d['nameAr'] ?? d['name'] ?? d['nameEn'] ?? 'قسم')
+                                      .toString(),
+                                  style: GoogleFonts.cairo(fontSize: 12),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                          ],
+                          onChanged:
+                              (val) => setDialogState(
+                                () => selectedDepartmentId = val,
+                              ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () async {
+                          final now = DateTime.now();
+                          final picked = await showDatePicker(
+                            context: ctx,
+                            initialDate: hireDate ?? now,
+                            firstDate: DateTime(2000),
+                            lastDate: now,
+                          );
+                          if (picked != null) {
+                            setDialogState(() => hireDate = picked);
                           }
                         },
+                        child: InputDecorator(
+                          decoration: InputDecoration(
+                            labelText: 'تاريخ الانضمام للشركة',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            prefixIcon: const Icon(
+                              Icons.calendar_today_rounded,
+                              size: 18,
+                            ),
+                          ),
+                          child: Text(
+                            hireDate != null
+                                ? _formatDateYmd(hireDate!)
+                                : 'اختر التاريخ',
+                            style: GoogleFonts.outfit(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          'الأدوار الوظيفية (يمكن اختيار أكثر من دور) *:',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children:
+                            roles.map((r) {
+                              final key = r['key']!;
+                              final isSel = selectedRoles.contains(key);
+                              return FilterChip(
+                                label: Text(
+                                  r['label']!,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color:
+                                        isSel
+                                            ? Colors.white
+                                            : AppColors.textPrimary,
+                                  ),
+                                ),
+                                selected: isSel,
+                                selectedColor: AppColors.primary,
+                                checkmarkColor: Colors.white,
+                                backgroundColor: AppColors.surfaceSubtle,
+                                onSelected: (val) {
+                                  setDialogState(() {
+                                    if (val) {
+                                      selectedRoles.add(key);
+                                    } else if (selectedRoles.length > 1) {
+                                      selectedRoles.remove(key);
+                                    }
+                                  });
+                                },
+                              );
+                            }).toList(),
                       ),
                     ],
                   ),
@@ -1107,6 +1231,14 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                 usernameController.text.trim().isNotEmpty
                                     ? usernameController.text.trim()
                                     : email.split('@').first;
+                            final rolesList =
+                                selectedRoles.isEmpty
+                                    ? ['SiteEngineer']
+                                    : selectedRoles.toList();
+                            final hireIso =
+                                hireDate != null
+                                    ? _formatDateYmd(hireDate!)
+                                    : null;
                             final payload = {
                               'fullName': fullName,
                               'firstName': firstName,
@@ -1115,15 +1247,30 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                               'email': email,
                               'password': passwordController.text,
                               'phoneNumber': phoneController.text.trim(),
-                              'role': selectedRole,
-                              'roles': [selectedRole],
+                              if (jobTitleController.text.trim().isNotEmpty)
+                                'jobTitle': jobTitleController.text.trim(),
+                              if (employeeCodeController.text.trim().isNotEmpty)
+                                'employeeCode':
+                                    employeeCodeController.text.trim(),
+                              if (selectedDepartmentId != null)
+                                'departmentId': selectedDepartmentId,
+                              if (hireIso != null) 'hireDate': hireIso,
+                              if (hireIso != null)
+                                'employmentStartDate': hireIso,
+                              'role': rolesList.first,
+                              'roles': rolesList,
                               'isActive': true,
                             };
                             final displayFallback = {
                               'fullName': fullName,
                               'email': email,
                               'phoneNumber': phoneController.text.trim(),
-                              'roles': [selectedRole],
+                              'jobTitle': jobTitleController.text.trim(),
+                              'employeeCode':
+                                  employeeCodeController.text.trim(),
+                              'departmentId': selectedDepartmentId,
+                              'hireDate': hireIso,
+                              'roles': rolesList,
                               'isActive': true,
                             };
 
@@ -1236,9 +1383,16 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     final name = u['fullName'] ?? u['email'] ?? 'مستخدم';
     final email = u['email'] ?? '';
     final phone = u['phoneNumber'] ?? '';
-    final role =
+    final jobTitle = (u['jobTitle'] ?? '').toString().trim();
+    final employeeCode = (u['employeeCode'] ?? '').toString().trim();
+    final deptName = (u['departmentName'] ?? '').toString().trim();
+    final hireDt = _parseDateSafe(u['hireDate'] ?? u['employmentStartDate']);
+    final isActive = u['isActive'] != false;
+    final rolesList =
         (u['roles'] is List && (u['roles'] as List).isNotEmpty)
-            ? (u['roles'] as List).first
+            ? (u['roles'] as List)
+                .map((e) => _roleDisplayName(e.toString()))
+                .join(' • ')
             : 'عضو فريق';
 
     showModalBottomSheet(
@@ -1293,7 +1447,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                           ),
                         ),
                         Text(
-                          role.toString(),
+                          rolesList,
                           style: GoogleFonts.cairo(
                             fontSize: 12,
                             color: AppColors.primaryText,
@@ -1303,23 +1457,9 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                       ],
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.emerald.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      'نشط (Active)',
-                      style: GoogleFonts.cairo(
-                        fontSize: 11,
-                        color: AppColors.emerald,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                  MtiStatusBadge(
+                    label: isActive ? 'نشط' : 'موقوف',
+                    color: isActive ? AppColors.emerald : AppColors.rose,
                   ),
                 ],
               ),
@@ -1337,11 +1477,30 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                   'رقم الهاتف:',
                   phone.toString(),
                 ),
-              _buildAdminInfoRow(
-                Icons.domain_verification_rounded,
-                'الصلاحيات الأمنية:',
-                'الوصول للمشاريع والمواقع والتقارير',
-              ),
+              if (jobTitle.isNotEmpty)
+                _buildAdminInfoRow(
+                  Icons.work_outline_rounded,
+                  'المسمى الوظيفي:',
+                  jobTitle,
+                ),
+              if (deptName.isNotEmpty)
+                _buildAdminInfoRow(
+                  Icons.account_tree_outlined,
+                  'القسم:',
+                  deptName,
+                ),
+              if (employeeCode.isNotEmpty)
+                _buildAdminInfoRow(
+                  Icons.tag_rounded,
+                  'كود الموظف:',
+                  employeeCode,
+                ),
+              if (hireDt != null)
+                _buildAdminInfoRow(
+                  Icons.calendar_today_rounded,
+                  'تاريخ الانضمام:',
+                  _formatDateYmd(hireDt),
+                ),
 
               const SizedBox(height: 18),
               Row(
@@ -1679,30 +1838,37 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     final nameController = TextEditingController(
       text: (u['fullName'] ?? '').toString(),
     );
+    final emailController = TextEditingController(
+      text: (u['email'] ?? '').toString(),
+    );
     final phoneController = TextEditingController(
       text: (u['phoneNumber'] ?? '').toString(),
     );
     final jobTitleController = TextEditingController(
       text: (u['jobTitle'] ?? '').toString(),
     );
+    final employeeCodeController = TextEditingController(
+      text: (u['employeeCode'] ?? '').toString(),
+    );
+    String? selectedDepartmentId = u['departmentId']?.toString();
+    if (selectedDepartmentId != null &&
+        !_departments.any((d) => d['id']?.toString() == selectedDepartmentId)) {
+      selectedDepartmentId = null;
+    }
+    DateTime? hireDate = _parseDateSafe(
+      u['hireDate'] ?? u['employmentStartDate'],
+    );
 
     final existingRoles =
         (u['roles'] is List)
-            ? (u['roles'] as List).map((e) => e.toString()).toList()
-            : <String>[];
-    String selectedRole =
-        existingRoles.isNotEmpty &&
-                _standardRoles.any((r) => r['key'] == existingRoles.first)
-            ? existingRoles.first
-            : 'SiteEngineer';
-    bool isActive = u['isActive'] != false;
-
-    final userPerms =
-        (u['permissions'] is List)
-            ? (u['permissions'] as List).map((e) => e.toString()).toSet()
+            ? (u['roles'] as List)
+                .map((e) => e.toString())
+                .where((r) => _standardRoles.any((sr) => sr['key'] == r))
+                .toSet()
             : <String>{};
-    final allPerms =
-        {..._availablePermissions, ...userPerms}.toList()..sort();
+    final Set<String> selectedRoles =
+        existingRoles.isNotEmpty ? existingRoles : {'SiteEngineer'};
+    bool isActive = u['isActive'] != false;
     bool isSaving = false;
 
     showDialog(
@@ -1750,6 +1916,24 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                         ),
                         const SizedBox(height: 10),
                         TextFormField(
+                          controller: emailController,
+                          validator:
+                              (v) =>
+                                  (v == null || !v.contains('@'))
+                                      ? 'بريد إلكتروني صحيح مطلوب'
+                                      : null,
+                          style: GoogleFonts.outfit(fontSize: 13),
+                          decoration: InputDecoration(
+                            labelText: 'البريد الإلكتروني *',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            prefixIcon: const Icon(
+                              Icons.email_outlined,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        TextFormField(
                           controller: phoneController,
                           keyboardType: TextInputType.number,
                           inputFormatters: [
@@ -1779,35 +1963,140 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                           ),
                         ),
                         const SizedBox(height: 10),
-                        DropdownButtonFormField<String>(
-                          value: selectedRole,
-                          isExpanded: true,
+                        TextFormField(
+                          controller: employeeCodeController,
+                          style: GoogleFonts.outfit(fontSize: 13),
                           decoration: InputDecoration(
-                            labelText: 'الدور الوظيفي',
+                            labelText: 'كود الموظف (Employee Code)',
                             labelStyle: GoogleFonts.cairo(fontSize: 12),
                             prefixIcon: const Icon(
-                              Icons.security_outlined,
+                              Icons.tag_rounded,
                               size: 18,
                             ),
                           ),
-                          items:
-                              _standardRoles
-                                  .map(
-                                    (r) => DropdownMenuItem(
-                                      value: r['key'],
-                                      child: Text(
-                                        r['label']!,
-                                        style: GoogleFonts.cairo(fontSize: 11),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  )
-                                  .toList(),
-                          onChanged: (val) {
-                            if (val != null) {
-                              setDialogState(() => selectedRole = val);
+                        ),
+                        if (_departments.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          DropdownButtonFormField<String?>(
+                            initialValue: selectedDepartmentId,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: 'القسم الإداري / الهندسي',
+                              labelStyle: GoogleFonts.cairo(fontSize: 12),
+                              prefixIcon: const Icon(
+                                Icons.account_tree_outlined,
+                                size: 18,
+                              ),
+                            ),
+                            items: [
+                              DropdownMenuItem<String?>(
+                                value: null,
+                                child: Text(
+                                  'بدون قسم محدد',
+                                  style: GoogleFonts.cairo(fontSize: 12),
+                                ),
+                              ),
+                              ..._departments.map(
+                                (d) => DropdownMenuItem<String?>(
+                                  value: d['id']?.toString(),
+                                  child: Text(
+                                    (d['nameAr'] ??
+                                            d['name'] ??
+                                            d['nameEn'] ??
+                                            'قسم')
+                                        .toString(),
+                                    style: GoogleFonts.cairo(fontSize: 12),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            onChanged:
+                                (val) => setDialogState(
+                                  () => selectedDepartmentId = val,
+                                ),
+                          ),
+                        ],
+                        const SizedBox(height: 10),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () async {
+                            final now = DateTime.now();
+                            final picked = await showDatePicker(
+                              context: ctx,
+                              initialDate: hireDate ?? now,
+                              firstDate: DateTime(2000),
+                              lastDate: now,
+                            );
+                            if (picked != null) {
+                              setDialogState(() => hireDate = picked);
                             }
                           },
+                          child: InputDecorator(
+                            decoration: InputDecoration(
+                              labelText: 'تاريخ الانضمام للشركة',
+                              labelStyle: GoogleFonts.cairo(fontSize: 12),
+                              prefixIcon: const Icon(
+                                Icons.calendar_today_rounded,
+                                size: 18,
+                              ),
+                            ),
+                            child: Text(
+                              hireDate != null
+                                  ? _formatDateYmd(hireDate!)
+                                  : 'لم يُحدد (انقر للاختيار)',
+                              style: GoogleFonts.outfit(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'الأدوار الوظيفية (يمكن اختيار أكثر من دور):',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children:
+                              _standardRoles.map((r) {
+                                final key = r['key']!;
+                                final isSel = selectedRoles.contains(key);
+                                return FilterChip(
+                                  label: Text(
+                                    r['label']!,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color:
+                                          isSel
+                                              ? Colors.white
+                                              : AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  selected: isSel,
+                                  selectedColor: AppColors.primary,
+                                  checkmarkColor: Colors.white,
+                                  backgroundColor: AppColors.surfaceSubtle,
+                                  onSelected: (val) {
+                                    setDialogState(() {
+                                      if (val) {
+                                        selectedRoles.add(key);
+                                      } else if (selectedRoles.length > 1) {
+                                        selectedRoles.remove(key);
+                                      }
+                                    });
+                                  },
+                                );
+                              }).toList(),
                         ),
                         const SizedBox(height: 8),
                         Row(
@@ -1830,44 +2119,6 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                             ),
                           ],
                         ),
-                        if (allPerms.isNotEmpty) ...[
-                          const Divider(height: 16),
-                          Text(
-                            'الصلاحيات الإضافية (${userPerms.length}):',
-                            style: GoogleFonts.cairo(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children:
-                                allPerms.map((perm) {
-                                  final selected = userPerms.contains(perm);
-                                  return FilterChip(
-                                    label: Text(
-                                      perm,
-                                      style: GoogleFonts.outfit(fontSize: 11),
-                                    ),
-                                    selected: selected,
-                                    selectedColor: AppColors.royalBlue
-                                        .withValues(alpha: 0.18),
-                                    checkmarkColor: AppColors.royalBlue,
-                                    onSelected: (val) {
-                                      setDialogState(() {
-                                        if (val) {
-                                          userPerms.add(perm);
-                                        } else {
-                                          userPerms.remove(perm);
-                                        }
-                                      });
-                                    },
-                                  );
-                                }).toList(),
-                          ),
-                        ],
                       ],
                     ),
                   ),
@@ -1905,9 +2156,14 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                   (u['username'] ?? u['userName'])
                                       ?.toString()
                                       .trim();
+                              final hireIso =
+                                  hireDate != null
+                                      ? _formatDateYmd(hireDate!)
+                                      : null;
                               final Map<String, dynamic> updatePayload = {
                                 'firstName': firstName,
                                 'lastName': lastName,
+                                'email': emailController.text.trim(),
                                 if (existingUsername != null &&
                                     existingUsername.isNotEmpty)
                                   'username': existingUsername,
@@ -1919,11 +2175,18 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                     jobTitleController.text.trim().isNotEmpty
                                         ? jobTitleController.text.trim()
                                         : null,
-                                if (u['departmentId'] != null)
-                                  'departmentId': u['departmentId'],
+                                'employeeCode':
+                                    employeeCodeController.text
+                                            .trim()
+                                            .isNotEmpty
+                                        ? employeeCodeController.text.trim()
+                                        : null,
+                                'departmentId': selectedDepartmentId,
+                                if (hireIso != null) 'hireDate': hireIso,
+                                if (hireIso != null)
+                                  'employmentStartDate': hireIso,
                                 'isActive': isActive,
-                                'roles': [selectedRole],
-                                'permissions': userPerms.toList(),
+                                'roles': selectedRoles.toList(),
                               };
                               debugPrint(
                                 '[AdminEditUser] PUT ${ApiConstants.userById(userId)} payload=$updatePayload',

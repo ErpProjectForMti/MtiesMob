@@ -101,18 +101,11 @@ class _ProjectsScreenState extends State<ProjectsScreen>
           actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          toolbarHeight: 64,
-          titleSpacing: 18,
-          title: Text(
-            'المشروعات والمواقع',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
+          title: const MtiAppBarTitle('المشروعات والمواقع'),
           actions: [
             Center(
               child: MtiHeaderIconButton(
@@ -122,7 +115,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                     () => context.read<ProjectsCubit>().loadProjectsAndSites(),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'projects_overview'),
             const SizedBox(width: 10),
           ],
@@ -465,26 +458,35 @@ class _ProjectsScreenState extends State<ProjectsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (hasCustomCover)
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(13),
-              ),
-              child: Image.network(
-                project.coverImageUrl!,
-                headers: StorageService.authHeaders,
-                height: 110,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder:
-                    (_, __, ___) => Image.asset(
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(13),
+            ),
+            child:
+                hasCustomCover
+                    ? Image.network(
+                      project.coverImageUrl!,
+                      headers: StorageService.authHeaders,
+                      height: 110,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder:
+                          (_, __, ___) => Image.asset(
+                            AppAssets.buildingExterior,
+                            height: 110,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            cacheWidth: 900,
+                          ),
+                    )
+                    : Image.asset(
                       AppAssets.buildingExterior,
                       height: 110,
                       width: double.infinity,
                       fit: BoxFit.cover,
+                      cacheWidth: 900,
                     ),
-              ),
-            ),
+          ),
 
           // Project Details Area (Swiss Minimalist Layout)
           Padding(

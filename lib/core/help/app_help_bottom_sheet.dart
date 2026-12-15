@@ -407,20 +407,20 @@ class HelpAppBarAction extends StatelessWidget {
         child: Material(
           color: AppColors.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             side: BorderSide(color: AppColors.cardBorder, width: 1),
           ),
           child: InkWell(
             onTap: () => AppHelpRegistry.showHelp(context, topicId),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             child: SizedBox(
-              width: 44,
-              height: 44,
+              width: 38,
+              height: 38,
               child: Center(
                 child: Icon(
                   Icons.help_outline_rounded,
                   color: color ?? AppColors.textPrimary,
-                  size: 21,
+                  size: 19,
                 ),
               ),
             ),

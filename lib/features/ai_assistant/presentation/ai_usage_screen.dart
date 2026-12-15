@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../data/ai_models.dart';
@@ -61,25 +62,21 @@ class _AiUsageScreenState extends State<AiUsageScreen> {
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          toolbarHeight: 64,
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
           iconTheme: IconThemeData(color: AppColors.textPrimary),
-          title: Text(
-            'استهلاك وحصص الذكاء الاصطناعي',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
-              fontSize: 18,
-            ),
-          ),
+          title: const MtiAppBarTitle('استهلاك وحصص الذكاء الاصطناعي'),
           actions: [
-            IconButton(
-              icon: Icon(
-                Icons.refresh_rounded,
-                color: AppColors.textPrimary,
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث البيانات',
+                onPressed: _fetchUsage,
               ),
-              tooltip: 'تحديث البيانات',
-              onPressed: _fetchUsage,
             ),
+            const SizedBox(width: 10),
           ],
         ),
         body: CorporateGlassBackground(

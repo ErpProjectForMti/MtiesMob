@@ -98,12 +98,23 @@ class ChatCubit extends Cubit<ChatState> {
           convId.toLowerCase() == _activeConversationId!.toLowerCase()) {
         final newMsg = MessageModel.fromJson(data, _currentUserId);
 
+        // Guard against ghost/notification-only SignalR events that carry no message payload
+        final hasPayload =
+            newMsg.displayContent.trim().isNotEmpty ||
+            newMsg.attachmentMediaIds.isNotEmpty ||
+            newMsg.hasAudio;
+        if (newMsg.id.isEmpty || !hasPayload) {
+          return;
+        }
+
         final existingIdx = _currentMessages.indexWhere(
           (m) =>
-              (m.id.isNotEmpty && m.id == newMsg.id) ||
+              (m.id.isNotEmpty &&
+                  m.id.toLowerCase() == newMsg.id.toLowerCase()) ||
               (m.clientMessageId != null &&
                   newMsg.clientMessageId != null &&
-                  m.clientMessageId == newMsg.clientMessageId),
+                  m.clientMessageId!.toLowerCase() ==
+                      newMsg.clientMessageId!.toLowerCase()),
         );
 
         if (existingIdx >= 0) {

@@ -15,7 +15,6 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_helper.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 import '../../projects/data/project_model.dart';
 import '../../projects/logic/projects_cubit.dart';
 import '../data/attendance_models.dart';
@@ -31,8 +30,28 @@ class AttendanceScreen extends StatefulWidget {
 }
 
 class _AttendanceScreenState extends State<AttendanceScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+    with TickerProviderStateMixin {
+  TabController? _tabController;
+  bool _canManageSiteSheet = false;
+
+  bool _computeCanManageSiteSheet(BuildContext context) {
+    final user = context.read<AuthCubit>().currentUser;
+    if (user == null) return false;
+    return user.isAdmin ||
+        user.isGeneralManager ||
+        user.isProjectManager ||
+        user.isHR ||
+        user.hasPermission('Attendance.Manage');
+  }
+
+  TabController _ensureTabController(bool canManage) {
+    final expectedLen = canManage ? 3 : 2;
+    if (_tabController == null || _tabController!.length != expectedLen) {
+      _tabController?.dispose();
+      _tabController = TabController(length: expectedLen, vsync: this);
+    }
+    return _tabController!;
+  }
 
   // Digital Clock Timer (isolated via ValueNotifier — zero full-screen rebuilds per second!)
   Timer? _clockTimer;
@@ -47,67 +66,32 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   String? _selectedRecipientUserId;
   final TextEditingController _dailyLogNotesController =
       TextEditingController();
-  final List<DailyLogEntry> _dailyEntries = [
-    DailyLogEntry(
-      userId: 'user-01',
-      userName: 'م/ عبد الحميد إسماعيل (مهندس الموقع)',
-      status: 'Present',
-      workingHours: 8.0,
-      overtimeHours: 2.0,
-      notes: 'تركيب وبرمجة كاميرات المراقبة الخارجية 8MP',
-    ),
-    DailyLogEntry(
-      userId: 'user-02',
-      userName: 'فني/ أحمد مصطفى (فني شبكات وكابلات)',
-      status: 'Present',
-      workingHours: 8.0,
-      overtimeHours: 1.5,
-      notes: 'سحب كابلات Cat6 واختبار Fluke للمسار A',
-    ),
-    DailyLogEntry(
-      userId: 'user-03',
-      userName: 'فني/ محمود خالد (فني أنظمة Access Control)',
-      status: 'Present',
-      workingHours: 8.0,
-      overtimeHours: 0.0,
-      notes: 'تركيب الأقفال المغناطيسية على أبواب السيرفر',
-    ),
-    DailyLogEntry(
-      userId: 'user-04',
-      userName: 'مساعد/ إبراهيم سمير (مساعد فني تمديدات)',
-      status: 'Late',
-      workingHours: 7.0,
-      overtimeHours: 0.0,
-      notes: 'تأخير 45 دقيقة بإذن مسبق',
-    ),
-  ];
+  final List<DailyLogEntry> _dailyEntries = [];
 
-  // List of possible recipients (HR / Project Managers)
-  List<Map<String, String>> _recipients = [
-    {'id': 'hr-01', 'name': 'أ/ سامح الشريف (مسؤول الموارد البشرية HR)'},
-    {'id': 'pm-01', 'name': 'م/ حسام الدين (مدير إدارة المشاريع)'},
-    {'id': 'gm-01', 'name': 'م/ أحمد محمود (الرئيس التنفيذي)'},
-    {'id': 'fin-01', 'name': 'أ/ ياسر الدسوقي (المدير المالي)'},
-  ];
+  // Real users fetched from /api/Users (GUIDs) for site sheet workers & recipients
+  List<Map<String, String>> _recipients = [];
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _canManageSiteSheet = _computeCanManageSiteSheet(context);
+    _ensureTabController(_canManageSiteSheet);
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) _currentTimeNotifier.value = DateTime.now();
     });
 
     context.read<AttendanceCubit>().loadAllData();
     context.read<ProjectsCubit>().loadProjects();
-    _fetchUsersForRecipients();
+    if (_canManageSiteSheet) {
+      _fetchUsersForRecipients();
+    }
   }
 
   @override
   void dispose() {
     _clockTimer?.cancel();
     _currentTimeNotifier.dispose();
-    _tabController.dispose();
+    _tabController?.dispose();
     _dailyLogNotesController.dispose();
     super.dispose();
   }
@@ -115,22 +99,34 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   Future<void> _fetchUsersForRecipients() async {
     try {
       final res = await DioClient().dio.get(ApiConstants.users);
-      if (res.statusCode == 200 &&
-          res.data is List &&
-          (res.data as List).isNotEmpty) {
+      final raw = res.data;
+      final List rawList =
+          raw is List
+              ? raw
+              : (raw is Map && raw['data'] is List
+                  ? raw['data'] as List
+                  : (raw is Map && raw['items'] is List
+                      ? raw['items'] as List
+                      : const []));
+      if (res.statusCode == 200 && rawList.isNotEmpty) {
         final list =
-            (res.data as List).map((u) {
-              final id = u['id']?.toString() ?? '';
-              final name =
-                  u['fullName']?.toString() ??
-                  u['email']?.toString() ??
-                  'مستخدم';
-              final role =
-                  (u['roles'] is List && (u['roles'] as List).isNotEmpty)
-                      ? (u['roles'] as List).first
-                      : 'إدارة';
-              return {'id': id, 'name': '$name ($role)'};
-            }).toList();
+            rawList
+                .whereType<Map>()
+                .where((u) => u['isActive'] != false)
+                .map((u) {
+                  final id = u['id']?.toString() ?? '';
+                  final name =
+                      u['fullName']?.toString() ??
+                      u['email']?.toString() ??
+                      'مستخدم';
+                  final role =
+                      (u['roles'] is List && (u['roles'] as List).isNotEmpty)
+                          ? (u['roles'] as List).first
+                          : 'فريق العمل';
+                  return {'id': id, 'name': '$name ($role)'};
+                })
+                .where((u) => (u['id'] ?? '').isNotEmpty)
+                .toList();
 
         if (mounted && list.isNotEmpty) {
           setState(() {
@@ -158,31 +154,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          toolbarHeight: 64,
-          leadingWidth: 66,
-          leading: Center(
-            child: MtiHeaderIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: 'العودة للرئيسية',
-              onPressed: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  MainNavigationScreen.onSwitchTab?.call(0);
-                }
-              },
-            ),
-          ),
-          title: Text(
-            'الحضور وسجلات الدوام',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('الحضور وسجلات الدوام'),
           actions: [
             Center(
               child: MtiHeaderIconButton(
@@ -191,7 +167,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 onPressed: () => context.read<AttendanceCubit>().loadAllData(),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             Center(
               child: MtiHeaderIconButton(
                 icon: Icons.file_download_outlined,
@@ -200,15 +176,21 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 onPressed: _showExportDialog,
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 10),
           ],
           bottom: MtiPillTabBar(
-            controller: _tabController,
-            items: const [
-              MtiPillTabItem(label: 'الحضور اللحظي'),
-              MtiPillTabItem(label: 'كشف الموقع'),
-              MtiPillTabItem(label: 'كشف المرتبات'),
-            ],
+            controller: _ensureTabController(_canManageSiteSheet),
+            items:
+                _canManageSiteSheet
+                    ? const [
+                      MtiPillTabItem(label: 'الحضور اللحظي'),
+                      MtiPillTabItem(label: 'كشف الموقع'),
+                      MtiPillTabItem(label: 'كشف المرتبات'),
+                    ]
+                    : const [
+                      MtiPillTabItem(label: 'الحضور اللحظي'),
+                      MtiPillTabItem(label: 'كشف المرتبات'),
+                    ],
           ),
       ),
       body: CorporateGlassBackground(
@@ -251,7 +233,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               state is AttendanceLoaded ? state.todayRecord : null;
 
           return TabBarView(
-            controller: _tabController,
+            controller: _ensureTabController(_canManageSiteSheet),
             children: [
               RefreshIndicator(
                 color: AppColors.royalBlue,
@@ -268,17 +250,18 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   todayRecord: todayRecord,
                 ),
               ),
-              RefreshIndicator(
-                color: AppColors.royalBlue,
-                backgroundColor: AppColors.surface,
-                onRefresh: () async {
-                  final attCubit = context.read<AttendanceCubit>();
-                  final projCubit = context.read<ProjectsCubit>();
-                  await attCubit.loadAllData();
-                  await projCubit.loadProjects();
-                },
-                child: _buildDailyDispatchTab(),
-              ),
+              if (_canManageSiteSheet)
+                RefreshIndicator(
+                  color: AppColors.royalBlue,
+                  backgroundColor: AppColors.surface,
+                  onRefresh: () async {
+                    final attCubit = context.read<AttendanceCubit>();
+                    final projCubit = context.read<ProjectsCubit>();
+                    await attCubit.loadAllData();
+                    await projCubit.loadProjects();
+                  },
+                  child: _buildDailyDispatchTab(),
+                ),
               RefreshIndicator(
                 color: AppColors.royalBlue,
                 backgroundColor: AppColors.surface,
@@ -1529,75 +1512,150 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   }
 
   void _showAddWorkerDialog() {
-    final nameCtrl = TextEditingController();
+    final available =
+        _recipients
+            .where((r) => !_dailyEntries.any((e) => e.userId == r['id']))
+            .toList();
+    if (available.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _recipients.isEmpty
+                ? 'جاري تحميل قائمة الموظفين من الخادم، حاول بعد لحظات.'
+                : 'تم إضافة جميع الموظفين المتاحين في الكشف بالفعل.',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.amber,
+        ),
+      );
+      return;
+    }
+
+    String selectedId = available.first['id']!;
+    final notesCtrl = TextEditingController();
+
     showDialog(
       context: context,
       builder:
-          (ctx) => AlertDialog(
-            backgroundColor: AppColors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            title: Text(
-              'إضافة موظف / فني للكشف',
-              style: GoogleFonts.cairo(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
+          (ctx) => StatefulBuilder(
+            builder: (ctx, setDialogState) => AlertDialog(
+              backgroundColor: AppColors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
-            ),
-            content: SingleChildScrollView(
-              child: TextField(
-                controller: nameCtrl,
-                decoration: InputDecoration(
-                  hintText: 'اسم المهندس أو الفني وتخصصه...',
-                  hintStyle: GoogleFonts.cairo(fontSize: 12),
-                  filled: true,
-                  fillColor: AppColors.card,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
+              title: Text(
+                'إضافة موظف / فني للكشف',
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedId,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'اختر الموظف *',
+                        labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        filled: true,
+                        fillColor: AppColors.card,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      items:
+                          available
+                              .map(
+                                (u) => DropdownMenuItem<String>(
+                                  value: u['id']!,
+                                  child: Text(
+                                    u['name']!,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.cairo(fontSize: 12.5),
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                      onChanged: (v) {
+                        if (v != null) setDialogState(() => selectedId = v);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: notesCtrl,
+                      decoration: InputDecoration(
+                        labelText: 'ملاحظات (اختياري)',
+                        hintText: 'مثال: أعمال تركيبات، وردية إضافية...',
+                        hintStyle: GoogleFonts.cairo(fontSize: 12),
+                        filled: true,
+                        fillColor: AppColors.card,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text('إلغاء', style: GoogleFonts.cairo()),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
                   ),
-                ),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text('إلغاء', style: GoogleFonts.cairo()),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () {
-                  if (nameCtrl.text.trim().isNotEmpty) {
+                  onPressed: () {
+                    final picked = available.firstWhere(
+                      (u) => u['id'] == selectedId,
+                      orElse: () => available.first,
+                    );
                     setState(() {
                       _dailyEntries.add(
                         DailyLogEntry(
-                          userId:
-                              'user-${DateTime.now().millisecondsSinceEpoch}',
-                          userName: nameCtrl.text.trim(),
+                          userId: picked['id']!,
+                          userName: picked['name']!,
                           status: 'Present',
                           workingHours: 8.0,
                           overtimeHours: 0.0,
-                          notes: '',
+                          notes: notesCtrl.text.trim(),
                         ),
                       );
                     });
                     Navigator.pop(ctx);
-                  }
-                },
-                child: Text(
-                  'إضافة',
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  },
+                  child: Text(
+                    'إضافة',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
     );
   }
 
   Future<void> _submitDailyDispatch() async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (_dailyEntries.isEmpty) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'أضف موظفاً واحداً على الأقل قبل إرسال كشف الحضور اليومي.',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.amber,
+        ),
+      );
+      return;
+    }
+
     if (_selectedRecipientUserId == null && _recipients.isNotEmpty) {
       _selectedRecipientUserId = _recipients.first['id'];
     }
@@ -1607,22 +1665,25 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     final recipientName =
         _recipients.firstWhere(
           (r) => r['id'] == _selectedRecipientUserId,
-          orElse: () => {'name': 'المسؤول'},
+          orElse: () => {'name': 'الإدارة'},
         )['name'];
 
-    final messenger = ScaffoldMessenger.of(context);
     final cubit = context.read<AttendanceCubit>();
 
     final ok = await cubit.submitDailyLog(
       date: dateStr,
       projectId: _selectedProjectId,
       siteId: _selectedSiteId,
-      recipientUserId: _selectedRecipientUserId ?? 'hr-admin',
+      recipientUserId: _selectedRecipientUserId,
       entries: _dailyEntries,
       notes: _dailyLogNotesController.text.trim(),
     );
 
     if (mounted && ok) {
+      setState(() {
+        _dailyEntries.clear();
+        _dailyLogNotesController.clear();
+      });
       messenger.showSnackBar(
         SnackBar(
           content: Text(
@@ -1936,7 +1997,15 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       onPressed: () => _showCloseAndSubmitDialog(sheet),
                     ),
                   )
-                else if (sheet.isClosed) ...[
+                else if (sheet.isClosed &&
+                    (context.read<AuthCubit>().currentUser?.isAdmin == true ||
+                        context
+                                .read<AuthCubit>()
+                                .currentUser
+                                ?.isGeneralManager ==
+                            true ||
+                        context.read<AuthCubit>().currentUser?.isHR ==
+                            true)) ...[
                   Expanded(
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(

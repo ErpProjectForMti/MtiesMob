@@ -14,7 +14,6 @@ import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 
 class TechnicalOfficeScreen extends StatefulWidget {
   const TechnicalOfficeScreen({super.key});
@@ -172,31 +171,11 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
-          toolbarHeight: 64,
-          leadingWidth: 66,
-          leading: Center(
-            child: MtiHeaderIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: 'العودة للرئيسية',
-              onPressed: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  MainNavigationScreen.onSwitchTab?.call(0);
-                }
-              },
-            ),
-          ),
-          title: Text(
-            'المكتب الفني واللوحات',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.w800,
-              fontSize: 19,
-              color: AppColors.textPrimary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('المكتب الفني واللوحات'),
           actions: [
             Center(
               child: MtiHeaderIconButton(
@@ -205,7 +184,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                 onPressed: _loadAll,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'cad_overview'),
             const SizedBox(width: 10),
           ],

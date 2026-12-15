@@ -646,8 +646,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             foregroundColor: AppColors.textPrimary,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
-            toolbarHeight: 68,
-            leadingWidth: 66,
+            toolbarHeight: 62,
+            leadingWidth: 54,
+            titleSpacing: 4,
             leading: Center(
               child: MtiHeaderIconButton(
                 icon: Icons.arrow_back_rounded,
@@ -931,7 +932,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
                 if (_isUploading)
                   Container(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 8,
@@ -943,7 +944,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppColors.royalBlue,
+                            color: AppColors.primary,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -965,7 +966,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       horizontal: 14,
                       vertical: 6,
                     ),
-                    color: const Color(0xFFEFF6FF),
+                    color: AppColors.primarySoft,
                     child: Row(
                       children: [
                         Icon(
@@ -1076,6 +1077,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   Expanded(
                     child: TextField(
                       controller: _messageController,
+                      style: GoogleFonts.cairo(
+                        fontSize: 13.5,
+                        color: AppColors.textPrimary,
+                      ),
                       onChanged: (val) {
                         setState(() {});
                         _onTextChanged(val);
@@ -1088,30 +1093,30 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           color: AppColors.textMuted,
                           fontSize: 13,
                         ),
-                        fillColor: AppColors.surfaceSubtle,
+                        fillColor: AppColors.inputBackground,
                         filled: true,
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
+                          horizontal: 16,
                           vertical: 10,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(22),
                           borderSide: BorderSide(
-                            color: AppColors.cardBorder,
+                            color: AppColors.outline,
                             width: 1,
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(22),
                           borderSide: BorderSide(
-                            color: AppColors.cardBorder,
+                            color: AppColors.outline,
                             width: 1,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(22),
                           borderSide: const BorderSide(
-                            color: AppColors.royalBlue,
+                            color: AppColors.primary,
                             width: 1.5,
                           ),
                         ),
@@ -1230,12 +1235,12 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           decoration: BoxDecoration(
             gradient: isMine
                 ? const LinearGradient(
-                    colors: [Color(0xFF1E3A8A), Color(0xFF2563EB)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                    colors: [AppColors.primary, AppColors.primaryDark],
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
                   )
                 : null,
-            color: isMine ? null : Colors.white.withValues(alpha: 0.94),
+            color: isMine ? null : AppColors.surface,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(18),
               topRight: const Radius.circular(18),
@@ -1244,16 +1249,18 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             ),
             border: isMine
                 ? null
-                : Border.all(color: AppColors.cardBorder, width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: isMine
-                    ? const Color(0x221E3A8A)
-                    : const Color(0x080F172A),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+                : Border.all(color: AppColors.cardBorder, width: 1),
+            boxShadow: AppColors.isDark
+                ? const []
+                : [
+                    BoxShadow(
+                      color: isMine
+                          ? const Color(0x261F4FD8)
+                          : const Color(0x0D101828),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
           ),
           child: Column(
             crossAxisAlignment:
