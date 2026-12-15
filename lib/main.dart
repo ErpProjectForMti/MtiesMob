@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -11,6 +12,7 @@ import 'features/ai_assistant/logic/knowledge_contribution_cubit.dart';
 import 'features/auth/logic/auth_cubit.dart';
 import 'features/auth/logic/auth_state.dart';
 import 'features/auth/presentation/login_screen.dart';
+import 'features/auth/presentation/splash_screen.dart';
 import 'features/chat/logic/chat_cubit.dart';
 import 'features/customer_portal/logic/customer_portal_cubit.dart';
 import 'features/daily_reports/logic/daily_reports_cubit.dart';
@@ -30,13 +32,14 @@ void main() async {
   PaintingBinding.instance.imageCache.maximumSize = 120;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 60 << 20;
 
-  // Initialize notifications and Firebase messaging
-  await NotificationService().initialize();
-
   // Load saved appearance preference (System by default, supports Light & Dark)
   final initialThemeMode = await ThemeCubit.loadSavedMode();
 
+  // Launch UI immediately without blocking on Firebase/FCM network initialization
   runApp(MtiEngineeringApp(initialThemeMode: initialThemeMode));
+
+  // Initialize notifications and Firebase messaging in the background
+  unawaited(NotificationService().initialize());
 }
 
 class MtiEngineeringApp extends StatefulWidget {
@@ -52,10 +55,15 @@ class MtiEngineeringApp extends StatefulWidget {
 
 class _MtiEngineeringAppState extends State<MtiEngineeringApp>
     with WidgetsBindingObserver {
+  bool _splashMinElapsed = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    Future.delayed(const Duration(milliseconds: 1150), () {
+      if (mounted) setState(() => _splashMinElapsed = true);
+    });
   }
 
   @override
@@ -122,20 +130,20 @@ class _MtiEngineeringAppState extends State<MtiEngineeringApp>
               key: ValueKey<bool>(resolvedIsDark),
               child: BlocBuilder<AuthCubit, AuthState>(
                 builder: (context, state) {
-                  if (state is Authenticated) {
-                    return const MainNavigationScreen();
+                  final Widget target;
+                  if (!_splashMinElapsed || state is AuthInitial) {
+                    target = const MtiSplashScreen(key: ValueKey('splash'));
+                  } else if (state is Authenticated) {
+                    target = const MainNavigationScreen(key: ValueKey('home'));
+                  } else {
+                    target = const LoginScreen(key: ValueKey('login'));
                   }
-                  if (state is AuthInitial) {
-                    return Scaffold(
-                      backgroundColor: AppColors.background,
-                      body: const Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    );
-                  }
-                  return const LoginScreen();
+                  return AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 320),
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    child: target,
+                  );
                 },
               ),
             ),
