@@ -81,4 +81,26 @@ class NotificationsRepository {
       return false;
     }
   }
+
+  Future<bool> deleteNotification(String id) async {
+    try {
+      final response = await _dioClient.dio.delete(
+        '${ApiConstants.notifications}/$id',
+      );
+      return response.statusCode == 200 || response.statusCode == 204;
+    } catch (e) {
+      debugPrint('[NotificationsRepository] deleteNotification error: $e');
+      return false;
+    }
+  }
+
+  Future<bool> clearAllNotifications() async {
+    try {
+      final response = await _dioClient.dio.delete(ApiConstants.notifications);
+      return response.statusCode == 200 || response.statusCode == 204;
+    } catch (e) {
+      debugPrint('[NotificationsRepository] clearAllNotifications error: $e');
+      return false;
+    }
+  }
 }

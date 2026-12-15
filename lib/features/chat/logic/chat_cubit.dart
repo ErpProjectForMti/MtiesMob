@@ -98,12 +98,23 @@ class ChatCubit extends Cubit<ChatState> {
           convId.toLowerCase() == _activeConversationId!.toLowerCase()) {
         final newMsg = MessageModel.fromJson(data, _currentUserId);
 
+        // Guard against ghost/notification-only SignalR events that carry no message payload
+        final hasPayload =
+            newMsg.displayContent.trim().isNotEmpty ||
+            newMsg.attachmentMediaIds.isNotEmpty ||
+            newMsg.hasAudio;
+        if (newMsg.id.isEmpty || !hasPayload) {
+          return;
+        }
+
         final existingIdx = _currentMessages.indexWhere(
           (m) =>
-              (m.id.isNotEmpty && m.id == newMsg.id) ||
+              (m.id.isNotEmpty &&
+                  m.id.toLowerCase() == newMsg.id.toLowerCase()) ||
               (m.clientMessageId != null &&
                   newMsg.clientMessageId != null &&
-                  m.clientMessageId == newMsg.clientMessageId),
+                  m.clientMessageId!.toLowerCase() ==
+                      newMsg.clientMessageId!.toLowerCase()),
         );
 
         if (existingIdx >= 0) {
@@ -387,10 +398,23 @@ class ChatCubit extends Cubit<ChatState> {
     bool silent = false,
     String? currentUserId,
   }) async {
+    if (currentUserId != null) _currentUserId = currentUserId;
+
+    // CRITICAL: Never clobber an active ChatRoomScreen when a background/resume
+    // silent refresh runs (e.g. returning from Camera / Gallery / FilePicker)!
+    if (silent && _activeConversationId != null) {
+      try {
+        final convs = await _repository.getConversations(
+          currentUserId: _currentUserId,
+        );
+        _cachedConversations = convs;
+      } catch (_) {}
+      return;
+    }
+
     _pollingTimer?.cancel();
     _pollingTimer = null;
     _activeConversationId = null;
-    if (currentUserId != null) _currentUserId = currentUserId;
 
     if (!silent || state is! ConversationsLoaded) {
       emit(ChatLoading());
@@ -561,8 +585,11 @@ class ChatCubit extends Cubit<ChatState> {
     List<String> attachmentMediaIds = const [],
     String? currentUserId,
     String? senderName,
+    String? conversationId,
   }) async {
-    if (_activeConversationId == null) return;
+    final targetConvId = conversationId ?? _activeConversationId;
+    if (targetConvId == null) return;
+    _activeConversationId ??= targetConvId;
     if (content.trim().isEmpty && attachmentMediaIds.isEmpty) return;
 
     final clientMsgId = 'flutter-${DateTime.now().millisecondsSinceEpoch}';
@@ -571,7 +598,7 @@ class ChatCubit extends Cubit<ChatState> {
     // 1. Optimistic insertion
     final optimisticMsg = MessageModel(
       id: clientMsgId,
-      conversationId: _activeConversationId!,
+      conversationId: targetConvId,
       senderUserId: effectiveUserId,
       senderName: senderName ?? 'أنا',
       content: content.trim(),

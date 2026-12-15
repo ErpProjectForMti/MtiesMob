@@ -67,6 +67,16 @@ class TaskModel {
     return 'بانتظار البدء';
   }
 
+  String get displayPriority {
+    final p = priority.toLowerCase();
+    if (p == 'critical' || p == 'urgent' || p == '4' || p == 'عاجل' || p == 'حرج') {
+      return 'عاجل طارئ';
+    }
+    if (p == 'high' || p == '3' || p == 'مرتفع') return 'مرتفع';
+    if (p == 'low' || p == '1' || p == 'منخفض') return 'منخفض';
+    return 'متوسط';
+  }
+
   factory TaskModel.fromJson(Map<String, dynamic> json) {
     return TaskModel(
       id: json['id']?.toString() ?? '',

@@ -4,6 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../data/ticket_model.dart';
 import '../data/ticket_repository.dart';
@@ -229,9 +231,9 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.engineering_rounded,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -300,12 +302,12 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                           ),
                           trailing:
                               isAssigned
-                                  ? const Icon(
+                                  ? Icon(
                                     Icons.check_circle_rounded,
                                     color: AppColors.emerald,
                                     size: 20,
                                   )
-                                  : const Icon(
+                                  : Icon(
                                     Icons.chevron_left_rounded,
                                     color: AppColors.textMuted,
                                   ),
@@ -397,7 +399,7 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
   Future<void> _pickAndSendInspectionPhoto() async {
     final ImageSource? source = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -413,7 +415,7 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                     style: GoogleFonts.cairo(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF0F172A),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -439,11 +441,11 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                     onTap: () => Navigator.pop(ctx, ImageSource.camera),
                   ),
                   ListTile(
-                    leading: const CircleAvatar(
+                    leading: CircleAvatar(
                       backgroundColor: Color(0xFFEDE9FE),
                       child: Icon(
                         Icons.photo_library_rounded,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                       ),
                     ),
                     title: Text(
@@ -575,7 +577,7 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.of(context).size.height * 0.75,
                 ),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                 ),
@@ -797,8 +799,8 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.90,
         ),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
+        decoration: BoxDecoration(
+          color: AppColors.background,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Column(
@@ -905,7 +907,7 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                       minWidth: 32,
                       minHeight: 32,
                     ),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
                       color: AppColors.textMuted,
                       size: 22,
@@ -1028,7 +1030,7 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                         true) ...[
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary,
+                          foregroundColor: AppColors.primaryText,
                           side: const BorderSide(color: AppColors.primary),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -1088,29 +1090,21 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
               ),
             ),
 
-            // Tabs: Details, Messages, Attachments
-            TabBar(
+            // Tabs: Details, Messages, Attachments (Unified NewMockup MtiPillTabBar)
+            MtiPillTabBar(
               controller: _tabController,
-              labelColor: AppColors.primary,
-              unselectedLabelColor: AppColors.textMuted,
-              indicatorColor: AppColors.primary,
-              indicatorWeight: 2.5,
-              labelStyle: GoogleFonts.cairo(
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
-              ),
-              tabs: [
-                const Tab(
-                  icon: Icon(Icons.info_outline_rounded, size: 16),
-                  text: 'التفاصيل',
+              items: [
+                const MtiPillTabItem(
+                  icon: Icons.info_outline_rounded,
+                  label: 'التفاصيل',
                 ),
-                Tab(
-                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-                  text: 'المحادثة (${_currentTicket.messages.length})',
+                MtiPillTabItem(
+                  icon: Icons.chat_bubble_outline_rounded,
+                  label: 'المحادثة (${_currentTicket.messages.length})',
                 ),
-                Tab(
-                  icon: const Icon(Icons.attach_file_rounded, size: 16),
-                  text: 'المرفقات (${_currentTicket.attachments.length})',
+                MtiPillTabItem(
+                  icon: Icons.attach_file_rounded,
+                  label: 'المرفقات (${_currentTicket.attachments.length})',
                 ),
               ],
             ),
@@ -1195,7 +1189,7 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                 ),
                 title: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.verified_rounded,
                       color: AppColors.emerald,
                     ),
@@ -1272,7 +1266,7 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                           fillColor: AppColors.inputBackground,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(
+                            borderSide: BorderSide(
                               color: AppColors.cardBorder,
                             ),
                           ),
@@ -1375,7 +1369,7 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                 color: AppColors.emerald.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.verified_rounded,
                 color: AppColors.emerald,
                 size: 22,
@@ -1409,14 +1403,14 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
       );
     }
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Color(0xFF0284C7), width: 1.2),
+      decoration: appleGlassCard(radius: 16).copyWith(
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.35),
+          width: 1.2,
+        ),
       ),
-      color: const Color(0xFF0369A1).withValues(alpha: 0.08),
-      elevation: 0,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -1427,41 +1421,42 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0284C7).withValues(alpha: 0.18),
+                    color: AppColors.primarySoft,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.auto_awesome,
-                    color: Color(0xFF0284C7),
+                    color: AppColors.primaryText,
                     size: 18,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '💡 اقتراح الذكاء الاصطناعي لحل المشكلة فوراً (بناءً على الأعطال المماثلة)',
+                    'اقتراح الذكاء الاصطناعي لحل المشكلة فوراً (بناءً على الأعطال المماثلة)',
                     style: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w800,
                       fontSize: 12,
-                      color: const Color(0xFF0284C7),
+                      color: AppColors.primaryText,
                     ),
                   ),
                 ),
+                const SizedBox(width: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 2,
+                    horizontal: 8,
+                    vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0284C7),
+                    color: AppColors.primary,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     'AI First Responder',
-                    style: GoogleFonts.cairo(
+                    style: GoogleFonts.outfit(
                       color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 9.5,
                     ),
                   ),
                 ),
@@ -1475,19 +1470,19 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width: 18,
-                      height: 18,
+                      width: 20,
+                      height: 20,
                       alignment: Alignment.center,
                       decoration: const BoxDecoration(
-                        color: Color(0xFF0284C7),
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                       child: Text(
-                        '',
-                        style: GoogleFonts.cairo(
+                        '${e.key + 1}',
+                        style: GoogleFonts.outfit(
                           color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
@@ -1593,11 +1588,8 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
         _buildAiSuggestionsTopBanner(),
 
         // Subject card
-        Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: AppColors.cardBorder),
-          ),
+        Container(
+          decoration: appleGlassCard(radius: 16),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -1606,17 +1598,17 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                 Text(
                   'بيان المشكلة والعطل:',
                   style: GoogleFonts.cairo(
-                    fontSize: 11,
-                    color: AppColors.textMuted,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 11.5,
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   _currentTicket.subject,
                   style: GoogleFonts.cairo(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -1626,7 +1618,7 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                   Text(
                     _currentTicket.description!,
                     style: GoogleFonts.cairo(
-                      fontSize: 12,
+                      fontSize: 12.5,
                       color: AppColors.textSecondary,
                       height: 1.5,
                     ),
@@ -1636,14 +1628,11 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
 
         // Metadata specs
-        Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: AppColors.cardBorder),
-          ),
+        Container(
+          decoration: appleGlassCard(radius: 16),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -1653,32 +1642,32 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                   _currentTicket.projectName ?? 'المشروع العام',
                   Icons.business_rounded,
                 ),
-                const Divider(height: 16, color: AppColors.cardBorder),
+                Divider(height: 16, color: AppColors.cardBorder),
                 _buildInfoRow(
                   'الموقع الميداني:',
                   _currentTicket.siteName ?? 'الموقع العام',
                   Icons.location_on_outlined,
                 ),
-                const Divider(height: 16, color: AppColors.cardBorder),
+                Divider(height: 16, color: AppColors.cardBorder),
                 _buildInfoRow(
                   'العميل المستفسر:',
                   _currentTicket.customerName ?? 'العميل المعتمد',
                   Icons.person_pin_circle_rounded,
                 ),
-                const Divider(height: 16, color: AppColors.cardBorder),
+                Divider(height: 16, color: AppColors.cardBorder),
                 _buildInfoRow(
                   'المهندس المسؤول:',
                   _currentTicket.assignedToUserName ?? 'لم يتم الإسناد بعد',
                   Icons.engineering_rounded,
                 ),
-                const Divider(height: 16, color: AppColors.cardBorder),
+                Divider(height: 16, color: AppColors.cardBorder),
                 _buildInfoRow(
                   'الأولوية:',
                   _currentTicket.priorityName,
                   Icons.flag_rounded,
                   textColor: _currentTicket.priorityColor,
                 ),
-                const Divider(height: 16, color: AppColors.cardBorder),
+                Divider(height: 16, color: AppColors.cardBorder),
                 _buildInfoRow(
                   'تاريخ فتح البلاغ:',
                   _formatDate(_currentTicket.createdAt),
@@ -1707,7 +1696,7 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.check_circle_rounded,
                       color: AppColors.emerald,
                       size: 18,
@@ -1912,10 +1901,10 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                                         }
                                       },
                                       child: Chip(
-                                        avatar: const Icon(
+                                        avatar: Icon(
                                           Icons.download_rounded,
                                           size: 14,
-                                          color: AppColors.primary,
+                                          color: AppColors.primaryText,
                                         ),
                                         label: Text(
                                           att.fileName,
@@ -2010,16 +1999,16 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
         // Send message input bar
         Container(
           padding: const EdgeInsets.all(10),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.card,
             border: Border(top: BorderSide(color: AppColors.cardBorder)),
           ),
           child: Row(
             children: [
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.add_a_photo_outlined,
-                  color: AppColors.royalBlue,
+                  color: AppColors.primaryText,
                   size: 22,
                 ),
                 tooltip: 'إرفاق صورة معاينة ميدانية',
@@ -2061,9 +2050,9 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
                             color: AppColors.primary,
                           ),
                         )
-                        : const Icon(
+                        : Icon(
                           Icons.send_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                         ),
                 onPressed: _isSendingMessage ? null : _sendMessage,
               ),
@@ -2081,7 +2070,7 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.attachment_rounded,
               size: 36,
               color: AppColors.textMuted,
@@ -2113,14 +2102,14 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
           margin: const EdgeInsets.only(bottom: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: AppColors.cardBorder),
+            side: BorderSide(color: AppColors.cardBorder),
           ),
           child: ListTile(
             leading: CircleAvatar(
               backgroundColor: AppColors.primary.withValues(alpha: 0.15),
               child: Icon(
                 isImg ? Icons.image_rounded : Icons.description_rounded,
-                color: AppColors.primary,
+                color: AppColors.primaryText,
                 size: 20,
               ),
             ),
@@ -2176,7 +2165,7 @@ class _TicketDetailsBottomSheetState extends State<TicketDetailsBottomSheet>
             trailing: IconButton(
               icon: Icon(
                 isImg ? Icons.fullscreen_rounded : Icons.download_rounded,
-                color: AppColors.primary,
+                color: AppColors.primaryText,
               ),
               onPressed: () async {
                 if (isImg && a.fileUrl != null && a.fileUrl!.isNotEmpty) {

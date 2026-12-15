@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../core/storage/storage_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +8,7 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
@@ -56,63 +58,76 @@ class _ProjectsScreenState extends State<ProjectsScreen>
         (user != null && user.hasPermission('Projects.Create'));
 
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         floatingActionButton:
             canCreateProject
-                ? FloatingActionButton.extended(
-                  heroTag: 'projects_create_fab',
-                  backgroundColor: AppColors.royalBlue,
-                  foregroundColor: Colors.white,
-                  onPressed: _showCreateProjectDialog,
-                  icon: const Icon(Icons.add_business_rounded, size: 20),
-                  label: Text(
-                    'مشروع جديد',
-                    style: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
+                ? Container(
+                  height: 50,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x66D6283A),
+                        blurRadius: 18,
+                        offset: Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: FloatingActionButton.extended(
+                    heroTag: 'projects_create_fab',
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    onPressed: _showCreateProjectDialog,
+                    icon: const Icon(Icons.add_rounded, size: 22),
+                    label: Text(
+                      'مشروع جديد',
+                      style: GoogleFonts.cairo(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
                     ),
                   ),
                 )
                 : null,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          title: Text(
-            'المشروعات والمواقع الميدانية',
-            style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 16),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
+          title: const MtiAppBarTitle('المشروعات والمواقع'),
           actions: [
-            const HelpAppBarAction(topicId: 'projects_overview'),
-            IconButton(
-              tooltip: 'تحديث البيانات',
-              icon: const Icon(Icons.refresh_rounded),
-              onPressed:
-                  () => context.read<ProjectsCubit>().loadProjectsAndSites(),
-            ),
-          ],
-          bottom: TabBar(
-            controller: _tabController,
-            indicatorColor: AppColors.primary,
-            labelColor: AppColors.primary,
-            unselectedLabelColor: AppColors.textMuted,
-            indicatorWeight: 3,
-            labelStyle: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
-            tabs: const [
-              Tab(
-                icon: Icon(Icons.apartment_rounded, size: 20),
-                text: 'المشروعات الهندسية',
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث البيانات',
+                onPressed:
+                    () => context.read<ProjectsCubit>().loadProjectsAndSites(),
               ),
-              Tab(
-                icon: Icon(Icons.location_on_rounded, size: 20),
-                text: 'المواقع الميدانية',
+            ),
+            const SizedBox(width: 6),
+            const HelpAppBarAction(topicId: 'projects_overview'),
+            const SizedBox(width: 10),
+          ],
+          bottom: MtiPillTabBar(
+            controller: _tabController,
+            items: const [
+              MtiPillTabItem(
+                label: 'المشروعات الهندسية',
+              ),
+              MtiPillTabItem(
+                label: 'المواقع الميدانية',
               ),
             ],
           ),
@@ -132,66 +147,13 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                 }
 
                 if (state is ProjectsError) {
-                  return LayoutBuilder(
-                    builder:
-                        (context, constraints) => SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight,
-                            ),
-                            child: Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(24),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(
-                                      Icons.error_outline_rounded,
-                                      size: 52,
-                                      color: AppColors.rose,
-                                    ),
-                                    const SizedBox(height: 14),
-                                    Text(
-                                      state.message,
-                                      textAlign: TextAlign.center,
-                                      style: GoogleFonts.cairo(
-                                        color: const Color(0xFF0F172A),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 18),
-                                    ElevatedButton.icon(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: AppColors.primary,
-                                        foregroundColor: Colors.black87,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                        ),
-                                      ),
-                                      icon: const Icon(
-                                        Icons.refresh_rounded,
-                                        size: 18,
-                                      ),
-                                      onPressed:
-                                          () =>
-                                              context
-                                                  .read<ProjectsCubit>()
-                                                  .loadProjectsAndSites(),
-                                      label: Text(
-                                        'إعادة المحاولة',
-                                        style: GoogleFonts.cairo(
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                  return MtiErrorState(
+                    message: state.message,
+                    onRetry:
+                        () =>
+                            context
+                                .read<ProjectsCubit>()
+                                .loadProjectsAndSites(),
                   );
                 }
 
@@ -306,11 +268,11 @@ class _ProjectsScreenState extends State<ProjectsScreen>
             hintText: 'ابحث باسم المشروع، الكود، أو الوصف الفني...',
             hintStyle: GoogleFonts.cairo(
               fontSize: 12,
-              color: Color(0xFF64748B),
+              color: AppColors.textSecondary,
             ),
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.search_rounded,
-              color: AppColors.primary,
+              color: AppColors.primaryText,
             ),
             suffixIcon:
                 _searchQuery.isNotEmpty
@@ -323,22 +285,22 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                     )
                     : null,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: AppColors.surface,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 14,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: Color(0xFFCBD5E1),
+              borderSide: BorderSide(
+                color: AppColors.cardBorder,
                 width: 1.5,
               ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: Color(0xFFCBD5E1),
+              borderSide: BorderSide(
+                color: AppColors.cardBorder,
                 width: 1.5,
               ),
             ),
@@ -370,47 +332,14 @@ class _ProjectsScreenState extends State<ProjectsScreen>
 
         // Project Items List
         if (filtered.isEmpty)
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 40),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.88),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                    ),
-                    child: const Icon(
-                      Icons.apartment_rounded,
-                      size: 46,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    _searchQuery.isNotEmpty
-                        ? 'لا توجد مشاريع هندسية مطابقة لبحثك'
-                        : 'لا توجد مشاريع هندسية مخصصة لحسابك',
-                    style: GoogleFonts.cairo(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF0F172A),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'يتم مزامنة المشاريع تلقائياً من خادم MTI حسب صلاحياتك الميدانية.',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.cairo(
-                      fontSize: 12,
-                      color: const Color(0xFF475569),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          MtiEmptyState(
+            icon: Icons.apartment_rounded,
+            title:
+                _searchQuery.isNotEmpty
+                    ? 'لا توجد مشاريع هندسية مطابقة لبحثك'
+                    : 'لا توجد مشاريع هندسية مخصصة لحسابك',
+            subtitle:
+                'يتم مزامنة المشاريع تلقائياً من خادم MTI حسب صلاحياتك الميدانية.',
           )
         else
           ...filtered.map((project) => _buildProjectCard(project)),
@@ -424,48 +353,45 @@ class _ProjectsScreenState extends State<ProjectsScreen>
     required IconData icon,
     required Color color,
   }) {
-    return Container(
+    return MtiCard(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.88),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x060F172A),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
+      radius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(icon, size: 18, color: color),
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 15, color: color),
+              ),
               Text(
                 value,
                 style: GoogleFonts.outfit(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  color: color,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             title,
             maxLines: 2,
             softWrap: true,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.cairo(
-              fontSize: 11,
+              fontSize: 10.5,
               height: 1.2,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF475569),
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -478,18 +404,20 @@ class _ProjectsScreenState extends State<ProjectsScreen>
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      selectedColor: AppColors.royalBlue,
-      backgroundColor: Colors.white,
+      showCheckmark: false,
+      selectedColor: AppColors.chipActive,
+      backgroundColor: AppColors.surface,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       labelStyle: GoogleFonts.cairo(
-        fontSize: 11,
+        fontSize: 13,
         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
-        color: isSelected ? Colors.white : const Color(0xFF475569),
+        color: isSelected ? Colors.white : AppColors.tabText,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(999),
         side: BorderSide(
-          color: isSelected ? AppColors.royalBlue : const Color(0xFFCBD5E1),
-          width: 1.2,
+          color: isSelected ? AppColors.chipActive : AppColors.outline,
+          width: 1.5,
         ),
       ),
       onSelected: (_) => setState(() => _selectedStatusFilter = value),
@@ -504,304 +432,245 @@ class _ProjectsScreenState extends State<ProjectsScreen>
       statusColor = AppColors.emerald;
       statusLabel = 'نشط ميدانياً';
     } else if (stLower.contains('complete') || stLower.contains('مكتمل')) {
-      statusColor = AppColors.secondary;
+      statusColor = AppColors.primary;
       statusLabel = 'مكتمل';
     } else if (stLower.contains('pending') || stLower.contains('معلق')) {
-      statusColor = AppColors.primary;
-      statusLabel = 'قيد التحضير';
+      statusColor = AppColors.amber;
+      statusLabel = 'قيد المراجعة';
     } else {
       statusColor = AppColors.teal;
     }
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: const EdgeInsets.only(bottom: 14),
-      color: Colors.white.withValues(alpha: 0.82),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: Colors.white.withValues(alpha: 0.9),
-          width: 1.2,
-        ),
-      ),
-      child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ProjectDetailsScreen(project: project),
-            ),
-          );
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Project Cover Image with gradient overlay
-            Stack(
-              children: [
-                if (project.coverImageUrl != null &&
-                    project.coverImageUrl!.isNotEmpty)
-                  Image.network(
-                    project.coverImageUrl!,
-                    headers: StorageService.authHeaders,
-                    height: 120,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder:
-                        (_, __, ___) => Image.asset(
-                          AppAssets.buildingExterior,
-                          height: 120,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        ),
-                  )
-                else
-                  Image.asset(
-                    AppAssets.buildingExterior,
-                    height: 120,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                // Gradient Overlay
-                Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Colors.white.withValues(alpha: 0.95),
-                        ],
-                        stops: const [0.4, 1.0],
-                      ),
-                    ),
-                  ),
-                ),
-                // Status Pill in top corner
-                Positioned(
-                  top: 10,
-                  left: 10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: statusColor.withValues(alpha: 0.6),
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: statusColor,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          statusLabel,
-                          style: GoogleFonts.cairo(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: statusColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                // Sites Count Badge in top right corner
-                if (project.sitesCount > 0)
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.location_on_rounded,
-                            size: 13,
-                            color: AppColors.teal,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${project.sitesCount} مواقع',
-                            style: GoogleFonts.cairo(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF0F172A),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+    final hasCustomCover =
+        project.coverImageUrl != null && project.coverImageUrl!.isNotEmpty;
 
-            // Project Details Area
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Title and Code Row (Guarded with Expanded)
+    return MtiCard(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.zero,
+      radius: 14,
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ProjectDetailsScreen(project: project),
+          ),
+        );
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(13),
+            ),
+            child:
+                hasCustomCover
+                    ? CachedNetworkImage(
+                      imageUrl: project.coverImageUrl!,
+                      httpHeaders: StorageService.authHeaders,
+                      height: 110,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      memCacheWidth: 800,
+                      placeholder:
+                          (_, __) => Image.asset(
+                            AppAssets.buildingExterior,
+                            height: 110,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            cacheWidth: 720,
+                          ),
+                      errorWidget:
+                          (_, __, ___) => Image.asset(
+                            AppAssets.buildingExterior,
+                            height: 110,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            cacheWidth: 720,
+                          ),
+                    )
+                    : Image.asset(
+                      AppAssets.buildingExterior,
+                      height: 110,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      cacheWidth: 720,
+                    ),
+          ),
+
+          // Project Details Area (Swiss Minimalist Layout)
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Top Status + Sites + Code Row
+                Row(
+                  children: [
+                    MtiStatusBadge(label: statusLabel, color: statusColor),
+                    if (project.sitesCount > 0) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.cardBorder),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              '${project.sitesCount} مواقع',
+                              style: GoogleFonts.cairo(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const Spacer(),
+                    if (project.code != null && project.code!.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySoft,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          project.code!,
+                          style: GoogleFonts.outfit(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryText,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+
+                // Project Title
+                Text(
+                  project.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.cairo(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+
+                if (project.description != null &&
+                    project.description!.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    project.description!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+
+                const SizedBox(height: 12),
+
+                // Progress Bar & Percentage
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'نسبة الإنجاز الهندسي',
+                      style: GoogleFonts.cairo(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      '${project.progressPercentage.toStringAsFixed(0)}%',
+                      style: GoogleFonts.outfit(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primaryText,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: (project.progressPercentage / 100).clamp(0.0, 1.0),
+                    backgroundColor: AppColors.cardEdge,
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      AppColors.primary,
+                    ),
+                    minHeight: 8,
+                  ),
+                ),
+
+                // Dates info if available
+                if (project.startDate != null || project.endDate != null) ...[
+                  const SizedBox(height: 10),
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Icon(
+                        Icons.calendar_today_outlined,
+                        size: 13,
+                        color: AppColors.textMuted,
+                      ),
+                      const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          project.name,
-                          maxLines: 2,
+                          '${project.startDate ?? "بدء غير محدد"} ➔ ${project.endDate ?? "مستمر"}',
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.cairo(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0F172A),
+                          style: GoogleFonts.outfit(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textMuted,
                           ),
                         ),
                       ),
-                      if (project.code != null && project.code!.isNotEmpty) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Text(
-                            project.code!,
-                            style: GoogleFonts.outfit(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                      ],
                     ],
                   ),
+                ],
 
-                  if (project.description != null &&
-                      project.description!.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      project.description!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.cairo(
-                        fontSize: 12,
-                        color: const Color(0xFF475569),
-                      ),
-                    ),
-                  ],
-
-                  const SizedBox(height: 12),
-
-                  // Progress Bar & Percentage
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        'نسبة الإنجاز الهندسي الميداني',
-                        style: GoogleFonts.cairo(
-                          fontSize: 11,
-                          color: Color(0xFF64748B),
-                        ),
-                      ),
-                      Text(
-                        '${project.progressPercentage.toStringAsFixed(0)}%',
-                        style: GoogleFonts.outfit(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: (project.progressPercentage / 100).clamp(0.0, 1.0),
-                      backgroundColor: AppColors.inputBackground,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppColors.primary,
-                      ),
-                      minHeight: 7,
-                    ),
-                  ),
-
-                  // Dates info if available
-                  if (project.startDate != null || project.endDate != null) ...[
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.date_range_rounded,
-                          size: 13,
-                          color: Color(0xFF64748B),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            'الجدول الزمني: ${project.startDate ?? "بدء غير محدد"} ➔ ${project.endDate ?? "مستمر"}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              fontSize: 11,
-                              color: Color(0xFF64748B),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-
-                  const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 9),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
+                        Icon(
                           Icons.dashboard_customize_rounded,
                           size: 16,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                         ),
                         const SizedBox(width: 8),
                         Text(
@@ -809,7 +678,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           style: GoogleFonts.cairo(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                         ),
                       ],
@@ -820,7 +689,6 @@ class _ProjectsScreenState extends State<ProjectsScreen>
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -844,9 +712,9 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.88),
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            border: Border.all(color: AppColors.cardBorder),
                           ),
                           child: const Icon(
                             Icons.location_on_rounded,
@@ -860,7 +728,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           style: GoogleFonts.cairo(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -869,7 +737,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           textAlign: TextAlign.center,
                           style: GoogleFonts.cairo(
                             fontSize: 12,
-                            color: const Color(0xFF475569),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -891,7 +759,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
           margin: const EdgeInsets.only(bottom: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: Color(0xFFE2E8F0)),
+            side: BorderSide(color: AppColors.cardBorder),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
@@ -921,7 +789,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                           style: GoogleFonts.cairo(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: const Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -932,7 +800,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                 'كود: ${site.code}',
                                 style: GoogleFonts.outfit(
                                   fontSize: 11,
-                                  color: AppColors.primary,
+                                  color: AppColors.primaryText,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -946,7 +814,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.cairo(
                                     fontSize: 11,
-                                    color: Color(0xFF64748B),
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                               ),
@@ -1005,7 +873,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2E8F0),
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1039,7 +907,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                             site.location!,
                             style: GoogleFonts.cairo(
                               fontSize: 11,
-                              color: Color(0xFF64748B),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                       ],
@@ -1055,7 +923,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                     color: AppColors.emerald.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.how_to_reg_rounded,
                     color: AppColors.emerald,
                     size: 22,
@@ -1072,7 +940,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   'إثبات الحضور الميداني بنقرة زر',
                   style: GoogleFonts.cairo(
                     fontSize: 11,
-                    color: Color(0xFF64748B),
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 onTap: () async {
@@ -1098,7 +966,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   }
                 },
               ),
-              const Divider(height: 10, color: Color(0xFFE2E8F0)),
+              Divider(height: 10, color: AppColors.cardBorder),
               ListTile(
                 leading: Container(
                   padding: const EdgeInsets.all(8),
@@ -1106,9 +974,9 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                     color: AppColors.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.post_add_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                     size: 22,
                   ),
                 ),
@@ -1123,7 +991,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                   'توثيق الأعمال بالصور لهذا الموقع تحديداً',
                   style: GoogleFonts.cairo(
                     fontSize: 11,
-                    color: Color(0xFF64748B),
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 onTap: () {
@@ -1299,7 +1167,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
             }
 
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1403,7 +1271,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                             style: GoogleFonts.cairo(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF334155),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ),
@@ -1518,7 +1386,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                     'لا يوجد أعضاء مسجلون في الأقسام المختارة.',
                                     style: GoogleFonts.cairo(
                                       fontSize: 11,
-                                      color: const Color(0xFF64748B),
+                                      color: AppColors.textSecondary,
                                     ),
                                   )
                                 else if (visibleUsers.isNotEmpty) ...[
@@ -1527,7 +1395,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                     style: GoogleFonts.cairo(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFF334155),
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
@@ -1569,7 +1437,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                     style: GoogleFonts.cairo(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFF334155),
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
@@ -1647,10 +1515,10 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                               decoration: InputDecoration(
                                 labelText: 'تحديد مدير للمشروع (اختياري)',
                                 labelStyle: GoogleFonts.cairo(fontSize: 12),
-                                prefixIcon: const Icon(
+                                prefixIcon: Icon(
                                   Icons.admin_panel_settings_outlined,
                                   size: 18,
-                                  color: AppColors.royalBlue,
+                                  color: AppColors.primaryText,
                                 ),
                               ),
                               items: [
@@ -1660,7 +1528,7 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                                     'بدون تحديد (الكل مهندسو موقع)',
                                     style: GoogleFonts.cairo(
                                       fontSize: 12,
-                                      color: const Color(0xFF64748B),
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                                 ),
@@ -1764,11 +1632,12 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                             if (ctx.mounted) Navigator.pop(ctx);
                             if (mounted) {
                               if (ok) {
-                                await this.context
+                                await context
                                     .read<ProjectsCubit>()
                                     .loadProjectsAndSites();
                               }
-                              ScaffoldMessenger.of(this.context).showSnackBar(
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
                                     ok

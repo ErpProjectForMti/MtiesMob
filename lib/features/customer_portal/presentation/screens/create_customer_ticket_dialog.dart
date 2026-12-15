@@ -159,9 +159,9 @@ class _CreateCustomerTicketDialogState
                   ),
                   const SizedBox(height: 12),
                   ListTile(
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.camera_alt_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                     title: Text(
                       'التقاط صورة بالكاميرا',
@@ -173,9 +173,9 @@ class _CreateCustomerTicketDialogState
                     },
                   ),
                   ListTile(
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.photo_library_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                     title: Text(
                       'اختيار صورة من المعرض',
@@ -187,9 +187,9 @@ class _CreateCustomerTicketDialogState
                     },
                   ),
                   ListTile(
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.description_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                     title: Text(
                       'مستند أو ملف PDF / كاد',
@@ -276,7 +276,7 @@ class _CreateCustomerTicketDialogState
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
-          const Icon(Icons.support_agent_rounded, color: AppColors.primary),
+          Icon(Icons.support_agent_rounded, color: AppColors.primaryText),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -463,16 +463,16 @@ class _CreateCustomerTicketDialogState
                       ),
                       side: const BorderSide(color: AppColors.primary),
                     ),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.attach_file_rounded,
                       size: 16,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                     label: Text(
                       'إرفاق ملف/صورة',
                       style: GoogleFonts.cairo(
                         fontSize: 11,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                     ),
                     onPressed:
@@ -523,7 +523,7 @@ class _CreateCustomerTicketDialogState
                                 ? Icons.image_rounded
                                 : Icons.description_rounded,
                             size: 14,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                           label: Text(
                             item['name'] ?? 'مرفق',
@@ -553,7 +553,7 @@ class _CreateCustomerTicketDialogState
         ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
-            foregroundColor: Colors.black87,
+            foregroundColor: AppColors.textPrimary,
           ),
           onPressed: _isSubmitting ? null : _submit,
           child: Text(

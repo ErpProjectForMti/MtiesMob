@@ -8,7 +8,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_cubit.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/data/user_model.dart';
 import '../../auth/logic/auth_cubit.dart';
@@ -106,9 +108,9 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                 ),
                 const SizedBox(height: 16),
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.camera_alt_outlined,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                   ),
                   title: Text(
                     'التقاط بالكاميرا مباشرة',
@@ -120,9 +122,9 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                   },
                 ),
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.photo_library_outlined,
-                    color: AppColors.secondary,
+                    color: AppColors.primaryText,
                   ),
                   title: Text(
                     'اختيار من معرض الصور',
@@ -135,7 +137,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                 ),
                 if (!isCover)
                   ListTile(
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.delete_outline_rounded,
                       color: AppColors.rose,
                     ),
@@ -153,7 +155,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                   )
                 else
                   ListTile(
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.delete_outline_rounded,
                       color: AppColors.rose,
                     ),
@@ -253,10 +255,10 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.info_outline,
                             size: 18,
-                            color: AppColors.secondary,
+                            color: AppColors.primaryText,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -286,7 +288,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.badge_outlined,
                             size: 20,
                             color: AppColors.textMuted,
@@ -314,7 +316,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                               ],
                             ),
                           ),
-                          const Icon(
+                          Icon(
                             Icons.lock_outline,
                             size: 16,
                             color: AppColors.textMuted,
@@ -361,7 +363,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.email_outlined,
                             size: 20,
                             color: AppColors.textMuted,
@@ -389,7 +391,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                               ],
                             ),
                           ),
-                          const Icon(
+                          Icon(
                             Icons.lock_outline,
                             size: 16,
                             color: AppColors.textMuted,
@@ -531,7 +533,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                                 style: GoogleFonts.cairo(fontSize: 11),
                               ),
                               backgroundColor: AppColors.card,
-                              side: const BorderSide(
+                              side: BorderSide(
                                 color: AppColors.cardBorder,
                               ),
                               deleteIcon: const Icon(Icons.close, size: 14),
@@ -593,7 +595,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.black87,
+                        foregroundColor: AppColors.textPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -620,6 +622,8 @@ class _MyProfileScreenState extends State<MyProfileScreen>
 
   @override
   Widget build(BuildContext context) {
+    // Watch ThemeCubit so switching Light/Dark/System repaints this screen immediately
+    context.watch<ThemeCubit>();
     final user = context.watch<AuthCubit>().currentUser;
 
     return BlocConsumer<ProfileCubit, ProfileState>(
@@ -656,7 +660,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
       },
       builder: (context, state) {
         if (state is ProfileLoading && state is! ProfileLoaded) {
-          return const Scaffold(
+          return Scaffold(
             backgroundColor: AppColors.background,
             body: Center(
               child: CircularProgressIndicator(color: AppColors.primary),
@@ -667,7 +671,14 @@ class _MyProfileScreenState extends State<MyProfileScreen>
         if (state is ProfileError && state is! ProfileLoaded) {
           return Scaffold(
             appBar: AppBar(
-              title: Text('الملف الشخصي', style: GoogleFonts.cairo()),
+              backgroundColor: AppColors.background,
+              foregroundColor: AppColors.textPrimary,
+              elevation: 0,
+              toolbarHeight: 60,
+              leadingWidth: 54,
+              titleSpacing: 4,
+              leading: const MtiBackButton(),
+              title: const MtiAppBarTitle('الملف الشخصي'),
             ),
             body: Center(
               child: Padding(
@@ -675,7 +686,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.error_outline_rounded,
                       color: AppColors.rose,
                       size: 54,
@@ -719,12 +730,12 @@ class _MyProfileScreenState extends State<MyProfileScreen>
         final lastCachedAt = state is ProfileLoaded ? state.lastCachedAt : null;
 
         return Theme(
-          data: AppTheme.lightTheme,
+          data: AppTheme.currentTheme,
           child: Scaffold(
             backgroundColor: Colors.transparent,
             body: RefreshIndicator(
               color: AppColors.royalBlue,
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.surface,
               onRefresh:
                   () => context.read<ProfileCubit>().loadProfile(
                     fallbackUser: user,
@@ -733,46 +744,57 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                 headerSliverBuilder: (context, innerBoxIsScrolled) {
                   return [
                     SliverAppBar(
-                      expandedHeight: 320,
+                      expandedHeight: 300,
                       pinned: true,
-                      backgroundColor: Colors.white.withValues(alpha: 0.85),
+                      toolbarHeight: 60,
+                      leadingWidth: 54,
+                      titleSpacing: 4,
+                      leading: const MtiBackButton(),
+                      backgroundColor: AppColors.background,
+                      foregroundColor: AppColors.textPrimary,
                       surfaceTintColor: Colors.transparent,
                       elevation: 0,
-                      iconTheme: const IconThemeData(
-                        color: AppColors.royalBlue,
+                      iconTheme: IconThemeData(
+                        color: AppColors.textPrimary,
                       ),
-                      title: Text(
+                      actionsIconTheme: IconThemeData(
+                        color: AppColors.textPrimary,
+                      ),
+                      title: MtiAppBarTitle(
                         innerBoxIsScrolled
                             ? profile.fullName
                             : 'الملف المهني الميداني',
-                        style: GoogleFonts.cairo(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: const Color(0xFF0F172A),
-                        ),
                       ),
                       actions: [
-                        IconButton(
-                          tooltip: 'دليل الزملاء والموظفين',
-                          icon: const Icon(Icons.people_alt_outlined),
-                          onPressed:
-                              () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const PeopleDirectoryScreen(),
+                        Center(
+                          child: MtiHeaderIconButton(
+                            icon: Icons.people_alt_outlined,
+                            tooltip: 'دليل الزملاء والموظفين',
+                            onPressed:
+                                () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder:
+                                        (_) => const PeopleDirectoryScreen(),
+                                  ),
                                 ),
-                              ),
+                          ),
                         ),
-                        IconButton(
-                          tooltip: 'الأمان وإدارة الأجهزة',
-                          icon: const Icon(Icons.security_rounded),
-                          onPressed: () {
-                            if (user != null) {
-                              SecuritySettingsDialog.show(context, user);
-                            }
-                          },
+                        const SizedBox(width: 6),
+                        Center(
+                          child: MtiHeaderIconButton(
+                            icon: Icons.security_rounded,
+                            tooltip: 'الأمان وإدارة الأجهزة',
+                            onPressed: () {
+                              if (user != null) {
+                                SecuritySettingsDialog.show(context, user);
+                              }
+                            },
+                          ),
                         ),
+                        const SizedBox(width: 6),
                         const HelpAppBarAction(topicId: 'profile_overview'),
+                        const SizedBox(width: 10),
                       ],
                       flexibleSpace: FlexibleSpaceBar(
                         background: Stack(
@@ -783,7 +805,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                               top: 0,
                               left: 0,
                               right: 0,
-                              height: 190,
+                              height: 152,
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
@@ -802,7 +824,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                                   else
                                     _buildDefaultCover(),
                                   Positioned(
-                                    top: 40,
+                                    bottom: 10,
                                     left: 16,
                                     child: InkWell(
                                       onTap:
@@ -816,7 +838,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                                           vertical: 6,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.black54,
+                                          color: AppColors.textSecondary,
                                           borderRadius: BorderRadius.circular(
                                             20,
                                           ),
@@ -838,6 +860,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                                               style: GoogleFonts.cairo(
                                                 color: Colors.white,
                                                 fontSize: 11,
+                                                fontWeight: FontWeight.w700,
                                               ),
                                             ),
                                           ],
@@ -849,177 +872,157 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                               ),
                             ),
 
-                            // 2. Avatar & Info Header
+                            // 2. Avatar & Info Header (Text sits 100% below cover on #F2F4F9!)
                             Positioned(
-                              top: 135,
+                              top: 108,
                               left: 16,
                               right: 16,
-                              child: Column(
+                              child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Row(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                  // Profile Photo
+                                  Stack(
                                     children: [
-                                      // Profile Photo
-                                      Stack(
-                                        children: [
-                                          Container(
-                                            width: 88,
-                                            height: 88,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border: Border.all(
-                                                color: Colors.white,
-                                                width: 3.5,
-                                              ),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black
-                                                      .withValues(alpha: 0.15),
-                                                  blurRadius: 10,
-                                                  offset: const Offset(0, 4),
-                                                ),
-                                              ],
-                                            ),
-                                            child: ClipOval(
-                                              child:
-                                                  profile.profilePictureUrl !=
-                                                              null &&
-                                                          profile
-                                                              .profilePictureUrl!
-                                                              .isNotEmpty
-                                                      ? CachedNetworkImage(
-                                                        imageUrl:
-                                                            profile
-                                                                .profilePictureUrl!,
-                                                        httpHeaders:
-                                                            StorageService
-                                                                .authHeaders,
-                                                        fit: BoxFit.cover,
-                                                        placeholder:
-                                                            (
-                                                              _,
-                                                              __,
-                                                            ) => Container(
-                                                              color:
-                                                                  AppColors
-                                                                      .card,
-                                                              child: const Center(
-                                                                child: SizedBox(
-                                                                  width: 20,
-                                                                  height: 20,
-                                                                  child: CircularProgressIndicator(
-                                                                    strokeWidth:
-                                                                        2,
-                                                                    color:
-                                                                        AppColors
-                                                                            .royalBlue,
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                        errorWidget:
-                                                            (_, __, ___) =>
-                                                                _buildAvatarFallback(
-                                                                  profile,
-                                                                ),
-                                                      )
-                                                      : _buildAvatarFallback(
-                                                        profile,
-                                                      ),
-                                            ),
+                                      Container(
+                                        width: 88,
+                                        height: 88,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: AppColors.background,
+                                            width: 4,
                                           ),
-                                          Positioned(
-                                            bottom: 2,
-                                            right: 2,
-                                            child: InkWell(
-                                              onTap:
-                                                  () => _showImagePickerSheet(
-                                                    isCover: false,
-                                                  ),
-                                              child: Container(
-                                                padding: const EdgeInsets.all(
-                                                  6,
-                                                ),
-                                                decoration: const BoxDecoration(
-                                                  color: AppColors.royalBlue,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                                child: const Icon(
-                                                  Icons.camera_alt_rounded,
-                                                  size: 14,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(width: 14),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                Flexible(
-                                                  child: Text(
-                                                    profile.fullName,
-                                                    style: GoogleFonts.cairo(
-                                                      fontSize: 17,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      color: const Color(
-                                                        0xFF0F172A,
-                                                      ),
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 4),
-                                                const Icon(
-                                                  Icons.verified_rounded,
-                                                  color: AppColors.royalBlue,
-                                                  size: 16,
-                                                ),
-                                              ],
-                                            ),
-                                            Text(
-                                              profile.jobTitle ??
-                                                  'مهندس نظم أمنية ميدانية',
-                                              style: GoogleFonts.cairo(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
-                                                color: const Color(0xFF334155),
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            Row(
-                                              children: [
-                                                Expanded(
-                                                  child: Text(
-                                                    '${profile.departmentName} • ${profile.companyName}',
-                                                    style: GoogleFonts.cairo(
-                                                      fontSize: 11,
-                                                      color: const Color(
-                                                        0xFF64748B,
-                                                      ),
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ],
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: Color(0x1F101828),
+                                              blurRadius: 10,
+                                              offset: Offset(0, 4),
                                             ),
                                           ],
                                         ),
+                                        child: ClipOval(
+                                          child:
+                                              profile.profilePictureUrl !=
+                                                          null &&
+                                                      profile
+                                                          .profilePictureUrl!
+                                                          .isNotEmpty
+                                                  ? CachedNetworkImage(
+                                                    imageUrl:
+                                                        profile
+                                                            .profilePictureUrl!,
+                                                    httpHeaders:
+                                                        StorageService
+                                                            .authHeaders,
+                                                    fit: BoxFit.cover,
+                                                    placeholder:
+                                                        (_, __) => Container(
+                                                          color: AppColors.card,
+                                                          child: const Center(
+                                                            child: SizedBox(
+                                                              width: 20,
+                                                              height: 20,
+                                                              child: CircularProgressIndicator(
+                                                                strokeWidth: 2,
+                                                                color:
+                                                                    AppColors
+                                                                        .primary,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                    errorWidget:
+                                                        (_, __, ___) =>
+                                                            _buildAvatarFallback(
+                                                              profile,
+                                                            ),
+                                                  )
+                                                  : _buildAvatarFallback(
+                                                    profile,
+                                                  ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        bottom: 2,
+                                        right: 2,
+                                        child: InkWell(
+                                          onTap:
+                                              () => _showImagePickerSheet(
+                                                isCover: false,
+                                              ),
+                                          child: Container(
+                                            padding: const EdgeInsets.all(6),
+                                            decoration: const BoxDecoration(
+                                              color: AppColors.primary,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(
+                                              Icons.camera_alt_rounded,
+                                              size: 14,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ],
+                                  ),
+                                  const SizedBox(width: 14),
+                                  // Info Text pushed cleanly below the 152px cover line (108 + 50 = 158)
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(top: 50),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Flexible(
+                                                child: Text(
+                                                  profile.fullName,
+                                                  style: GoogleFonts.cairo(
+                                                    fontSize: 17,
+                                                    fontWeight: FontWeight.w800,
+                                                    color:
+                                                        AppColors.textPrimary,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Icon(
+                                                Icons.verified_rounded,
+                                                color: AppColors.primaryText,
+                                                size: 17,
+                                              ),
+                                            ],
+                                          ),
+                                          Text(
+                                            profile.jobTitle ??
+                                                'مهندس نظم أمنية ميدانية',
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.textSecondary,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          Text(
+                                            '${profile.departmentName} • ${profile.companyName}',
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.textMuted,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -1027,22 +1030,13 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                           ],
                         ),
                       ),
-                      bottom: TabBar(
+                      bottom: MtiPillTabBar(
                         controller: _tabController,
-                        isScrollable: true,
-                        labelColor: AppColors.royalBlue,
-                        unselectedLabelColor: const Color(0xFF64748B),
-                        indicatorColor: AppColors.royalBlue,
-                        indicatorWeight: 3,
-                        labelStyle: GoogleFonts.cairo(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        tabs: const [
-                          Tab(text: 'البيانات الوظيفية'),
-                          Tab(text: 'معلومات الاتصال'),
-                          Tab(text: 'المهارات والخبرات'),
-                          Tab(text: 'المشاريع والمواقع'),
+                        items: const [
+                          MtiPillTabItem(label: 'البيانات الوظيفية'),
+                          MtiPillTabItem(label: 'معلومات الاتصال'),
+                          MtiPillTabItem(label: 'المهارات والخبرات'),
+                          MtiPillTabItem(label: 'المشاريع والمواقع'),
                         ],
                       ),
                     ),
@@ -1062,7 +1056,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                           color: AppColors.rose.withValues(alpha: 0.15),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.cloud_off_rounded,
                                 size: 16,
                                 color: AppColors.rose,
@@ -1098,10 +1092,10 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                                       user,
                                     ),
                                 style: OutlinedButton.styleFrom(
-                                  backgroundColor: Colors.white.withValues(
+                                  backgroundColor: AppColors.surface.withValues(
                                     alpha: 0.8,
                                   ),
-                                  side: const BorderSide(
+                                  side: BorderSide(
                                     color: AppColors.royalBlue,
                                   ),
                                   padding: const EdgeInsets.symmetric(
@@ -1111,16 +1105,16 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.edit_note_rounded,
                                   size: 18,
-                                  color: AppColors.royalBlue,
+                                  color: AppColors.primaryText,
                                 ),
                                 label: Text(
                                   'تعديل الملف',
                                   style: GoogleFonts.cairo(
                                     fontSize: 12,
-                                    color: AppColors.royalBlue,
+                                    color: AppColors.primaryText,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -1135,11 +1129,9 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                                   }
                                 },
                                 style: OutlinedButton.styleFrom(
-                                  backgroundColor: Colors.white.withValues(
-                                    alpha: 0.8,
-                                  ),
+                                  backgroundColor: AppColors.surface,
                                   side: BorderSide(
-                                    color: Colors.white.withValues(alpha: 0.95),
+                                    color: AppColors.cardBorder,
                                   ),
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 8,
@@ -1148,7 +1140,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.fingerprint_rounded,
                                   size: 18,
                                   color: AppColors.emerald,
@@ -1158,12 +1150,137 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                                   style: GoogleFonts.cairo(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: const Color(0xFF0F172A),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                               ),
                             ),
                           ],
+                        ),
+                      ),
+
+                      // Appearance Mode Selector (Light / Dark / System)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                        child: BlocBuilder<ThemeCubit, ThemeMode>(
+                          builder: (context, currentMode) {
+                            Widget modeBtn(
+                              ThemeMode mode,
+                              String label,
+                              IconData icon,
+                            ) {
+                              final selected = currentMode == mode;
+                              return Expanded(
+                                child: InkWell(
+                                  onTap:
+                                      () => context
+                                          .read<ThemeCubit>()
+                                          .setThemeMode(mode),
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 160),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          selected
+                                              ? AppColors.primary
+                                              : AppColors.surface,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color:
+                                            selected
+                                                ? AppColors.primary
+                                                : AppColors.outline,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          icon,
+                                          size: 15,
+                                          color:
+                                              selected
+                                                  ? Colors.white
+                                                  : AppColors.textSecondary,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Flexible(
+                                          child: Text(
+                                            label,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: GoogleFonts.cairo(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                              color:
+                                                  selected
+                                                      ? Colors.white
+                                                      : AppColors.textPrimary,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+
+                            return Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: appleGlassCard(radius: 14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.palette_outlined,
+                                        size: 16,
+                                        color: AppColors.primaryText,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'مظهر التطبيق',
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      modeBtn(
+                                        ThemeMode.light,
+                                        'فاتح',
+                                        Icons.light_mode_rounded,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      modeBtn(
+                                        ThemeMode.dark,
+                                        'داكن',
+                                        Icons.dark_mode_rounded,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      modeBtn(
+                                        ThemeMode.system,
+                                        'تلقائي',
+                                        Icons.brightness_auto_rounded,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
                         ),
                       ),
 
@@ -1194,7 +1311,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF0F766E)],
+          colors: [AppColors.primary, AppColors.primaryDark],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
@@ -1203,7 +1320,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
         child: Icon(
           Icons.engineering_rounded,
           size: 64,
-          color: Colors.white.withValues(alpha: 0.1),
+          color: Colors.white.withValues(alpha: 0.14),
         ),
       ),
     );
@@ -1218,7 +1335,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
           style: GoogleFonts.cairo(
             fontSize: 32,
             fontWeight: FontWeight.bold,
-            color: AppColors.primary,
+            color: AppColors.primaryText,
           ),
         ),
       ),
@@ -1236,26 +1353,15 @@ class _MyProfileScreenState extends State<MyProfileScreen>
         // Section 7: Dynamic Employment Duration Card
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.88),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
+          decoration: appleGlassCard(radius: 18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.access_time_rounded,
-                    color: AppColors.royalBlue,
+                    color: AppColors.primaryText,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
@@ -1265,7 +1371,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                       style: GoogleFonts.cairo(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                       ),
                     ),
                   ),
@@ -1277,17 +1383,17 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                 style: GoogleFonts.cairo(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.textPrimary,
                 ),
               ),
               Text(
                 profile.formattedEmploymentDurationEnglish,
                 style: GoogleFonts.outfit(
                   fontSize: 12,
-                  color: const Color(0xFF64748B),
+                  color: AppColors.textSecondary,
                 ),
               ),
-              const Divider(height: 16, color: Color(0xFFE2E8F0)),
+              Divider(height: 16, color: AppColors.cardBorder),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -1295,7 +1401,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                     'تاريخ بدء العمل الرسمي:',
                     style: GoogleFonts.cairo(
                       fontSize: 12,
-                      color: const Color(0xFF64748B),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1305,7 +1411,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                       style: GoogleFonts.outfit(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1350,7 +1456,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
             style: GoogleFonts.cairo(
               fontSize: 13,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF0F172A),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -1359,9 +1465,9 @@ class _MyProfileScreenState extends State<MyProfileScreen>
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+                border: Border.all(color: AppColors.cardBorder),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.03),
@@ -1402,14 +1508,14 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                           style: GoogleFonts.cairo(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         Text(
                           ' • ',
                           style: GoogleFonts.cairo(
                             fontSize: 11,
-                            color: const Color(0xFF64748B),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -1422,15 +1528,15 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
+                        color: AppColors.surfaceSubtle,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: AppColors.cardBorder),
                       ),
                       child: Text(
                         hist.period,
                         style: GoogleFonts.outfit(
                           fontSize: 10,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -1494,9 +1600,9 @@ class _MyProfileScreenState extends State<MyProfileScreen>
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.85),
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+            border: Border.all(color: AppColors.cardBorder),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.03),
@@ -1513,7 +1619,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                 style: GoogleFonts.cairo(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF64748B),
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -1523,7 +1629,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                     : 'لم يتم إضافة نبذة مهنية بعد.',
                 style: GoogleFonts.cairo(
                   fontSize: 13,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.textPrimary,
                   height: 1.5,
                 ),
               ),
@@ -1538,7 +1644,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
           style: GoogleFonts.cairo(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -1553,7 +1659,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: AppColors.royalBlue.withValues(alpha: 0.25),
@@ -1569,10 +1675,10 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle_rounded,
                         size: 14,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -1580,7 +1686,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                         style: GoogleFonts.cairo(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ],
@@ -1596,7 +1702,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
           style: GoogleFonts.cairo(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -1611,7 +1717,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: AppColors.secondary.withValues(alpha: 0.25),
@@ -1629,7 +1735,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                     style: GoogleFonts.cairo(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.secondary,
+                      color: AppColors.primaryText,
                     ),
                   ),
                 );
@@ -1680,7 +1786,7 @@ class _MyProfileScreenState extends State<MyProfileScreen>
           style: GoogleFonts.cairo(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
@@ -1688,15 +1794,15 @@ class _MyProfileScreenState extends State<MyProfileScreen>
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              border: Border.all(color: AppColors.cardBorder),
             ),
             child: Text(
               'مسند لك كافة مشاريع الصلاحية الميدانية في نطاق الإدارة الهندسية.',
               style: GoogleFonts.cairo(
                 fontSize: 12,
-                color: const Color(0xFF64748B),
+                color: AppColors.textSecondary,
               ),
             ),
           )
@@ -1705,9 +1811,9 @@ class _MyProfileScreenState extends State<MyProfileScreen>
             (p) => Container(
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+                border: Border.all(color: AppColors.cardBorder),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.03),
@@ -1723,9 +1829,9 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                     color: AppColors.royalBlue.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.apartment_rounded,
-                    color: AppColors.royalBlue,
+                    color: AppColors.primaryText,
                     size: 20,
                   ),
                 ),
@@ -1734,13 +1840,13 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                   style: GoogleFonts.cairo(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF0F172A),
+                    color: AppColors.textPrimary,
                   ),
                 ),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 14,
-                  color: Color(0xFF94A3B8),
+                  color: AppColors.textMuted,
                 ),
               ),
             ),
@@ -1757,38 +1863,36 @@ class _MyProfileScreenState extends State<MyProfileScreen>
   ) {
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      decoration: appleGlassCard(radius: 14),
       child: Column(
         children: [
-          Icon(icon, color: color, size: 22),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: color, size: 20),
+          ),
           const SizedBox(height: 6),
           Text(
             count,
             style: GoogleFonts.outfit(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
               color: color,
             ),
           ),
           Text(
             label,
             style: GoogleFonts.cairo(
-              fontSize: 10,
-              color: const Color(0xFF64748B),
-              fontWeight: FontWeight.w500,
+              fontSize: 11.5,
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
             maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
@@ -1804,27 +1908,17 @@ class _MyProfileScreenState extends State<MyProfileScreen>
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      decoration: appleGlassCard(radius: 14),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
-              color: AppColors.royalBlue.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, size: 20, color: AppColors.royalBlue),
+            child: Icon(icon, size: 20, color: AppColors.primaryText),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1834,17 +1928,18 @@ class _MyProfileScreenState extends State<MyProfileScreen>
                 Text(
                   label,
                   style: GoogleFonts.cairo(
-                    fontSize: 11,
-                    color: const Color(0xFF64748B),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
                   style: GoogleFonts.cairo(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF0F172A),
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ],
@@ -1852,10 +1947,10 @@ class _MyProfileScreenState extends State<MyProfileScreen>
           ),
           if (isCopyable)
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.copy_rounded,
-                size: 16,
-                color: Color(0xFF64748B),
+                size: 18,
+                color: AppColors.textSecondary,
               ),
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(

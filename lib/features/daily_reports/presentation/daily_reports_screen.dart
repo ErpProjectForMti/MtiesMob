@@ -1,5 +1,6 @@
 import 'dart:io';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,53 +34,74 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          title: Text(
-            'التقارير اليومية للمواقع',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: const Color(0xFF0F172A),
-            ),
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
+          title: const MtiAppBarTitle('التقارير اليومية'),
           actions: [
-            IconButton(
-              tooltip: 'تحديث التقارير',
-              icon: const Icon(
-                Icons.refresh_rounded,
-                color: AppColors.royalBlue,
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث التقارير',
+                onPressed: () => context.read<DailyReportsCubit>().loadReports(),
               ),
-              onPressed: () => context.read<DailyReportsCubit>().loadReports(),
             ),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'reports_overview'),
+            const SizedBox(width: 10),
           ],
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          heroTag: 'daily_reports_create_fab',
-          backgroundColor: AppColors.royalBlue,
-          foregroundColor: Colors.white,
-        onPressed: () async {
-          final cubit = context.read<DailyReportsCubit>();
-          await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const CreateReportScreen()),
-          );
-          if (mounted) {
-            cubit.loadReports();
-          }
-        },
-        icon: const Icon(Icons.add_photo_alternate_rounded, size: 20),
-        label: Text(
-          'إنشاء تقرير ميداني',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+        floatingActionButton: Container(
+          height: 50,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x66D6283A),
+                blurRadius: 18,
+                offset: Offset(0, 8),
+              ),
+            ],
+          ),
+          child: FloatingActionButton.extended(
+            heroTag: 'daily_reports_create_fab',
+            backgroundColor: AppColors.accent,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
+            onPressed: () async {
+              final cubit = context.read<DailyReportsCubit>();
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CreateReportScreen()),
+              );
+              if (mounted) {
+                cubit.loadReports();
+              }
+            },
+            icon: const Icon(Icons.add_photo_alternate_rounded, size: 20),
+            label: Text(
+              'إنشاء تقرير ميداني',
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.w800,
+                fontSize: 13.5,
+              ),
+            ),
+          ),
         ),
-      ),
       body: CorporateGlassBackground(
         child: Column(
           children: [
@@ -87,9 +109,9 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.75),
-                border: const Border(
-                  bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                color: AppColors.surface,
+                border: Border(
+                  bottom: BorderSide(color: AppColors.cardBorder, width: 1),
                 ),
               ),
             child: SingleChildScrollView(
@@ -127,50 +149,11 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                   }
 
                   if (state is DailyReportsError) {
-                    return LayoutBuilder(
-                      builder:
-                          (context, constraints) => SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: constraints.maxHeight,
-                              ),
-                              child: Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(24),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(
-                                        Icons.error_outline_rounded,
-                                        size: 48,
-                                        color: AppColors.rose,
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        state.message,
-                                        style: GoogleFonts.cairo(),
-                                      ),
-                                      const SizedBox(height: 16),
-                                      ElevatedButton(
-                                        onPressed:
-                                            () =>
-                                                context
-                                                    .read<DailyReportsCubit>()
-                                                    .loadReports(),
-                                        child: Text(
-                                          'إعادة المحاولة',
-                                          style: GoogleFonts.cairo(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                    return MtiErrorState(
+                      message: state.message,
+                      onRetry:
+                          () =>
+                              context.read<DailyReportsCubit>().loadReports(),
                     );
                   }
 
@@ -208,10 +191,10 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                                               color: AppColors.cardBorder,
                                             ),
                                           ),
-                                          child: const Icon(
+                                          child: Icon(
                                             Icons.description_outlined,
                                             size: 44,
-                                            color: AppColors.primary,
+                                            color: AppColors.primaryText,
                                           ),
                                         ),
                                         const SizedBox(height: 16),
@@ -236,7 +219,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                                         ElevatedButton.icon(
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: AppColors.primary,
-                                            foregroundColor: Colors.black87,
+                                            foregroundColor: AppColors.textPrimary,
                                           ),
                                           onPressed: () async {
                                             final cubit =
@@ -296,22 +279,24 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
     final isSelected = _selectedFilter == value;
     return InkWell(
       onTap: () => setState(() => _selectedFilter = value),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(999),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        height: 36,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.royalBlue : Colors.white.withValues(alpha: 0.8),
-          borderRadius: BorderRadius.circular(10),
+          color: isSelected ? AppColors.chipActive : AppColors.surface,
+          borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: isSelected ? AppColors.royalBlue : const Color(0xFFCBD5E1),
-            width: 1.2,
+            color: isSelected ? AppColors.chipActive : AppColors.outline,
+            width: 1.5,
           ),
         ),
         child: Text(
           label,
           style: GoogleFonts.cairo(
-            fontSize: 11,
-            color: isSelected ? Colors.white : const Color(0xFF334155),
+            fontSize: 13,
+            color: isSelected ? Colors.white : AppColors.tabText,
             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
           ),
         ),
@@ -338,18 +323,16 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
 
     final workTypeLabel = report.workType ?? 'أعمال أمنية ميدانية';
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      color: Colors.white.withValues(alpha: 0.80),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => _showReportDetailsSheet(context, report),
-        child: Padding(
+      decoration: appleGlassCard(radius: 18),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => _showReportDetailsSheet(context, report),
+          child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,10 +343,10 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_today_rounded,
                       size: 13,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -391,7 +374,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.lock_rounded,
                               size: 10,
                               color: AppColors.emerald,
@@ -442,7 +425,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                           color: AppColors.rose.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.picture_as_pdf_rounded,
                           size: 14,
                           color: AppColors.rose,
@@ -470,10 +453,10 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.videocam_rounded,
                         size: 13,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -481,7 +464,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                         style: GoogleFonts.cairo(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                         ),
                       ),
                     ],
@@ -537,14 +520,14 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
             ],
 
             const SizedBox(height: 10),
-            const Divider(height: 1, color: AppColors.cardBorder),
+            Divider(height: 1, color: AppColors.cardBorder),
             const SizedBox(height: 8),
 
             // Bottom meta
             Row(
               children: [
                 if (report.projectName != null) ...[
-                  const Icon(
+                  Icon(
                     Icons.business_rounded,
                     size: 12,
                     color: AppColors.textMuted,
@@ -581,7 +564,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.photo_library_rounded,
                             size: 12,
                             color: AppColors.emerald,
@@ -604,6 +587,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
             ),
           ],
         ),
+      ),
       ),
       ),
     );
@@ -698,10 +682,9 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
               initialData: initialReport,
               builder: (_, snapshot) {
                 final report = snapshot.data ?? initialReport;
+                // Backend 2026-12-14: PUT is only allowed on Draft or Reviewed (not Approved/Rejected)
                 final canEdit =
-                    (report.isDraft ||
-                        report.isRejected ||
-                        report.isReviewed) &&
+                    (report.isDraft || report.isReviewed) &&
                     !report.isImmutable;
                 final isLoadingDetails =
                     snapshot.connectionState == ConnectionState.waiting;
@@ -760,7 +743,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                           style: GoogleFonts.cairo(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.royalBlue,
+                            color: AppColors.primaryText,
                           ),
                         ),
                       ),
@@ -827,7 +810,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                     ),
                   ],
                   const SizedBox(height: 18),
-                  const Divider(color: AppColors.cardBorder),
+                  Divider(color: AppColors.cardBorder),
                   const SizedBox(height: 10),
 
                   // Action buttons based on status & role
@@ -947,7 +930,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.rose,
-                            side: const BorderSide(color: AppColors.rose),
+                            side: BorderSide(color: AppColors.rose),
                           ),
                           onPressed: () {
                             Navigator.pop(ctx);
@@ -967,7 +950,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
                           Navigator.pop(ctx);
                           _openReportPdf(report.id);
                         },
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.picture_as_pdf_rounded,
                           size: 17,
                           color: AppColors.rose,
@@ -1041,7 +1024,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
             style: GoogleFonts.cairo(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: AppColors.royalBlue,
+              color: AppColors.primaryText,
             ),
           ),
           const SizedBox(height: 4),
@@ -1081,7 +1064,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1260,7 +1243,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1360,7 +1343,7 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1503,63 +1486,6 @@ class _DailyReportsScreenState extends State<DailyReportsScreen> {
               ),
             ),
           ],
-        );
-      },
-    );
-  }
-
-  void _showAttachmentsSheet(BuildContext context, DailyReportModel report) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBorder,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'مرفقات وأدلة التقرير اليومي ()',
-                style: GoogleFonts.cairo(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-              const SizedBox(height: 14),
-              SizedBox(
-                height: 90,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: report.mediaFileIds.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
-                  itemBuilder: (c, idx) {
-                    final mediaId = report.mediaFileIds[idx];
-                    return buildMediaAttachmentThumbnail(
-                      context,
-                      mediaId,
-                      'دليل_ميداني_.jpg',
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-          ),
         );
       },
     );

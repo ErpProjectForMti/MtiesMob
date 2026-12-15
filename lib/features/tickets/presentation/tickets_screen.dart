@@ -6,10 +6,9 @@ import '../../../core/storage/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
-import '../../../core/help/app_help_bottom_sheet.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../auth/logic/auth_cubit.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 import '../data/ticket_model.dart';
 import '../logic/tickets_cubit.dart';
 import '../data/ticket_repository.dart';
@@ -139,7 +138,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                         ),
                       ],
                     ),
-                    const Divider(color: AppColors.cardBorder),
+                    Divider(color: AppColors.cardBorder),
                     const SizedBox(height: 8),
 
                     // Priority Filter
@@ -283,14 +282,14 @@ class _TicketsScreenState extends State<TicketsScreen>
       label: Text(label),
       selected: isSelected,
       selectedColor: effectiveColor.withValues(alpha: 0.18),
-      backgroundColor: Colors.white.withValues(alpha: 0.8),
+      backgroundColor: AppColors.surface,
       labelStyle: GoogleFonts.cairo(
         fontSize: 11,
-        color: isSelected ? effectiveColor : const Color(0xFF334155),
+        color: isSelected ? effectiveColor : AppColors.textSecondary,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
       ),
       side: BorderSide(
-        color: isSelected ? effectiveColor : const Color(0xFFCBD5E1),
+        color: isSelected ? effectiveColor : AppColors.cardBorder,
       ),
       onSelected: (_) => onSelected(),
     );
@@ -369,9 +368,9 @@ class _TicketsScreenState extends State<TicketsScreen>
                                 ),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.confirmation_number_rounded,
-                                color: AppColors.primary,
+                                color: AppColors.primaryText,
                                 size: 20,
                               ),
                             ),
@@ -399,7 +398,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.close_rounded,
                                 color: AppColors.textMuted,
                               ),
@@ -407,7 +406,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                             ),
                           ],
                         ),
-                        const Divider(color: AppColors.cardBorder),
+                        Divider(color: AppColors.cardBorder),
                         const SizedBox(height: 10),
 
                         // Subject
@@ -422,9 +421,9 @@ class _TicketsScreenState extends State<TicketsScreen>
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.title_rounded,
-                              color: AppColors.primary,
+                              color: AppColors.primaryText,
                               size: 20,
                             ),
                           ),
@@ -450,9 +449,9 @@ class _TicketsScreenState extends State<TicketsScreen>
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.category_rounded,
-                              color: AppColors.secondary,
+                              color: AppColors.primaryText,
                               size: 20,
                             ),
                           ),
@@ -600,7 +599,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.notes_rounded,
                               color: AppColors.textMuted,
                               size: 20,
@@ -673,7 +672,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                                     'جاري رفع صورة العطل لسحابة B2...',
                                     style: GoogleFonts.cairo(
                                       fontSize: 12,
-                                      color: AppColors.primary,
+                                      color: AppColors.primaryText,
                                     ),
                                   ),
                                 ] else ...[
@@ -748,7 +747,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                                       if (mounted) {
                                         navigator.pop();
                                         messenger.showSnackBar(
-                                          const SnackBar(
+                                          SnackBar(
                                             content: Text(
                                               'تم تسجيل التذكرة بنجاح وإرسال إشعار فوري للمهندس المسؤول 🚀',
                                             ),
@@ -803,10 +802,10 @@ class _TicketsScreenState extends State<TicketsScreen>
             color:
                 selected
                     ? color.withValues(alpha: 0.18)
-                    : Colors.white.withValues(alpha: 0.8),
+                    : AppColors.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: selected ? color : const Color(0xFFCBD5E1),
+              color: selected ? color : AppColors.cardBorder,
             ),
           ),
           child: Center(
@@ -817,7 +816,7 @@ class _TicketsScreenState extends State<TicketsScreen>
               style: GoogleFonts.cairo(
                 fontSize: 10,
                 fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                color: selected ? color : const Color(0xFF334155),
+                color: selected ? color : AppColors.textSecondary,
               ),
             ),
           ),
@@ -861,99 +860,83 @@ class _TicketsScreenState extends State<TicketsScreen>
             tickets.where((t) => t.status == 4 || t.status == 5).length;
 
         return Theme(
-          data: AppTheme.lightTheme,
+          data: AppTheme.currentTheme,
           child: Scaffold(
             backgroundColor: Colors.transparent,
             appBar: AppBar(
-              backgroundColor: Colors.white.withValues(alpha: 0.75),
+              backgroundColor: AppColors.background,
+              foregroundColor: AppColors.textPrimary,
+              iconTheme: IconThemeData(color: AppColors.textPrimary),
+              actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
               elevation: 0,
               scrolledUnderElevation: 0,
               surfaceTintColor: Colors.transparent,
-              leading: IconButton(
-                tooltip: 'العودة للرئيسية',
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: AppColors.royalBlue,
-                ),
-                onPressed: () {
-                  if (Navigator.of(context).canPop()) {
-                    Navigator.of(context).pop();
-                  } else {
-                    MainNavigationScreen.onSwitchTab?.call(0);
-                  }
-                },
-              ),
-              title: Text(
-                'تذاكر الدعم وبلاغات الأعطال',
-                style: GoogleFonts.cairo(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: const Color(0xFF0F172A),
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              toolbarHeight: 60,
+              leadingWidth: 54,
+              titleSpacing: 4,
+              leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+              title: const MtiAppBarTitle('البلاغات والدعم الفني'),
               actions: [
-                IconButton(
-                  tooltip: 'فلاتر متقدمة',
-                  icon: const Icon(
-                    Icons.filter_list_rounded,
-                    color: AppColors.royalBlue,
+                Center(
+                  child: MtiHeaderIconButton(
+                    icon: Icons.filter_list_rounded,
+                    tooltip: 'فلاتر متقدمة',
+                    onPressed: _showFilterBottomSheet,
                   ),
-                  onPressed: _showFilterBottomSheet,
                 ),
-                const HelpAppBarAction(topicId: 'tickets_overview'),
-                IconButton(
-                  tooltip: 'تحديث التذاكر',
-                  icon: const Icon(
-                    Icons.refresh_rounded,
-                    color: AppColors.royalBlue,
+                const SizedBox(width: 6),
+                Center(
+                  child: MtiHeaderIconButton(
+                    icon: Icons.refresh_rounded,
+                    tooltip: 'تحديث التذاكر',
+                    onPressed: _loadTickets,
                   ),
-                  onPressed: _loadTickets,
                 ),
+                const SizedBox(width: 10),
               ],
-              bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(48),
-                child: Container(
-                  color: Colors.white.withValues(alpha: 0.55),
-                  child: TabBar(
-                    controller: _tabController,
-                    isScrollable: true,
-                    tabAlignment: TabAlignment.start,
-                    labelColor: AppColors.royalBlue,
-                    unselectedLabelColor: const Color(0xFF64748B),
-                    indicatorColor: AppColors.royalBlue,
-                    indicatorWeight: 3,
-                    labelStyle: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                    tabs: [
-                      Tab(text: 'جميع التذاكر ($totalCount)'),
-                      Tab(text: 'مسندة إليّ ($myAssignedCount)'),
-                      Tab(text: 'قيد المعالجة ($inProgressCount)'),
-                      Tab(text: 'غير مسندة ($unassignedCount)'),
-                      Tab(text: 'تم الحل ($resolvedCount)'),
-                    ],
-                  ),
-                ),
+              bottom: MtiPillTabBar(
+                controller: _tabController,
+                items: [
+                  MtiPillTabItem(label: 'جميع التذاكر ($totalCount)'),
+                  MtiPillTabItem(label: 'مسندة إليّ ($myAssignedCount)'),
+                  MtiPillTabItem(label: 'قيد المعالجة ($inProgressCount)'),
+                  MtiPillTabItem(label: 'غير مسندة ($unassignedCount)'),
+                  MtiPillTabItem(label: 'تم الحل ($resolvedCount)'),
+                ],
               ),
             ),
             floatingActionButton:
                 _canCreateTicket
-                    ? FloatingActionButton.extended(
-                      heroTag: 'tickets_create_fab',
-                      backgroundColor: AppColors.royalBlue,
-                      foregroundColor: Colors.white,
-                      icon: const Icon(Icons.add_task_rounded, size: 20),
-                      label: Text(
-                        'فتح تذكرة عطل',
-                        style: GoogleFonts.cairo(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
+                    ? Container(
+                      height: 50,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x66D6283A),
+                            blurRadius: 18,
+                            offset: Offset(0, 8),
+                          ),
+                        ],
                       ),
-                      onPressed: _showNewTicketModal,
+                      child: FloatingActionButton.extended(
+                        heroTag: 'tickets_create_fab',
+                        backgroundColor: AppColors.accent,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        icon: const Icon(Icons.add_task_rounded, size: 20),
+                        label: Text(
+                          'فتح تذكرة عطل',
+                          style: GoogleFonts.cairo(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                        onPressed: _showNewTicketModal,
+                      ),
                     )
                     : null,
             body: CorporateGlassBackground(
@@ -971,7 +954,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.cloud_off_rounded,
                                 size: 56,
                                 color: AppColors.rose,
@@ -983,7 +966,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                                 style: GoogleFonts.cairo(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF334155),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                               const SizedBox(height: 16),
@@ -1051,14 +1034,13 @@ class _TicketsScreenState extends State<TicketsScreen>
                           // Search Bar
                           Container(
                             padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-                            color: Colors.white.withValues(alpha: 0.65),
+                            color: AppColors.surface,
                             child: Container(
                               height: 42,
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.85),
+                                color: AppColors.surface,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.95),
+                                border: Border.all(color: AppColors.cardBorder,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
@@ -1074,7 +1056,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                                 controller: _searchController,
                                 style: GoogleFonts.cairo(
                                   fontSize: 13,
-                                  color: const Color(0xFF0F172A),
+                                  color: AppColors.textPrimary,
                                 ),
                                 onChanged: (val) {
                                   setState(
@@ -1092,20 +1074,20 @@ class _TicketsScreenState extends State<TicketsScreen>
                                       'بحث شامل (رقم التذكرة، العطل، المشروع، العميل، المهندس)...',
                                   hintStyle: GoogleFonts.cairo(
                                     fontSize: 11,
-                                    color: const Color(0xFF64748B),
+                                    color: AppColors.textSecondary,
                                   ),
-                                  prefixIcon: const Icon(
+                                  prefixIcon: Icon(
                                     Icons.search_rounded,
                                     size: 18,
-                                    color: AppColors.royalBlue,
+                                    color: AppColors.primaryText,
                                   ),
                                   suffixIcon:
                                       _searchQuery.isNotEmpty
                                           ? IconButton(
-                                            icon: const Icon(
+                                            icon: Icon(
                                               Icons.clear_rounded,
                                               size: 16,
-                                              color: Color(0xFF64748B),
+                                              color: AppColors.textSecondary,
                                             ),
                                             onPressed: () {
                                               _searchController.clear();
@@ -1136,13 +1118,13 @@ class _TicketsScreenState extends State<TicketsScreen>
                                       'فلاتر مفعلة:',
                                       style: GoogleFonts.cairo(
                                         fontSize: 11,
-                                        color: const Color(0xFF64748B),
+                                        color: AppColors.textSecondary,
                                       ),
                                     ),
                                     const SizedBox(width: 8),
                                     if (_filterStatus != null)
                                       Chip(
-                                        backgroundColor: Colors.white
+                                        backgroundColor: AppColors.surface
                                             .withValues(alpha: 0.85),
                                         side: BorderSide(
                                           color: Colors.white.withValues(
@@ -1153,7 +1135,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                                           'الحالة: $_filterStatus',
                                           style: GoogleFonts.cairo(
                                             fontSize: 10,
-                                            color: const Color(0xFF0F172A),
+                                            color: AppColors.textPrimary,
                                           ),
                                         ),
                                         onDeleted: () {
@@ -1164,7 +1146,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                                     const SizedBox(width: 6),
                                     if (_filterPriority != null)
                                       Chip(
-                                        backgroundColor: Colors.white
+                                        backgroundColor: AppColors.surface
                                             .withValues(alpha: 0.85),
                                         side: BorderSide(
                                           color: Colors.white.withValues(
@@ -1175,7 +1157,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                                           'الأولوية: $_filterPriority',
                                           style: GoogleFonts.cairo(
                                             fontSize: 10,
-                                            color: const Color(0xFF0F172A),
+                                            color: AppColors.textPrimary,
                                           ),
                                         ),
                                         onDeleted: () {
@@ -1270,10 +1252,9 @@ class _TicketsScreenState extends State<TicketsScreen>
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.85),
+                  color: AppColors.surface,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.95),
+                  border: Border.all(color: AppColors.cardBorder,
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -1283,10 +1264,10 @@ class _TicketsScreenState extends State<TicketsScreen>
                     ),
                   ],
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.assignment_turned_in_outlined,
                   size: 36,
-                  color: Color(0xFF64748B),
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -1295,7 +1276,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                 style: GoogleFonts.cairo(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
@@ -1305,7 +1286,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                     : 'سيتم إشعارك تلقائياً فور قيام العميل بفتح تذكرة على مشروعاتك',
                 style: GoogleFonts.cairo(
                   fontSize: 11,
-                  color: const Color(0xFF64748B),
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
@@ -1326,13 +1307,13 @@ class _TicketsScreenState extends State<TicketsScreen>
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color:
                     t.priority == 3
                         ? AppColors.rose.withValues(alpha: 0.7)
-                        : Colors.white.withValues(alpha: 0.95),
+                        : AppColors.surface,
                 width: t.priority == 3 ? 1.5 : 1.0,
               ),
               boxShadow: [
@@ -1387,7 +1368,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                                   style: GoogleFonts.outfit(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
-                                    color: const Color(0xFF0F172A),
+                                    color: AppColors.textPrimary,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -1396,7 +1377,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                                   t.category ?? 'أنظمة أمنية',
                                   style: GoogleFonts.cairo(
                                     fontSize: 10,
-                                    color: const Color(0xFF64748B),
+                                    color: AppColors.textSecondary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                   maxLines: 1,
@@ -1463,7 +1444,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                         style: GoogleFonts.cairo(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -1471,10 +1452,10 @@ class _TicketsScreenState extends State<TicketsScreen>
                       // Project & Site
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.business_rounded,
                             size: 13,
-                            color: Color(0xFF64748B),
+                            color: AppColors.textSecondary,
                           ),
                           const SizedBox(width: 4),
                           Expanded(
@@ -1482,7 +1463,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                               '${t.projectName ?? 'المشروع العام'} • ${t.siteName ?? 'الموقع الميداني'}',
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
-                                color: const Color(0xFF334155),
+                                color: AppColors.textSecondary,
                                 fontWeight: FontWeight.w500,
                               ),
                               overflow: TextOverflow.ellipsis,
@@ -1496,10 +1477,10 @@ class _TicketsScreenState extends State<TicketsScreen>
                       Row(
                         children: [
                           if (t.customerName != null) ...[
-                            const Icon(
+                            Icon(
                               Icons.person_outline_rounded,
                               size: 13,
-                              color: Color(0xFF64748B),
+                              color: AppColors.textSecondary,
                             ),
                             const SizedBox(width: 4),
                             Expanded(
@@ -1507,7 +1488,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                                 'العميل: ${t.customerName}',
                                 style: GoogleFonts.cairo(
                                   fontSize: 10,
-                                  color: const Color(0xFF64748B),
+                                  color: AppColors.textSecondary,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -1515,10 +1496,10 @@ class _TicketsScreenState extends State<TicketsScreen>
                           ],
                           if (t.assignedToUserName != null) ...[
                             const SizedBox(width: 8),
-                            const Icon(
+                            Icon(
                               Icons.engineering_rounded,
                               size: 13,
-                              color: AppColors.royalBlue,
+                              color: AppColors.primaryText,
                             ),
                             const SizedBox(width: 4),
                             Flexible(
@@ -1527,7 +1508,7 @@ class _TicketsScreenState extends State<TicketsScreen>
                                 style: GoogleFonts.cairo(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.royalBlue,
+                                  color: AppColors.primaryText,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),

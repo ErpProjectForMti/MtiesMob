@@ -8,7 +8,7 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
-import '../../home/presentation/main_navigation_screen.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 
 class AdministrationScreen extends StatefulWidget {
   const AdministrationScreen({super.key});
@@ -23,11 +23,21 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   final DioClient _dio = DioClient();
   final TextEditingController _userSearchController = TextEditingController();
   List<dynamic> _users = [];
+  List<Map<String, dynamic>> _departments = [];
   List<dynamic> _auditLogs = [];
-  List<String> _availablePermissions = [];
   List<dynamic> _masterDataItems = [];
   bool _isLoading = false;
   String _userSearchQuery = '';
+
+  String _formatDateYmd(DateTime dt) =>
+      '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+
+  DateTime? _parseDateSafe(dynamic raw) {
+    if (raw == null) return null;
+    final s = raw.toString().trim();
+    if (s.isEmpty) return null;
+    return DateTime.tryParse(s);
+  }
 
   static const List<Map<String, String>> _standardRoles = [
     {'key': 'GeneralManager', 'label': 'مدير عام'},
@@ -127,29 +137,21 @@ class _AdministrationScreenState extends State<AdministrationScreen>
       }(),
       () async {
         try {
-          final auditRes = await _dio.dio.get(ApiConstants.auditLogs);
-          if (auditRes.statusCode == 200) {
-            _auditLogs = _extractList(auditRes.data);
+          final deptRes = await _dio.dio.get(ApiConstants.orgDepartments);
+          if (deptRes.statusCode == 200) {
+            _departments =
+                _extractList(deptRes.data)
+                    .whereType<Map>()
+                    .map((e) => Map<String, dynamic>.from(e))
+                    .toList();
           }
         } catch (_) {}
       }(),
       () async {
         try {
-          final permRes = await _dio.dio.get(ApiConstants.adminPermissions);
-          if (permRes.statusCode == 200) {
-            final rawPerms = _extractList(permRes.data);
-            _availablePermissions = rawPerms
-                .map((p) {
-                  if (p is String) return p;
-                  if (p is Map) {
-                    return (p['code'] ?? p['name'] ?? p['key'] ?? '')
-                        .toString();
-                  }
-                  return '';
-                })
-                .where((p) => p.isNotEmpty)
-                .toSet()
-                .toList();
+          final auditRes = await _dio.dio.get(ApiConstants.auditLogs);
+          if (auditRes.statusCode == 200) {
+            _auditLogs = _extractList(auditRes.data);
           }
         } catch (_) {}
       }(),
@@ -169,65 +171,47 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
-          leading: IconButton(
-            tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                MainNavigationScreen.onSwitchTab?.call(0);
-              }
-            },
-          ),
-          title: Text(
-            'إدارة النظام وسجل الرقابة',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: const Color(0xFF0F172A),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('إدارة النظام والرقابة'),
           actions: [
-            IconButton(
-              tooltip: 'تحديث بيانات الإدارة',
-              icon: const Icon(Icons.refresh_rounded),
-              onPressed: _loadData,
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث بيانات الإدارة',
+                onPressed: _loadData,
+              ),
             ),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'administration_overview'),
+            const SizedBox(width: 10),
           ],
-          bottom: TabBar(
+          bottom: MtiPillTabBar(
             controller: _tabController,
-            labelColor: AppColors.royalBlue,
-            unselectedLabelColor: const Color(0xFF64748B),
-            indicatorColor: AppColors.royalBlue,
-            indicatorWeight: 3,
-            labelStyle: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-            tabs: const [
-              Tab(
-                icon: Icon(Icons.people_alt_outlined, size: 20),
-                text: 'المستخدمين والصلاحيات',
+            items: const [
+              MtiPillTabItem(
+                icon: Icons.people_alt_outlined,
+                label: 'المستخدمين والصلاحيات',
               ),
-              Tab(
-                icon: Icon(Icons.dataset_outlined, size: 20),
-                text: 'البيانات Master Data',
+              MtiPillTabItem(
+                icon: Icons.dataset_outlined,
+                label: 'البيانات Master Data',
               ),
-              Tab(
-                icon: Icon(Icons.history_edu_rounded, size: 20),
-                text: 'سجل الرقابة Audit',
+              MtiPillTabItem(
+                icon: Icons.history_edu_rounded,
+                label: 'سجل الرقابة Audit',
               ),
             ],
           ),
@@ -243,19 +227,19 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                     children: [
                       RefreshIndicator(
                         color: AppColors.royalBlue,
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.surface,
                         onRefresh: _loadData,
                         child: _buildUsersTab(),
                       ),
                       RefreshIndicator(
                         color: AppColors.royalBlue,
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.surface,
                         onRefresh: _loadData,
                         child: _buildMasterDataTab(),
                       ),
                       RefreshIndicator(
                         color: AppColors.royalBlue,
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.surface,
                         onRefresh: _loadData,
                         child: _buildAuditTab(),
                       ),
@@ -291,7 +275,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 style: GoogleFonts.cairo(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -326,16 +310,16 @@ class _AdministrationScreenState extends State<AdministrationScreen>
         TextField(
           controller: _userSearchController,
           onChanged: (val) => setState(() => _userSearchQuery = val.trim()),
-          style: GoogleFonts.cairo(fontSize: 13, color: const Color(0xFF0F172A)),
+          style: GoogleFonts.cairo(fontSize: 13, color: AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: 'ابحث بالاسم، البريد الإلكتروني، أو الموبايل...',
             hintStyle: GoogleFonts.cairo(
               fontSize: 12,
-              color: const Color(0xFF64748B),
+              color: AppColors.textSecondary,
             ),
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.search_rounded,
-              color: AppColors.royalBlue,
+              color: AppColors.primaryText,
             ),
             suffixIcon:
                 _userSearchQuery.isNotEmpty
@@ -348,18 +332,18 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                     )
                     : null,
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.85),
+            fillColor: AppColors.surface,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 12,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+              borderSide: BorderSide(color: AppColors.cardBorder),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+              borderSide: BorderSide(color: AppColors.cardBorder),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -378,7 +362,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Text(
                 'لا يوجد مستخدمين مطابقين للبحث',
-                style: GoogleFonts.cairo(color: const Color(0xFF64748B)),
+                style: GoogleFonts.cairo(color: AppColors.textSecondary),
               ),
             ),
           )
@@ -395,9 +379,9 @@ class _AdministrationScreenState extends State<AdministrationScreen>
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+                border: Border.all(color: AppColors.cardBorder),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.04),
@@ -430,7 +414,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                 : 'U',
                             style: GoogleFonts.cairo(
                               fontWeight: FontWeight.bold,
-                              color: AppColors.royalBlue,
+                              color: AppColors.primaryText,
                               fontSize: 16,
                             ),
                           ),
@@ -447,7 +431,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                 style: GoogleFonts.cairo(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
-                                  color: const Color(0xFF0F172A),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -472,7 +456,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                         overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.outfit(
                                           fontSize: 11,
-                                          color: const Color(0xFF64748B),
+                                          color: AppColors.textSecondary,
                                         ),
                                       ),
                                     ),
@@ -499,7 +483,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                             style: GoogleFonts.cairo(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.royalBlue,
+                              color: AppColors.primaryText,
                             ),
                           ),
                         ),
@@ -558,7 +542,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           style: GoogleFonts.cairo(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -592,9 +576,9 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              border: Border.all(color: AppColors.cardBorder),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
@@ -636,7 +620,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                     style: GoogleFonts.cairo(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
-                                      color: const Color(0xFF0F172A),
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                 ),
@@ -667,16 +651,16 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(
+                      Icon(
                         Icons.edit_note_rounded,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                         size: 22,
                       ),
                     ],
@@ -728,7 +712,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           style: GoogleFonts.cairo(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -736,9 +720,9 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           (l) => Container(
             margin: const EdgeInsets.only(bottom: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              border: Border.all(color: AppColors.cardBorder),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
@@ -761,7 +745,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                         backgroundColor: AppColors.emerald.withValues(
                           alpha: 0.15,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.security_rounded,
                           color: AppColors.emerald,
                           size: 18,
@@ -779,7 +763,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                               style: GoogleFonts.cairo(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
-                                color: const Color(0xFF0F172A),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -789,7 +773,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.outfit(
                                 fontSize: 11,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ],
@@ -813,7 +797,11 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     final emailController = TextEditingController();
     final passwordController = TextEditingController();
     final phoneController = TextEditingController();
-    String selectedRole = 'SiteEngineer';
+    final jobTitleController = TextEditingController();
+    final employeeCodeController = TextEditingController();
+    String? selectedDepartmentId;
+    DateTime? hireDate = DateTime.now();
+    final Set<String> selectedRoles = {'SiteEngineer'};
     bool isSaving = false;
     bool obscurePassword = true;
 
@@ -854,15 +842,15 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                 usernameTaken ? AppColors.rose : AppColors.emerald;
 
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.95),
+              backgroundColor: AppColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
               title: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.person_add_rounded,
-                    color: AppColors.royalBlue,
+                    color: AppColors.primaryText,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -1040,35 +1028,153 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                         ),
                       ),
                       const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
-                        value: selectedRole,
-                        isExpanded: true,
+                      TextFormField(
+                        controller: jobTitleController,
+                        style: GoogleFonts.cairo(fontSize: 13),
                         decoration: InputDecoration(
-                          labelText: 'الدور والصلاحية',
+                          labelText: 'المسمى الوظيفي',
                           labelStyle: GoogleFonts.cairo(fontSize: 12),
                           prefixIcon: const Icon(
-                            Icons.security_outlined,
+                            Icons.work_outline_rounded,
                             size: 18,
                           ),
                         ),
-                        items:
-                            roles
-                                .map(
-                                  (r) => DropdownMenuItem(
-                                    value: r['key'],
-                                    child: Text(
-                                      r['label']!,
-                                      style: GoogleFonts.cairo(fontSize: 11),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                        onChanged: (val) {
-                          if (val != null) {
-                            setDialogState(() => selectedRole = val);
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: employeeCodeController,
+                        style: GoogleFonts.outfit(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'كود الموظف (Employee Code)',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          prefixIcon: const Icon(
+                            Icons.tag_rounded,
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                      if (_departments.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String?>(
+                          initialValue: selectedDepartmentId,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: 'القسم الإداري / الهندسي',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            prefixIcon: const Icon(
+                              Icons.account_tree_outlined,
+                              size: 18,
+                            ),
+                          ),
+                          items: [
+                            DropdownMenuItem<String?>(
+                              value: null,
+                              child: Text(
+                                'بدون قسم محدد',
+                                style: GoogleFonts.cairo(fontSize: 12),
+                              ),
+                            ),
+                            ..._departments.map(
+                              (d) => DropdownMenuItem<String?>(
+                                value: d['id']?.toString(),
+                                child: Text(
+                                  (d['nameAr'] ?? d['name'] ?? d['nameEn'] ?? 'قسم')
+                                      .toString(),
+                                  style: GoogleFonts.cairo(fontSize: 12),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                          ],
+                          onChanged:
+                              (val) => setDialogState(
+                                () => selectedDepartmentId = val,
+                              ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () async {
+                          final now = DateTime.now();
+                          final picked = await showDatePicker(
+                            context: ctx,
+                            initialDate: hireDate ?? now,
+                            firstDate: DateTime(2000),
+                            lastDate: now,
+                          );
+                          if (picked != null) {
+                            setDialogState(() => hireDate = picked);
                           }
                         },
+                        child: InputDecorator(
+                          decoration: InputDecoration(
+                            labelText: 'تاريخ الانضمام للشركة',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            prefixIcon: const Icon(
+                              Icons.calendar_today_rounded,
+                              size: 18,
+                            ),
+                          ),
+                          child: Text(
+                            hireDate != null
+                                ? _formatDateYmd(hireDate!)
+                                : 'اختر التاريخ',
+                            style: GoogleFonts.outfit(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          'الأدوار الوظيفية (يمكن اختيار أكثر من دور) *:',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children:
+                            roles.map((r) {
+                              final key = r['key']!;
+                              final isSel = selectedRoles.contains(key);
+                              return FilterChip(
+                                label: Text(
+                                  r['label']!,
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color:
+                                        isSel
+                                            ? Colors.white
+                                            : AppColors.textPrimary,
+                                  ),
+                                ),
+                                selected: isSel,
+                                selectedColor: AppColors.primary,
+                                checkmarkColor: Colors.white,
+                                backgroundColor: AppColors.surfaceSubtle,
+                                onSelected: (val) {
+                                  setDialogState(() {
+                                    if (val) {
+                                      selectedRoles.add(key);
+                                    } else if (selectedRoles.length > 1) {
+                                      selectedRoles.remove(key);
+                                    }
+                                  });
+                                },
+                              );
+                            }).toList(),
                       ),
                     ],
                   ),
@@ -1104,6 +1210,14 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                 usernameController.text.trim().isNotEmpty
                                     ? usernameController.text.trim()
                                     : email.split('@').first;
+                            final rolesList =
+                                selectedRoles.isEmpty
+                                    ? ['SiteEngineer']
+                                    : selectedRoles.toList();
+                            final hireIso =
+                                hireDate != null
+                                    ? _formatDateYmd(hireDate!)
+                                    : null;
                             final payload = {
                               'fullName': fullName,
                               'firstName': firstName,
@@ -1112,15 +1226,30 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                               'email': email,
                               'password': passwordController.text,
                               'phoneNumber': phoneController.text.trim(),
-                              'role': selectedRole,
-                              'roles': [selectedRole],
+                              if (jobTitleController.text.trim().isNotEmpty)
+                                'jobTitle': jobTitleController.text.trim(),
+                              if (employeeCodeController.text.trim().isNotEmpty)
+                                'employeeCode':
+                                    employeeCodeController.text.trim(),
+                              if (selectedDepartmentId != null)
+                                'departmentId': selectedDepartmentId,
+                              if (hireIso != null) 'hireDate': hireIso,
+                              if (hireIso != null)
+                                'employmentStartDate': hireIso,
+                              'role': rolesList.first,
+                              'roles': rolesList,
                               'isActive': true,
                             };
                             final displayFallback = {
                               'fullName': fullName,
                               'email': email,
                               'phoneNumber': phoneController.text.trim(),
-                              'roles': [selectedRole],
+                              'jobTitle': jobTitleController.text.trim(),
+                              'employeeCode':
+                                  employeeCodeController.text.trim(),
+                              'departmentId': selectedDepartmentId,
+                              'hireDate': hireIso,
+                              'roles': rolesList,
                               'isActive': true,
                             };
 
@@ -1233,14 +1362,21 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     final name = u['fullName'] ?? u['email'] ?? 'مستخدم';
     final email = u['email'] ?? '';
     final phone = u['phoneNumber'] ?? '';
-    final role =
+    final jobTitle = (u['jobTitle'] ?? '').toString().trim();
+    final employeeCode = (u['employeeCode'] ?? '').toString().trim();
+    final deptName = (u['departmentName'] ?? '').toString().trim();
+    final hireDt = _parseDateSafe(u['hireDate'] ?? u['employmentStartDate']);
+    final isActive = u['isActive'] != false;
+    final rolesList =
         (u['roles'] is List && (u['roles'] as List).isNotEmpty)
-            ? (u['roles'] as List).first
+            ? (u['roles'] as List)
+                .map((e) => _roleDisplayName(e.toString()))
+                .join(' • ')
             : 'عضو فريق';
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white.withValues(alpha: 0.95),
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -1272,7 +1408,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                       style: GoogleFonts.cairo(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                     ),
                   ),
@@ -1290,37 +1426,23 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                           ),
                         ),
                         Text(
-                          role.toString(),
+                          rolesList,
                           style: GoogleFonts.cairo(
                             fontSize: 12,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.emerald.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      'نشط (Active)',
-                      style: GoogleFonts.cairo(
-                        fontSize: 11,
-                        color: AppColors.emerald,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                  MtiStatusBadge(
+                    label: isActive ? 'نشط' : 'موقوف',
+                    color: isActive ? AppColors.emerald : AppColors.rose,
                   ),
                 ],
               ),
-              const Divider(height: 24, color: AppColors.cardBorder),
+              Divider(height: 24, color: AppColors.cardBorder),
 
               if (email.toString().isNotEmpty)
                 _buildAdminInfoRow(
@@ -1334,11 +1456,30 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                   'رقم الهاتف:',
                   phone.toString(),
                 ),
-              _buildAdminInfoRow(
-                Icons.domain_verification_rounded,
-                'الصلاحيات الأمنية:',
-                'الوصول للمشاريع والمواقع والتقارير',
-              ),
+              if (jobTitle.isNotEmpty)
+                _buildAdminInfoRow(
+                  Icons.work_outline_rounded,
+                  'المسمى الوظيفي:',
+                  jobTitle,
+                ),
+              if (deptName.isNotEmpty)
+                _buildAdminInfoRow(
+                  Icons.account_tree_outlined,
+                  'القسم:',
+                  deptName,
+                ),
+              if (employeeCode.isNotEmpty)
+                _buildAdminInfoRow(
+                  Icons.tag_rounded,
+                  'كود الموظف:',
+                  employeeCode,
+                ),
+              if (hireDt != null)
+                _buildAdminInfoRow(
+                  Icons.calendar_today_rounded,
+                  'تاريخ الانضمام:',
+                  _formatDateYmd(hireDt),
+                ),
 
               const SizedBox(height: 18),
               Row(
@@ -1347,12 +1488,12 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        side: const BorderSide(color: AppColors.cardBorder),
+                        side: BorderSide(color: AppColors.cardBorder),
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.lock_reset_rounded,
                         size: 18,
-                        color: AppColors.secondary,
+                        color: AppColors.primaryText,
                       ),
                       label: Text(
                         'إعادة تعيين كلمة المرور',
@@ -1432,7 +1573,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
       context: context,
       builder:
           (ctx) => AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.surface,
             title: Text(
               'حذف المستخدم',
               style: GoogleFonts.cairo(
@@ -1536,7 +1677,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1676,30 +1817,37 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     final nameController = TextEditingController(
       text: (u['fullName'] ?? '').toString(),
     );
+    final emailController = TextEditingController(
+      text: (u['email'] ?? '').toString(),
+    );
     final phoneController = TextEditingController(
       text: (u['phoneNumber'] ?? '').toString(),
     );
     final jobTitleController = TextEditingController(
       text: (u['jobTitle'] ?? '').toString(),
     );
+    final employeeCodeController = TextEditingController(
+      text: (u['employeeCode'] ?? '').toString(),
+    );
+    String? selectedDepartmentId = u['departmentId']?.toString();
+    if (selectedDepartmentId != null &&
+        !_departments.any((d) => d['id']?.toString() == selectedDepartmentId)) {
+      selectedDepartmentId = null;
+    }
+    DateTime? hireDate = _parseDateSafe(
+      u['hireDate'] ?? u['employmentStartDate'],
+    );
 
     final existingRoles =
         (u['roles'] is List)
-            ? (u['roles'] as List).map((e) => e.toString()).toList()
-            : <String>[];
-    String selectedRole =
-        existingRoles.isNotEmpty &&
-                _standardRoles.any((r) => r['key'] == existingRoles.first)
-            ? existingRoles.first
-            : 'SiteEngineer';
-    bool isActive = u['isActive'] != false;
-
-    final userPerms =
-        (u['permissions'] is List)
-            ? (u['permissions'] as List).map((e) => e.toString()).toSet()
+            ? (u['roles'] as List)
+                .map((e) => e.toString())
+                .where((r) => _standardRoles.any((sr) => sr['key'] == r))
+                .toSet()
             : <String>{};
-    final allPerms =
-        {..._availablePermissions, ...userPerms}.toList()..sort();
+    final Set<String> selectedRoles =
+        existingRoles.isNotEmpty ? existingRoles : {'SiteEngineer'};
+    bool isActive = u['isActive'] != false;
     bool isSaving = false;
 
     showDialog(
@@ -1708,7 +1856,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1747,6 +1895,24 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                         ),
                         const SizedBox(height: 10),
                         TextFormField(
+                          controller: emailController,
+                          validator:
+                              (v) =>
+                                  (v == null || !v.contains('@'))
+                                      ? 'بريد إلكتروني صحيح مطلوب'
+                                      : null,
+                          style: GoogleFonts.outfit(fontSize: 13),
+                          decoration: InputDecoration(
+                            labelText: 'البريد الإلكتروني *',
+                            labelStyle: GoogleFonts.cairo(fontSize: 12),
+                            prefixIcon: const Icon(
+                              Icons.email_outlined,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        TextFormField(
                           controller: phoneController,
                           keyboardType: TextInputType.number,
                           inputFormatters: [
@@ -1776,35 +1942,140 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                           ),
                         ),
                         const SizedBox(height: 10),
-                        DropdownButtonFormField<String>(
-                          value: selectedRole,
-                          isExpanded: true,
+                        TextFormField(
+                          controller: employeeCodeController,
+                          style: GoogleFonts.outfit(fontSize: 13),
                           decoration: InputDecoration(
-                            labelText: 'الدور الوظيفي',
+                            labelText: 'كود الموظف (Employee Code)',
                             labelStyle: GoogleFonts.cairo(fontSize: 12),
                             prefixIcon: const Icon(
-                              Icons.security_outlined,
+                              Icons.tag_rounded,
                               size: 18,
                             ),
                           ),
-                          items:
-                              _standardRoles
-                                  .map(
-                                    (r) => DropdownMenuItem(
-                                      value: r['key'],
-                                      child: Text(
-                                        r['label']!,
-                                        style: GoogleFonts.cairo(fontSize: 11),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  )
-                                  .toList(),
-                          onChanged: (val) {
-                            if (val != null) {
-                              setDialogState(() => selectedRole = val);
+                        ),
+                        if (_departments.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          DropdownButtonFormField<String?>(
+                            initialValue: selectedDepartmentId,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: 'القسم الإداري / الهندسي',
+                              labelStyle: GoogleFonts.cairo(fontSize: 12),
+                              prefixIcon: const Icon(
+                                Icons.account_tree_outlined,
+                                size: 18,
+                              ),
+                            ),
+                            items: [
+                              DropdownMenuItem<String?>(
+                                value: null,
+                                child: Text(
+                                  'بدون قسم محدد',
+                                  style: GoogleFonts.cairo(fontSize: 12),
+                                ),
+                              ),
+                              ..._departments.map(
+                                (d) => DropdownMenuItem<String?>(
+                                  value: d['id']?.toString(),
+                                  child: Text(
+                                    (d['nameAr'] ??
+                                            d['name'] ??
+                                            d['nameEn'] ??
+                                            'قسم')
+                                        .toString(),
+                                    style: GoogleFonts.cairo(fontSize: 12),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            onChanged:
+                                (val) => setDialogState(
+                                  () => selectedDepartmentId = val,
+                                ),
+                          ),
+                        ],
+                        const SizedBox(height: 10),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () async {
+                            final now = DateTime.now();
+                            final picked = await showDatePicker(
+                              context: ctx,
+                              initialDate: hireDate ?? now,
+                              firstDate: DateTime(2000),
+                              lastDate: now,
+                            );
+                            if (picked != null) {
+                              setDialogState(() => hireDate = picked);
                             }
                           },
+                          child: InputDecorator(
+                            decoration: InputDecoration(
+                              labelText: 'تاريخ الانضمام للشركة',
+                              labelStyle: GoogleFonts.cairo(fontSize: 12),
+                              prefixIcon: const Icon(
+                                Icons.calendar_today_rounded,
+                                size: 18,
+                              ),
+                            ),
+                            child: Text(
+                              hireDate != null
+                                  ? _formatDateYmd(hireDate!)
+                                  : 'لم يُحدد (انقر للاختيار)',
+                              style: GoogleFonts.outfit(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'الأدوار الوظيفية (يمكن اختيار أكثر من دور):',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children:
+                              _standardRoles.map((r) {
+                                final key = r['key']!;
+                                final isSel = selectedRoles.contains(key);
+                                return FilterChip(
+                                  label: Text(
+                                    r['label']!,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color:
+                                          isSel
+                                              ? Colors.white
+                                              : AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  selected: isSel,
+                                  selectedColor: AppColors.primary,
+                                  checkmarkColor: Colors.white,
+                                  backgroundColor: AppColors.surfaceSubtle,
+                                  onSelected: (val) {
+                                    setDialogState(() {
+                                      if (val) {
+                                        selectedRoles.add(key);
+                                      } else if (selectedRoles.length > 1) {
+                                        selectedRoles.remove(key);
+                                      }
+                                    });
+                                  },
+                                );
+                              }).toList(),
                         ),
                         const SizedBox(height: 8),
                         Row(
@@ -1827,44 +2098,6 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                             ),
                           ],
                         ),
-                        if (allPerms.isNotEmpty) ...[
-                          const Divider(height: 16),
-                          Text(
-                            'الصلاحيات الإضافية (${userPerms.length}):',
-                            style: GoogleFonts.cairo(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children:
-                                allPerms.map((perm) {
-                                  final selected = userPerms.contains(perm);
-                                  return FilterChip(
-                                    label: Text(
-                                      perm,
-                                      style: GoogleFonts.outfit(fontSize: 11),
-                                    ),
-                                    selected: selected,
-                                    selectedColor: AppColors.royalBlue
-                                        .withValues(alpha: 0.18),
-                                    checkmarkColor: AppColors.royalBlue,
-                                    onSelected: (val) {
-                                      setDialogState(() {
-                                        if (val) {
-                                          userPerms.add(perm);
-                                        } else {
-                                          userPerms.remove(perm);
-                                        }
-                                      });
-                                    },
-                                  );
-                                }).toList(),
-                          ),
-                        ],
                       ],
                     ),
                   ),
@@ -1902,9 +2135,14 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                   (u['username'] ?? u['userName'])
                                       ?.toString()
                                       .trim();
+                              final hireIso =
+                                  hireDate != null
+                                      ? _formatDateYmd(hireDate!)
+                                      : null;
                               final Map<String, dynamic> updatePayload = {
                                 'firstName': firstName,
                                 'lastName': lastName,
+                                'email': emailController.text.trim(),
                                 if (existingUsername != null &&
                                     existingUsername.isNotEmpty)
                                   'username': existingUsername,
@@ -1916,11 +2154,18 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                     jobTitleController.text.trim().isNotEmpty
                                         ? jobTitleController.text.trim()
                                         : null,
-                                if (u['departmentId'] != null)
-                                  'departmentId': u['departmentId'],
+                                'employeeCode':
+                                    employeeCodeController.text
+                                            .trim()
+                                            .isNotEmpty
+                                        ? employeeCodeController.text.trim()
+                                        : null,
+                                'departmentId': selectedDepartmentId,
+                                if (hireIso != null) 'hireDate': hireIso,
+                                if (hireIso != null)
+                                  'employmentStartDate': hireIso,
                                 'isActive': isActive,
-                                'roles': [selectedRole],
-                                'permissions': userPerms.toList(),
+                                'roles': selectedRoles.toList(),
                               };
                               debugPrint(
                                 '[AdminEditUser] PUT ${ApiConstants.userById(userId)} payload=$updatePayload',
@@ -2009,7 +2254,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white.withValues(alpha: 0.96),
+      backgroundColor: AppColors.surface.withValues(alpha: 0.96),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -2083,7 +2328,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                       ),
                     ],
                   ),
-                  const Divider(height: 20, color: AppColors.cardBorder),
+                  Divider(height: 20, color: AppColors.cardBorder),
                   if (sheetStatusMsg != null) ...[
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -2152,7 +2397,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                         textAlign: TextAlign.center,
                         style: GoogleFonts.cairo(
                           fontSize: 12,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     )
@@ -2205,7 +2450,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                           code,
                                           style: GoogleFonts.outfit(
                                             fontSize: 11,
-                                            color: const Color(0xFF64748B),
+                                            color: AppColors.textSecondary,
                                           ),
                                         ),
                                     ],
@@ -2220,7 +2465,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                     color:
                                         active
                                             ? AppColors.emerald
-                                            : const Color(0xFF94A3B8),
+                                            : AppColors.textMuted,
                                     size: 28,
                                   ),
                                   onPressed:
@@ -2260,7 +2505,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                                 ),
                                 IconButton(
                                   tooltip: 'حذف',
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.delete_outline_rounded,
                                     color: AppColors.rose,
                                     size: 20,
@@ -2379,7 +2624,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: Colors.white.withValues(alpha: 0.96),
+              backgroundColor: AppColors.surface.withValues(alpha: 0.96),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -2535,7 +2780,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   void _showAuditLogDetails(dynamic l) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white.withValues(alpha: 0.95),
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -2559,7 +2804,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.security_rounded,
                     color: AppColors.emerald,
                     size: 24,
@@ -2577,7 +2822,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
                   ),
                 ],
               ),
-              const Divider(height: 24, color: AppColors.cardBorder),
+              Divider(height: 24, color: AppColors.cardBorder),
 
               _buildAdminInfoRow(
                 Icons.event_note_rounded,
@@ -2609,7 +2854,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: AppColors.cardBorder),
                 ),
                 onPressed: () => Navigator.pop(ctx),
                 child: Text('إغلاق', style: GoogleFonts.cairo()),
@@ -2627,7 +2872,7 @@ class _AdministrationScreenState extends State<AdministrationScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: AppColors.royalBlue),
+          Icon(icon, size: 16, color: AppColors.primaryText),
           const SizedBox(width: 8),
           Text(
             label,

@@ -3,6 +3,7 @@ import '../../../core/storage/storage_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
@@ -64,30 +65,32 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
+              const MtiAppBarTitle('دليل الزملاء وفريق العمل', fontSize: 16.5),
               Text(
-                'دليل الزملاء وفريق العمل',
+                'شبكة المهندسين والإداريين بشركة MTI',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.cairo(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: const Color(0xFF0F172A),
-                ),
-              ),
-              Text(
-                'شبكة المهندسين والإداريين بشركة MTI Engineering Solutions',
-                style: GoogleFonts.cairo(
-                  fontSize: 10,
-                  color: const Color(0xFF64748B),
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
@@ -95,10 +98,11 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
           actions: [
             IconButton(
               tooltip: 'تحديث القائمة',
-              icon: const Icon(Icons.refresh_rounded),
+              icon: Icon(Icons.refresh_rounded, color: AppColors.textPrimary),
               onPressed: _loadEmployees,
             ),
             const HelpAppBarAction(topicId: 'directory_overview'),
+            const SizedBox(width: 10),
           ],
         ),
         body: CorporateGlassBackground(
@@ -112,17 +116,17 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                   onChanged: (_) => _loadEmployees(),
                   style: GoogleFonts.cairo(
                     fontSize: 13,
-                    color: const Color(0xFF0F172A),
+                    color: AppColors.textPrimary,
                   ),
                   decoration: InputDecoration(
                     hintText: 'ابحث بالاسم، كود الموظف، البريد، أو التخصص...',
                     hintStyle: GoogleFonts.cairo(
                       fontSize: 12,
-                      color: const Color(0xFF94A3B8),
+                      color: AppColors.textMuted,
                     ),
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.search_rounded,
-                      color: AppColors.royalBlue,
+                      color: AppColors.primaryText,
                       size: 20,
                     ),
                     suffixIcon:
@@ -136,7 +140,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                             )
                             : null,
                     filled: true,
-                    fillColor: Colors.white.withValues(alpha: 0.85),
+                    fillColor: AppColors.surface,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 10,
@@ -144,18 +148,18 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.95),
+                        color: AppColors.cardBorder,
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.95),
+                        color: AppColors.cardBorder,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(
+                      borderSide: BorderSide(
                         color: AppColors.royalBlue,
                         width: 1.5,
                       ),
@@ -185,17 +189,17 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                           color:
                               isSelected
                                   ? Colors.white
-                                  : const Color(0xFF334155),
+                                  : AppColors.textSecondary,
                         ),
                       ),
                       selected: isSelected,
                       selectedColor: AppColors.royalBlue,
-                      backgroundColor: Colors.white.withValues(alpha: 0.8),
+                      backgroundColor: AppColors.surface,
                       side: BorderSide(
                         color:
                             isSelected
                                 ? AppColors.royalBlue
-                                : Colors.white.withValues(alpha: 0.95),
+                                : AppColors.cardBorder,
                       ),
                       onSelected: (selected) {
                         if (selected) {
@@ -222,7 +226,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                       'إجمالي الزملاء المتاحين: ${_employees.length}',
                       style: GoogleFonts.cairo(
                         fontSize: 11,
-                        color: const Color(0xFF64748B),
+                        color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -239,7 +243,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
               ),
               Divider(
                 height: 12,
-                color: const Color(0xFFE2E8F0).withValues(alpha: 0.8),
+                color: AppColors.cardBorder.withValues(alpha: 0.8),
               ),
 
               // Employee Cards List
@@ -256,17 +260,17 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.person_search_rounded,
                                 size: 54,
-                                color: Color(0xFF94A3B8),
+                                color: AppColors.textMuted,
                               ),
                               const SizedBox(height: 12),
                               Text(
                                 'لم يتم العثور على موظفين يطابقون معايير البحث.',
                                 style: GoogleFonts.cairo(
                                   fontSize: 13,
-                                  color: const Color(0xFF64748B),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ],
@@ -298,9 +302,9 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        border: Border.all(color: AppColors.cardBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -396,7 +400,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                                   style: GoogleFonts.cairo(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: const Color(0xFF0F172A),
+                                    color: AppColors.textPrimary,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -424,7 +428,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                                   style: GoogleFonts.outfit(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.royalBlue,
+                                    color: AppColors.primaryText,
                                   ),
                                 ),
                               ),
@@ -435,7 +439,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                             style: GoogleFonts.cairo(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.secondary,
+                              color: AppColors.primaryText,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -444,7 +448,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                             '${emp.departmentName} • ${emp.companyName}',
                             style: GoogleFonts.cairo(
                               fontSize: 11,
-                              color: const Color(0xFF64748B),
+                              color: AppColors.textSecondary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -453,16 +457,16 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                       ),
                     ),
 
-                    const Icon(
+                    Icon(
                       Icons.arrow_forward_ios_rounded,
                       size: 14,
-                      color: Color(0xFF94A3B8),
+                      color: AppColors.textMuted,
                     ),
                   ],
                 ),
                 Divider(
                   height: 18,
-                  color: const Color(0xFFE2E8F0).withValues(alpha: 0.8),
+                  color: AppColors.cardBorder.withValues(alpha: 0.8),
                 ),
 
                 // Dynamic Employment Duration Chip
@@ -472,10 +476,10 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                     Expanded(
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.history_rounded,
                             size: 15,
-                            color: AppColors.royalBlue,
+                            color: AppColors.primaryText,
                           ),
                           const SizedBox(width: 4),
                           Flexible(
@@ -484,7 +488,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFF334155),
+                                color: AppColors.textSecondary,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -501,7 +505,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
                         style: GoogleFonts.outfit(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -524,7 +528,7 @@ class _PeopleDirectoryScreenState extends State<PeopleDirectoryScreen> {
           style: GoogleFonts.cairo(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: AppColors.primary,
+            color: AppColors.primaryText,
           ),
         ),
       ),

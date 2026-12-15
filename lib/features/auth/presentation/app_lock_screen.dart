@@ -89,7 +89,7 @@ class _AppLockScreenState extends State<AppLockScreen>
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: CorporateGlassBackground(
@@ -106,17 +106,22 @@ class _AppLockScreenState extends State<AppLockScreen>
                   child: Container(
                     padding: const EdgeInsets.all(28),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.78),
-                      borderRadius: BorderRadius.circular(28),
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: AppColors.lightBorder,
-                        width: 1.5,
+                        color: AppColors.cardBorder,
+                        width: 1,
                       ),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
-                          color: Color(0x0C0F172A),
-                          blurRadius: 30,
-                          offset: Offset(0, 10),
+                          color: AppColors.cardEdge,
+                          blurRadius: 0,
+                          offset: Offset(0, 2),
+                        ),
+                        BoxShadow(
+                          color: Color(0x10101828),
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
                         ),
                       ],
                     ),
@@ -169,10 +174,10 @@ class _AppLockScreenState extends State<AppLockScreen>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.shield_rounded,
                                 size: 16,
-                                color: AppColors.royalBlue,
+                                color: AppColors.primaryText,
                               ),
                               const SizedBox(width: 6),
                               Text(
@@ -180,7 +185,7 @@ class _AppLockScreenState extends State<AppLockScreen>
                                 style: GoogleFonts.cairo(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.royalBlue,
+                                  color: AppColors.primaryText,
                                 ),
                               ),
                             ],

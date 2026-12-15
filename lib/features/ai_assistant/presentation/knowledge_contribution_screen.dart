@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../data/ai_models.dart';
 import '../logic/knowledge_contribution_cubit.dart';
 import '../logic/knowledge_contribution_state.dart';
@@ -228,41 +229,25 @@ class _KnowledgeContributionScreenState
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
-          title: Text(
-            'المساهمة المعرفية الهندسية',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF0F172A),
-              fontSize: 16,
-            ),
-          ),
-          centerTitle: true,
-          bottom: TabBar(
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          title: const MtiAppBarTitle('المساهمة المعرفية الهندسية'),
+          bottom: MtiPillTabBar(
             controller: _tabController,
-            indicatorColor: AppColors.royalBlue,
-            labelColor: AppColors.royalBlue,
-            unselectedLabelColor: const Color(0xFF64748B),
-            labelStyle: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
-            tabs: const [
-              Tab(
-                icon: Icon(Icons.add_task_rounded, size: 20),
-                text: 'مساهمة جديدة',
-              ),
-              Tab(
-                icon: Icon(Icons.history_edu_rounded, size: 20),
-                text: 'مساهماتي السابقة',
-              ),
+            items: const [
+              MtiPillTabItem(label: 'مساهمة جديدة'),
+              MtiPillTabItem(label: 'مساهماتي السابقة'),
             ],
           ),
         ),
@@ -389,9 +374,9 @@ class _KnowledgeContributionScreenState
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        border: Border.all(color: AppColors.cardBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -403,9 +388,9 @@ class _KnowledgeContributionScreenState
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.school_rounded,
-            color: AppColors.royalBlue,
+            color: AppColors.primaryText,
             size: 22,
           ),
           const SizedBox(width: 10),
@@ -413,7 +398,7 @@ class _KnowledgeContributionScreenState
             child: Text(
               'مساهمتك تُعرض على المكتب الفني للاعتماد، وتُضاف تلقائياً لقاعدة المعرفة الذكية للشركة لخدمة كافة مهندسي MTI في الميدان.',
               style: GoogleFonts.cairo(
-                color: const Color(0xFF334155),
+                color: AppColors.textSecondary,
                 fontSize: 12,
                 height: 1.4,
               ),
@@ -428,9 +413,9 @@ class _KnowledgeContributionScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        border: Border.all(color: AppColors.cardBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -443,10 +428,10 @@ class _KnowledgeContributionScreenState
         child: DropdownButton<String>(
           value: _selectedCategory,
           isExpanded: true,
-          dropdownColor: Colors.white,
-          icon: const Icon(
+          dropdownColor: AppColors.surface,
+          icon: Icon(
             Icons.arrow_drop_down_rounded,
-            color: AppColors.royalBlue,
+            color: AppColors.primaryText,
           ),
           items:
               _categories.map((c) {
@@ -455,7 +440,7 @@ class _KnowledgeContributionScreenState
                   child: Text(
                     'التصنيف الهندسي: $c',
                     style: GoogleFonts.cairo(
-                      color: const Color(0xFF0F172A),
+                      color: AppColors.textPrimary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -491,20 +476,20 @@ class _KnowledgeContributionScreenState
           color: AppColors.textMuted.withValues(alpha: 0.5),
           fontSize: 12,
         ),
-        prefixIcon: Icon(icon, color: AppColors.royalBlue, size: 20),
+        prefixIcon: Icon(icon, color: AppColors.primaryText, size: 20),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.85),
+        fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 12,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+          borderSide: BorderSide(color: AppColors.cardBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+          borderSide: BorderSide(color: AppColors.cardBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -518,9 +503,9 @@ class _KnowledgeContributionScreenState
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        border: Border.all(color: AppColors.cardBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -533,26 +518,26 @@ class _KnowledgeContributionScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.attach_file_rounded,
-                    color: AppColors.primary,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'المرفقات وسجلات الأعطال (Logs / Images)',
-                    style: GoogleFonts.cairo(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
+              Icon(
+                Icons.attach_file_rounded,
+                color: AppColors.primaryText,
+                size: 20,
               ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'المرفقات وسجلات الأعطال (Logs / Images)',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.cairo(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
               TextButton.icon(
                 onPressed: state.isUploadingAttachment ? null : _pickAttachment,
                 icon:
@@ -568,9 +553,17 @@ class _KnowledgeContributionScreenState
                         : const Icon(Icons.add_rounded, size: 18),
                 label: Text(
                   'إضافة ملف',
-                  style: GoogleFonts.cairo(fontSize: 12),
+                  style: GoogleFonts.cairo(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primaryText,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(44, 36),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
               ),
             ],
           ),
@@ -593,11 +586,11 @@ class _KnowledgeContributionScreenState
                   state.pendingAttachments.map((att) {
                     return Chip(
                       backgroundColor: AppColors.surface,
-                      side: const BorderSide(color: AppColors.cardBorder),
-                      avatar: const Icon(
+                      side: BorderSide(color: AppColors.cardBorder),
+                      avatar: Icon(
                         Icons.insert_drive_file_rounded,
                         size: 16,
-                        color: AppColors.secondary,
+                        color: AppColors.primaryText,
                       ),
                       label: Text(
                         att.fileName,
@@ -606,7 +599,7 @@ class _KnowledgeContributionScreenState
                           fontSize: 11,
                         ),
                       ),
-                      deleteIcon: const Icon(
+                      deleteIcon: Icon(
                         Icons.close_rounded,
                         size: 16,
                         color: AppColors.rose,
@@ -674,7 +667,7 @@ class _KnowledgeContributionScreenState
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textSecondary,
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: AppColors.cardBorder),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -721,7 +714,7 @@ class _KnowledgeContributionScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.history_edu_rounded,
                 size: 54,
                 color: AppColors.textMuted,
@@ -772,9 +765,9 @@ class _KnowledgeContributionScreenState
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        border: Border.all(color: AppColors.cardBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -907,7 +900,7 @@ class _KnowledgeContributionScreenState
                           'ملاحظات المكتب الفني:',
                           style: GoogleFonts.cairo(
                             fontWeight: FontWeight.bold,
-                            color: AppColors.secondary,
+                            color: AppColors.primaryText,
                             fontSize: 11,
                           ),
                         ),

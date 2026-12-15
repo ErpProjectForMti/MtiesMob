@@ -28,7 +28,7 @@ class CustomerProjectsScreen extends StatelessWidget {
             style: GoogleFonts.cairo(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF0F172A),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -51,16 +51,19 @@ class CustomerProjectsScreen extends StatelessWidget {
               return Container(
                 margin: const EdgeInsets.only(bottom: 14),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.95),
-                  ),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.cardBorder, width: 1),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
+                      color: AppColors.cardEdge,
+                      blurRadius: 0,
+                      offset: Offset(0, 2),
+                    ),
+                    BoxShadow(
+                      color: Color(0x10101828),
                       blurRadius: 10,
-                      offset: const Offset(0, 3),
+                      offset: Offset(0, 4),
                     ),
                   ],
                 ),
@@ -78,7 +81,7 @@ class CustomerProjectsScreen extends StatelessWidget {
                               style: GoogleFonts.cairo(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
-                                color: const Color(0xFF0F172A),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ),
@@ -98,7 +101,7 @@ class CustomerProjectsScreen extends StatelessWidget {
                               style: GoogleFonts.outfit(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.royalBlue,
+                                color: AppColors.primaryText,
                               ),
                             ),
                           ),
@@ -111,7 +114,7 @@ class CustomerProjectsScreen extends StatelessWidget {
                           p.description!,
                           style: GoogleFonts.cairo(
                             fontSize: 12,
-                            color: const Color(0xFF64748B),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -137,7 +140,7 @@ class CustomerProjectsScreen extends StatelessWidget {
                             ),
                           ),
                           const Spacer(),
-                          const Icon(
+                          Icon(
                             Icons.support_agent_rounded,
                             size: 14,
                             color: AppColors.rose,
@@ -147,7 +150,7 @@ class CustomerProjectsScreen extends StatelessWidget {
                             'التذاكر المفتوحة: ${p.openTicketsCount}',
                             style: GoogleFonts.cairo(
                               fontSize: 11,
-                              color: const Color(0xFF64748B),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -160,18 +163,17 @@ class CustomerProjectsScreen extends StatelessWidget {
                             margin: const EdgeInsets.only(bottom: 6),
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.7),
+                              color: AppColors.surface,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.9),
+                              border: Border.all(color: AppColors.cardBorder,
                               ),
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.location_on_outlined,
                                   size: 16,
-                                  color: AppColors.royalBlue,
+                                  color: AppColors.primaryText,
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
@@ -184,7 +186,7 @@ class CustomerProjectsScreen extends StatelessWidget {
                                         style: GoogleFonts.cairo(
                                           fontSize: 12,
                                           fontWeight: FontWeight.bold,
-                                          color: const Color(0xFF0F172A),
+                                          color: AppColors.textPrimary,
                                         ),
                                       ),
                                       if (s.address != null)
@@ -192,7 +194,7 @@ class CustomerProjectsScreen extends StatelessWidget {
                                           s.address!,
                                           style: GoogleFonts.cairo(
                                             fontSize: 10,
-                                            color: const Color(0xFF64748B),
+                                            color: AppColors.textSecondary,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -206,7 +208,7 @@ class CustomerProjectsScreen extends StatelessWidget {
                                     style: GoogleFonts.cairo(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.royalBlue,
+                                      color: AppColors.primaryText,
                                     ),
                                   ),
                               ],

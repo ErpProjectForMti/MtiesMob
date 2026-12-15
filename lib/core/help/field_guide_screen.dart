@@ -48,9 +48,9 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
         maxHeight: MediaQuery.of(context).size.height * 0.90,
       ),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.95),
+        color: AppColors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        border: Border.all(color: AppColors.cardBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),
@@ -86,9 +86,9 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                     color: AppColors.royalBlue.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.menu_book_rounded,
-                    color: AppColors.royalBlue,
+                    color: AppColors.primaryText,
                     size: 22,
                   ),
                 ),
@@ -102,7 +102,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                         style: GoogleFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -111,7 +111,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                         'شرح خطوة بخطوة مع إمكانية الانتقال المباشر لكل قسم',
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -120,7 +120,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
                     color: AppColors.textMuted,
                   ),
@@ -131,7 +131,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.cardBorder),
+          Divider(height: 1, color: AppColors.cardBorder),
 
           // Search Box
           Padding(
@@ -147,9 +147,9 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                   fontSize: 11,
                   color: AppColors.textMuted,
                 ),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: AppColors.royalBlue,
+                  color: AppColors.primaryText,
                   size: 20,
                 ),
                 suffixIcon:
@@ -163,7 +163,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                         )
                         : null,
                 filled: true,
-                fillColor: const Color(0xFFF1F5F9),
+                fillColor: AppColors.surfaceSubtle,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 10,
@@ -194,7 +194,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.search_off_rounded,
                               size: 48,
                               color: AppColors.textMuted,
@@ -213,7 +213,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                     )
                     : RefreshIndicator(
                       color: AppColors.royalBlue,
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColors.surface,
                       onRefresh: () async {
                         await Future.delayed(const Duration(milliseconds: 400));
                         if (mounted) setState(() {});
@@ -230,7 +230,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                           return Container(
                             margin: EdgeInsets.zero,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
+                              color: AppColors.surfaceSubtle,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                 color: Colors.grey.withValues(alpha: 0.2),
@@ -311,7 +311,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                                             ],
                                           ),
                                         ),
-                                        const Icon(
+                                        Icon(
                                           Icons.info_outline_rounded,
                                           size: 18,
                                           color: AppColors.textMuted,
@@ -320,7 +320,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 10),
-                                  const Divider(
+                                  Divider(
                                     height: 1,
                                     color: AppColors.cardBorder,
                                   ),
@@ -332,7 +332,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                                           style: OutlinedButton.styleFrom(
                                             foregroundColor:
                                                 AppColors.textSecondary,
-                                            side: const BorderSide(
+                                            side: BorderSide(
                                               color: AppColors.cardBorder,
                                             ),
                                             padding: const EdgeInsets.symmetric(
@@ -370,7 +370,7 @@ class _FieldGuideScreenState extends State<FieldGuideScreen> {
                                               backgroundColor: accent,
                                               foregroundColor:
                                                   accent == AppColors.primary
-                                                      ? Colors.black87
+                                                      ? AppColors.textPrimary
                                                       : Colors.white,
                                               elevation: 0,
                                               padding:

@@ -48,14 +48,19 @@ class CustomerDashboardScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.cardBorder, width: 1),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
+                  color: AppColors.cardEdge,
+                  blurRadius: 0,
+                  offset: Offset(0, 2),
+                ),
+                BoxShadow(
+                  color: Color(0x10101828),
                   blurRadius: 10,
-                  offset: const Offset(0, 3),
+                  offset: Offset(0, 4),
                 ),
               ],
             ),
@@ -129,7 +134,7 @@ class CustomerDashboardScreen extends StatelessWidget {
                               style: GoogleFonts.cairo(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFF0F172A),
+                                color: AppColors.textPrimary,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -161,7 +166,7 @@ class CustomerDashboardScreen extends StatelessWidget {
                         'متابعة حية ومباشرة لنسب إنجاز مشاريعك والمستندات والتذاكر',
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -169,9 +174,9 @@ class CustomerDashboardScreen extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: 'تعديل الملف الشخصي والصورة',
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.edit_note_rounded,
-                    color: AppColors.royalBlue,
+                    color: AppColors.primaryText,
                     size: 24,
                   ),
                   onPressed: () {
@@ -248,7 +253,7 @@ class CustomerDashboardScreen extends StatelessWidget {
                   style: GoogleFonts.cairo(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF0F172A),
+                    color: AppColors.textPrimary,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -289,10 +294,9 @@ class CustomerDashboardScreen extends StatelessWidget {
                   (p) => Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.95),
+                      border: Border.all(color: AppColors.cardBorder,
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -307,9 +311,9 @@ class CustomerDashboardScreen extends StatelessWidget {
                         backgroundColor: AppColors.royalBlue.withValues(
                           alpha: 0.12,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.apartment_rounded,
-                          color: AppColors.royalBlue,
+                          color: AppColors.primaryText,
                         ),
                       ),
                       title: Text(
@@ -317,14 +321,14 @@ class CustomerDashboardScreen extends StatelessWidget {
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         'كود: ${p.code ?? "N/A"} • عدد المواقع: ${p.sitesCount}',
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                       trailing: Container(
@@ -361,7 +365,7 @@ class CustomerDashboardScreen extends StatelessWidget {
                   style: GoogleFonts.cairo(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF0F172A),
+                    color: AppColors.textPrimary,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -405,10 +409,9 @@ class CustomerDashboardScreen extends StatelessWidget {
                   (doc) => Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.95),
+                      border: Border.all(color: AppColors.cardBorder,
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -423,7 +426,7 @@ class CustomerDashboardScreen extends StatelessWidget {
                         backgroundColor: AppColors.emerald.withValues(
                           alpha: 0.12,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.verified_rounded,
                           color: AppColors.emerald,
                           size: 20,
@@ -434,20 +437,20 @@ class CustomerDashboardScreen extends StatelessWidget {
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         'المشروع: ${doc.projectName ?? "عام"} • التاريخ: ${DateHelper.formatArabic(doc.createdAt)}',
                         style: GoogleFonts.cairo(
                           fontSize: 10,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
-                      trailing: const Icon(
+                      trailing: Icon(
                         Icons.arrow_forward_ios_rounded,
                         size: 14,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                       ),
                     ),
                   ),
@@ -470,9 +473,9 @@ class CustomerDashboardScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.85),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+          border: Border.all(color: AppColors.cardBorder),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -503,7 +506,7 @@ class CustomerDashboardScreen extends StatelessWidget {
               title,
               style: GoogleFonts.cairo(
                 fontSize: 11,
-                color: const Color(0xFF334155),
+                color: AppColors.textSecondary,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -523,7 +526,7 @@ class CustomerDashboardScreen extends StatelessWidget {
           style: GoogleFonts.cairo(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: AppColors.royalBlue,
+            color: AppColors.primaryText,
           ),
         ),
       ),

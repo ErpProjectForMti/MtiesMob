@@ -1,12 +1,17 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../core/constants/api_constants.dart';
+import '../../../core/help/app_help_bottom_sheet.dart';
+import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
-import '../../../core/help/app_help_bottom_sheet.dart';
-import '../../home/presentation/main_navigation_screen.dart';
-import '../../../core/utils/date_helper.dart';
+import '../../../core/widgets/fullscreen_image_viewer.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
+import '../../auth/logic/auth_cubit.dart';
 import '../../daily_reports/data/daily_report_model.dart';
 import '../../daily_reports/logic/daily_reports_cubit.dart';
 
@@ -17,927 +22,1219 @@ class ApprovalsCenterScreen extends StatefulWidget {
   State<ApprovalsCenterScreen> createState() => _ApprovalsCenterScreenState();
 }
 
-class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen> {
-  String _selectedFilter =
-      'Submitted'; // 'All', 'Submitted', 'Approved', 'Rejected'
-  final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = '';
+class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen>
+    with TickerProviderStateMixin {
+  TabController? _tabController;
+  TabController get _tabs =>
+      _tabController ??= TabController(length: 4, vsync: this);
+
+  final DioClient _dio = DioClient();
+
+  bool _isLoadingExtras = false;
+  List<Map<String, dynamic>> _pendingDocs = [];
+  List<Map<String, dynamic>> _overtimeItems = [];
+  List<Map<String, dynamic>> _expenseItems = [];
+  String? _busyItemId;
 
   @override
   void initState() {
     super.initState();
-    context.read<DailyReportsCubit>().loadReports();
+    _tabController = TabController(length: 4, vsync: this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshAll());
   }
 
   @override
   void dispose() {
-    _searchController.dispose();
+    _tabController?.dispose();
     super.dispose();
   }
 
-  void _showReviewDialog(DailyReportModel report) {
-    final notesController = TextEditingController();
-    bool isSubmitting = false;
+  List<Map<String, dynamic>> _extractList(dynamic data) {
+    List raw = [];
+    if (data is List) {
+      raw = data;
+    } else if (data is Map) {
+      if (data['data'] is List) {
+        raw = data['data'] as List;
+      } else if (data['items'] is List) {
+        raw = data['items'] as List;
+      } else if (data['data'] is Map && data['data']['items'] is List) {
+        raw = data['data']['items'] as List;
+      }
+    }
+    return raw.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+  }
 
-    showDialog(
+  String _extractError(DioException e, String fallback) {
+    final d = e.response?.data;
+    if (d is Map && d['message'] != null && d['message'].toString().isNotEmpty) {
+      return d['message'].toString();
+    }
+    if (e.response?.statusCode == 403) {
+      return 'ليس لديك صلاحية تنفيذ هذا الاعتماد.';
+    }
+    return fallback;
+  }
+
+  Future<void> _refreshAll() async {
+    if (!mounted) return;
+    setState(() => _isLoadingExtras = true);
+
+    await Future.wait([
+      context.read<DailyReportsCubit>().loadReports(),
+      () async {
+        try {
+          final res = await _dio.dio.get(ApiConstants.documents);
+          if (res.statusCode == 200) {
+            final all = _extractList(res.data);
+            _pendingDocs =
+                all.where((d) {
+                  final st = (d['status'] ?? '').toString().toLowerCase();
+                  return st == 'submitted' || st == 'underreview';
+                }).toList();
+          }
+        } catch (_) {}
+      }(),
+      () async {
+        try {
+          final res = await _dio.dio.get(ApiConstants.overtime);
+          if (res.statusCode == 200) {
+            final all = _extractList(res.data);
+            _overtimeItems =
+                all.where((o) {
+                  final st = (o['status'] ?? '').toString().toLowerCase();
+                  return st != 'rejected' && st != 'processed';
+                }).toList();
+          }
+        } catch (_) {}
+      }(),
+      () async {
+        try {
+          final res = await _dio.dio.get(ApiConstants.expenses);
+          if (res.statusCode == 200) {
+            final all = _extractList(res.data);
+            _expenseItems =
+                all.where((x) {
+                  final st = (x['status'] ?? '').toString().toLowerCase();
+                  return st == 'submitted' ||
+                      st == 'pending' ||
+                      st == 'underreview' ||
+                      st == 'approved';
+                }).toList();
+          }
+        } catch (_) {}
+      }(),
+    ]);
+
+    if (mounted) {
+      setState(() => _isLoadingExtras = false);
+    }
+  }
+
+  Future<String?> _askReasonDialog({
+    required String title,
+    required String label,
+    required String confirmText,
+    required Color confirmColor,
+    required bool requiredReason,
+  }) async {
+    final ctrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    final result = await showDialog<String>(
       context: context,
       builder:
-          (ctx) => StatefulBuilder(
-            builder: (context, setDialogState) {
-              return AlertDialog(
-                backgroundColor: Colors.white.withValues(alpha: 0.95),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.9)),
+          (ctx) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            title: Text(
+              title,
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.w800,
+                fontSize: 15.5,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            content: Form(
+              key: formKey,
+              child: TextFormField(
+                controller: ctrl,
+                maxLines: 3,
+                validator:
+                    requiredReason
+                        ? (v) =>
+                            (v == null || v.trim().isEmpty)
+                                ? 'يرجى كتابة السبب والملاحظات'
+                                : null
+                        : null,
+                style: GoogleFonts.cairo(
+                  fontSize: 13,
+                  color: AppColors.textPrimary,
                 ),
-                titlePadding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                actionsPadding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                title: Row(
-                  children: [
-                    const Icon(
-                      Icons.rate_review_rounded,
-                      color: AppColors.royalBlue,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'اعتماد تقرير الموقع اليومي',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.cairo(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: const Color(0xFF0F172A),
-                        ),
-                      ),
-                    ),
-                  ],
+                decoration: InputDecoration(
+                  labelText: label,
+                  labelStyle: GoogleFonts.cairo(fontSize: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-                content: SizedBox(
-                  width: double.maxFinite,
-                  child: SingleChildScrollView(
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(
+                  'إلغاء',
+                  style: GoogleFonts.cairo(color: AppColors.textSecondary),
+                ),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: confirmColor,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: () {
+                  if (!formKey.currentState!.validate()) return;
+                  Navigator.pop(ctx, ctrl.text.trim());
+                },
+                child: Text(
+                  confirmText,
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+    );
+    ctrl.dispose();
+    return result;
+  }
+
+  void _showSnack(String msg, Color bg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg, style: GoogleFonts.cairo(fontWeight: FontWeight.w600)),
+        backgroundColor: bg,
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // Actions
+  // ===========================================================================
+  Future<void> _reviewReport(DailyReportModel report, String status) async {
+    final needsReason = status == 'Reviewed' || status == 'Rejected';
+    final reason = await _askReasonDialog(
+      title:
+          status == 'Approved'
+              ? 'اعتماد التقرير اليومي'
+              : status == 'Reviewed'
+              ? 'طلب تعديل من المهندس'
+              : 'رفض التقرير اليومي',
+      label:
+          status == 'Approved'
+              ? 'ملاحظات الاعتماد (اختياري)'
+              : 'السبب والملاحظات المطلوبة *',
+      confirmText:
+          status == 'Approved'
+              ? 'اعتماد'
+              : status == 'Reviewed'
+              ? 'إرسال طلب التعديل'
+              : 'رفض',
+      confirmColor:
+          status == 'Approved'
+              ? AppColors.emerald
+              : status == 'Reviewed'
+              ? AppColors.amber
+              : AppColors.accent,
+      requiredReason: needsReason,
+    );
+    if (reason == null || !mounted) return;
+
+    setState(() => _busyItemId = report.id);
+    final cubit = context.read<DailyReportsCubit>();
+    final ok = await cubit.reviewReport(report.id, status, notes: reason);
+    if (mounted) setState(() => _busyItemId = null);
+    if (ok) {
+      _showSnack(
+        status == 'Approved'
+            ? 'تم اعتماد التقرير بنجاح'
+            : status == 'Reviewed'
+            ? 'تم إرسال طلب التعديل للمهندس بنجاح'
+            : 'تم رفض التقرير بنجاح',
+        status == 'Rejected' ? AppColors.accent : AppColors.emerald,
+      );
+    } else {
+      _showSnack(
+        cubit.lastError ?? 'تعذر تنفيذ المراجعة على الخادم.',
+        AppColors.accent,
+      );
+    }
+  }
+
+  Future<void> _reviewDocument(Map<String, dynamic> doc, String status) async {
+    final docId = doc['id']?.toString() ?? '';
+    if (docId.isEmpty) return;
+    final needsReason = status == 'CorrectionRequested' || status == 'Rejected';
+    final reason = await _askReasonDialog(
+      title:
+          status == 'Approved'
+              ? 'اعتماد المستند نهائياً'
+              : status == 'CorrectionRequested'
+              ? 'طلب تعديل على المستند'
+              : 'رفض المستند',
+      label:
+          status == 'Approved'
+              ? 'ملاحظات الاعتماد (اختياري)'
+              : 'سبب طلب التعديل / الرفض *',
+      confirmText:
+          status == 'Approved'
+              ? 'اعتماد'
+              : status == 'CorrectionRequested'
+              ? 'طلب تعديل'
+              : 'رفض',
+      confirmColor:
+          status == 'Approved'
+              ? AppColors.emerald
+              : status == 'CorrectionRequested'
+              ? AppColors.amber
+              : AppColors.accent,
+      requiredReason: needsReason,
+    );
+    if (reason == null || !mounted) return;
+
+    setState(() => _busyItemId = docId);
+    try {
+      await _dio.dio.post(
+        '${ApiConstants.documents}/$docId/review',
+        data: {'status': status, 'reason': reason.isEmpty ? null : reason},
+      );
+      _showSnack(
+        status == 'Approved'
+            ? 'تم اعتماد المستند بنجاح'
+            : status == 'CorrectionRequested'
+            ? 'تم إرسال طلب تعديل المستند لصاحبه'
+            : 'تم رفض المستند',
+        status == 'Rejected' ? AppColors.accent : AppColors.emerald,
+      );
+      await _refreshAll();
+    } on DioException catch (e) {
+      _showSnack(_extractError(e, 'تعذر مراجعة المستند.'), AppColors.accent);
+    } finally {
+      if (mounted) setState(() => _busyItemId = null);
+    }
+  }
+
+  Future<void> _reviewOvertime(
+    Map<String, dynamic> item, {
+    required bool approve,
+  }) async {
+    final id = item['id']?.toString() ?? '';
+    if (id.isEmpty) return;
+    final stage = (item['currentWorkflowStage'] ?? 'SiteManager').toString();
+    final comments = await _askReasonDialog(
+      title: approve ? 'اعتماد مرحلة الأوفر تايم ($stage)' : 'رفض طلب الأوفر تايم',
+      label: approve ? 'ملاحظات (اختياري)' : 'سبب الرفض *',
+      confirmText: approve ? 'اعتماد' : 'رفض',
+      confirmColor: approve ? AppColors.emerald : AppColors.accent,
+      requiredReason: !approve,
+    );
+    if (comments == null || !mounted) return;
+
+    setState(() => _busyItemId = id);
+    try {
+      await _dio.dio.post(
+        '${ApiConstants.overtime}/$id/stage-review',
+        data: {
+          'stage': stage,
+          'approved': approve,
+          'comments': comments.isEmpty ? null : comments,
+        },
+      );
+      _showSnack(
+        approve ? 'تم اعتماد المرحلة بنجاح' : 'تم رفض طلب الأوفر تايم',
+        approve ? AppColors.emerald : AppColors.accent,
+      );
+      await _refreshAll();
+    } on DioException catch (e) {
+      _showSnack(_extractError(e, 'تعذر مراجعة طلب الأوفر تايم.'), AppColors.accent);
+    } finally {
+      if (mounted) setState(() => _busyItemId = null);
+    }
+  }
+
+  Future<void> _processOvertime(Map<String, dynamic> item) async {
+    final id = item['id']?.toString() ?? '';
+    if (id.isEmpty) return;
+    setState(() => _busyItemId = id);
+    try {
+      await _dio.dio.post(
+        '${ApiConstants.overtime}/$id/process',
+        data: {'notes': 'تمت المعالجة المالية والصرف'},
+      );
+      _showSnack('تم تسجيل صرف الأوفر تايم بنجاح', AppColors.emerald);
+      await _refreshAll();
+    } on DioException catch (e) {
+      _showSnack(_extractError(e, 'تعذر معالجة طلب الأوفر تايم.'), AppColors.accent);
+    } finally {
+      if (mounted) setState(() => _busyItemId = null);
+    }
+  }
+
+  Future<void> _reviewExpense(Map<String, dynamic> exp, String status) async {
+    final id = exp['id']?.toString() ?? '';
+    if (id.isEmpty) return;
+    final notes = await _askReasonDialog(
+      title: status == 'Approved' ? 'اعتماد المصروف' : 'رفض المصروف',
+      label: status == 'Approved' ? 'ملاحظات (اختياري)' : 'سبب الرفض *',
+      confirmText: status == 'Approved' ? 'اعتماد' : 'رفض',
+      confirmColor: status == 'Approved' ? AppColors.emerald : AppColors.accent,
+      requiredReason: status == 'Rejected',
+    );
+    if (notes == null || !mounted) return;
+
+    setState(() => _busyItemId = id);
+    try {
+      await _dio.dio.post(
+        '${ApiConstants.expenses}/$id/review',
+        data: {'status': status, 'notes': notes.isEmpty ? null : notes},
+      );
+      _showSnack(
+        status == 'Approved' ? 'تم اعتماد المصروف بنجاح' : 'تم رفض المصروف',
+        status == 'Approved' ? AppColors.emerald : AppColors.accent,
+      );
+      await _refreshAll();
+    } on DioException catch (e) {
+      _showSnack(_extractError(e, 'تعذر مراجعة المصروف.'), AppColors.accent);
+    } finally {
+      if (mounted) setState(() => _busyItemId = null);
+    }
+  }
+
+  Future<void> _payExpense(Map<String, dynamic> exp) async {
+    final id = exp['id']?.toString() ?? '';
+    if (id.isEmpty) return;
+    setState(() => _busyItemId = id);
+    try {
+      await _dio.dio.post('${ApiConstants.expenses}/$id/pay', data: {});
+      _showSnack('تم تسجيل صرف المصروف بنجاح', AppColors.emerald);
+      await _refreshAll();
+    } on DioException catch (e) {
+      _showSnack(_extractError(e, 'تعذر تسجيل صرف المصروف.'), AppColors.accent);
+    } finally {
+      if (mounted) setState(() => _busyItemId = null);
+    }
+  }
+
+  Future<void> _openReceipt(Map<String, dynamic> exp) async {
+    final receiptUrl = exp['receiptUrl']?.toString().trim() ?? '';
+    final mediaId = exp['receiptMediaFileId']?.toString().trim() ?? '';
+    final url =
+        receiptUrl.isNotEmpty
+            ? (receiptUrl.startsWith('http')
+                ? receiptUrl
+                : '${ApiConstants.baseUrl}$receiptUrl')
+            : (mediaId.isNotEmpty ? ApiConstants.mediaDownload(mediaId) : '');
+    if (url.isEmpty) {
+      _showSnack('لا يوجد ملف إيصال مرفق لهذا المصروف.', AppColors.amber);
+      return;
+    }
+    final lower = url.toLowerCase();
+    if (lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.png') ||
+        lower.endsWith('.webp') ||
+        mediaId.isNotEmpty) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder:
+              (_) => FullScreenImageViewer(
+                imageUrl: url,
+                title: 'إيصال المصروف',
+              ),
+        ),
+      );
+      return;
+    }
+    final uri = Uri.tryParse(url);
+    if (uri != null && await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      _showSnack('تعذر فتح ملف الإيصال.', AppColors.accent);
+    }
+  }
+
+  // ===========================================================================
+  // Build
+  // ===========================================================================
+  @override
+  Widget build(BuildContext context) {
+    final reportsState = context.watch<DailyReportsCubit>().state;
+    final allReports =
+        reportsState is DailyReportsLoaded
+            ? reportsState.reports
+            : <DailyReportModel>[];
+    final pendingReports =
+        allReports.where((r) => r.status.toLowerCase() == 'submitted').toList();
+
+    return Theme(
+      data: AppTheme.currentTheme,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('مركز الاعتمادات الموحّد'),
+          actions: [
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث',
+                onPressed: _refreshAll,
+              ),
+            ),
+            const SizedBox(width: 6),
+            const HelpAppBarAction(topicId: 'approvals_overview'),
+            const SizedBox(width: 10),
+          ],
+          bottom: MtiPillTabBar(
+            controller: _tabs,
+            items: [
+              MtiPillTabItem(
+                icon: Icons.description_outlined,
+                label: 'التقارير (${pendingReports.length})',
+              ),
+              MtiPillTabItem(
+                icon: Icons.folder_copy_outlined,
+                label: 'المستندات (${_pendingDocs.length})',
+              ),
+              MtiPillTabItem(
+                icon: Icons.more_time_rounded,
+                label: 'الأوفر تايم (${_overtimeItems.length})',
+              ),
+              MtiPillTabItem(
+                icon: Icons.receipt_long_outlined,
+                label: 'المصروفات (${_expenseItems.length})',
+              ),
+            ],
+          ),
+        ),
+        body: CorporateGlassBackground(
+          child: TabBarView(
+            controller: _tabs,
+            children: [
+              _buildReportsTab(pendingReports),
+              _buildDocumentsTab(),
+              _buildOvertimeTab(),
+              _buildExpensesTab(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReportsTab(List<DailyReportModel> pendingReports) {
+    return RefreshIndicator(
+      color: AppColors.primary,
+      backgroundColor: AppColors.surface,
+      onRefresh: _refreshAll,
+      child:
+          pendingReports.isEmpty
+              ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(24),
+                children: const [
+                  SizedBox(height: 40),
+                  MtiEmptyState(
+                    icon: Icons.verified_rounded,
+                    title: 'لا توجد تقارير بانتظار الاعتماد',
+                    subtitle: 'جميع التقارير اليومية المرسلة تمت مراجعتها.',
+                  ),
+                ],
+              )
+              : ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                itemCount: pendingReports.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final r = pendingReports[index];
+                  final isBusy = _busyItemId == r.id;
+                  return Container(
+                    decoration: appleGlassCard(radius: 18),
+                    padding: const EdgeInsets.all(14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                r.siteName ?? r.projectName ?? 'تقرير موقع يومي',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            MtiStatusBadge(
+                              label: 'بانتظار الاعتماد',
+                              color: AppColors.amber,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${r.createdByName ?? 'مهندس الموقع'} • ${r.reportDate.split('T').first}',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                        ),
+                        if ((r.workCompleted ?? '').isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            r.workCompleted!,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(
+                              fontSize: 12.5,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed:
+                                    isBusy
+                                        ? null
+                                        : () => _reviewReport(r, 'Approved'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.emerald,
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
+                                ),
+                                icon: const Icon(Icons.check_rounded, size: 16),
+                                label: Text(
+                                  'اعتماد',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed:
+                                    isBusy
+                                        ? null
+                                        : () => _reviewReport(r, 'Reviewed'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.amber,
+                                  side: BorderSide(color: AppColors.amber),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
+                                ),
+                                icon: const Icon(Icons.edit_note_rounded, size: 16),
+                                label: Text(
+                                  'طلب تعديل',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            IconButton(
+                              tooltip: 'رفض',
+                              onPressed:
+                                  isBusy
+                                      ? null
+                                      : () => _reviewReport(r, 'Rejected'),
+                              style: IconButton.styleFrom(
+                                backgroundColor: AppColors.roseSoft,
+                                foregroundColor: AppColors.accent,
+                              ),
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+    );
+  }
+
+  Widget _buildDocumentsTab() {
+    if (_isLoadingExtras && _pendingDocs.isEmpty) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
+    return RefreshIndicator(
+      color: AppColors.primary,
+      backgroundColor: AppColors.surface,
+      onRefresh: _refreshAll,
+      child:
+          _pendingDocs.isEmpty
+              ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(24),
+                children: const [
+                  SizedBox(height: 40),
+                  MtiEmptyState(
+                    icon: Icons.folder_copy_outlined,
+                    title: 'لا توجد مستندات بانتظار الاعتماد',
+                    subtitle: 'جميع المستندات المرفوعة تمت مراجعتها.',
+                  ),
+                ],
+              )
+              : ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                itemCount: _pendingDocs.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final d = _pendingDocs[index];
+                  final id = d['id']?.toString() ?? '';
+                  final isBusy = _busyItemId == id;
+                  final title = (d['title'] ?? 'مستند').toString();
+                  final project = (d['projectName'] ?? 'مشروع').toString();
+                  final uploader = (d['uploadedByName'] ?? '').toString();
+                  final docNum = (d['documentNumber'] ?? '').toString();
+
+                  return Container(
+                    decoration: appleGlassCard(radius: 18),
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            MtiStatusBadge(
+                              label: 'بانتظار الاعتماد',
+                              color: AppColors.primary,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '$project${docNum.isNotEmpty ? ' • $docNum' : ''}${uploader.isNotEmpty ? ' • بواسطة: $uploader' : ''}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed:
+                                    isBusy
+                                        ? null
+                                        : () => _reviewDocument(d, 'Approved'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.emerald,
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
+                                ),
+                                icon: const Icon(Icons.check_rounded, size: 16),
+                                label: Text(
+                                  'اعتماد',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed:
+                                    isBusy
+                                        ? null
+                                        : () => _reviewDocument(
+                                          d,
+                                          'CorrectionRequested',
+                                        ),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.amber,
+                                  side: BorderSide(color: AppColors.amber),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
+                                ),
+                                icon: const Icon(Icons.edit_note_rounded, size: 16),
+                                label: Text(
+                                  'طلب تعديل',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            IconButton(
+                              tooltip: 'رفض',
+                              onPressed:
+                                  isBusy
+                                      ? null
+                                      : () => _reviewDocument(d, 'Rejected'),
+                              style: IconButton.styleFrom(
+                                backgroundColor: AppColors.roseSoft,
+                                foregroundColor: AppColors.accent,
+                              ),
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+    );
+  }
+
+  Widget _buildOvertimeTab() {
+    if (_isLoadingExtras && _overtimeItems.isEmpty) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
+    final user = context.watch<AuthCubit>().currentUser;
+    final canProcess =
+        user != null &&
+        (user.isAdmin ||
+            user.isGeneralManager ||
+            user.isAccounting ||
+            user.hasPermission('Overtime.Process'));
+
+    return RefreshIndicator(
+      color: AppColors.primary,
+      backgroundColor: AppColors.surface,
+      onRefresh: _refreshAll,
+      child:
+          _overtimeItems.isEmpty
+              ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(24),
+                children: const [
+                  SizedBox(height: 40),
+                  MtiEmptyState(
+                    icon: Icons.more_time_rounded,
+                    title: 'لا توجد طلبات أوفر تايم معلقة',
+                    subtitle: 'جميع طلبات العمل الإضافي تمت مراجعتها أو صرفها.',
+                  ),
+                ],
+              )
+              : ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                itemCount: _overtimeItems.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final o = _overtimeItems[index];
+                  final id = o['id']?.toString() ?? '';
+                  final isBusy = _busyItemId == id;
+                  final empName =
+                      (o['userName'] ?? o['employeeName'] ?? 'موظف').toString();
+                  final project = (o['projectName'] ?? 'مشروع').toString();
+                  final hours = (o['hours'] ?? o['requestedHours'] ?? 0).toString();
+                  final reason = (o['reason'] ?? o['description'] ?? '').toString();
+                  final status = (o['status'] ?? 'Submitted').toString();
+                  final stage = (o['currentWorkflowStage'] ?? 'SiteManager').toString();
+                  final isApproved = status.toLowerCase() == 'approved';
+
+                  return Container(
+                    decoration: appleGlassCard(radius: 18),
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '$empName ($hours ساعة)',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            MtiStatusBadge(
+                              label: isApproved ? 'معتمد (بانتظار الصرف)' : 'مرحلة: $stage',
+                              color: isApproved ? AppColors.emerald : AppColors.amber,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          project,
+                          style: GoogleFonts.cairo(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        if (reason.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            reason,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(
+                              fontSize: 12.5,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 12),
+                        if (isApproved && canProcess)
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed:
+                                  isBusy ? null : () => _processOvertime(o),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                              ),
+                              icon: const Icon(Icons.payments_outlined, size: 17),
+                              label: Text(
+                                'تسجيل المعالجة والصرف',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (!isApproved)
+                          Row(
                             children: [
-                              Text(
-                                'المشروع: ${report.projectName ?? "مشروع غير محدد"}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.cairo(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
-                                  color: AppColors.royalBlue,
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  onPressed:
+                                      isBusy
+                                          ? null
+                                          : () => _reviewOvertime(
+                                            o,
+                                            approve: true,
+                                          ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.emerald,
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                  ),
+                                  icon: const Icon(Icons.check_rounded, size: 16),
+                                  label: Text(
+                                    'اعتماد المرحلة',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'الموقع: ${report.siteName ?? "الموقع الميداني"} | التاريخ: ${DateHelper.formatArabic(report.reportDate)}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.cairo(
-                                  fontSize: 11,
-                                  color: const Color(0xFF334155),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'المهندس: ${report.createdByName ?? "مهندس الموقع"}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.cairo(
-                                  fontSize: 11,
-                                  color: const Color(0xFF64748B),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed:
+                                      isBusy
+                                          ? null
+                                          : () => _reviewOvertime(
+                                            o,
+                                            approve: false,
+                                          ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppColors.accent,
+                                    side: BorderSide(color: AppColors.accent),
+                                  ),
+                                  icon: const Icon(Icons.close_rounded, size: 16),
+                                  label: Text(
+                                    'رفض',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        if (report.workCompleted != null &&
-                            report.workCompleted!.isNotEmpty) ...[
-                          Text(
-                            'الأعمال والتجهيزات المنفذة:',
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                              color: const Color(0xFF0F172A),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            report.workCompleted!,
-                            style: GoogleFonts.cairo(
-                              fontSize: 12,
-                              color: const Color(0xFF334155),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                        ],
-                        if (report.workInProgress != null &&
-                            report.workInProgress!.isNotEmpty) ...[
-                          Text(
-                            'الأعمال المستمرة والجارية:',
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                              color: const Color(0xFF0F172A),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            report.workInProgress!,
-                            style: GoogleFonts.cairo(
-                              fontSize: 12,
-                              color: const Color(0xFF334155),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                        ],
+                      ],
+                    ),
+                  );
+                },
+              ),
+    );
+  }
+
+  Widget _buildExpensesTab() {
+    if (_isLoadingExtras && _expenseItems.isEmpty) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
+    return RefreshIndicator(
+      color: AppColors.primary,
+      backgroundColor: AppColors.surface,
+      onRefresh: _refreshAll,
+      child:
+          _expenseItems.isEmpty
+              ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(24),
+                children: const [
+                  SizedBox(height: 40),
+                  MtiEmptyState(
+                    icon: Icons.receipt_long_outlined,
+                    title: 'لا توجد مصروفات معلقة',
+                    subtitle: 'جميع سندات المصروفات تمت مراجعتها وصرفها.',
+                  ),
+                ],
+              )
+              : ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                itemCount: _expenseItems.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final x = _expenseItems[index];
+                  final id = x['id']?.toString() ?? '';
+                  final isBusy = _busyItemId == id;
+                  final title =
+                      (x['title'] ?? x['description'] ?? 'مصروف موقع').toString();
+                  final project = (x['projectName'] ?? 'مشروع').toString();
+                  final total =
+                      (x['total'] != null &&
+                              (double.tryParse(x['total'].toString()) ?? 0) > 0)
+                          ? x['total']
+                          : (x['amount'] ?? 0);
+                  final status = (x['status'] ?? 'Submitted').toString();
+                  final isApproved = status.toLowerCase() == 'approved';
+                  final hasReceipt =
+                      (x['receiptMediaFileId']?.toString().isNotEmpty ?? false) ||
+                      (x['receiptUrl']?.toString().isNotEmpty ?? false);
+
+                  return Container(
+                    decoration: appleGlassCard(radius: 18),
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Row(
                           children: [
-                            if (report.workersCount > 0)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
+                            Expanded(
+                              child: Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                    color: const Color(0xFFCBD5E1),
+                              ),
+                            ),
+                            MtiStatusBadge(
+                              label: isApproved ? 'معتمد (للصرف)' : 'قيد المراجعة',
+                              color: isApproved ? AppColors.emerald : AppColors.amber,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '$project • $total ج.م',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primaryText,
+                                ),
+                              ),
+                            ),
+                            if (hasReceipt)
+                              TextButton.icon(
+                                onPressed: () => _openReceipt(x),
+                                icon: Icon(
+                                  Icons.receipt_outlined,
+                                  size: 16,
+                                  color: AppColors.primaryText,
+                                ),
+                                label: Text(
+                                  'عرض الإيصال',
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primaryText,
                                   ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.people_alt_outlined,
-                                      size: 14,
-                                      color: AppColors.secondary,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'الفنيين والعمالة: ${report.workersCount}',
-                                      style: GoogleFonts.cairo(
-                                        fontSize: 11,
-                                        color: const Color(0xFF0F172A),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
                                 ),
                               ),
                           ],
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'ملاحظات وتوجيهات الاعتماد:',
-                          style: GoogleFonts.cairo(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                            color: const Color(0xFF0F172A),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        TextField(
-                          controller: notesController,
-                          maxLines: 2,
-                          style: GoogleFonts.cairo(fontSize: 12, color: const Color(0xFF0F172A)),
-                          decoration: InputDecoration(
-                            hintText:
-                                'أدخل أي ملاحظات فنية أو توجيهات للمهندس...',
-                            hintStyle: GoogleFonts.cairo(
-                              fontSize: 11,
-                              color: const Color(0xFF64748B),
-                            ),
-                            filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
-                            contentPadding: const EdgeInsets.all(10),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFCBD5E1),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                actions: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
+                        const SizedBox(height: 10),
+                        if (isApproved)
+                          SizedBox(
+                            width: double.infinity,
                             child: ElevatedButton.icon(
+                              onPressed: isBusy ? null : () => _payExpense(x),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.emerald,
+                                backgroundColor: AppColors.primary,
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
+                                elevation: 0,
                               ),
-                              icon: const Icon(
-                                Icons.check_circle_rounded,
-                                size: 16,
-                              ),
+                              icon: const Icon(Icons.payments_outlined, size: 17),
                               label: Text(
-                                'اعتماد التقرير',
+                                'تسجيل الصرف (Paid)',
                                 style: GoogleFonts.cairo(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              onPressed:
-                                  isSubmitting
-                                      ? null
-                                      : () async {
-                                        setDialogState(
-                                          () => isSubmitting = true,
-                                        );
-                                        final nav = Navigator.of(ctx);
-                                        final messenger = ScaffoldMessenger.of(
-                                          context,
-                                        );
-                                        final success = await context
-                                            .read<DailyReportsCubit>()
-                                            .reviewReport(
-                                              report.id,
-                                              'Approved',
-                                              notes:
-                                                  notesController.text.trim(),
-                                            );
-                                        nav.pop();
-                                        messenger.showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              success
-                                                  ? 'تم اعتماد التقرير الميداني بنجاح'
-                                                  : 'تعذر اعتماد التقرير، تأكد من الصلاحيات والاتصال بالخادم',
-                                              style: GoogleFonts.cairo(),
-                                            ),
-                                            backgroundColor:
-                                                success
-                                                    ? AppColors.emerald
-                                                    : AppColors.rose,
-                                          ),
-                                        );
-                                      },
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.rose,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
+                          )
+                        else if (() {
+                          final me = context.read<AuthCubit>().currentUser;
+                          final subId =
+                              (x['submittedByUserId'] ?? x['createdBy'])
+                                  ?.toString()
+                                  .toLowerCase() ??
+                              '';
+                          return me != null &&
+                              !me.isGeneralManager &&
+                              subId.isNotEmpty &&
+                              subId == me.id.toLowerCase();
+                        }())
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.amberSoft,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              'لا يمكنك مراجعة مصروف قدمته بنفسك — بانتظار المدير العام أو محاسب آخر.',
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.amber,
                               ),
-                              icon: const Icon(Icons.close_rounded, size: 16),
-                              label: Text(
-                                'رفض / تعديل',
-                                style: GoogleFonts.cairo(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                ),
-                              ),
-                              onPressed:
-                                  isSubmitting
-                                      ? null
-                                      : () async {
-                                        final reason =
-                                            notesController.text.trim();
-                                        if (reason.isEmpty) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                'يرجى كتابة سبب الرفض أو التعديل المطلوب',
-                                                style: GoogleFonts.cairo(),
-                                              ),
-                                              backgroundColor: AppColors.rose,
-                                            ),
-                                          );
-                                          return;
-                                        }
-                                        setDialogState(
-                                          () => isSubmitting = true,
-                                        );
-                                        final nav = Navigator.of(ctx);
-                                        final messenger = ScaffoldMessenger.of(
-                                          context,
-                                        );
-                                        final success = await context
-                                            .read<DailyReportsCubit>()
-                                            .reviewReport(
-                                              report.id,
-                                              'Rejected',
-                                              notes: reason,
-                                            );
-                                        nav.pop();
-                                        messenger.showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              success
-                                                  ? 'تم رفض التقرير وإعادته للمهندس للتعديل'
-                                                  : 'تعذر إرسال المراجعة، تأكد من الاتصال بالخادم',
-                                              style: GoogleFonts.cairo(),
-                                            ),
-                                            backgroundColor:
-                                                success
-                                                    ? AppColors.rose
-                                                    : AppColors.rose,
-                                          ),
-                                        );
-                                      },
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      TextButton(
-                        onPressed:
-                            isSubmitting ? null : () => Navigator.pop(ctx),
-                        child: Text(
-                          'إغلاق',
-                          style: GoogleFonts.cairo(fontSize: 12),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              );
-            },
-          ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Theme(
-      data: AppTheme.lightTheme,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          surfaceTintColor: Colors.transparent,
-          leading: IconButton(
-            tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.royalBlue),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                MainNavigationScreen.onSwitchTab?.call(0);
-              }
-            },
-          ),
-          title: Text(
-            'مركز الاعتمادات والموافقات',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: const Color(0xFF0F172A),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          actions: [
-            IconButton(
-              tooltip: 'تحديث الاعتمادات',
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.royalBlue),
-              onPressed: () => context.read<DailyReportsCubit>().loadReports(),
-            ),
-            const HelpAppBarAction(topicId: 'approvals_overview'),
-          ],
-        ),
-        body: CorporateGlassBackground(
-          child: BlocBuilder<DailyReportsCubit, DailyReportsState>(
-            builder: (context, state) {
-              if (state is DailyReportsLoading) {
-                return const Center(
-                  child: CircularProgressIndicator(color: AppColors.royalBlue),
-                );
-              }
-              if (state is DailyReportsError) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.error_outline_rounded,
-                          size: 48,
-                          color: AppColors.rose,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          state.message,
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.cairo(
-                            fontSize: 13,
-                            color: const Color(0xFF334155),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        ElevatedButton.icon(
-                          onPressed:
-                              () =>
-                                  context
-                                      .read<DailyReportsCubit>()
-                                      .loadReports(),
-                          icon: const Icon(Icons.refresh_rounded, size: 18),
-                          label: Text(
-                            'إعادة المحاولة',
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-
-              final allReports =
-                  state is DailyReportsLoaded
-                      ? state.reports
-                      : <DailyReportModel>[];
-
-              final pendingCount = allReports.where((r) => r.isSubmitted).length;
-              final approvedCount = allReports.where((r) => r.isApproved).length;
-              final rejectedCount =
-                  allReports
-                      .where((r) => r.isRejected || r.isReviewed)
-                      .length;
-
-              var filtered =
-                  allReports.where((r) {
-                    if (_selectedFilter == 'Submitted' && !r.isSubmitted) {
-                      return false;
-                    }
-                    if (_selectedFilter == 'Approved' && !r.isApproved) {
-                      return false;
-                    }
-                    if (_selectedFilter == 'Rejected' &&
-                        !(r.isRejected || r.isReviewed)) {
-                      return false;
-                    }
-
-                    if (_searchQuery.isNotEmpty) {
-                      final q = _searchQuery.toLowerCase();
-                      final pName = (r.projectName ?? '').toLowerCase();
-                      final sName = (r.siteName ?? '').toLowerCase();
-                      final eName = (r.createdByName ?? '').toLowerCase();
-                      final wText = (r.workCompleted ?? '').toLowerCase();
-                      return pName.contains(q) ||
-                          sName.contains(q) ||
-                          eName.contains(q) ||
-                          wText.contains(q);
-                    }
-                    return true;
-                  }).toList();
-
-              return RefreshIndicator(
-                onRefresh: () => context.read<DailyReportsCubit>().loadReports(),
-                color: AppColors.royalBlue,
-                child: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    // Top KPI Summary
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildKpiCard(
-                            'بانتظار الاعتماد',
-                            '$pendingCount',
-                            Icons.pending_actions_rounded,
-                            AppColors.royalBlue,
-                            _selectedFilter == 'Submitted',
-                            () => setState(() => _selectedFilter = 'Submitted'),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _buildKpiCard(
-                            'معتمدة رسمياً',
-                            '$approvedCount',
-                            Icons.verified_rounded,
-                            AppColors.emerald,
-                            _selectedFilter == 'Approved',
-                            () => setState(() => _selectedFilter = 'Approved'),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _buildKpiCard(
-                            'مرفوضة / تعديل',
-                            '$rejectedCount',
-                            Icons.assignment_late_rounded,
-                            AppColors.rose,
-                            _selectedFilter == 'Rejected',
-                            () => setState(() => _selectedFilter = 'Rejected'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Search Bar
-                    TextField(
-                      controller: _searchController,
-                      style: GoogleFonts.cairo(fontSize: 13, color: const Color(0xFF0F172A)),
-                      onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                      decoration: InputDecoration(
-                        hintText:
-                            'ابحث في تقارير الاعتماد (المشروع، الموقع، المهندس)...',
-                        hintStyle: GoogleFonts.cairo(
-                          fontSize: 12,
-                          color: const Color(0xFF64748B),
-                        ),
-                        prefixIcon: const Icon(
-                          Icons.search_rounded,
-                          color: AppColors.royalBlue,
-                        ),
-                        suffixIcon:
-                            _searchQuery.isNotEmpty
-                                ? IconButton(
-                                  icon: const Icon(Icons.clear_rounded, size: 18, color: Color(0xFF64748B)),
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    setState(() => _searchQuery = '');
-                                  },
-                                )
-                                : null,
-                        filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.85),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.royalBlue,
-                            width: 1.5,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Filter Chips
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          _buildFilterChip('الكل', 'All'),
-                          const SizedBox(width: 8),
-                          _buildFilterChip('بانتظار الاعتماد', 'Submitted'),
-                          const SizedBox(width: 8),
-                          _buildFilterChip('المعتمدة', 'Approved'),
-                          const SizedBox(width: 8),
-                          _buildFilterChip('المرفوضة', 'Rejected'),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Items List
-                    if (filtered.isEmpty)
-                      Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 40),
-                          child: Column(
+                          )
+                        else
+                          Row(
                             children: [
-                              Icon(
-                                Icons.check_circle_outline_rounded,
-                                size: 48,
-                                color: const Color(0xFF64748B).withValues(alpha: 0.5),
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  onPressed:
+                                      isBusy
+                                          ? null
+                                          : () => _reviewExpense(x, 'Approved'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.emerald,
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                  ),
+                                  icon: const Icon(Icons.check_rounded, size: 16),
+                                  label: Text(
+                                    'اعتماد',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
                               ),
-                              const SizedBox(height: 12),
-                              Text(
-                                'لا توجد عناصر بانتظار المراجعة في هذا القسم',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 14,
-                                  color: const Color(0xFF334155),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed:
+                                      isBusy
+                                          ? null
+                                          : () => _reviewExpense(x, 'Rejected'),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppColors.accent,
+                                    side: BorderSide(color: AppColors.accent),
+                                  ),
+                                  icon: const Icon(Icons.close_rounded, size: 16),
+                                  label: Text(
+                                    'رفض',
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      )
-                    else
-                      ...filtered.map((report) => _buildApprovalCard(report)),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFilterChip(String label, String value) {
-    final isSelected = _selectedFilter == value;
-    return ChoiceChip(
-      label: Text(label),
-      selected: isSelected,
-      selectedColor: AppColors.royalBlue,
-      backgroundColor: Colors.white.withValues(alpha: 0.82),
-      labelStyle: GoogleFonts.cairo(
-        fontSize: 11,
-        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-        color: isSelected ? Colors.white : const Color(0xFF334155),
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(
-          color: isSelected ? AppColors.royalBlue : Colors.white.withValues(alpha: 0.95),
-        ),
-      ),
-      onSelected: (_) => setState(() => _selectedFilter = value),
-    );
-  }
-
-  Widget _buildKpiCard(
-    String title,
-    String count,
-    IconData icon,
-    Color color,
-    bool isSelected,
-    VoidCallback onTap,
-  ) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isSelected ? color.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? color : Colors.white.withValues(alpha: 0.95),
-            width: isSelected ? 1.5 : 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: isSelected ? color.withValues(alpha: 0.1) : AppColors.primaryDark.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Icon(icon, color: color, size: 18),
-                Text(
-                  count,
-                  style: GoogleFonts.outfit(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.cairo(
-                fontSize: 10,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                color:
-                    isSelected
-                        ? const Color(0xFF0F172A)
-                        : const Color(0xFF334155),
+                      ],
+                    ),
+                  );
+                },
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildApprovalCard(DailyReportModel report) {
-    Color statusColor;
-    String statusText;
-    if (report.isApproved) {
-      statusColor = AppColors.emerald;
-      statusText = 'معتمد';
-    } else if (report.isRejected) {
-      statusColor = AppColors.rose;
-      statusText = 'مرفوض';
-    } else if (report.isSubmitted) {
-      statusColor = AppColors.royalBlue;
-      statusText = 'بانتظار الاعتماد';
-    } else {
-      statusColor = const Color(0xFF64748B);
-      statusText = 'مسودة';
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: report.isSubmitted
-              ? AppColors.royalBlue.withValues(alpha: 0.5)
-              : Colors.white.withValues(alpha: 0.95),
-          width: report.isSubmitted ? 1.5 : 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: report.isSubmitted
-                ? AppColors.royalBlue.withValues(alpha: 0.08)
-                : AppColors.primaryDark.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        report.projectName ?? 'مشروع هندسي',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.cairo(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: const Color(0xFF0F172A),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'الموقع: ${report.siteName ?? "الموقع الميداني"} | المهندس: ${report.createdByName ?? "غير محدد"}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.cairo(
-                          fontSize: 11,
-                          color: const Color(0xFF64748B),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: statusColor.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  child: Text(
-                    statusText,
-                    style: GoogleFonts.cairo(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: statusColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const Divider(height: 18, color: Color(0xFFE2E8F0)),
-            if (report.workCompleted != null &&
-                report.workCompleted!.isNotEmpty) ...[
-              Text(
-                report.workCompleted!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.cairo(
-                  fontSize: 12,
-                  color: const Color(0xFF334155),
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
-            // Bottom Action Row - Guarded to prevent any RenderFlex overflow
-            Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.calendar_today_outlined,
-                        size: 13,
-                        color: Color(0xFF64748B),
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          DateHelper.formatArabic(report.reportDate),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.cairo(
-                            fontSize: 11,
-                            color: const Color(0xFF64748B),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        report.isSubmitted ? AppColors.royalBlue : Colors.white.withValues(alpha: 0.9),
-                    foregroundColor:
-                        report.isSubmitted
-                            ? Colors.white
-                            : const Color(0xFF0F172A),
-                    side: report.isSubmitted
-                        ? null
-                        : const BorderSide(color: Color(0xFFCBD5E1)),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  icon: const Icon(Icons.rate_review_outlined, size: 15),
-                  label: Text(
-                    report.isSubmitted ? 'تدقيق واعتماد' : 'استعراض التقرير',
-                    style: GoogleFonts.cairo(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  onPressed: () => _showReviewDialog(report),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

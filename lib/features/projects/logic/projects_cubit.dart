@@ -62,6 +62,11 @@ class ProjectsCubit extends Cubit<ProjectsState> {
     return super.close();
   }
 
+  void reset() {
+    _managedInfo = const ManagedProjectsInfo.empty();
+    emit(ProjectsInitial());
+  }
+
   Future<void> loadManagedIds() async {
     _managedInfo = await _repository.getManagedProjectIds();
     if (state is ProjectsLoaded) {

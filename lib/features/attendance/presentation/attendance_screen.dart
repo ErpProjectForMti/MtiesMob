@@ -1,5 +1,6 @@
 import '../../auth/logic/auth_cubit.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import 'dart:async';
 import 'dart:io';
@@ -10,10 +11,10 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/constants/api_constants.dart';
+import '../../../core/constants/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_helper.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 import '../../projects/data/project_model.dart';
 import '../../projects/logic/projects_cubit.dart';
 import '../data/attendance_models.dart';
@@ -29,12 +30,43 @@ class AttendanceScreen extends StatefulWidget {
 }
 
 class _AttendanceScreenState extends State<AttendanceScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+    with TickerProviderStateMixin {
+  TabController? _tabController;
+  bool _canManageSiteSheet = false;
 
-  // Digital Clock Timer
+  bool _computeCanManageSiteSheet(BuildContext context, {bool listen = false}) {
+    final user =
+        listen
+            ? context.watch<AuthCubit>().currentUser
+            : context.read<AuthCubit>().currentUser;
+    if (user == null) return false;
+    if (user.isAdmin ||
+        user.isGeneralManager ||
+        user.hasPermission('Attendance.Approve')) {
+      return true;
+    }
+    final managed =
+        listen
+            ? context.watch<ProjectsCubit>().managedInfo
+            : context.read<ProjectsCubit>().managedInfo;
+    return user.hasPermission('Attendance.Review') &&
+        (managed.isAdmin || managed.projectIds.isNotEmpty);
+  }
+
+  TabController _ensureTabController(bool canManage) {
+    final expectedLen = canManage ? 3 : 2;
+    if (_tabController == null || _tabController!.length != expectedLen) {
+      _tabController?.dispose();
+      _tabController = TabController(length: expectedLen, vsync: this);
+    }
+    return _tabController!;
+  }
+
+  // Digital Clock Timer (isolated via ValueNotifier — zero full-screen rebuilds per second!)
   Timer? _clockTimer;
-  DateTime _currentTime = DateTime.now();
+  final ValueNotifier<DateTime> _currentTimeNotifier = ValueNotifier(
+    DateTime.now(),
+  );
 
   // Tab 2: Daily Dispatch State
   DateTime _dailyLogDate = DateTime.now();
@@ -43,66 +75,36 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   String? _selectedRecipientUserId;
   final TextEditingController _dailyLogNotesController =
       TextEditingController();
-  final List<DailyLogEntry> _dailyEntries = [
-    DailyLogEntry(
-      userId: 'user-01',
-      userName: 'م/ عبد الحميد إسماعيل (مهندس الموقع)',
-      status: 'Present',
-      workingHours: 8.0,
-      overtimeHours: 2.0,
-      notes: 'تركيب وبرمجة كاميرات المراقبة الخارجية 8MP',
-    ),
-    DailyLogEntry(
-      userId: 'user-02',
-      userName: 'فني/ أحمد مصطفى (فني شبكات وكابلات)',
-      status: 'Present',
-      workingHours: 8.0,
-      overtimeHours: 1.5,
-      notes: 'سحب كابلات Cat6 واختبار Fluke للمسار A',
-    ),
-    DailyLogEntry(
-      userId: 'user-03',
-      userName: 'فني/ محمود خالد (فني أنظمة Access Control)',
-      status: 'Present',
-      workingHours: 8.0,
-      overtimeHours: 0.0,
-      notes: 'تركيب الأقفال المغناطيسية على أبواب السيرفر',
-    ),
-    DailyLogEntry(
-      userId: 'user-04',
-      userName: 'مساعد/ إبراهيم سمير (مساعد فني تمديدات)',
-      status: 'Late',
-      workingHours: 7.0,
-      overtimeHours: 0.0,
-      notes: 'تأخير 45 دقيقة بإذن مسبق',
-    ),
-  ];
+  final List<DailyLogEntry> _dailyEntries = [];
 
-  // List of possible recipients (HR / Project Managers)
-  List<Map<String, String>> _recipients = [
-    {'id': 'hr-01', 'name': 'أ/ سامح الشريف (مسؤول الموارد البشرية HR)'},
-    {'id': 'pm-01', 'name': 'م/ حسام الدين (مدير إدارة المشاريع)'},
-    {'id': 'gm-01', 'name': 'م/ أحمد محمود (الرئيس التنفيذي)'},
-    {'id': 'fin-01', 'name': 'أ/ ياسر الدسوقي (المدير المالي)'},
-  ];
+  // Real users fetched from /api/Users (GUIDs) for sheet approvers
+  List<Map<String, String>> _recipients = [];
+  // Project-scoped team members fetched from GET /api/attendance/team?projectId=...
+  List<Map<String, String>> _projectTeamMembers = [];
+  String? _loadedTeamProjectId;
+  bool _isLoadingProjectTeam = false;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _canManageSiteSheet = _computeCanManageSiteSheet(context);
+    _ensureTabController(_canManageSiteSheet);
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _currentTime = DateTime.now());
+      if (mounted) _currentTimeNotifier.value = DateTime.now();
     });
 
     context.read<AttendanceCubit>().loadAllData();
     context.read<ProjectsCubit>().loadProjects();
-    _fetchUsersForRecipients();
+    if (_canManageSiteSheet) {
+      _fetchUsersForRecipients();
+    }
   }
 
   @override
   void dispose() {
     _clockTimer?.cancel();
-    _tabController.dispose();
+    _currentTimeNotifier.dispose();
+    _tabController?.dispose();
     _dailyLogNotesController.dispose();
     super.dispose();
   }
@@ -110,22 +112,34 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   Future<void> _fetchUsersForRecipients() async {
     try {
       final res = await DioClient().dio.get(ApiConstants.users);
-      if (res.statusCode == 200 &&
-          res.data is List &&
-          (res.data as List).isNotEmpty) {
+      final raw = res.data;
+      final List rawList =
+          raw is List
+              ? raw
+              : (raw is Map && raw['data'] is List
+                  ? raw['data'] as List
+                  : (raw is Map && raw['items'] is List
+                      ? raw['items'] as List
+                      : const []));
+      if (res.statusCode == 200 && rawList.isNotEmpty) {
         final list =
-            (res.data as List).map((u) {
-              final id = u['id']?.toString() ?? '';
-              final name =
-                  u['fullName']?.toString() ??
-                  u['email']?.toString() ??
-                  'مستخدم';
-              final role =
-                  (u['roles'] is List && (u['roles'] as List).isNotEmpty)
-                      ? (u['roles'] as List).first
-                      : 'إدارة';
-              return {'id': id, 'name': '$name ($role)'};
-            }).toList();
+            rawList
+                .whereType<Map>()
+                .where((u) => u['isActive'] != false)
+                .map((u) {
+                  final id = u['id']?.toString() ?? '';
+                  final name =
+                      u['fullName']?.toString() ??
+                      u['email']?.toString() ??
+                      'مستخدم';
+                  final role =
+                      (u['roles'] is List && (u['roles'] as List).isNotEmpty)
+                          ? (u['roles'] as List).first
+                          : 'فريق العمل';
+                  return {'id': id, 'name': '$name ($role)'};
+                })
+                .where((u) => (u['id'] ?? '').isNotEmpty)
+                .toList();
 
         if (mounted && list.isNotEmpty) {
           setState(() {
@@ -140,80 +154,111 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     }
   }
 
+  Future<void> _fetchProjectTeam(String projectId) async {
+    if (projectId.isEmpty || _loadedTeamProjectId == projectId) return;
+    _loadedTeamProjectId = projectId;
+    if (mounted) setState(() => _isLoadingProjectTeam = true);
+    try {
+      final res = await DioClient().dio.get(
+        ApiConstants.attendanceTeam,
+        queryParameters: {'projectId': projectId},
+      );
+      final raw = res.data;
+      final List rawList =
+          raw is List
+              ? raw
+              : (raw is Map && raw['data'] is List
+                  ? raw['data'] as List
+                  : const []);
+      final list =
+          rawList
+              .whereType<Map>()
+              .map((u) {
+                final id =
+                    u['userId']?.toString() ?? u['id']?.toString() ?? '';
+                final name = u['fullName']?.toString() ?? 'عضو فريق';
+                final title = u['jobTitle']?.toString() ?? '';
+                final code = u['employeeCode']?.toString() ?? '';
+                final suffix =
+                    title.isNotEmpty
+                        ? ' ($title)'
+                        : (code.isNotEmpty ? ' ($code)' : '');
+                return {'id': id, 'name': '$name$suffix'};
+              })
+              .where((u) => (u['id'] ?? '').isNotEmpty)
+              .toList();
+
+      if (mounted) {
+        setState(() {
+          _projectTeamMembers = list;
+          _isLoadingProjectTeam = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoadingProjectTeam = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final nextCanManage = _computeCanManageSiteSheet(context, listen: true);
+    if (nextCanManage != _canManageSiteSheet) {
+      _canManageSiteSheet = nextCanManage;
+      if (_canManageSiteSheet && _recipients.isEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _fetchUsersForRecipients();
+        });
+      }
+    }
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          leading: IconButton(
-            tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                MainNavigationScreen.onSwitchTab?.call(0);
-              }
-            },
-          ),
-          title: Text(
-            'الحضور وسجلات الدوام',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: const Color(0xFF0F172A),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('الحضور وسجلات الدوام'),
           actions: [
-            const HelpAppBarAction(topicId: 'attendance_overview'),
-            IconButton(
-              tooltip: 'تحديث السجلات',
-              icon: const Icon(Icons.refresh_rounded),
-              onPressed: () => context.read<AttendanceCubit>().loadAllData(),
-            ),
-            IconButton(
-              tooltip: 'تصدير كشف الحضور لبرنامج Excel',
-              icon: const Icon(
-                Icons.file_download_outlined,
-                color: AppColors.emerald,
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث السجلات',
+                onPressed: () => context.read<AttendanceCubit>().loadAllData(),
               ),
-              onPressed: _showExportDialog,
             ),
+            const SizedBox(width: 6),
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.file_download_outlined,
+                iconColor: AppColors.emerald,
+                tooltip: 'تصدير كشف الحضور لبرنامج Excel',
+                onPressed: _showExportDialog,
+              ),
+            ),
+            const SizedBox(width: 10),
           ],
-          bottom: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelColor: AppColors.royalBlue,
-            unselectedLabelColor: const Color(0xFF64748B),
-            indicatorColor: AppColors.royalBlue,
-            indicatorWeight: 3,
-            labelStyle: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.fingerprint_rounded, size: 20),
-              text: 'تسجيل الحضور اللحظي',
-            ),
-            Tab(
-              icon: Icon(Icons.send_and_archive_rounded, size: 20),
-              text: 'كشف الحضور اليومي للموقع',
-            ),
-            Tab(
-              icon: Icon(Icons.calendar_month_rounded, size: 20),
-              text: 'دورة الحضور الشهرية (24/25)',
-            ),
-          ],
-        ),
+          bottom: MtiPillTabBar(
+            controller: _ensureTabController(_canManageSiteSheet),
+            items:
+                _canManageSiteSheet
+                    ? const [
+                      MtiPillTabItem(label: 'الحضور اللحظي'),
+                      MtiPillTabItem(label: 'كشف الموقع'),
+                      MtiPillTabItem(label: 'كشف المرتبات'),
+                    ]
+                    : const [
+                      MtiPillTabItem(label: 'الحضور اللحظي'),
+                      MtiPillTabItem(label: 'كشف المرتبات'),
+                    ],
+          ),
       ),
       body: CorporateGlassBackground(
         child: BlocConsumer<AttendanceCubit, AttendanceState>(
@@ -255,11 +300,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               state is AttendanceLoaded ? state.todayRecord : null;
 
           return TabBarView(
-            controller: _tabController,
+            controller: _ensureTabController(_canManageSiteSheet),
             children: [
               RefreshIndicator(
                 color: AppColors.royalBlue,
-                backgroundColor: Colors.white,
+                backgroundColor: AppColors.surface,
                 onRefresh: () async {
                   final attCubit = context.read<AttendanceCubit>();
                   final projCubit = context.read<ProjectsCubit>();
@@ -272,20 +317,21 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   todayRecord: todayRecord,
                 ),
               ),
+              if (_canManageSiteSheet)
+                RefreshIndicator(
+                  color: AppColors.royalBlue,
+                  backgroundColor: AppColors.surface,
+                  onRefresh: () async {
+                    final attCubit = context.read<AttendanceCubit>();
+                    final projCubit = context.read<ProjectsCubit>();
+                    await attCubit.loadAllData();
+                    await projCubit.loadProjects();
+                  },
+                  child: _buildDailyDispatchTab(),
+                ),
               RefreshIndicator(
                 color: AppColors.royalBlue,
-                backgroundColor: Colors.white,
-                onRefresh: () async {
-                  final attCubit = context.read<AttendanceCubit>();
-                  final projCubit = context.read<ProjectsCubit>();
-                  await attCubit.loadAllData();
-                  await projCubit.loadProjects();
-                },
-                child: _buildDailyDispatchTab(),
-              ),
-              RefreshIndicator(
-                color: AppColors.royalBlue,
-                backgroundColor: Colors.white,
+                backgroundColor: AppColors.surface,
                 onRefresh: () async {
                   final attCubit = context.read<AttendanceCubit>();
                   final projCubit = context.read<ProjectsCubit>();
@@ -315,9 +361,6 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         !isCheckedIn &&
         todayRecord != null &&
         todayRecord.checkOutTime != null;
-    final hours = _currentTime.hour.toString().padLeft(2, '0');
-    final minutes = _currentTime.minute.toString().padLeft(2, '0');
-    final seconds = _currentTime.second.toString().padLeft(2, '0');
 
     final currentUser = context.watch<AuthCubit>().currentUser;
     final isCustomer = currentUser?.isCustomer ?? false;
@@ -342,7 +385,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.info_outline_rounded,
                   color: AppColors.rose,
                   size: 22,
@@ -361,95 +404,139 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ],
             ),
           ),
-        // Hero Clock Card
-        Container(
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [
-                Colors.white.withValues(alpha: 0.88),
-                (isCheckedIn ? AppColors.emerald : AppColors.royalBlue)
-                    .withValues(alpha: 0.12),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.95),
-              width: 1.5,
-            ),
-          ),
-          child: Column(
+        // Hero Clock Card (with subtle MTI company building backdrop)
+        MtiCard(
+          padding: EdgeInsets.zero,
+          radius: 16,
+          borderColor:
+              isCheckedIn
+                  ? AppColors.emerald.withValues(alpha: 0.35)
+                  : AppColors.cardBorder,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(15),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: AppColors.isDark ? 0.14 : 0.16,
+                      child: Image.asset(
+                        AppAssets.buildingExterior,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                        cacheWidth: 900,
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 20,
+                    horizontal: 16,
+                  ),
+                  child: Column(
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    isCheckedIn
-                        ? Icons.check_circle_rounded
-                        : Icons.schedule_rounded,
-                    color: isCheckedIn ? AppColors.emerald : AppColors.primary,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      isCheckedIn
-                          ? 'أنت مسجل حضورك الآن (دوام نشط)'
-                          : 'لم يتم تسجيل الحضور اليوم بعد',
-                      style: GoogleFonts.cairo(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color:
-                            isCheckedIn ? AppColors.emerald : AppColors.primary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                  MtiStatusBadge(
+                    label:
+                        isCompletedToday
+                            ? 'تم إنهاء دوام اليوم'
+                            : isCheckedIn
+                            ? 'أنت مسجل حضورك الآن (دوام نشط)'
+                            : 'لم يتم تسجيل الحضور اليوم بعد',
+                    color:
+                        isCompletedToday
+                            ? AppColors.textSecondary
+                            : isCheckedIn
+                            ? AppColors.emerald
+                            : AppColors.primary,
+                    icon:
+                        isCompletedToday
+                            ? Icons.task_alt_rounded
+                            : isCheckedIn
+                            ? Icons.check_circle_rounded
+                            : Icons.schedule_rounded,
                   ),
                   const SizedBox(width: 6),
                   const HelpIconButton(topicId: 'attendance_punch', size: 16),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
 
-              // Live Digital Clock in Outfit font
-              Text(
-                '$hours:$minutes:$seconds',
-                style: GoogleFonts.outfit(
-                  fontSize: 44,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2.0,
-                  color:
-                      isCheckedIn ? AppColors.emerald : AppColors.textPrimary,
-                ),
+              // Live Digital Clock in Outfit 52pt (ValueListenableBuilder — only repaints clock!)
+              ValueListenableBuilder<DateTime>(
+                valueListenable: _currentTimeNotifier,
+                builder: (context, now, _) {
+                  final hours = now.hour.toString().padLeft(2, '0');
+                  final minutes = now.minute.toString().padLeft(2, '0');
+                  final seconds = now.second.toString().padLeft(2, '0');
+                  return Column(
+                    children: [
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          '$hours:$minutes:$seconds',
+                          style: GoogleFonts.outfit(
+                            fontSize: 52,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.5,
+                            color:
+                                isCheckedIn
+                                    ? AppColors.emerald
+                                    : AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        DateHelper.formatArabic(now),
+                        style: GoogleFonts.cairo(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
-              Text(
-                DateHelper.formatArabic(_currentTime),
-                style: GoogleFonts.cairo(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
-              // Punch Button
-              SizedBox(
+              // Full-width 56px Check-In (#0B6B4A green) / Check-Out (#D6283A red) Button
+              Container(
                 width: double.infinity,
-                height: 52,
+                height: 56,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow:
+                      isCompletedToday
+                          ? null
+                          : [
+                            BoxShadow(
+                              color:
+                                  isCheckedIn
+                                      ? const Color(0x66D6283A)
+                                      : const Color(0x590B6B4A),
+                              blurRadius: 18,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                ),
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor:
                         isCompletedToday
-                            ? const Color(0xFF64748B)
+                            ? AppColors.textMuted
                             : isCheckedIn
-                            ? AppColors.rose
+                            ? AppColors.accent
                             : AppColors.emerald,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    elevation: isCompletedToday ? 0 : 3,
+                    elevation: 0,
                   ),
                   icon: Icon(
                     isCompletedToday
@@ -457,7 +544,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                         : isCheckedIn
                         ? Icons.logout_rounded
                         : Icons.login_rounded,
-                    size: 22,
+                    size: 20,
                   ),
                   label: Text(
                     isCompletedToday
@@ -467,7 +554,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                         : 'تسجيل الحضور وبدء الدوام',
                     style: GoogleFonts.cairo(
                       fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   onPressed:
@@ -480,22 +567,23 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                           ),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(
-                    Icons.verified_user_rounded,
+                    Icons.verified_user_outlined,
                     size: 14,
                     color: AppColors.teal,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 5),
                   Flexible(
                     child: Text(
-                      'تسجيل حضور وانصراف فوري بدون قيود الموقع الجغرافي (No GPS)',
+                      'تسجيل حضور وانصراف فوري معتمد بدون قيود GPS',
                       style: GoogleFonts.cairo(
                         fontSize: 11,
-                        color: AppColors.teal,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -503,6 +591,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ],
               ),
             ],
+          ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -548,7 +640,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: Column(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.event_busy_rounded,
                     size: 44,
                     color: AppColors.textMuted,
@@ -598,7 +690,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ),
               title: Row(
                 children: [
-                  const Icon(Icons.logout_rounded, color: AppColors.rose),
+                  Icon(Icons.logout_rounded, color: AppColors.rose),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -686,7 +778,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   ),
                   title: Row(
                     children: [
-                      const Icon(Icons.login_rounded, color: AppColors.emerald),
+                      Icon(Icons.login_rounded, color: AppColors.emerald),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -808,104 +900,110 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ? '${r.checkOutTime!.hour.toString().padLeft(2, '0')}:${r.checkOutTime!.minute.toString().padLeft(2, '0')}'
             : 'قيد الدوام';
 
-    return Card(
+    return MtiCard(
       margin: const EdgeInsets.only(bottom: 10),
-      color: Colors.white.withValues(alpha: 0.80),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: AppColors.emerald.withValues(alpha: 0.15),
-              child: const Icon(
-                Icons.fingerprint_rounded,
-                color: AppColors.emerald,
-                size: 20,
-              ),
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: AppColors.emeraldSoft,
+              borderRadius: BorderRadius.circular(10),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          r.projectName ?? 'الموقع الهندسي الميداني',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.cairo(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        DateHelper.formatArabic(r.date ?? r.checkInTime),
+            child: Icon(
+              Icons.fingerprint_rounded,
+              color: AppColors.emerald,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        r.projectName ?? 'الموقع الهندسي الميداني',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(
-                          fontSize: 10,
-                          color: AppColors.textMuted,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                          color: AppColors.textPrimary,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.login_rounded,
-                        size: 12,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      DateHelper.formatArabic(r.date ?? r.checkInTime),
+                      style: GoogleFonts.cairo(
+                        fontSize: 10.5,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.login_rounded,
+                      size: 12,
+                      color: AppColors.emerald,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      checkIn,
+                      style: GoogleFonts.outfit(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.emerald,
                       ),
-                      const SizedBox(width: 3),
-                      Text(
-                        checkIn,
-                        style: GoogleFonts.outfit(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.emerald,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      const Icon(
-                        Icons.logout_rounded,
-                        size: 12,
+                    ),
+                    const SizedBox(width: 10),
+                    Icon(
+                      Icons.logout_rounded,
+                      size: 12,
+                      color: AppColors.rose,
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      checkOut,
+                      style: GoogleFonts.outfit(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.rose,
                       ),
-                      const SizedBox(width: 3),
-                      Text(
-                        checkOut,
-                        style: GoogleFonts.outfit(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.rose,
-                        ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
                       ),
-                      const Spacer(),
-                      Text(
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
                         '${r.workingHours.toStringAsFixed(1)} س',
                         style: GoogleFonts.outfit(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primaryText,
                         ),
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -936,9 +1034,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.send_and_archive_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
@@ -978,7 +1076,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   Expanded(
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.cardBorder),
+                        side: BorderSide(color: AppColors.cardBorder),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -987,10 +1085,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                           horizontal: 8,
                         ),
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.calendar_today_rounded,
                         size: 16,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                       label: Text(
                         DateHelper.formatArabic(_dailyLogDate),
@@ -1048,8 +1146,12 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                   ),
                                 )
                                 .toList(),
-                        onChanged:
-                            (val) => setState(() => _selectedProjectId = val),
+                        onChanged: (val) {
+                          setState(() => _selectedProjectId = val);
+                          if (val != null && val.isNotEmpty) {
+                            _fetchProjectTeam(val);
+                          }
+                        },
                       ),
                     ),
                 ],
@@ -1065,7 +1167,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   labelStyle: GoogleFonts.cairo(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -1167,7 +1269,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           child: ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
-              foregroundColor: Colors.black87,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -1207,7 +1309,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.cardBorder),
+        side: BorderSide(color: AppColors.cardBorder),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -1242,7 +1344,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.remove_circle_outline_rounded,
                     color: AppColors.rose,
                     size: 18,
@@ -1314,10 +1416,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                   setState(() => item.workingHours -= 0.5);
                                 }
                               },
-                              child: const Icon(
+                              child: Icon(
                                 Icons.remove,
                                 size: 16,
-                                color: AppColors.primary,
+                                color: AppColors.primaryText,
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -1334,10 +1436,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                               onTap: () {
                                 setState(() => item.workingHours += 0.5);
                               },
-                              child: const Icon(
+                              child: Icon(
                                 Icons.add,
                                 size: 16,
-                                color: AppColors.primary,
+                                color: AppColors.primaryText,
                               ),
                             ),
                           ],
@@ -1379,10 +1481,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                   setState(() => item.overtimeHours -= 0.5);
                                 }
                               },
-                              child: const Icon(
+                              child: Icon(
                                 Icons.remove,
                                 size: 16,
-                                color: AppColors.secondary,
+                                color: AppColors.primaryText,
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -1391,7 +1493,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                               style: GoogleFonts.outfit(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.secondary,
+                                color: AppColors.primaryText,
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -1399,10 +1501,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                               onTap: () {
                                 setState(() => item.overtimeHours += 0.5);
                               },
-                              child: const Icon(
+                              child: Icon(
                                 Icons.add,
                                 size: 16,
-                                color: AppColors.secondary,
+                                color: AppColors.primaryText,
                               ),
                             ),
                           ],
@@ -1433,7 +1535,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 fillColor: AppColors.inputBackground,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: AppColors.cardBorder),
+                  borderSide: BorderSide(color: AppColors.cardBorder),
                 ),
               ),
             ),
@@ -1481,75 +1583,158 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   }
 
   void _showAddWorkerDialog() {
-    final nameCtrl = TextEditingController();
+    final activeProjectId = _selectedProjectId;
+    if (activeProjectId != null &&
+        activeProjectId.isNotEmpty &&
+        _loadedTeamProjectId != activeProjectId) {
+      _fetchProjectTeam(activeProjectId);
+    }
+    final sourcePool =
+        _projectTeamMembers.isNotEmpty ? _projectTeamMembers : _recipients;
+    final available =
+        sourcePool
+            .where((r) => !_dailyEntries.any((e) => e.userId == r['id']))
+            .toList();
+    if (available.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isLoadingProjectTeam || sourcePool.isEmpty
+                ? 'جاري تحميل أعضاء المشروع من الخادم، حاول بعد لحظات.'
+                : 'تم إضافة جميع أعضاء المشروع المتاحين في الكشف بالفعل.',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.amber,
+        ),
+      );
+      return;
+    }
+
+    String selectedId = available.first['id']!;
+    final notesCtrl = TextEditingController();
+
     showDialog(
       context: context,
       builder:
-          (ctx) => AlertDialog(
-            backgroundColor: AppColors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            title: Text(
-              'إضافة موظف / فني للكشف',
-              style: GoogleFonts.cairo(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
+          (ctx) => StatefulBuilder(
+            builder: (ctx, setDialogState) => AlertDialog(
+              backgroundColor: AppColors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
-            ),
-            content: SingleChildScrollView(
-              child: TextField(
-                controller: nameCtrl,
-                decoration: InputDecoration(
-                  hintText: 'اسم المهندس أو الفني وتخصصه...',
-                  hintStyle: GoogleFonts.cairo(fontSize: 12),
-                  filled: true,
-                  fillColor: AppColors.card,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
+              title: Text(
+                'إضافة موظف / فني للكشف',
+                style: GoogleFonts.cairo(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedId,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'اختر الموظف *',
+                        labelStyle: GoogleFonts.cairo(fontSize: 12),
+                        filled: true,
+                        fillColor: AppColors.card,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      items:
+                          available
+                              .map(
+                                (u) => DropdownMenuItem<String>(
+                                  value: u['id']!,
+                                  child: Text(
+                                    u['name']!,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.cairo(fontSize: 12.5),
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                      onChanged: (v) {
+                        if (v != null) setDialogState(() => selectedId = v);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: notesCtrl,
+                      decoration: InputDecoration(
+                        labelText: 'ملاحظات (اختياري)',
+                        hintText: 'مثال: أعمال تركيبات، وردية إضافية...',
+                        hintStyle: GoogleFonts.cairo(fontSize: 12),
+                        filled: true,
+                        fillColor: AppColors.card,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text('إلغاء', style: GoogleFonts.cairo()),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
                   ),
-                ),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text('إلغاء', style: GoogleFonts.cairo()),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black87,
-                ),
-                onPressed: () {
-                  if (nameCtrl.text.trim().isNotEmpty) {
+                  onPressed: () {
+                    final picked = available.firstWhere(
+                      (u) => u['id'] == selectedId,
+                      orElse: () => available.first,
+                    );
                     setState(() {
                       _dailyEntries.add(
                         DailyLogEntry(
-                          userId:
-                              'user-${DateTime.now().millisecondsSinceEpoch}',
-                          userName: nameCtrl.text.trim(),
+                          userId: picked['id']!,
+                          userName: picked['name']!,
                           status: 'Present',
                           workingHours: 8.0,
                           overtimeHours: 0.0,
-                          notes: '',
+                          notes: notesCtrl.text.trim(),
                         ),
                       );
                     });
                     Navigator.pop(ctx);
-                  }
-                },
-                child: Text(
-                  'إضافة',
-                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  },
+                  child: Text(
+                    'إضافة',
+                    style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
     );
   }
 
   Future<void> _submitDailyDispatch() async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (_dailyEntries.isEmpty) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'أضف موظفاً واحداً على الأقل قبل إرسال كشف الحضور اليومي.',
+            style: GoogleFonts.cairo(),
+          ),
+          backgroundColor: AppColors.amber,
+        ),
+      );
+      return;
+    }
+
     if (_selectedRecipientUserId == null && _recipients.isNotEmpty) {
       _selectedRecipientUserId = _recipients.first['id'];
     }
@@ -1559,22 +1744,25 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     final recipientName =
         _recipients.firstWhere(
           (r) => r['id'] == _selectedRecipientUserId,
-          orElse: () => {'name': 'المسؤول'},
+          orElse: () => {'name': 'الإدارة'},
         )['name'];
 
-    final messenger = ScaffoldMessenger.of(context);
     final cubit = context.read<AttendanceCubit>();
 
     final ok = await cubit.submitDailyLog(
       date: dateStr,
       projectId: _selectedProjectId,
       siteId: _selectedSiteId,
-      recipientUserId: _selectedRecipientUserId ?? 'hr-admin',
+      recipientUserId: _selectedRecipientUserId,
       entries: _dailyEntries,
       notes: _dailyLogNotesController.text.trim(),
     );
 
     if (mounted && ok) {
+      setState(() {
+        _dailyEntries.clear();
+        _dailyLogNotesController.clear();
+      });
       messenger.showSnackBar(
         SnackBar(
           content: Text(
@@ -1614,9 +1802,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.date_range_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                           size: 22,
                         ),
                         const SizedBox(width: 8),
@@ -1652,7 +1840,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       style: GoogleFonts.cairo(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                     ),
                   ),
@@ -1671,10 +1859,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.black87,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
-                    vertical: 8,
+                    vertical: 10,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -1684,8 +1873,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 label: Text(
                   'فتح / إعداد كشف دورة شهرية جديدة',
                   style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12.5,
                   ),
                 ),
                 onPressed: _showCreateMonthlyCycleDialog,
@@ -1835,7 +2024,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ],
               ],
             ),
-            const Divider(height: 18, color: AppColors.cardBorder),
+            Divider(height: 18, color: AppColors.cardBorder),
 
             // Metrics row: Hours, Overtime, Entries
             Row(
@@ -1868,7 +2057,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.black87,
+                        foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -1887,7 +2076,18 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       onPressed: () => _showCloseAndSubmitDialog(sheet),
                     ),
                   )
-                else if (sheet.isClosed) ...[
+                else if (sheet.isClosed &&
+                    (context.read<AuthCubit>().currentUser?.isAdmin == true ||
+                        context
+                                .read<AuthCubit>()
+                                .currentUser
+                                ?.isGeneralManager ==
+                            true ||
+                        context
+                                .read<AuthCubit>()
+                                .currentUser
+                                ?.hasPermission('Attendance.Approve') ==
+                            true)) ...[
                   Expanded(
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
@@ -1941,7 +2141,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.verified_rounded,
                             size: 14,
                             color: AppColors.emerald,
@@ -1967,7 +2167,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.emerald,
-                    side: const BorderSide(color: AppColors.emerald),
+                    side: BorderSide(color: AppColors.emerald),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -2033,9 +2233,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ),
                 title: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.add_chart_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -2171,7 +2371,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                         : FontWeight.normal,
                                 color:
                                     selectedCutoff == 24
-                                        ? Colors.black87
+                                        ? Colors.white
                                         : AppColors.textPrimary,
                               ),
                               onSelected:
@@ -2194,7 +2394,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                         : FontWeight.normal,
                                 color:
                                     selectedCutoff == 25
-                                        ? Colors.black87
+                                        ? Colors.white
                                         : AppColors.textPrimary,
                               ),
                               onSelected:
@@ -2229,7 +2429,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.black87,
+                      foregroundColor: Colors.white,
                     ),
                     onPressed: () async {
                       final messenger = ScaffoldMessenger.of(context);
@@ -2300,7 +2500,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ),
             title: Row(
               children: [
-                const Icon(Icons.warning_amber_rounded, color: AppColors.rose),
+                Icon(Icons.warning_amber_rounded, color: AppColors.rose),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -2386,7 +2586,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   }
 
   void _showCloseAndSubmitDialog(MonthlySheetModel sheet) {
-    String? recipient = _recipients.isNotEmpty ? _recipients.first['id'] : null;
+    String? recipient;
     final notesCtrl = TextEditingController(
       text: 'تمت مراجعة ساعات وتوقيعات الموقع واعتمادها',
     );
@@ -2403,9 +2603,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ),
                 title: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.lock_clock_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -2426,18 +2626,18 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'سيتم قفل دورة الشيت وإرسالها رسمياً للموارد البشرية (HR) لاعتماد صرف المرتبات.',
+                        'سيتم قفل دورة الشيت وإرسالها رسمياً للاعتماد. إذا لم تختر معتمداً محدداً، سيصل الإشعار تلقائياً للمدير العام وكل من لديه صلاحية اعتماد الحضور.',
                         style: GoogleFonts.cairo(
                           fontSize: 12,
                           color: AppColors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
+                      DropdownButtonFormField<String?>(
                         value: recipient,
                         isExpanded: true,
                         decoration: InputDecoration(
-                          labelText: 'مسؤول الموارد البشرية (HR)',
+                          labelText: 'المسؤول المعتمد (اختياري)',
                           labelStyle: GoogleFonts.cairo(fontSize: 11),
                           filled: true,
                           fillColor: AppColors.card,
@@ -2446,19 +2646,30 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                           ),
                         ),
                         dropdownColor: AppColors.card,
-                        items:
-                            _recipients
-                                .map(
-                                  (r) => DropdownMenuItem(
-                                    value: r['id'],
-                                    child: Text(
-                                      r['name']!,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.cairo(fontSize: 11),
-                                    ),
-                                  ),
-                                )
-                                .toList(),
+                        items: [
+                          DropdownMenuItem<String?>(
+                            value: null,
+                            child: Text(
+                              'تلقائي (المدير العام والمعتمدين)',
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primaryText,
+                              ),
+                            ),
+                          ),
+                          ..._recipients.map(
+                            (r) => DropdownMenuItem<String?>(
+                              value: r['id'],
+                              child: Text(
+                                r['name']!,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.cairo(fontSize: 11),
+                              ),
+                            ),
+                          ),
+                        ],
                         onChanged:
                             (val) => setDialogState(() => recipient = val),
                       ),
@@ -2487,7 +2698,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.black87,
+                      foregroundColor: Colors.white,
                     ),
                     onPressed: () async {
                       final messenger = ScaffoldMessenger.of(context);
@@ -2502,7 +2713,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                         messenger.showSnackBar(
                           SnackBar(
                             content: Text(
-                              'تم إغلاق دورة الشيت وإرسالها رسمياً للـ HR بنجاح 🚀',
+                              'تم إغلاق دورة الشيت وإرسالها للاعتماد بنجاح 🚀',
                               style: GoogleFonts.cairo(),
                             ),
                             backgroundColor: AppColors.emerald,
@@ -2611,7 +2822,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.table_chart_rounded,
                       color: AppColors.emerald,
                     ),

@@ -110,7 +110,7 @@ class _CreateGroupDialogState extends State<CreateGroupDialog> {
         }).toList();
 
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
@@ -132,9 +132,9 @@ class _CreateGroupDialogState extends State<CreateGroupDialog> {
                       color: AppColors.secondary.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.group_add_rounded,
-                      color: AppColors.secondary,
+                      color: AppColors.primaryText,
                       size: 24,
                     ),
                   ),
@@ -148,14 +148,14 @@ class _CreateGroupDialogState extends State<CreateGroupDialog> {
                           style: GoogleFonts.cairo(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         Text(
                           'اختر المهندسين والفنيين لإضافتهم للمحادثة',
                           style: GoogleFonts.cairo(
                             fontSize: 11,
-                            color: const Color(0xFF64748B),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -177,16 +177,16 @@ class _CreateGroupDialogState extends State<CreateGroupDialog> {
                   hintText: 'مثال: فريق مشروع فندق الماسة - تيار خفيف',
                   labelStyle: GoogleFonts.cairo(fontSize: 13),
                   hintStyle: GoogleFonts.cairo(fontSize: 12, color: Colors.grey),
-                  prefixIcon: const Icon(Icons.title_rounded, color: AppColors.secondary),
+                  prefixIcon: Icon(Icons.title_rounded, color: AppColors.primaryText),
                   filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
+                  fillColor: AppColors.surfaceSubtle,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    borderSide: BorderSide(color: AppColors.cardBorder),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    borderSide: BorderSide(color: AppColors.cardBorder),
                   ),
                 ),
               ),
@@ -215,13 +215,13 @@ class _CreateGroupDialogState extends State<CreateGroupDialog> {
                             style: GoogleFonts.cairo(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.secondary,
+                              color: AppColors.primaryText,
                             ),
                           ),
-                          deleteIcon: const Icon(
+                          deleteIcon: Icon(
                             Icons.close_rounded,
                             size: 14,
-                            color: AppColors.secondary,
+                            color: AppColors.primaryText,
                           ),
                           onDeleted: () {
                             setState(() => _selectedUserIds.remove(uid));
@@ -244,7 +244,7 @@ class _CreateGroupDialogState extends State<CreateGroupDialog> {
                   prefixIcon: const Icon(Icons.search_rounded, size: 20),
                   contentPadding: const EdgeInsets.symmetric(vertical: 8),
                   filled: true,
-                  fillColor: const Color(0xFFF1F5F9),
+                  fillColor: AppColors.surfaceSubtle,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide.none,
@@ -262,7 +262,7 @@ class _CreateGroupDialogState extends State<CreateGroupDialog> {
                     style: GoogleFonts.cairo(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF475569),
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   Text(
@@ -270,7 +270,7 @@ class _CreateGroupDialogState extends State<CreateGroupDialog> {
                     style: GoogleFonts.cairo(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.secondary,
+                      color: AppColors.primaryText,
                     ),
                   ),
                 ],
@@ -284,7 +284,7 @@ class _CreateGroupDialogState extends State<CreateGroupDialog> {
                         child: Text(
                           'لا يوجد مستخدمون مطابقون لبحثك',
                           style: GoogleFonts.cairo(
-                            color: const Color(0xFF64748B),
+                            color: AppColors.textSecondary,
                             fontSize: 12,
                           ),
                         ),
@@ -321,7 +321,7 @@ class _CreateGroupDialogState extends State<CreateGroupDialog> {
                                         : 'M',
                                     style: GoogleFonts.cairo(
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.secondary,
+                                      color: AppColors.primaryText,
                                       fontSize: 13,
                                     ),
                                   ),
@@ -356,7 +356,7 @@ class _CreateGroupDialogState extends State<CreateGroupDialog> {
                               user.displayRole,
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           );

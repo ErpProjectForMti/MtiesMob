@@ -91,7 +91,7 @@ class AppHelpBottomSheet extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
                     color: AppColors.textMuted,
                   ),
@@ -102,7 +102,7 @@ class AppHelpBottomSheet extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.cardBorder),
+          Divider(height: 1, color: AppColors.cardBorder),
 
           // Scrollable Content
           Flexible(
@@ -134,10 +134,10 @@ class AppHelpBottomSheet extends StatelessWidget {
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.format_list_numbered_rounded,
                           size: 16,
-                          color: AppColors.primary,
+                          color: AppColors.primaryText,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -269,7 +269,7 @@ class AppHelpBottomSheet extends StatelessWidget {
                               backgroundColor: accent,
                               foregroundColor:
                                   accent == AppColors.primary
-                                      ? Colors.black87
+                                      ? AppColors.textPrimary
                                       : Colors.white,
                               elevation: 2,
                               shadowColor: accent.withValues(alpha: 0.4),
@@ -315,7 +315,7 @@ class AppHelpBottomSheet extends StatelessWidget {
                           backgroundColor: accent,
                           foregroundColor:
                               accent == AppColors.primary
-                                  ? Colors.black87
+                                  ? AppColors.textPrimary
                                   : Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -401,14 +401,32 @@ class HelpAppBarAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: tooltip,
-      icon: Icon(
-        Icons.help_outline_rounded,
-        color: color ?? AppColors.primary,
-        size: 22,
+    return Center(
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: AppColors.cardBorder, width: 1),
+          ),
+          child: InkWell(
+            onTap: () => AppHelpRegistry.showHelp(context, topicId),
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 38,
+              height: 38,
+              child: Center(
+                child: Icon(
+                  Icons.help_outline_rounded,
+                  color: color ?? AppColors.textPrimary,
+                  size: 19,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-      onPressed: () => AppHelpRegistry.showHelp(context, topicId),
     );
   }
 }

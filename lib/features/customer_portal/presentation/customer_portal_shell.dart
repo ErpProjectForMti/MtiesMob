@@ -100,7 +100,7 @@ class _CustomerPortalShellState extends State<CustomerPortalShell>
                 mainAxisAlignment: MainAxisAlignment.center,
 
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.error_outline_rounded,
 
                     color: AppColors.rose,
@@ -184,36 +184,30 @@ class _CustomerPortalShellState extends State<CustomerPortalShell>
         }
 
         return Theme(
-          data: AppTheme.lightTheme,
+          data: AppTheme.currentTheme,
 
           child: Scaffold(
             backgroundColor: Colors.transparent,
 
             appBar: AppBar(
-              backgroundColor: Colors.white.withValues(alpha: 0.75),
-
+              backgroundColor: AppColors.background,
+              foregroundColor: AppColors.textPrimary,
               elevation: 0,
-
               surfaceTintColor: Colors.transparent,
-
-              iconTheme: const IconThemeData(color: AppColors.royalBlue),
-
+              toolbarHeight: 64,
+              iconTheme: IconThemeData(color: AppColors.textPrimary),
+              actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-
                 children: [
                   Text(
                     'بوابة عملاء MTI الهندسية',
-
                     style: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
-
-                      fontSize: 15,
-
-                      color: const Color(0xFF0F172A),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                      color: AppColors.textPrimary,
                     ),
                   ),
-
                   Text(
                     user != null
                         ? '${user.fullName} • وصول عميل معتمد'
@@ -313,7 +307,7 @@ class _CustomerPortalShellState extends State<CustomerPortalShell>
 
                                         fontSize: 12,
 
-                                        color: AppColors.royalBlue,
+                                        color: AppColors.primaryText,
                                       ),
                                     ),
                                   ),
@@ -348,10 +342,10 @@ class _CustomerPortalShellState extends State<CustomerPortalShell>
 
             bottomNavigationBar: Container(
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: AppColors.surface,
 
                 border: Border(
-                  top: BorderSide(color: Colors.white.withValues(alpha: 0.95)),
+                  top: BorderSide(color: AppColors.cardBorder),
                 ),
 
                 boxShadow: [
@@ -360,7 +354,7 @@ class _CustomerPortalShellState extends State<CustomerPortalShell>
 
                     blurRadius: 10,
 
-                    offset: const Offset(0, -2),
+                    offset: Offset(0, -2),
                   ),
                 ],
               ),
@@ -377,14 +371,14 @@ class _CustomerPortalShellState extends State<CustomerPortalShell>
 
                 indicatorColor: AppColors.royalBlue.withValues(alpha: 0.15),
 
-                destinations: const [
+                destinations: [
                   NavigationDestination(
                     icon: Icon(Icons.dashboard_outlined),
 
                     selectedIcon: Icon(
                       Icons.dashboard_rounded,
 
-                      color: AppColors.royalBlue,
+                      color: AppColors.primaryText,
                     ),
 
                     label: 'الرئيسية',
@@ -396,7 +390,7 @@ class _CustomerPortalShellState extends State<CustomerPortalShell>
                     selectedIcon: Icon(
                       Icons.apartment_rounded,
 
-                      color: AppColors.royalBlue,
+                      color: AppColors.primaryText,
                     ),
 
                     label: 'مشاريعي',
@@ -408,7 +402,7 @@ class _CustomerPortalShellState extends State<CustomerPortalShell>
                     selectedIcon: Icon(
                       Icons.description_rounded,
 
-                      color: AppColors.royalBlue,
+                      color: AppColors.primaryText,
                     ),
 
                     label: 'المستندات',
@@ -420,7 +414,7 @@ class _CustomerPortalShellState extends State<CustomerPortalShell>
                     selectedIcon: Icon(
                       Icons.support_agent_rounded,
 
-                      color: AppColors.royalBlue,
+                      color: AppColors.primaryText,
                     ),
 
                     label: 'التذاكر',

@@ -11,9 +11,9 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 
 class TechnicalOfficeScreen extends StatefulWidget {
   const TechnicalOfficeScreen({super.key});
@@ -160,106 +160,92 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           elevation: 0,
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
-          leading: IconButton(
-            tooltip: 'العودة للرئيسية',
-            icon: const Icon(
-              Icons.arrow_back_rounded,
-              color: AppColors.royalBlue,
-            ),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                MainNavigationScreen.onSwitchTab?.call(0);
-              }
-            },
-          ),
-          title: Text(
-            'المكتب الفني واللوحات الهندسية',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: const Color(0xFF0F172A),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('المكتب الفني واللوحات'),
           actions: [
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث المخططات',
+                onPressed: _loadAll,
+              ),
+            ),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'cad_overview'),
-            IconButton(
-              tooltip: 'تحديث المخططات',
-              icon: const Icon(
-                Icons.refresh_rounded,
-                color: AppColors.royalBlue,
-              ),
-              onPressed: _loadAll,
-            ),
+            const SizedBox(width: 10),
           ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(48),
-            child: Container(
-              color: Colors.white.withValues(alpha: 0.55),
-              child: TabBar(
-                controller: _tabController,
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                labelColor: AppColors.royalBlue,
-                unselectedLabelColor: const Color(0xFF64748B),
-                indicatorColor: AppColors.royalBlue,
-                indicatorWeight: 3,
-                labelStyle: GoogleFonts.cairo(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-                tabs: const [
-                  Tab(
-                    icon: Icon(Icons.layers_outlined, size: 20),
-                    text: 'المخططات التنفيذية',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.verified_outlined, size: 20),
-                    text: 'المواصفات الفنية',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.calculate_outlined, size: 20),
-                    text: 'حصر الكميات (BOQ)',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.request_quote_outlined, size: 20),
-                    text: 'العروض الفنية والتجارية',
-                  ),
-                ],
+          bottom: MtiPillTabBar(
+            controller: _tabController,
+            items: const [
+              MtiPillTabItem(
+                icon: Icons.layers_outlined,
+                label: 'المخططات التنفيذية',
               ),
-            ),
+              MtiPillTabItem(
+                icon: Icons.verified_outlined,
+                label: 'المواصفات الفنية',
+              ),
+              MtiPillTabItem(
+                icon: Icons.calculate_outlined,
+                label: 'حصر الكميات (BOQ)',
+              ),
+              MtiPillTabItem(
+                icon: Icons.request_quote_outlined,
+                label: 'العروض الفنية والتجارية',
+              ),
+            ],
           ),
         ),
         floatingActionButton:
             _canManageTechnicalOffice
-                ? FloatingActionButton.extended(
-                  heroTag: 'technical_office_add_fab',
-                  onPressed: _onAddPressed,
-                  backgroundColor: AppColors.royalBlue,
-                  foregroundColor: Colors.white,
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(
-                    _tabController.index == 0
-                        ? 'إضافة مخطط'
-                        : _tabController.index == 1
-                        ? 'إضافة مواصفة'
-                        : _tabController.index == 2
-                        ? 'إضافة بند BOQ'
-                        : 'إضافة عرض',
-                    style: GoogleFonts.cairo(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                ? Container(
+                  height: 50,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x66D6283A),
+                        blurRadius: 18,
+                        offset: Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: FloatingActionButton.extended(
+                    heroTag: 'technical_office_add_fab',
+                    onPressed: _onAddPressed,
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(
+                      _tabController.index == 0
+                          ? 'إضافة مخطط'
+                          : _tabController.index == 1
+                          ? 'إضافة مواصفة'
+                          : _tabController.index == 2
+                          ? 'إضافة بند BOQ'
+                          : 'إضافة عرض',
+                      style: GoogleFonts.cairo(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
                     ),
                   ),
                 )
@@ -319,25 +305,25 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                   children: [
                     RefreshIndicator(
                       color: AppColors.royalBlue,
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColors.surface,
                       onRefresh: _loadAll,
                       child: _buildDrawingsTab(),
                     ),
                     RefreshIndicator(
                       color: AppColors.royalBlue,
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColors.surface,
                       onRefresh: _loadAll,
                       child: _buildDataSheetsTab(),
                     ),
                     RefreshIndicator(
                       color: AppColors.royalBlue,
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColors.surface,
                       onRefresh: _loadAll,
                       child: _buildBoqTab(),
                     ),
                     RefreshIndicator(
                       color: AppColors.royalBlue,
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColors.surface,
                       onRefresh: () async {
                         if (_selectedOffersProjectId != null) {
                           await _loadOffersForProject(_selectedOffersProjectId!);
@@ -395,9 +381,9 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                       label: Text(disc['label']!),
                       selected: isSel,
                       selectedColor: AppColors.royalBlue,
-                      backgroundColor: Colors.white.withValues(alpha: 0.85),
+                      backgroundColor: AppColors.surface,
                       labelStyle: GoogleFonts.cairo(
-                        color: isSel ? Colors.white : const Color(0xFF334155),
+                        color: isSel ? Colors.white : AppColors.textSecondary,
                         fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
                         fontSize: 11,
                       ),
@@ -407,7 +393,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                           color:
                               isSel
                                   ? AppColors.royalBlue
-                                  : Colors.white.withValues(alpha: 0.95),
+                                  : AppColors.surface,
                         ),
                       ),
                       onSelected:
@@ -426,9 +412,9 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              border: Border.all(color: AppColors.cardBorder),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.primaryDark.withValues(alpha: 0.04),
@@ -468,7 +454,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                               style: GoogleFonts.outfit(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
-                                color: AppColors.royalBlue,
+                                color: AppColors.primaryText,
                               ),
                             ),
                           ),
@@ -512,7 +498,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -525,25 +511,25 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                           ),
                           const SizedBox(width: 8),
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white.withValues(
+                              backgroundColor: AppColors.surface.withValues(
                                 alpha: 0.9,
                               ),
-                              foregroundColor: AppColors.royalBlue,
+                              foregroundColor: AppColors.primaryText,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
                                 vertical: 6,
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
-                                side: const BorderSide(
-                                  color: Color(0xFFCBD5E1),
+                                side: BorderSide(
+                                  color: AppColors.cardBorder,
                                 ),
                               ),
                             ),
@@ -582,7 +568,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           style: GoogleFonts.cairo(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -594,7 +580,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                 'لا توجد مواصفات فنية مسجلة حالياً.',
                 style: GoogleFonts.cairo(
                   fontSize: 13,
-                  color: const Color(0xFF64748B),
+                  color: AppColors.textSecondary,
                 ),
               ),
             ),
@@ -631,9 +617,9 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
             return Container(
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+                border: Border.all(color: AppColors.cardBorder),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.primaryDark.withValues(alpha: 0.04),
@@ -656,7 +642,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                           backgroundColor: AppColors.emerald.withValues(
                             alpha: 0.15,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.verified_rounded,
                             color: AppColors.emerald,
                             size: 20,
@@ -674,7 +660,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                                 style: GoogleFonts.cairo(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
-                                  color: const Color(0xFF0F172A),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                               const SizedBox(height: 3),
@@ -684,7 +670,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.cairo(
                                   fontSize: 11,
-                                  color: const Color(0xFF64748B),
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                             ],
@@ -692,9 +678,9 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         ),
                         const SizedBox(width: 8),
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.remove_red_eye_rounded,
-                            color: AppColors.royalBlue,
+                            color: AppColors.primaryText,
                           ),
                           tooltip: 'معاينة المواصفات والكتيب',
                           onPressed: () => _showDatasheetViewer(ds),
@@ -719,7 +705,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           style: GoogleFonts.cairo(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -731,7 +717,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                 'لا توجد بنود كميات (BOQ) مسجلة حالياً.',
                 style: GoogleFonts.cairo(
                   fontSize: 13,
-                  color: const Color(0xFF64748B),
+                  color: AppColors.textSecondary,
                 ),
               ),
             ),
@@ -790,9 +776,9 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
             return Container(
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+                border: Border.all(color: AppColors.cardBorder),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.primaryDark.withValues(alpha: 0.04),
@@ -836,7 +822,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                                         style: GoogleFonts.outfit(
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
-                                          color: AppColors.royalBlue,
+                                          color: AppColors.primaryText,
                                         ),
                                       ),
                                     ),
@@ -847,7 +833,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                                     style: GoogleFonts.cairo(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
-                                      color: const Color(0xFF0F172A),
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                 ],
@@ -884,7 +870,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                             borderRadius: BorderRadius.circular(4),
                             child: LinearProgressIndicator(
                               value: progress.clamp(0.0, 1.0),
-                              backgroundColor: const Color(0xFFE2E8F0),
+                              backgroundColor: AppColors.cardBorder,
                               valueColor: AlwaysStoppedAnimation(
                                 pct >= 100
                                     ? AppColors.emerald
@@ -901,7 +887,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                               : 'الكمية: ${b['planned']} ${b['unit']}${(b['unitPrice']?.toString() ?? '').isNotEmpty ? ' • سعر الوحدة: ${b['unitPrice']} ج.م' : ''}',
                           style: GoogleFonts.cairo(
                             fontSize: 11,
-                            color: const Color(0xFF64748B),
+                            color: AppColors.textSecondary,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -913,7 +899,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                               'انقر لتفاصيل البند أو تعديله ➔',
                               style: GoogleFonts.cairo(
                                 fontSize: 10,
-                                color: AppColors.royalBlue,
+                                color: AppColors.primaryText,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -1069,7 +1055,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                           style: GoogleFonts.outfit(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: AppColors.secondary,
+                            color: AppColors.primaryText,
                           ),
                         ),
                       ),
@@ -1097,7 +1083,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                       ),
                       const Spacer(),
                       IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close_rounded,
                           color: AppColors.textMuted,
                         ),
@@ -1145,9 +1131,9 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.layers_rounded,
-                                color: AppColors.secondary,
+                                color: AppColors.primaryText,
                                 size: 40,
                               ),
                               const SizedBox(height: 8),
@@ -1206,7 +1192,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.black87,
+                            foregroundColor: AppColors.textPrimary,
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           icon: const Icon(
@@ -1329,7 +1315,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                   CircleAvatar(
                     radius: 22,
                     backgroundColor: AppColors.emerald.withValues(alpha: 0.15),
-                    child: const Icon(
+                    child: Icon(
                       Icons.verified_rounded,
                       color: AppColors.emerald,
                       size: 24,
@@ -1360,7 +1346,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                   ),
                 ],
               ),
-              const Divider(height: 24, color: AppColors.cardBorder),
+              Divider(height: 24, color: AppColors.cardBorder),
 
               Text(
                 'المواصفات الفنية والمطابقة الميدانية:',
@@ -1466,9 +1452,9 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                   CircleAvatar(
                     radius: 20,
                     backgroundColor: AppColors.primary.withValues(alpha: 0.15),
-                    child: const Icon(
+                    child: Icon(
                       Icons.calculate_rounded,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                       size: 22,
                     ),
                   ),
@@ -1497,7 +1483,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                   ),
                 ],
               ),
-              const Divider(height: 24, color: AppColors.cardBorder),
+              Divider(height: 24, color: AppColors.cardBorder),
 
               if ((b['code']?.toString() ?? '').isNotEmpty)
                 _buildSpecRow('كود البند:', b['code'].toString()),
@@ -1593,7 +1579,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -1620,7 +1606,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                           height: 4,
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFCBD5E1),
+                            color: AppColors.cardBorder,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -1630,7 +1616,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -2174,7 +2160,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
               textAlign: TextAlign.center,
               style: GoogleFonts.cairo(
                 fontSize: 13,
-                color: const Color(0xFF64748B),
+                color: AppColors.textSecondary,
               ),
             ),
           ),
@@ -2199,7 +2185,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
           decoration: InputDecoration(
             labelText: 'اختر المشروع',
             filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.9),
+            fillColor: AppColors.surface,
             labelStyle: GoogleFonts.cairo(fontSize: 13),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -2237,7 +2223,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.bold,
               fontSize: 14,
-              color: const Color(0xFF0F172A),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -2248,7 +2234,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                 'لا توجد عروض فنية مسجلة لهذا المشروع.',
                 style: GoogleFonts.cairo(
                   fontSize: 12,
-                  color: const Color(0xFF64748B),
+                  color: AppColors.textSecondary,
                 ),
               ),
             )
@@ -2258,10 +2244,9 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.88),
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.95),
+                  border: Border.all(color: AppColors.cardBorder,
                   ),
                 ),
                 child: Column(
@@ -2276,7 +2261,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                             style: GoogleFonts.cairo(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
-                              color: const Color(0xFF0F172A),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -2294,7 +2279,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                             style: GoogleFonts.outfit(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.royalBlue,
+                              color: AppColors.primaryText,
                             ),
                           ),
                         ),
@@ -2308,7 +2293,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: const Color(0xFF475569),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -2320,7 +2305,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -2334,7 +2319,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
             style: GoogleFonts.cairo(
               fontWeight: FontWeight.bold,
               fontSize: 14,
-              color: const Color(0xFF0F172A),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
@@ -2345,7 +2330,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                 'لا توجد عروض تجارية مسجلة لهذا المشروع.',
                 style: GoogleFonts.cairo(
                   fontSize: 12,
-                  color: const Color(0xFF64748B),
+                  color: AppColors.textSecondary,
                 ),
               ),
             )
@@ -2357,10 +2342,9 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.88),
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.95),
+                  border: Border.all(color: AppColors.cardBorder,
                   ),
                 ),
                 child: Column(
@@ -2375,7 +2359,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                             style: GoogleFonts.cairo(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
-                              color: const Color(0xFF0F172A),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -2394,7 +2378,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                       'الحالة: ${o['status'] ?? 'Draft'} • الصلاحية: ${o['validityDays'] ?? 30} يوم',
                       style: GoogleFonts.cairo(
                         fontSize: 11,
-                        color: const Color(0xFF64748B),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     if ((o['paymentTerms']?.toString() ?? '').isNotEmpty) ...[
@@ -2405,7 +2389,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: const Color(0xFF475569),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -2422,7 +2406,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
   void _showAddOfferChooser() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -2442,9 +2426,9 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                 ),
                 const SizedBox(height: 12),
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.engineering_rounded,
-                    color: AppColors.royalBlue,
+                    color: AppColors.primaryText,
                   ),
                   title: Text(
                     'عرض فني (Technical Offer)',
@@ -2460,7 +2444,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                   },
                 ),
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.request_quote_rounded,
                     color: AppColors.emerald,
                   ),
@@ -2497,7 +2481,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -2729,7 +2713,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -3090,7 +3074,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -3126,7 +3110,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                           height: 4,
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFCBD5E1),
+                            color: AppColors.cardBorder,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -3136,7 +3120,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -3554,7 +3538,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -3581,7 +3565,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                           height: 4,
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFCBD5E1),
+                            color: AppColors.cardBorder,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -3591,7 +3575,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -3867,7 +3851,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -3894,7 +3878,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                           height: 4,
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFCBD5E1),
+                            color: AppColors.cardBorder,
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -3904,7 +3888,7 @@ class _TechnicalOfficeScreenState extends State<TechnicalOfficeScreen>
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 12),

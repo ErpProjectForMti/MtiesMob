@@ -1,4 +1,5 @@
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import 'dart:io';
 import 'package:dio/dio.dart';
@@ -12,6 +13,7 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
+import '../../auth/logic/auth_cubit.dart';
 import '../../projects/data/project_model.dart';
 import '../../projects/data/projects_repository.dart';
 import '../data/document_model.dart';
@@ -44,54 +46,83 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          title: Text(
-            'المستندات والمخططات الهندسية',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: const Color(0xFF0F172A),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(),
+          title: const MtiAppBarTitle('المستندات والمخططات'),
+          actions: [
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث المستندات',
+                onPressed: () => context.read<DocumentsCubit>().loadDocuments(),
+              ),
             ),
-          ),
-          actions: const [
-            HelpAppBarAction(topicId: 'documents_overview'),
+            const SizedBox(width: 6),
+            const HelpAppBarAction(topicId: 'documents_overview'),
+            const SizedBox(width: 10),
           ],
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          heroTag: 'documents_upload_fab',
-          backgroundColor: AppColors.royalBlue,
-          foregroundColor: Colors.white,
-        onPressed: () => _showUploadDocumentDialog(),
-        icon: const Icon(Icons.cloud_upload_rounded, size: 20),
-        label: Text(
-          'رفع مستند نهائي',
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13),
+        floatingActionButton: Container(
+          height: 50,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x66D6283A),
+                blurRadius: 18,
+                offset: Offset(0, 8),
+              ),
+            ],
+          ),
+          child: FloatingActionButton.extended(
+            heroTag: 'documents_upload_fab',
+            backgroundColor: AppColors.accent,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
+            onPressed: () => _showUploadDocumentDialog(),
+            icon: const Icon(Icons.cloud_upload_rounded, size: 20),
+            label: Text(
+              'رفع مستند نهائي',
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.w800,
+                fontSize: 13.5,
+              ),
+            ),
+          ),
         ),
-      ),
       body: CorporateGlassBackground(
         child: Column(
           children: [
             // Search Bar
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.75),
-                border: const Border(
-                  bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                color: AppColors.surface,
+                border: Border(
+                  bottom: BorderSide(color: AppColors.cardBorder, width: 1),
                 ),
               ),
               child: Container(
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.85),
+                  color: AppColors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
+                  border: Border.all(color: AppColors.cardBorder, width: 1),
                 ),
               child: TextField(
                 controller: _searchController,
@@ -109,7 +140,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     fontSize: 11,
                     color: AppColors.textMuted,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search_rounded,
                     size: 18,
                     color: AppColors.textMuted,
@@ -117,7 +148,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   suffixIcon:
                       _searchQuery.isNotEmpty
                           ? IconButton(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.clear_rounded,
                               size: 16,
                               color: AppColors.textMuted,
@@ -153,50 +184,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   }
 
                   if (state is DocumentsError) {
-                    return LayoutBuilder(
-                      builder:
-                          (context, constraints) => SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: constraints.maxHeight,
-                              ),
-                              child: Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(24),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Icon(
-                                        Icons.folder_off_outlined,
-                                        size: 48,
-                                        color: AppColors.rose,
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        state.message,
-                                        style: GoogleFonts.cairo(),
-                                      ),
-                                      const SizedBox(height: 16),
-                                      ElevatedButton(
-                                        onPressed:
-                                            () =>
-                                                context
-                                                    .read<DocumentsCubit>()
-                                                    .loadDocuments(),
-                                        child: Text(
-                                          'إعادة المحاولة',
-                                          style: GoogleFonts.cairo(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                    return MtiErrorState(
+                      message: state.message,
+                      onRetry:
+                          () => context.read<DocumentsCubit>().loadDocuments(),
                     );
                   }
 
@@ -239,10 +230,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                               color: AppColors.cardBorder,
                                             ),
                                           ),
-                                          child: const Icon(
+                                          child: Icon(
                                             Icons.draw_rounded,
                                             size: 44,
-                                            color: AppColors.primary,
+                                            color: AppColors.primaryText,
                                           ),
                                         ),
                                         const SizedBox(height: 16),
@@ -267,7 +258,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                         ElevatedButton.icon(
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: AppColors.primary,
-                                            foregroundColor: Colors.black87,
+                                            foregroundColor: AppColors.textPrimary,
                                           ),
                                           onPressed:
                                               () => _showUploadDocumentDialog(),
@@ -335,7 +326,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
+        side: BorderSide(color: AppColors.cardBorder, width: 1.2),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -391,14 +382,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     style: GoogleFonts.outfit(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                      color: AppColors.primaryText,
                     ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            const Divider(height: 1, color: AppColors.cardBorder),
+            Divider(height: 1, color: AppColors.cardBorder),
             const SizedBox(height: 8),
 
             Row(
@@ -461,10 +452,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                         minHeight: 32,
                       ),
                       tooltip: 'نشر لبوابة العميل',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.share_outlined,
                         size: 18,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                       onPressed: () => _showPublishToCustomerDialog(doc),
                     ),
@@ -475,7 +466,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                         minHeight: 32,
                       ),
                       tooltip: 'إلغاء النشر من العميل',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.unpublished_outlined,
                         size: 18,
                         color: AppColors.rose,
@@ -502,10 +493,322 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 ),
               ],
             ),
+            // Lifecycle Action Strip (Review / Request Correction / Upload New Version)
+            Builder(
+              builder: (_) {
+                final user = context.read<AuthCubit>().currentUser;
+                final canReview =
+                    user != null &&
+                    (user.isAdmin ||
+                        user.isGeneralManager ||
+                        user.isProjectManager ||
+                        user.isTechnicalOffice ||
+                        user.hasPermission('Documents.Approve'));
+                final st = (doc.status ?? '').toLowerCase();
+                final isSubmitted = st == 'submitted' || st == 'underreview';
+                final isApprovedOrRejected =
+                    st == 'approved' || st == 'rejected';
+                final canUploadNewVersion =
+                    st == 'correctionrequested' || st == 'draft';
+
+                if (!((canReview && (isSubmitted || isApprovedOrRejected)) ||
+                    canUploadNewVersion)) {
+                  return const SizedBox.shrink();
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      if (canReview && isSubmitted) ...[
+                        ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.emerald,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: const Size(0, 34),
+                          ),
+                          onPressed:
+                              () => _reviewDocumentAction(doc, 'Approved'),
+                          icon: const Icon(Icons.check_rounded, size: 15),
+                          label: Text(
+                            'اعتماد',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.amber,
+                            side: BorderSide(color: AppColors.amber),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: const Size(0, 34),
+                          ),
+                          onPressed:
+                              () => _reviewDocumentAction(
+                                doc,
+                                'CorrectionRequested',
+                              ),
+                          icon: const Icon(Icons.edit_note_rounded, size: 15),
+                          label: Text(
+                            'طلب تعديل',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.accent,
+                            side: BorderSide(color: AppColors.accent),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: const Size(0, 34),
+                          ),
+                          onPressed:
+                              () => _reviewDocumentAction(doc, 'Rejected'),
+                          icon: const Icon(Icons.close_rounded, size: 15),
+                          label: Text(
+                            'رفض',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (canReview && isApprovedOrRejected)
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.amber,
+                            side: BorderSide(color: AppColors.amber),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: const Size(0, 34),
+                          ),
+                          onPressed:
+                              () => _reviewDocumentAction(
+                                doc,
+                                'CorrectionRequested',
+                              ),
+                          icon: const Icon(Icons.edit_note_rounded, size: 15),
+                          label: Text(
+                            'طلب تعديل',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      if (canUploadNewVersion)
+                        ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: const Size(0, 34),
+                          ),
+                          onPressed: () => _uploadNewDocumentVersion(doc),
+                          icon: const Icon(Icons.upload_file_rounded, size: 15),
+                          label: Text(
+                            'رفع نسخة معدّلة',
+                            style: GoogleFonts.cairo(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _reviewDocumentAction(DocumentModel doc, String status) async {
+    final needsReason = status == 'CorrectionRequested' || status == 'Rejected';
+    final reasonCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    final confirmedReason = await showDialog<String>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: Text(
+              status == 'Approved'
+                  ? 'اعتماد المستند'
+                  : status == 'CorrectionRequested'
+                  ? 'طلب تعديل على المستند'
+                  : 'رفض المستند',
+              style: GoogleFonts.cairo(
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            content: Form(
+              key: formKey,
+              child: TextFormField(
+                controller: reasonCtrl,
+                maxLines: 3,
+                validator:
+                    needsReason
+                        ? (v) =>
+                            (v == null || v.trim().isEmpty)
+                                ? 'يرجى كتابة سبب طلب التعديل أو الرفض'
+                                : null
+                        : null,
+                decoration: InputDecoration(
+                  labelText:
+                      needsReason
+                          ? 'السبب والملاحظات المطلوبة *'
+                          : 'ملاحظات الاعتماد (اختياري)',
+                  labelStyle: GoogleFonts.cairo(fontSize: 12),
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text('إلغاء', style: GoogleFonts.cairo()),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      status == 'Approved'
+                          ? AppColors.emerald
+                          : status == 'CorrectionRequested'
+                          ? AppColors.amber
+                          : AppColors.accent,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  if (!formKey.currentState!.validate()) return;
+                  Navigator.pop(ctx, reasonCtrl.text.trim());
+                },
+                child: Text(
+                  'تأكيد',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+    );
+    reasonCtrl.dispose();
+    if (confirmedReason == null || !mounted) return;
+
+    try {
+      await DioClient().dio.post(
+        '${ApiConstants.documents}/${doc.id}/review',
+        data: {
+          'status': status,
+          'reason': confirmedReason.isEmpty ? null : confirmedReason,
+        },
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            status == 'Approved'
+                ? 'تم اعتماد المستند بنجاح'
+                : status == 'CorrectionRequested'
+                ? 'تم إرسال طلب التعديل لصاحب المستند'
+                : 'تم رفض المستند',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+          ),
+          backgroundColor:
+              status == 'Rejected' ? AppColors.accent : AppColors.emerald,
+        ),
+      );
+      context.read<DocumentsCubit>().loadDocuments();
+    } on DioException catch (e) {
+      String msg = 'تعذر تنفيذ المراجعة على المستند.';
+      if (e.response?.data is Map && e.response?.data['message'] != null) {
+        msg = e.response!.data['message'].toString();
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(msg, style: GoogleFonts.cairo()),
+          backgroundColor: AppColors.accent,
+        ),
+      );
+    }
+  }
+
+  Future<void> _uploadNewDocumentVersion(DocumentModel doc) async {
+    final picked = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf', 'dwg', 'dxf', 'xlsx', 'docx', 'jpg', 'png'],
+    );
+    if (picked == null || picked.files.single.path == null || !mounted) return;
+
+    final file = File(picked.files.single.path!);
+    final fileName = file.path.split(Platform.pathSeparator).last;
+    try {
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(file.path, filename: fileName),
+        'notes': 'رفع نسخة معدّلة استجابةً لملاحظات المراجعة',
+      });
+      await DioClient().dio.post(
+        '${ApiConstants.documents}/${doc.id}/versions',
+        data: formData,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'تم رفع النسخة الجديدة بنجاح وإعادة إرسال المستند للاعتماد',
+            style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+          ),
+          backgroundColor: AppColors.emerald,
+        ),
+      );
+      context.read<DocumentsCubit>().loadDocuments();
+    } on DioException catch (e) {
+      String msg = 'تعذر رفع النسخة الجديدة.';
+      if (e.response?.statusCode == 403) {
+        msg = 'رفع نسخة جديدة متاح لصاحب المستند أو المدير فقط.';
+      } else if (e.response?.data is Map &&
+          e.response?.data['message'] != null) {
+        msg = e.response!.data['message'].toString();
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(msg, style: GoogleFonts.cairo()),
+          backgroundColor: AppColors.accent,
+        ),
+      );
+    }
   }
 
   void _showPublishToCustomerDialog(DocumentModel doc) {
@@ -522,13 +825,13 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   backgroundColor: AppColors.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
-                    side: const BorderSide(color: AppColors.cardBorder),
+                    side: BorderSide(color: AppColors.cardBorder),
                   ),
                   title: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.share_outlined,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                         size: 22,
                       ),
                       const SizedBox(width: 8),
@@ -589,7 +892,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                             fillColor: AppColors.card,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                 color: AppColors.cardBorder,
                               ),
                             ),
@@ -623,7 +926,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                             fillColor: AppColors.card,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                 color: AppColors.cardBorder,
                               ),
                             ),
@@ -644,7 +947,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.black87,
+                        foregroundColor: AppColors.textPrimary,
                       ),
                       onPressed:
                           isSubmitting
@@ -698,12 +1001,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                               },
                       child:
                           isSubmitting
-                              ? const SizedBox(
+                              ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.black87,
+                                  color: AppColors.textPrimary,
                                 ),
                               )
                               : Text(
@@ -733,11 +1036,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   backgroundColor: AppColors.surface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
-                    side: const BorderSide(color: AppColors.cardBorder),
+                    side: BorderSide(color: AppColors.cardBorder),
                   ),
                   title: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.unpublished_outlined,
                         color: AppColors.rose,
                         size: 22,
@@ -789,7 +1092,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                             fillColor: AppColors.card,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                 color: AppColors.cardBorder,
                               ),
                             ),
@@ -822,7 +1125,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                             fillColor: AppColors.card,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                 color: AppColors.cardBorder,
                               ),
                             ),
@@ -924,6 +1227,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     String? selectedProjectId;
     String? selectedDocTypeId;
     String selectedCategory = 'SiteDocuments';
+    final customCategoryController = TextEditingController();
     List<ProjectModel> projects = [];
     List<Map<String, dynamic>> docTypes = [];
 
@@ -1193,11 +1497,28 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                             () => selectedCategory = v ?? 'SiteDocuments',
                           ),
                     ),
+                    if (selectedCategory == 'Other') ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: customCategoryController,
+                        style: GoogleFonts.cairo(fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'حدد تصنيف المستند (أخرى) *',
+                          hintText: 'اكتب التصنيف المطلوب...',
+                          labelStyle: GoogleFonts.cairo(fontSize: 12),
+                          filled: true,
+                          fillColor: AppColors.card,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.black87,
+                        foregroundColor: Colors.white,
                         minimumSize: const Size.fromHeight(48),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -1259,14 +1580,39 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                   return;
                                 }
 
+                                if (selectedCategory == 'Other' &&
+                                    customCategoryController.text
+                                        .trim()
+                                        .isEmpty) {
+                                  ScaffoldMessenger.of(ctx).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'يرجى كتابة التصنيف المخصص (أخرى)',
+                                        style: GoogleFonts.cairo(),
+                                      ),
+                                      backgroundColor: AppColors.rose,
+                                    ),
+                                  );
+                                  return;
+                                }
+
                                 setModalState(() => isUploading = true);
+
+                                final customCat =
+                                    customCategoryController.text.trim();
+                                final rawDesc = descController.text.trim();
+                                final finalDesc =
+                                    (selectedCategory == 'Other' &&
+                                            customCat.isNotEmpty)
+                                        ? '[تصنيف: $customCat]${rawDesc.isNotEmpty ? ' — $rawDesc' : ''}'
+                                        : rawDesc;
 
                                 final cubit = context.read<DocumentsCubit>();
                                 final messenger = ScaffoldMessenger.of(context);
                                 final success = await cubit.uploadDocument(
                                   projectId: selectedProjectId!,
                                   title: title,
-                                  description: descController.text.trim(),
+                                  description: finalDesc,
                                   documentTypeId: selectedDocTypeId!,
                                   documentFile: selectedFile!,
                                   category: selectedCategory,
@@ -1296,12 +1642,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                               },
                       child:
                           isUploading
-                              ? const SizedBox(
+                              ? SizedBox(
                                 width: 22,
                                 height: 22,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.black87,
+                                  color: AppColors.textPrimary,
                                 ),
                               )
                               : Text(

@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/help/app_help_bottom_sheet.dart';
 import '../../auth/logic/auth_cubit.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 import '../../projects/logic/projects_cubit.dart';
 
 class MaterialsAssetsScreen extends StatefulWidget {
@@ -340,7 +340,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -382,9 +382,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                               color: AppColors.primary.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.add_shopping_cart_rounded,
-                              color: AppColors.primary,
+                              color: AppColors.primaryText,
                               size: 22,
                             ),
                           ),
@@ -406,9 +406,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         isExpanded: true,
                         decoration: InputDecoration(
                           labelText: 'المشروع *',
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.apartment_rounded,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -458,9 +458,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         isExpanded: true,
                         decoration: InputDecoration(
                           labelText: 'الموقع الميداني *',
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.location_on_rounded,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -528,9 +528,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                           isExpanded: true,
                           decoration: InputDecoration(
                             labelText: 'الصنف / المادة المطلوبة *',
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.inventory_rounded,
-                              color: AppColors.primary,
+                              color: AppColors.primaryText,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
@@ -570,9 +570,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                                   ),
                               decoration: InputDecoration(
                                 labelText: 'الكمية المطلوبة *',
-                                prefixIcon: const Icon(
+                                prefixIcon: Icon(
                                   Icons.numbers_rounded,
-                                  color: AppColors.primary,
+                                  color: AppColors.primaryText,
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
@@ -627,9 +627,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         maxLines: 2,
                         decoration: InputDecoration(
                           labelText: 'ملاحظات وتفاصيل التوريد (اختياري)',
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.notes_rounded,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -764,7 +764,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -972,99 +972,115 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.72),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          leading: IconButton(
-            tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                MainNavigationScreen.onSwitchTab?.call(0);
-              }
-            },
-          ),
-          title: Text(
-            'المواد والمستودعات والأنظمة الأمنية',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: const Color(0xFF0F172A),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('المواد والمستودعات'),
           actions: [
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث البيانات',
+                onPressed: _loadAll,
+              ),
+            ),
+            const SizedBox(width: 6),
             const HelpAppBarAction(topicId: 'materials_overview'),
-            IconButton(
-              tooltip: 'تحديث البيانات',
-              icon: const Icon(Icons.refresh_rounded),
-              onPressed: _loadAll,
-            ),
+            const SizedBox(width: 10),
           ],
-          bottom: TabBar(
+          bottom: MtiPillTabBar(
             controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelColor: AppColors.royalBlue,
-            unselectedLabelColor: const Color(0xFF64748B),
-            indicatorColor: AppColors.royalBlue,
-            labelStyle: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-            ),
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.inventory_2_outlined, size: 18),
-              text: 'أرصدة الكاميرات والشبكات',
-            ),
-            Tab(
-              icon: Icon(Icons.local_shipping_outlined, size: 18),
-              text: 'طلبات التوريد للمواقع',
-            ),
-            Tab(
-              icon: Icon(Icons.precision_manufacturing_outlined, size: 18),
-              text: 'أجهزة الفحص والتتبع',
-            ),
-          ],
-        ),
+            items: const [
+              MtiPillTabItem(
+                icon: Icons.inventory_2_outlined,
+                label: 'أرصدة الكاميرات والشبكات',
+              ),
+              MtiPillTabItem(
+                icon: Icons.local_shipping_outlined,
+                label: 'طلبات التوريد للمواقع',
+              ),
+              MtiPillTabItem(
+                icon: Icons.precision_manufacturing_outlined,
+                label: 'أجهزة الفحص والتتبع',
+              ),
+            ],
+          ),
       ),
       floatingActionButton:
           _tabController.index == 0
-              ? FloatingActionButton.extended(
-                heroTag: 'materials_add_item_fab',
-                backgroundColor: AppColors.royalBlue,
-                foregroundColor: Colors.white,
-                icon: const Icon(Icons.add_box_rounded, size: 18),
-                label: Text(
-                  'إضافة صنف',
-                  style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
+              ? Container(
+                height: 50,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x66D6283A),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
                 ),
-                onPressed: _showAddMaterialDialog,
+                child: FloatingActionButton.extended(
+                  heroTag: 'materials_add_item_fab',
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  icon: const Icon(Icons.add_box_rounded, size: 18),
+                  label: Text(
+                    'إضافة صنف',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                  onPressed: _showAddMaterialDialog,
+                ),
               )
               : _tabController.index == 1
-              ? FloatingActionButton.extended(
-                heroTag: 'materials_supply_fab',
-                backgroundColor: AppColors.royalBlue,
-                foregroundColor: Colors.white,
-                icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
-                label: Text(
-                  'طلب توريد جديد',
-                  style: GoogleFonts.cairo(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
+              ? Container(
+                height: 50,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x66D6283A),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
                 ),
-                onPressed: _showAddRequestDialog,
+                child: FloatingActionButton.extended(
+                  heroTag: 'materials_supply_fab',
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
+                  label: Text(
+                    'طلب توريد جديد',
+                    style: GoogleFonts.cairo(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                  onPressed: _showAddRequestDialog,
+                ),
               )
               : null,
       body: CorporateGlassBackground(
@@ -1118,9 +1134,9 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                 fontSize: 12,
                 color: AppColors.textSecondary,
               ),
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search_rounded,
-                color: AppColors.primary,
+                color: AppColors.primaryText,
                 size: 20,
               ),
               suffixIcon:
@@ -1136,18 +1152,18 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                       )
                       : null,
               filled: true,
-              fillColor: Colors.white.withValues(alpha: 0.85),
+              fillColor: AppColors.surface,
               contentPadding: const EdgeInsets.symmetric(
                 vertical: 0,
                 horizontal: 12,
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                borderSide: BorderSide(color: AppColors.cardBorder, width: 1.2),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                borderSide: BorderSide(color: AppColors.cardBorder, width: 1.2),
               ),
             ),
             onChanged: (val) => setState(() => _searchQuery = val),
@@ -1174,7 +1190,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                   style: GoogleFonts.cairo(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                   ),
                 ),
               ),
@@ -1195,7 +1211,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                   color:
                       isLow
                           ? AppColors.rose.withValues(alpha: 0.5)
-                          : Colors.white.withValues(alpha: 0.9),
+                          : AppColors.surface,
                   width: 1.2,
                 ),
               ),
@@ -1301,7 +1317,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                   style: GoogleFonts.cairo(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.secondary,
+                    color: AppColors.primaryText,
                   ),
                 ),
               ),
@@ -1325,12 +1341,11 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                         )));
             return Card(
               margin: const EdgeInsets.only(bottom: 10),
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.surface,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.9),
+                side: BorderSide(color: AppColors.cardBorder,
                   width: 1.2,
                 ),
               ),
@@ -1415,7 +1430,7 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
                             child: OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.rose,
-                                side: const BorderSide(color: AppColors.rose),
+                                side: BorderSide(color: AppColors.rose),
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 8,
                                 ),
@@ -1486,14 +1501,14 @@ class _MaterialsAssetsScreenState extends State<MaterialsAssetsScreen>
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1.2),
+                side: BorderSide(color: AppColors.cardBorder, width: 1.2),
               ),
               child: ListTile(
                 leading: CircleAvatar(
                   backgroundColor: AppColors.primary.withValues(alpha: 0.15),
-                  child: const Icon(
+                  child: Icon(
                     Icons.handyman_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                     size: 18,
                   ),
                 ),

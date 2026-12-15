@@ -40,7 +40,6 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       final user = await _authRepository.checkAuth();
       if (user != null) {
-        await AppLockManager().checkInitialLock();
         emit(Authenticated(user));
         _onAuthenticated();
       } else {

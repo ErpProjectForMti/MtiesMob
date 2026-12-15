@@ -18,7 +18,7 @@ class AppHelpRegistry {
     // -------------------------------------------------------------------------
     // 1. الحضور والانصراف والدوام (التبويب 17)
     // -------------------------------------------------------------------------
-    'attendance_overview': const HelpTopic(
+    'attendance_overview': HelpTopic(
       id: 'attendance_overview',
       title: 'دليل منظومة الحضور وسجلات الدوام',
       subtitle: 'نظرة شاملة على الطرق الثلاث المعتمدة في المشروعات الهندسية',
@@ -38,7 +38,7 @@ class AppHelpRegistry {
       targetName: 'الحضور وسجلات الدوام',
     ),
 
-    'attendance_punch': const HelpTopic(
+    'attendance_punch': HelpTopic(
       id: 'attendance_punch',
       title: 'تسجيل الحضور اللحظي الفردي',
       subtitle: 'تسجيل حضورك وانصرافك الميداني بنقرة واحدة',
@@ -104,7 +104,7 @@ class AppHelpRegistry {
       targetName: 'دورة الحضور الشهرية 24/25',
     ),
 
-    'attendance_cutoff': const HelpTopic(
+    'attendance_cutoff': HelpTopic(
       id: 'attendance_cutoff',
       title: 'يوم الإغلاق المالي (Cutoff Day: 24 أو 25)',
       subtitle: 'فترة ترحيل واحتساب المستحقات للموارد البشرية',
@@ -124,7 +124,7 @@ class AppHelpRegistry {
       targetName: 'يوم الإغلاق المالي',
     ),
 
-    'attendance_export': const HelpTopic(
+    'attendance_export': HelpTopic(
       id: 'attendance_export',
       title: 'تصدير كشوف الحضور إلى Excel',
       subtitle: 'ملفات UTF-8 مع خاصية BOM لمنع تشويه اللغة العربية',
@@ -147,7 +147,7 @@ class AppHelpRegistry {
     // -------------------------------------------------------------------------
     // 2. بلاغات الأعطال والتذاكر الأمنية (التبويب 16)
     // -------------------------------------------------------------------------
-    'tickets_overview': const HelpTopic(
+    'tickets_overview': HelpTopic(
       id: 'tickets_overview',
       title: 'منظومة بلاغات الأعطال والتذاكر الأمنية',
       subtitle: 'رصد ومعالجة أعطال كاميرات CCTV، السيرفرات، والتحكم في الأبواب',
@@ -169,7 +169,7 @@ class AppHelpRegistry {
       targetName: 'تذاكر وبلاغات الأعطال',
     ),
 
-    'tickets_priority': const HelpTopic(
+    'tickets_priority': HelpTopic(
       id: 'tickets_priority',
       title: 'درجات أولوية البلاغات الهندسية',
       subtitle: 'كيف تختار درجة الأهمية المناسبة للعطل؟',
@@ -335,7 +335,7 @@ class AppHelpRegistry {
     // -------------------------------------------------------------------------
     // 9. مساحة عمل المهندس الميدانية (التبويب 1)
     // -------------------------------------------------------------------------
-    'workspace_overview': const HelpTopic(
+    'workspace_overview': HelpTopic(
       id: 'workspace_overview',
       title: 'مساحة عملي الميدانية',
       subtitle: 'المكتب الرقمي المتنقل الخاص بك',
@@ -358,7 +358,7 @@ class AppHelpRegistry {
     // -------------------------------------------------------------------------
     // 10. الإدارة المالية والمستخلصات (التبويب 10)
     // -------------------------------------------------------------------------
-    'accounting_overview': const HelpTopic(
+    'accounting_overview': HelpTopic(
       id: 'accounting_overview',
       title: 'الإدارة المالية والمستخلصات الميدانية',
       subtitle: 'متابعة الفواتير التنفيذية والمصروفات النثرية للمواقع',
@@ -496,7 +496,7 @@ class AppHelpRegistry {
     // -------------------------------------------------------------------------
     // 16. مركز الإشعارات (التبويب 12)
     // -------------------------------------------------------------------------
-    'notifications_overview': const HelpTopic(
+    'notifications_overview': HelpTopic(
       id: 'notifications_overview',
       title: 'مركز الإشعارات والتنبيهات الميدانية',
       subtitle: 'متابعة التنبيهات اللحظية والتوجيهات الإدارية',
@@ -587,7 +587,7 @@ class AppHelpRegistry {
     // -------------------------------------------------------------------------
     // 20. إدارة النظام والرقابة (التبويب 14)
     // -------------------------------------------------------------------------
-    'administration_overview': const HelpTopic(
+    'administration_overview': HelpTopic(
       id: 'administration_overview',
       title: 'إدارة النظام والرقابة وحوكمة الصلاحيات',
       subtitle: 'إدارة المستخدمين، الأدوار، وسجلات الأمان',
@@ -633,7 +633,7 @@ class AppHelpRegistry {
     // -------------------------------------------------------------------------
     // 22. الأمان وتسجيل الدخول بالبصمة (المسار: 'security_settings')
     // -------------------------------------------------------------------------
-    'biometric_security_overview': const HelpTopic(
+    'biometric_security_overview': HelpTopic(
       id: 'biometric_security_overview',
       title: 'الأمان المتقدم وتسجيل الدخول بالبصمة',
       subtitle: 'تأمين حسابك بالبصمة البيومترية وإدارة الأجهزة المعتمدة',

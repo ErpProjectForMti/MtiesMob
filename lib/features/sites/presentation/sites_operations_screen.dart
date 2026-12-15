@@ -8,9 +8,9 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../attendance/logic/attendance_cubit.dart';
 import '../../daily_reports/presentation/create_report_screen.dart';
-import '../../home/presentation/main_navigation_screen.dart';
 import '../../projects/logic/projects_cubit.dart';
 import '../../tasks/data/tasks_repository.dart';
 import '../../tasks/presentation/widgets/create_task_dialog.dart';
@@ -246,7 +246,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                   ),
                 ],
               ),
-              const Divider(height: 24, color: AppColors.cardBorder),
+              Divider(height: 24, color: AppColors.cardBorder),
 
               Text(
                 'التحكم والإجراءات الميدانية للموقع:',
@@ -262,9 +262,9 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
               ListTile(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: AppColors.cardBorder),
                 ),
-                leading: const Icon(
+                leading: Icon(
                   Icons.pin_drop_rounded,
                   color: AppColors.emerald,
                 ),
@@ -308,11 +308,11 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
               ListTile(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: AppColors.cardBorder),
                 ),
-                leading: const Icon(
+                leading: Icon(
                   Icons.play_circle_fill_rounded,
-                  color: AppColors.primary,
+                  color: AppColors.primaryText,
                 ),
                 title: Text(
                   'بدء جلسة عمل ميدانية (Work Session)',
@@ -368,11 +368,11 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
               ListTile(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: AppColors.cardBorder),
                 ),
-                leading: const Icon(
+                leading: Icon(
                   Icons.assignment_add,
-                  color: AppColors.secondary,
+                  color: AppColors.primaryText,
                 ),
                 title: Text(
                   'رفع تقرير إنجاز يومي للموقع',
@@ -409,7 +409,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                 ListTile(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
-                  side: const BorderSide(color: AppColors.cardBorder),
+                  side: BorderSide(color: AppColors.cardBorder),
                 ),
                 leading: const Icon(
                   Icons.add_task_rounded,
@@ -448,7 +448,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                 ListTile(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
-                    side: const BorderSide(color: AppColors.cardBorder),
+                    side: BorderSide(color: AppColors.cardBorder),
                   ),
                   leading: const Icon(Icons.map_rounded, color: AppColors.teal),
                   title: Text(
@@ -555,7 +555,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                         color: AppColors.textMuted,
                       ),
                     ),
-                    const Divider(height: 20, color: AppColors.cardBorder),
+                    Divider(height: 20, color: AppColors.cardBorder),
 
                     // Status Dropdown
                     Text(
@@ -602,7 +602,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                           '${currentProgress.toInt()}%',
                           style: GoogleFonts.outfit(
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                         ),
                       ],
@@ -641,7 +641,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.black87,
+                    foregroundColor: AppColors.textPrimary,
                   ),
                   onPressed: () async {
                     final messenger = ScaffoldMessenger.of(context);
@@ -703,61 +703,43 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
         }).toList();
 
     return Theme(
-      data: AppTheme.lightTheme,
+      data: AppTheme.currentTheme,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          backgroundColor: Colors.white.withValues(alpha: 0.75),
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           surfaceTintColor: Colors.transparent,
-          iconTheme: const IconThemeData(color: AppColors.royalBlue),
-          leading: IconButton(
-            tooltip: 'العودة للرئيسية',
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else {
-                MainNavigationScreen.onSwitchTab?.call(0);
-              }
-            },
-          ),
-          title: Text(
-            'المواقع والعمليات الميدانية',
-            style: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: const Color(0xFF0F172A),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          toolbarHeight: 60,
+          leadingWidth: 54,
+          titleSpacing: 4,
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
+          actionsIconTheme: IconThemeData(color: AppColors.textPrimary),
+          leading: const MtiBackButton(tooltip: 'العودة للرئيسية'),
+          title: const MtiAppBarTitle('المواقع والعمليات'),
           actions: [
-            IconButton(
-              tooltip: 'تحديث المواقع',
-              icon: const Icon(Icons.refresh_rounded),
-              onPressed: _loadSites,
-            ),
-            const HelpAppBarAction(topicId: 'sites_overview'),
-          ],
-          bottom: TabBar(
-            controller: _tabController,
-            labelColor: AppColors.royalBlue,
-            unselectedLabelColor: const Color(0xFF64748B),
-            indicatorColor: AppColors.royalBlue,
-            indicatorWeight: 3,
-            labelStyle: GoogleFonts.cairo(
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
-            tabs: const [
-              Tab(
-                icon: Icon(Icons.pin_drop_rounded, size: 20),
-                text: 'دليل المواقع الميدانية',
+            Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.refresh_rounded,
+                tooltip: 'تحديث المواقع',
+                onPressed: _loadSites,
               ),
-              Tab(
-                icon: Icon(Icons.security_rounded, size: 20),
-                text: 'التركيبات والاختبارات',
+            ),
+            const SizedBox(width: 6),
+            const HelpAppBarAction(topicId: 'sites_overview'),
+            const SizedBox(width: 10),
+          ],
+          bottom: MtiPillTabBar(
+            controller: _tabController,
+            items: const [
+              MtiPillTabItem(
+                icon: Icons.pin_drop_rounded,
+                label: 'دليل المواقع الميدانية',
+              ),
+              MtiPillTabItem(
+                icon: Icons.security_rounded,
+                label: 'التركيبات والاختبارات',
               ),
             ],
           ),
@@ -790,7 +772,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.error_outline_rounded,
                                   color: AppColors.rose,
                                   size: 18,
@@ -816,18 +798,18 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                               (val) => setState(() => _searchQuery = val.trim()),
                           style: GoogleFonts.cairo(
                             fontSize: 13,
-                            color: const Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                           decoration: InputDecoration(
                             hintText:
                                 'ابحث باسم الموقع أو الكود أو الإحداثيات...',
                             hintStyle: GoogleFonts.cairo(
                               fontSize: 12,
-                              color: const Color(0xFF94A3B8),
+                              color: AppColors.textMuted,
                             ),
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.search_rounded,
-                              color: AppColors.royalBlue,
+                              color: AppColors.primaryText,
                             ),
                             suffixIcon:
                                 _searchQuery.isNotEmpty
@@ -843,21 +825,19 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                                     )
                                     : null,
                             filled: true,
-                            fillColor: Colors.white.withValues(alpha: 0.85),
+                            fillColor: AppColors.surface,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,
                               vertical: 12,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.95),
+                              borderSide: BorderSide(color: AppColors.cardBorder,
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.95),
+                              borderSide: BorderSide(color: AppColors.cardBorder,
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
@@ -881,7 +861,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                                 style: GoogleFonts.cairo(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
-                                  color: const Color(0xFF0F172A),
+                                  color: AppColors.textPrimary,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -904,7 +884,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                                 style: GoogleFonts.cairo(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.royalBlue,
+                                  color: AppColors.primaryText,
                                 ),
                               ),
                             ),
@@ -918,16 +898,16 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                               padding: const EdgeInsets.symmetric(vertical: 40),
                               child: Column(
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.location_off_rounded,
                                     size: 48,
-                                    color: Color(0xFF94A3B8),
+                                    color: AppColors.textMuted,
                                   ),
                                   const SizedBox(height: 12),
                                   Text(
                                     'لا توجد مواقع مسجلة مطابقة للبحث',
                                     style: GoogleFonts.cairo(
-                                      color: const Color(0xFF64748B),
+                                      color: AppColors.textSecondary,
                                     ),
                                   ),
                                 ],
@@ -960,9 +940,9 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+        border: Border.all(color: AppColors.cardBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -987,9 +967,9 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                       radius: 18,
                       backgroundColor:
                           AppColors.royalBlue.withValues(alpha: 0.12),
-                      child: const Icon(
+                      child: Icon(
                         Icons.location_city_rounded,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                         size: 18,
                       ),
                     ),
@@ -1002,7 +982,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                         style: GoogleFonts.cairo(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: const Color(0xFF0F172A),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
@@ -1047,15 +1027,15 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                         style: GoogleFonts.outfit(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.royalBlue,
+                          color: AppColors.primaryText,
                         ),
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Icon(
+                    Icon(
                       Icons.place_outlined,
                       size: 13,
-                      color: Color(0xFF64748B),
+                      color: AppColors.textSecondary,
                     ),
                     const SizedBox(width: 4),
                     Expanded(
@@ -1065,7 +1045,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.cairo(
                           fontSize: 11,
-                          color: const Color(0xFF64748B),
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ),
@@ -1079,24 +1059,24 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: AppColors.surfaceSubtle,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: AppColors.cardBorder),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.gps_fixed_rounded,
                           size: 12,
-                          color: AppColors.secondary,
+                          color: AppColors.primaryText,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           'الإحداثيات: $lat, $lng',
                           style: GoogleFonts.outfit(
                             fontSize: 10,
-                            color: AppColors.secondary,
+                            color: AppColors.primaryText,
                           ),
                         ),
                       ],
@@ -1111,7 +1091,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                       'انقر لفتح لوحة العمليات والحضور ➔',
                       style: GoogleFonts.cairo(
                         fontSize: 10,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -1139,10 +1119,10 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                   color: AppColors.primary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.engineering_outlined,
                   size: 48,
-                  color: AppColors.primary,
+                  color: AppColors.primaryText,
                 ),
               ),
               const SizedBox(height: 16),
@@ -1176,7 +1156,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
           style: GoogleFonts.cairo(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF0F172A),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 4),
@@ -1184,7 +1164,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
           'اضغط على أي عملية لتحديث نسبة الإنجاز وحالة المعايرة الفنية.',
           style: GoogleFonts.cairo(
             fontSize: 11,
-            color: const Color(0xFF64748B),
+            color: AppColors.textSecondary,
           ),
         ),
         const SizedBox(height: 12),
@@ -1196,9 +1176,9 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
+              border: Border.all(color: AppColors.cardBorder),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
@@ -1237,7 +1217,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                                   style: GoogleFonts.cairo(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
-                                    color: const Color(0xFF0F172A),
+                                    color: AppColors.textPrimary,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -1247,7 +1227,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.cairo(
                                     fontSize: 11,
-                                    color: const Color(0xFF64748B),
+                                    color: AppColors.textSecondary,
                                   ),
                                 ),
                               ],
@@ -1285,7 +1265,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                             'نسبة الإنجاز الفني:',
                             style: GoogleFonts.cairo(
                               fontSize: 11,
-                              color: const Color(0xFF64748B),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                           Text(
@@ -1303,7 +1283,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                         borderRadius: BorderRadius.circular(4),
                         child: LinearProgressIndicator(
                           value: (progress / 100.0).clamp(0.0, 1.0),
-                          backgroundColor: const Color(0xFFE2E8F0),
+                          backgroundColor: AppColors.cardBorder,
                           valueColor: AlwaysStoppedAnimation<Color>(color),
                           minHeight: 5,
                         ),
@@ -1317,7 +1297,7 @@ class _SitesOperationsScreenState extends State<SitesOperationsScreen>
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.cairo(
                             fontSize: 11,
-                            color: const Color(0xFF475569),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],

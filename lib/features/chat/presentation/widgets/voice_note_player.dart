@@ -104,7 +104,7 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
   @override
   Widget build(BuildContext context) {
     final isPlaying = _playerState == PlayerState.playing;
-    final secondaryTextColor = widget.isMine ? Colors.white70 : const Color(0xFF64748B);
+    final secondaryTextColor = widget.isMine ? Colors.white70 : AppColors.textSecondary;
     final buttonBg = widget.isMine ? Colors.white : AppColors.royalBlue;
     final buttonIconColor = widget.isMine ? AppColors.royalBlue : Colors.white;
 
@@ -113,7 +113,7 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
       decoration: BoxDecoration(
         color: widget.isMine
             ? Colors.black.withValues(alpha: 0.12)
-            : const Color(0xFFF1F5F9),
+            : AppColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -169,7 +169,7 @@ class _VoiceNotePlayerState extends State<VoiceNotePlayer> {
                     activeTrackColor: widget.isMine ? Colors.white : AppColors.royalBlue,
                     inactiveTrackColor: widget.isMine
                         ? Colors.white.withValues(alpha: 0.3)
-                        : const Color(0xFFCBD5E1),
+                        : AppColors.cardBorder,
                     thumbColor: widget.isMine ? Colors.white : AppColors.royalBlue,
                     overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
                   ),

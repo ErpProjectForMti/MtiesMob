@@ -12,6 +12,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_helper.dart';
 import '../../../core/widgets/corporate_glass_background.dart';
+import '../../../core/widgets/mti_ui_kit.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../data/chat_model.dart';
 import '../logic/chat_cubit.dart';
@@ -116,9 +117,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         margin: const EdgeInsets.symmetric(vertical: 10),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.9),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: AppColors.cardBorder),
           boxShadow: const [
             BoxShadow(
               color: Color(0x06000000),
@@ -132,7 +133,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           style: GoogleFonts.cairo(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF475569),
+            color: AppColors.textSecondary,
           ),
         ),
       ),
@@ -177,6 +178,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       attachmentMediaIds: mediaIds,
       currentUserId: user?.id,
       senderName: user?.fullName,
+      conversationId: widget.conversation.id,
     );
 
     if (customContent == null) {
@@ -255,7 +257,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   void _showMessageMenu(MessageModel msg) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -267,9 +269,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             children: [
               if (msg.content.isNotEmpty)
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.copy_rounded,
-                    color: AppColors.royalBlue,
+                    color: AppColors.primaryText,
                   ),
                   title: Text(
                     'نسخ النص',
@@ -290,9 +292,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 ),
               if (msg.isMine) ...[
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.edit_rounded,
-                    color: AppColors.secondary,
+                    color: AppColors.primaryText,
                   ),
                   title: Text(
                     'تعديل الرسالة',
@@ -304,7 +306,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.delete_forever_rounded,
                     color: AppColors.rose,
                   ),
@@ -323,9 +325,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               ] else if (widget.conversation.isGroup &&
                   msg.senderUserId.isNotEmpty) ...[
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.person_outline_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                   ),
                   title: Text(
                     'عرض الملف الشخصي للمرسل',
@@ -396,10 +398,31 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             customContent: '[VOICE_NOTE:$mediaId]',
             mediaIds: [mediaId],
           );
+        } else if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'تعذر رفع الرسالة الصوتية، يرجى المحاولة مرة أخرى',
+                style: GoogleFonts.cairo(),
+              ),
+              backgroundColor: AppColors.accent,
+            ),
+          );
         }
       }
     } catch (e) {
       debugPrint('[ChatRoomScreen] Error stopping voice record: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'حدث خطأ أثناء إرسال الرسالة الصوتية',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.accent,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isUploading = false);
     }
@@ -421,7 +444,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   Future<void> _pickAndSendPhoto() async {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -436,7 +459,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 style: GoogleFonts.cairo(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F172A),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 18),
@@ -492,9 +515,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         width: 95,
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
+          color: AppColors.surfaceSubtle,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -513,7 +536,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               style: GoogleFonts.cairo(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF0F172A),
+                color: AppColors.textPrimary,
               ),
             ),
           ],
@@ -530,10 +553,32 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         entityType: 'ChatMessage',
       );
 
-      if (id != null) {
+      if (id != null && mounted) {
         _sendMessage(mediaIds: [id]);
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'تعذر رفع الصورة، تأكد من الاتصال بالإنترنت وحاول مرة أخرى',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.accent,
+          ),
+        );
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[ChatRoomScreen] _uploadAndSend error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'فشل رفع الصورة',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.accent,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isUploading = false);
     }
@@ -546,10 +591,32 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         entityType: 'ChatMessage',
       );
 
-      if (id != null) {
+      if (id != null && mounted) {
         _sendMessage(mediaIds: [id]);
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'تعذر رفع المستند، تأكد من الاتصال بالإنترنت وحاول مرة أخرى',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.accent,
+          ),
+        );
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[ChatRoomScreen] _uploadAndSendDocument error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'فشل رفع المستند',
+              style: GoogleFonts.cairo(),
+            ),
+            backgroundColor: AppColors.accent,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isUploading = false);
     }
@@ -571,19 +638,26 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         }
       },
       child: Theme(
-        data: AppTheme.lightTheme,
+        data: AppTheme.currentTheme,
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            backgroundColor: Colors.white.withValues(alpha: 0.88),
+            backgroundColor: AppColors.background,
+            foregroundColor: AppColors.textPrimary,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Color(0xFF0F172A)),
-              onPressed: () {
-                context.read<ChatCubit>().closeConversation();
-                Navigator.of(context).maybePop();
-              },
+            toolbarHeight: 62,
+            leadingWidth: 54,
+            titleSpacing: 4,
+            leading: Center(
+              child: MtiHeaderIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: 'رجوع للمحادثات',
+                onPressed: () {
+                  context.read<ChatCubit>().closeConversation();
+                  Navigator.of(context).maybePop();
+                },
+              ),
             ),
             title: InkWell(
               onTap: () {
@@ -646,7 +720,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           style: GoogleFonts.cairo(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -661,7 +735,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                 typer,
                                 style: GoogleFonts.cairo(
                                   fontSize: 11,
-                                  color: AppColors.royalBlue,
+                                  color: AppColors.primaryText,
                                   fontWeight: FontWeight.bold,
                                 ),
                               );
@@ -674,7 +748,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                     Container(
                                       width: 6,
                                       height: 6,
-                                      decoration: const BoxDecoration(
+                                      decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: AppColors.emerald,
                                       ),
@@ -695,7 +769,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                   'آخر ظهور: ${DateHelper.formatConversationTime(_otherUserLastSeen)}',
                                   style: GoogleFonts.cairo(
                                     fontSize: 10.5,
-                                    color: const Color(0xFF64748B),
+                                    color: AppColors.textSecondary,
                                   ),
                                 );
                               }
@@ -707,7 +781,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                   : 'محادثة مباشرة • اضغط للبروفايل',
                               style: GoogleFonts.cairo(
                                 fontSize: 10.5,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             );
                           },
@@ -733,7 +807,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       );
                     },
                     color: AppColors.royalBlue,
-                    backgroundColor: Colors.white,
+                    backgroundColor: AppColors.surface,
                     child: BlocConsumer<ChatCubit, ChatState>(
                       listener: (context, state) {
                         if (state is MessagesLoaded) {
@@ -771,17 +845,17 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                           Container(
                                             padding: const EdgeInsets.all(18),
                                             decoration: BoxDecoration(
-                                              color: Colors.white
+                                              color: AppColors.surface
                                                   .withValues(alpha: 0.85),
                                               shape: BoxShape.circle,
                                               border: Border.all(
-                                                color: const Color(0xFFE2E8F0),
+                                                color: AppColors.cardBorder,
                                               ),
                                             ),
-                                            child: const Icon(
+                                            child: Icon(
                                               Icons.chat_bubble_outline_rounded,
                                               size: 40,
-                                              color: AppColors.royalBlue,
+                                              color: AppColors.primaryText,
                                             ),
                                           ),
                                           const SizedBox(height: 14),
@@ -790,7 +864,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                             style: GoogleFonts.cairo(
                                               fontSize: 15,
                                               fontWeight: FontWeight.bold,
-                                              color: const Color(0xFF0F172A),
+                                              color: AppColors.textPrimary,
                                             ),
                                           ),
                                           const SizedBox(height: 4),
@@ -799,7 +873,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                             textAlign: TextAlign.center,
                                             style: GoogleFonts.cairo(
                                               fontSize: 12,
-                                              color: const Color(0xFF64748B),
+                                              color: AppColors.textSecondary,
                                             ),
                                           ),
                                         ],
@@ -858,7 +932,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
                 if (_isUploading)
                   Container(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 8,
@@ -870,7 +944,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppColors.royalBlue,
+                            color: AppColors.primary,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -878,7 +952,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           'جاري رفع ومعالجة الوسائط الميدانية...',
                           style: GoogleFonts.cairo(
                             fontSize: 12,
-                            color: const Color(0xFF475569),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -892,13 +966,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       horizontal: 14,
                       vertical: 6,
                     ),
-                    color: const Color(0xFFEFF6FF),
+                    color: AppColors.primarySoft,
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.edit_rounded,
                           size: 16,
-                          color: AppColors.royalBlue,
+                          color: AppColors.primaryText,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -908,16 +982,16 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.cairo(
                               fontSize: 12,
-                              color: AppColors.royalBlue,
+                              color: AppColors.primaryText,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close_rounded,
                             size: 16,
-                            color: AppColors.royalBlue,
+                            color: AppColors.primaryText,
                           ),
                           onPressed: _cancelEditing,
                         ),
@@ -939,9 +1013,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
-        border: const Border(
-          top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+        color: AppColors.surface.withValues(alpha: 0.94),
+        border: Border(
+          top: BorderSide(color: AppColors.cardBorder, width: 1),
         ),
         boxShadow: const [
           BoxShadow(
@@ -956,7 +1030,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             ? Row(
                 children: [
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline_rounded,
                       color: AppColors.rose,
                     ),
@@ -965,7 +1039,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   Container(
                     width: 10,
                     height: 10,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.rose,
                       shape: BoxShape.circle,
                     ),
@@ -993,9 +1067,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             : Row(
                 children: [
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.attach_file_rounded,
-                      color: AppColors.royalBlue,
+                      color: AppColors.primaryText,
                       size: 22,
                     ),
                     onPressed: _isUploading ? null : _pickAndSendPhoto,
@@ -1003,6 +1077,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   Expanded(
                     child: TextField(
                       controller: _messageController,
+                      style: GoogleFonts.cairo(
+                        fontSize: 13.5,
+                        color: AppColors.textPrimary,
+                      ),
                       onChanged: (val) {
                         setState(() {});
                         _onTextChanged(val);
@@ -1012,33 +1090,33 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                             ? 'اكتب التعديل الجديد...'
                             : 'اكتب رسالتك الميدانية...',
                         hintStyle: GoogleFonts.cairo(
-                          color: const Color(0xFF94A3B8),
+                          color: AppColors.textMuted,
                           fontSize: 13,
                         ),
-                        fillColor: const Color(0xFFF8FAFC),
+                        fillColor: AppColors.inputBackground,
                         filled: true,
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
+                          horizontal: 16,
                           vertical: 10,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFCBD5E1),
+                          borderRadius: BorderRadius.circular(22),
+                          borderSide: BorderSide(
+                            color: AppColors.outline,
                             width: 1,
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFCBD5E1),
+                          borderRadius: BorderRadius.circular(22),
+                          borderSide: BorderSide(
+                            color: AppColors.outline,
                             width: 1,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(22),
                           borderSide: const BorderSide(
-                            color: AppColors.royalBlue,
+                            color: AppColors.primary,
                             width: 1.5,
                           ),
                         ),
@@ -1050,9 +1128,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   if (_messageController.text.trim().isEmpty &&
                       _editingMessage == null)
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.mic_rounded,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                         size: 24,
                       ),
                       onPressed: _startRecording,
@@ -1087,9 +1165,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.85),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1110,7 +1188,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               style: GoogleFonts.cairo(
                 fontSize: 11,
                 fontStyle: FontStyle.italic,
-                color: const Color(0xFF64748B),
+                color: AppColors.textSecondary,
               ),
             ),
           ],
@@ -1157,12 +1235,12 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           decoration: BoxDecoration(
             gradient: isMine
                 ? const LinearGradient(
-                    colors: [Color(0xFF1E3A8A), Color(0xFF2563EB)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                    colors: [AppColors.primary, AppColors.primaryDark],
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
                   )
                 : null,
-            color: isMine ? null : Colors.white.withValues(alpha: 0.94),
+            color: isMine ? null : AppColors.surface,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(18),
               topRight: const Radius.circular(18),
@@ -1171,16 +1249,18 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             ),
             border: isMine
                 ? null
-                : Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
-            boxShadow: [
-              BoxShadow(
-                color: isMine
-                    ? const Color(0x221E3A8A)
-                    : const Color(0x080F172A),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+                : Border.all(color: AppColors.cardBorder, width: 1),
+            boxShadow: AppColors.isDark
+                ? const []
+                : [
+                    BoxShadow(
+                      color: isMine
+                          ? const Color(0x261F4FD8)
+                          : const Color(0x0D101828),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
           ),
           child: Column(
             crossAxisAlignment:
@@ -1201,7 +1281,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     style: GoogleFonts.cairo(
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.secondary,
+                      color: AppColors.primaryText,
                     ),
                   ),
                 ),
@@ -1222,7 +1302,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   style: GoogleFonts.cairo(
                     fontSize: 14,
                     height: 1.4,
-                    color: isMine ? Colors.white : const Color(0xFF0F172A),
+                    color: isMine ? Colors.white : AppColors.textPrimary,
                   ),
                 ),
               ],
@@ -1253,7 +1333,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       style: GoogleFonts.cairo(
                         fontSize: 9.5,
                         fontStyle: FontStyle.italic,
-                        color: isMine ? Colors.white70 : const Color(0xFF64748B),
+                        color: isMine ? Colors.white70 : AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -1262,7 +1342,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     style: GoogleFonts.cairo(
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
-                      color: isMine ? Colors.white70 : const Color(0xFF64748B),
+                      color: isMine ? Colors.white70 : AppColors.textSecondary,
                     ),
                   ),
                   if (isMine) ...[
@@ -1281,7 +1361,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   void _showGroupMembersSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -1293,14 +1373,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.groups_rounded, color: AppColors.secondary),
+                  Icon(Icons.groups_rounded, color: AppColors.primaryText),
                   const SizedBox(width: 8),
                   Text(
                     'أعضاء المجموعة (${widget.conversation.members.length})',
                     style: GoogleFonts.cairo(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF0F172A),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -1312,7 +1392,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         child: Text(
                           'قائمة الأعضاء مسجلة بالمشروع تلقائياً',
                           style: GoogleFonts.cairo(
-                            color: const Color(0xFF64748B),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       )
@@ -1343,7 +1423,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                         : 'M',
                                     style: GoogleFonts.cairo(
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.secondary,
+                                      color: AppColors.primaryText,
                                     ),
                                   ),
                                 ),
@@ -1377,7 +1457,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                               uRole,
                               style: GoogleFonts.cairo(
                                 fontSize: 11,
-                                color: const Color(0xFF64748B),
+                                color: AppColors.textSecondary,
                               ),
                             ),
                             trailing: TextButton.icon(

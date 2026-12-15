@@ -152,7 +152,7 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
             backgroundColor: AppColors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: AppColors.cardBorder),
+              side: BorderSide(color: AppColors.cardBorder),
             ),
             title: Text(
               'إلغاء اعتماد الجهاز',
@@ -226,7 +226,7 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
 
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         border: Border(
@@ -261,9 +261,9 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                     color: AppColors.primary.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.security_rounded,
-                    color: AppColors.primary,
+                    color: AppColors.primaryText,
                     size: 24,
                   ),
                 ),
@@ -291,7 +291,7 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
                     color: AppColors.textMuted,
                   ),
@@ -300,7 +300,7 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
               ],
             ),
           ),
-          const Divider(color: AppColors.cardBorder, height: 24),
+          Divider(color: AppColors.cardBorder, height: 24),
 
           // Body Content
           Flexible(
@@ -322,7 +322,7 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                         children: [
                           Icon(
                             _biometricIcon,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                             size: 24,
                           ),
                           const SizedBox(width: 10),
@@ -364,12 +364,12 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                           height: 1.4,
                         ),
                       ),
-                      const Divider(color: AppColors.cardBorder, height: 24),
+                      Divider(color: AppColors.cardBorder, height: 24),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.lock_clock_rounded,
-                            color: AppColors.secondary,
+                            color: AppColors.primaryText,
                             size: 24,
                           ),
                           const SizedBox(width: 10),
@@ -428,10 +428,10 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.refresh_rounded,
                         size: 20,
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
                       ),
                       onPressed: _isLoadingDevices ? null : _fetchDevices,
                     ),
@@ -458,7 +458,7 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                     ),
                     child: Column(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.devices_other_rounded,
                           size: 40,
                           color: AppColors.textMuted,
@@ -573,7 +573,7 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
                           style: GoogleFonts.cairo(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                         ),
                       ),
@@ -602,7 +602,7 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
           if (device.deviceId.isNotEmpty)
             IconButton(
               tooltip: 'إلغاء هذا الجهاز',
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_outline_rounded,
                 color: AppColors.rose,
                 size: 20,
@@ -645,7 +645,7 @@ Future<void> showBiometricEnrollmentPromptIfNeeded(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: AppColors.cardBorder, width: 1.5),
+          side: BorderSide(color: AppColors.cardBorder, width: 1.5),
         ),
         contentPadding: const EdgeInsets.all(24),
         content: SingleChildScrollView(
@@ -658,7 +658,7 @@ Future<void> showBiometricEnrollmentPromptIfNeeded(
                   color: AppColors.primary.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: AppColors.primary, size: 44),
+                child: Icon(icon, color: AppColors.primaryText, size: 44),
               ),
               const SizedBox(height: 18),
               Text(
@@ -686,7 +686,7 @@ Future<void> showBiometricEnrollmentPromptIfNeeded(
                   Expanded(
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.cardBorder),
+                        side: BorderSide(color: AppColors.cardBorder),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -710,7 +710,7 @@ Future<void> showBiometricEnrollmentPromptIfNeeded(
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.black87,
+                        foregroundColor: AppColors.textPrimary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),

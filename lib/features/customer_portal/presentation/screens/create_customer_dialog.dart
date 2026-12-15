@@ -89,7 +89,7 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
   Future<void> _pickAvatar() async {
     final ImageSource? source = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -105,7 +105,7 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                     style: GoogleFonts.cairo(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF0F172A),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -124,11 +124,11 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                     onTap: () => Navigator.pop(ctx, ImageSource.camera),
                   ),
                   ListTile(
-                    leading: const CircleAvatar(
+                    leading: CircleAvatar(
                       backgroundColor: Color(0xFFEDE9FE),
                       child: Icon(
                         Icons.photo_library_rounded,
-                        color: AppColors.royalBlue,
+                        color: AppColors.primaryText,
                       ),
                     ),
                     title: Text(
@@ -236,7 +236,7 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
@@ -259,9 +259,9 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                       color: AppColors.royalBlue.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.person_add_alt_1_rounded,
-                      color: AppColors.royalBlue,
+                      color: AppColors.primaryText,
                       size: 24,
                     ),
                   ),
@@ -275,14 +275,14 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                           style: GoogleFonts.cairo(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         Text(
                           'إنشاء حساب دخول العميل مع الصورة والمسمى الوظيفي',
                           style: GoogleFonts.cairo(
                             fontSize: 11,
-                            color: const Color(0xFF64748B),
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -319,10 +319,10 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                                         : null,
                                 child:
                                     _avatarFile == null
-                                        ? const Icon(
+                                        ? Icon(
                                           Icons.person_outline_rounded,
                                           size: 40,
-                                          color: AppColors.royalBlue,
+                                          color: AppColors.primaryText,
                                         )
                                         : null,
                               ),
@@ -352,7 +352,7 @@ class _CreateCustomerDialogState extends State<CreateCustomerDialog> {
                           'الصورة الشخصية للعميل (Avatar)',
                           style: GoogleFonts.cairo(
                             fontSize: 11,
-                            color: const Color(0xFF64748B),
+                            color: AppColors.textSecondary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

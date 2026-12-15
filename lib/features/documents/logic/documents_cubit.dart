@@ -29,6 +29,7 @@ class DocumentsError extends DocumentsState {
 }
 
 class DocumentsCubit extends Cubit<DocumentsState> {
+  void reset() => emit(DocumentsInitial());
   final DocumentsRepository _repository = DocumentsRepository();
 
   DocumentsCubit() : super(DocumentsInitial());

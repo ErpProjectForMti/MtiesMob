@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:open_filex/open_filex.dart';
 import '../../../../core/services/media_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/fullscreen_image_viewer.dart';
 import 'voice_note_player.dart';
 
 class ChatAttachmentPreview extends StatefulWidget {
@@ -107,7 +108,7 @@ class _ChatAttachmentPreviewState extends State<ChatAttachmentPreview> {
         decoration: BoxDecoration(
           color: widget.isMine
               ? Colors.white.withValues(alpha: 0.12)
-              : const Color(0xFFF1F5F9),
+              : AppColors.surfaceSubtle,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -126,7 +127,7 @@ class _ChatAttachmentPreviewState extends State<ChatAttachmentPreview> {
               style: GoogleFonts.cairo(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: widget.isMine ? Colors.white70 : const Color(0xFF64748B),
+                color: widget.isMine ? Colors.white70 : AppColors.textSecondary,
               ),
             ),
           ],
@@ -185,11 +186,22 @@ class _ChatAttachmentPreviewState extends State<ChatAttachmentPreview> {
       );
     }
 
-    // 2. Image Preview
+    // 2. Image Preview (opens in-app with pinch-to-zoom)
     if (_isImagePath(path)) {
       final file = File(path);
       return GestureDetector(
-        onTap: () => OpenFilex.open(path),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (_) => FullScreenImageViewer(
+                    imagePath: path,
+                    title: 'معاينة الصورة',
+                  ),
+            ),
+          );
+        },
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Stack(
@@ -251,12 +263,12 @@ class _ChatAttachmentPreviewState extends State<ChatAttachmentPreview> {
       decoration: BoxDecoration(
         color: widget.isMine
             ? Colors.white.withValues(alpha: 0.15)
-            : const Color(0xFFF1F5F9),
+            : AppColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: widget.isMine
               ? Colors.white.withValues(alpha: 0.2)
-              : const Color(0xFFE2E8F0),
+              : AppColors.cardBorder,
         ),
       ),
       child: Row(
@@ -280,7 +292,7 @@ class _ChatAttachmentPreviewState extends State<ChatAttachmentPreview> {
                   style: GoogleFonts.cairo(
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
-                    color: widget.isMine ? Colors.white : const Color(0xFF0F172A),
+                    color: widget.isMine ? Colors.white : AppColors.textPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -292,7 +304,7 @@ class _ChatAttachmentPreviewState extends State<ChatAttachmentPreview> {
                     style: GoogleFonts.outfit(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
-                      color: widget.isMine ? Colors.white70 : const Color(0xFF64748B),
+                      color: widget.isMine ? Colors.white70 : AppColors.textSecondary,
                     ),
                   ),
                 ],

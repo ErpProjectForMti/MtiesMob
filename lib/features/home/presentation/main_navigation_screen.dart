@@ -96,12 +96,14 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen>
     with WidgetsBindingObserver {
   int _currentIndex = 0;
+  final Set<int> _visitedTabs = {0};
 
   bool _isSidebarCollapsed = false;
 
   bool _isSignalRConnected = false;
 
   StreamSubscription? _signalRSub;
+  late final void Function(int) _switchTabCallback;
 
   @override
   void initState() {
@@ -121,7 +123,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
     AiAccessManager.notifier.addListener(_onAiAccessChanged);
 
-    MainNavigationScreen.onSwitchTab = (idx) {
+    _switchTabCallback = (idx) {
       if (mounted) {
         final user = context.read<AuthCubit>().currentUser;
 
@@ -132,6 +134,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
         }
       }
     };
+    MainNavigationScreen.onSwitchTab = _switchTabCallback;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AiAccessManager.checkUserAiAccess();
@@ -194,7 +197,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
     _signalRSub?.cancel();
 
-    if (MainNavigationScreen.onSwitchTab != null) {
+    if (identical(MainNavigationScreen.onSwitchTab, _switchTabCallback)) {
       MainNavigationScreen.onSwitchTab = null;
     }
 
@@ -537,6 +540,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     }
 
     setState(() {
+      _visitedTabs.add(index);
       _currentIndex = index;
     });
   }
@@ -557,7 +561,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
       isScrollControlled: true,
 
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
 
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -587,7 +591,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                     height: 4,
 
                     decoration: BoxDecoration(
-                      color: const Color(0xFFCBD5E1),
+                      color: AppColors.cardBorder,
 
                       borderRadius: BorderRadius.circular(2),
                     ),
@@ -597,10 +601,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.grid_view_rounded,
 
-                        color: AppColors.primary,
+                        color: AppColors.primaryText,
 
                         size: 22,
                       ),
@@ -637,7 +641,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                     ],
                   ),
 
-                  const Divider(height: 16, color: AppColors.cardBorder),
+                  Divider(height: 16, color: AppColors.cardBorder),
 
                   // Dedicated Field Guide Hub Card
                   InkWell(
@@ -689,10 +693,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                               borderRadius: BorderRadius.circular(8),
                             ),
 
-                            child: const Icon(
+                            child: Icon(
                               Icons.menu_book_rounded,
 
-                              color: AppColors.primary,
+                              color: AppColors.primaryText,
 
                               size: 20,
                             ),
@@ -761,7 +765,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
                                 fontWeight: FontWeight.bold,
 
-                                color: Colors.black87,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ),
@@ -811,7 +815,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                                 borderRadius: BorderRadius.circular(8),
                               ),
 
-                              child: const Icon(
+                              child: Icon(
                                 Icons.fingerprint_rounded,
 
                                 color: AppColors.emerald,
@@ -860,7 +864,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                               ),
                             ),
 
-                            const Icon(
+                            Icon(
                               Icons.arrow_back_ios_new_rounded,
 
                               size: 13,
@@ -920,7 +924,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
                                       fontWeight: FontWeight.bold,
 
-                                      color: AppColors.primary,
+                                      color: AppColors.primaryText,
                                     ),
                                   ),
 
@@ -1130,7 +1134,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
 
-              side: const BorderSide(color: AppColors.cardBorder),
+              side: BorderSide(color: AppColors.cardBorder),
             ),
 
             title: Text(
@@ -1194,7 +1198,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                 shape: BoxShape.circle,
               ),
 
-              child: const Icon(
+              child: Icon(
                 Icons.lock_person_rounded,
 
                 size: 60,
@@ -1239,7 +1243,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
 
-                foregroundColor: Colors.black87,
+                foregroundColor: AppColors.textPrimary,
 
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
@@ -1299,61 +1303,99 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
         },
       ),
 
-      const MyWorkspaceScreen(),
+      _visitedTabs.contains(1)
+          ? const MyWorkspaceScreen()
+          : const SizedBox.shrink(),
 
-      _isModuleAllowed(2, user)
+      !_visitedTabs.contains(2)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(2, user)
           ? const ApprovalsCenterScreen()
           : _buildAccessDeniedView('مركز الاعتمادات والموافقات'),
 
-      const ProjectsScreen(),
+      _visitedTabs.contains(3)
+          ? const ProjectsScreen()
+          : const SizedBox.shrink(),
 
-      _isModuleAllowed(4, user)
+      !_visitedTabs.contains(4)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(4, user)
           ? const SitesOperationsScreen()
           : _buildAccessDeniedView('إدارة المواقع والعمليات'),
 
-      _isModuleAllowed(5, user)
+      !_visitedTabs.contains(5)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(5, user)
           ? const DailyReportsScreen()
           : _buildAccessDeniedView('التقارير اليومية للمواقع'),
 
-      const TasksScreen(),
+      _visitedTabs.contains(6)
+          ? const TasksScreen()
+          : const SizedBox.shrink(),
 
-      _isModuleAllowed(7, user)
+      !_visitedTabs.contains(7)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(7, user)
           ? const TechnicalOfficeScreen()
           : _buildAccessDeniedView('المكتب الفني والـ CAD'),
 
-      const DocumentsScreen(),
+      _visitedTabs.contains(8)
+          ? const DocumentsScreen()
+          : const SizedBox.shrink(),
 
-      _isModuleAllowed(9, user)
+      !_visitedTabs.contains(9)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(9, user)
           ? const MaterialsAssetsScreen()
           : _buildAccessDeniedView('إدارة المواد والمستودعات'),
 
-      _isModuleAllowed(10, user)
+      !_visitedTabs.contains(10)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(10, user)
           ? const AccountingScreen()
           : _buildAccessDeniedView('الإدارة المالية والمستخلصات'),
 
-      const ConversationsScreen(),
+      _visitedTabs.contains(11)
+          ? const ConversationsScreen()
+          : const SizedBox.shrink(),
 
-      const NotificationsScreen(),
+      _visitedTabs.contains(12)
+          ? const NotificationsScreen()
+          : const SizedBox.shrink(),
 
-      _isModuleAllowed(13, user)
+      !_visitedTabs.contains(13)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(13, user)
           ? const OrganizationScreen()
           : _buildAccessDeniedView('الهيكل التنظيمي ومصفوفة RACI'),
 
-      _isModuleAllowed(14, user)
+      !_visitedTabs.contains(14)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(14, user)
           ? const AdministrationScreen()
           : _buildAccessDeniedView('إدارة النظام والرقابة'),
 
-      _isModuleAllowed(15, user)
+      !_visitedTabs.contains(15)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(15, user)
           ? const AnalyticsReportsScreen()
           : _buildAccessDeniedView('التقارير والتحليلات المتقدمة'),
 
-      const TicketsScreen(),
+      _visitedTabs.contains(16)
+          ? const TicketsScreen()
+          : const SizedBox.shrink(),
 
-      const AttendanceScreen(),
+      _visitedTabs.contains(17)
+          ? const AttendanceScreen()
+          : const SizedBox.shrink(),
 
-      const PeopleDirectoryScreen(),
+      _visitedTabs.contains(18)
+          ? const PeopleDirectoryScreen()
+          : const SizedBox.shrink(),
 
-      _isModuleAllowed(19, user)
+      !_visitedTabs.contains(19)
+          ? const SizedBox.shrink()
+          : _isModuleAllowed(19, user)
           ? const AiAssistantScreen()
           : _buildAccessDeniedView('المساعد الذكي (MTI Intelligence)'),
     ];
@@ -1365,7 +1407,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
             // Enterprise Topbar
             _buildEnterpriseTopbar(user),
 
-            const Divider(height: 1, thickness: 1, color: AppColors.cardBorder),
+            Divider(height: 1, thickness: 1, color: AppColors.cardBorder),
 
             // Main Content Area with Sidebar
             Expanded(
@@ -1373,7 +1415,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                 children: [
                   _buildEnterpriseSidebar(user),
 
-                  const VerticalDivider(
+                  VerticalDivider(
                     thickness: 1,
 
                     width: 1,
@@ -1452,84 +1494,129 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                 )
                 : null,
 
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: mobileBarIndex,
-
-          onTap: (navIdx) {
-            if (navIdx == 0) {
-              _onSelectTab(0, user);
-            } else if (navIdx == 1) {
-              _onSelectTab(3, user);
-            } else if (navIdx == 2) {
-              _onSelectTab(6, user);
-            } else if (navIdx == 3) {
-              _onSelectTab(11, user);
-            } else if (navIdx == 4) {
-              _showAllModulesModal(context, user);
-            }
-          },
-
-          selectedItemColor: AppColors.royalBlue,
-
-          unselectedItemColor: const Color(0xFF64748B),
-
-          backgroundColor: Colors.white,
-
-          type: BottomNavigationBarType.fixed,
-
-          selectedLabelStyle: GoogleFonts.cairo(
-            fontSize: 12,
-
-            fontWeight: FontWeight.bold,
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            border: Border(
+              top: BorderSide(color: AppColors.cardBorder, width: 1),
+            ),
           ),
-
-          unselectedLabelStyle: GoogleFonts.cairo(
-            fontSize: 11,
-
-            fontWeight: FontWeight.w600,
+          child: BottomNavigationBar(
+            currentIndex: mobileBarIndex,
+            onTap: (navIdx) {
+              if (navIdx == 0) {
+                _onSelectTab(0, user);
+              } else if (navIdx == 1) {
+                _onSelectTab(3, user);
+              } else if (navIdx == 2) {
+                _onSelectTab(6, user);
+              } else if (navIdx == 3) {
+                _onSelectTab(11, user);
+              } else if (navIdx == 4) {
+                _showAllModulesModal(context, user);
+              }
+            },
+            selectedItemColor: AppColors.primary,
+            unselectedItemColor: AppColors.textMuted,
+            backgroundColor: AppColors.surface,
+            elevation: 0,
+            type: BottomNavigationBarType.fixed,
+            selectedLabelStyle: GoogleFonts.cairo(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+            unselectedLabelStyle: GoogleFonts.cairo(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+            items: [
+              BottomNavigationBarItem(
+                icon: const Padding(
+                  padding: EdgeInsets.only(bottom: 2),
+                  child: Icon(Icons.home_outlined),
+                ),
+                activeIcon: Container(
+                  width: 48,
+                  height: 28,
+                  margin: const EdgeInsets.only(bottom: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Icon(Icons.home_rounded, size: 22),
+                ),
+                label: 'الرئيسية',
+              ),
+              BottomNavigationBarItem(
+                icon: const Padding(
+                  padding: EdgeInsets.only(bottom: 2),
+                  child: Icon(Icons.business_center_outlined),
+                ),
+                activeIcon: Container(
+                  width: 48,
+                  height: 28,
+                  margin: const EdgeInsets.only(bottom: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Icon(Icons.business_center_rounded, size: 22),
+                ),
+                label: 'المشاريع',
+              ),
+              BottomNavigationBarItem(
+                icon: const Padding(
+                  padding: EdgeInsets.only(bottom: 2),
+                  child: Icon(Icons.assignment_outlined),
+                ),
+                activeIcon: Container(
+                  width: 48,
+                  height: 28,
+                  margin: const EdgeInsets.only(bottom: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Icon(Icons.assignment_rounded, size: 22),
+                ),
+                label: 'المهام',
+              ),
+              BottomNavigationBarItem(
+                icon: const Padding(
+                  padding: EdgeInsets.only(bottom: 2),
+                  child: Icon(Icons.chat_bubble_outline_rounded),
+                ),
+                activeIcon: Container(
+                  width: 48,
+                  height: 28,
+                  margin: const EdgeInsets.only(bottom: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Icon(Icons.chat_bubble_rounded, size: 22),
+                ),
+                label: 'المحادثات',
+              ),
+              BottomNavigationBarItem(
+                icon: const Padding(
+                  padding: EdgeInsets.only(bottom: 2),
+                  child: Icon(Icons.grid_view_outlined),
+                ),
+                activeIcon: Container(
+                  width: 48,
+                  height: 28,
+                  margin: const EdgeInsets.only(bottom: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Icon(Icons.grid_view_rounded, size: 22),
+                ),
+                label: 'الأقسام',
+              ),
+            ],
           ),
-
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.dashboard_outlined),
-
-              activeIcon: Icon(Icons.dashboard),
-
-              label: 'الرئيسية',
-            ),
-
-            BottomNavigationBarItem(
-              icon: Icon(Icons.apartment_outlined),
-
-              activeIcon: Icon(Icons.apartment),
-
-              label: 'المشاريع',
-            ),
-
-            BottomNavigationBarItem(
-              icon: Icon(Icons.assignment_outlined),
-
-              activeIcon: Icon(Icons.assignment),
-
-              label: 'المهام',
-            ),
-
-            BottomNavigationBarItem(
-              icon: Icon(Icons.chat_bubble_outline),
-
-              activeIcon: Icon(Icons.chat_bubble),
-
-              label: 'المحادثات',
-            ),
-
-            BottomNavigationBarItem(
-              icon: Icon(Icons.grid_view_outlined),
-
-              activeIcon: Icon(Icons.grid_view_rounded),
-
-              label: 'الأقسام',
-            ),
-          ],
         ),
       ),
     );
@@ -1557,10 +1644,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
               borderRadius: BorderRadius.circular(10),
             ),
 
-            child: const Icon(
+            child: Icon(
               Icons.engineering_rounded,
 
-              color: Colors.black87,
+              color: AppColors.textPrimary,
 
               size: 24,
             ),
@@ -1668,7 +1755,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
 
-              side: const BorderSide(color: AppColors.cardBorder),
+              side: BorderSide(color: AppColors.cardBorder),
 
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -1713,12 +1800,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                 margin: const EdgeInsets.only(left: 10),
 
                 child: ActionChip(
-                  avatar: const Icon(
+                  avatar: Icon(
                     Icons.cloud_upload_outlined,
 
                     size: 16,
 
-                    color: AppColors.secondary,
+                    color: AppColors.primaryText,
                   ),
 
                   label: Text(
@@ -1729,7 +1816,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
 
                       fontWeight: FontWeight.bold,
 
-                      color: AppColors.secondary,
+                      color: AppColors.primaryText,
                     ),
                   ),
 
@@ -1861,7 +1948,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                         style: GoogleFonts.outfit(
                           fontWeight: FontWeight.bold,
 
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
 
                           fontSize: 13,
                         ),
@@ -1897,7 +1984,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                           style: GoogleFonts.cairo(
                             fontSize: 10,
 
-                            color: AppColors.primary,
+                            color: AppColors.primaryText,
                           ),
                         ),
                       ],
@@ -1914,10 +2001,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
           IconButton(
             tooltip: 'الأمان وتسجيل الدخول الحيوي',
 
-            icon: const Icon(
+            icon: Icon(
               Icons.shield_outlined,
 
-              color: AppColors.primary,
+              color: AppColors.primaryText,
 
               size: 20,
             ),
@@ -1935,7 +2022,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
           IconButton(
             tooltip: 'تسجيل الخروج',
 
-            icon: const Icon(
+            icon: Icon(
               Icons.logout_rounded,
 
               color: AppColors.rose,
@@ -2008,7 +2095,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
             ),
           ),
 
-          const Divider(height: 1, thickness: 1, color: AppColors.cardBorder),
+          Divider(height: 1, thickness: 1, color: AppColors.cardBorder),
 
           // Navigation List
           Expanded(
