@@ -1632,11 +1632,12 @@ class _ProjectsScreenState extends State<ProjectsScreen>
                             if (ctx.mounted) Navigator.pop(ctx);
                             if (mounted) {
                               if (ok) {
-                                await this.context
+                                await context
                                     .read<ProjectsCubit>()
                                     .loadProjectsAndSites();
                               }
-                              ScaffoldMessenger.of(this.context).showSnackBar(
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
                                     ok

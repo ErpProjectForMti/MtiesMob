@@ -14,6 +14,7 @@ import 'attendance_state.dart';
 import 'attendance_excel_exporter.dart';
 
 class AttendanceCubit extends Cubit<AttendanceState> {
+  void reset() => emit(AttendanceInitial());
   final DioClient _dio = DioClient();
 
   List<AttendanceRecordModel> _records = [];

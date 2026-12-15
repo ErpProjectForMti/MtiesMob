@@ -25,7 +25,6 @@ class _AdministrationScreenState extends State<AdministrationScreen>
   List<dynamic> _users = [];
   List<Map<String, dynamic>> _departments = [];
   List<dynamic> _auditLogs = [];
-  List<String> _availablePermissions = [];
   List<dynamic> _masterDataItems = [];
   bool _isLoading = false;
   String _userSearchQuery = '';
@@ -153,26 +152,6 @@ class _AdministrationScreenState extends State<AdministrationScreen>
           final auditRes = await _dio.dio.get(ApiConstants.auditLogs);
           if (auditRes.statusCode == 200) {
             _auditLogs = _extractList(auditRes.data);
-          }
-        } catch (_) {}
-      }(),
-      () async {
-        try {
-          final permRes = await _dio.dio.get(ApiConstants.adminPermissions);
-          if (permRes.statusCode == 200) {
-            final rawPerms = _extractList(permRes.data);
-            _availablePermissions = rawPerms
-                .map((p) {
-                  if (p is String) return p;
-                  if (p is Map) {
-                    return (p['code'] ?? p['name'] ?? p['key'] ?? '')
-                        .toString();
-                  }
-                  return '';
-                })
-                .where((p) => p.isNotEmpty)
-                .toSet()
-                .toList();
           }
         } catch (_) {}
       }(),

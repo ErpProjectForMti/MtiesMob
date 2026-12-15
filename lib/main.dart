@@ -56,18 +56,20 @@ class MtiEngineeringApp extends StatefulWidget {
 class _MtiEngineeringAppState extends State<MtiEngineeringApp>
     with WidgetsBindingObserver {
   bool _splashMinElapsed = false;
+  Timer? _splashTimer;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    Future.delayed(const Duration(milliseconds: 1150), () {
+    _splashTimer = Timer(const Duration(milliseconds: 1150), () {
       if (mounted) setState(() => _splashMinElapsed = true);
     });
   }
 
   @override
   void dispose() {
+    _splashTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -128,7 +130,21 @@ class _MtiEngineeringAppState extends State<MtiEngineeringApp>
             ],
             home: KeyedSubtree(
               key: ValueKey<bool>(resolvedIsDark),
-              child: BlocBuilder<AuthCubit, AuthState>(
+              child: BlocConsumer<AuthCubit, AuthState>(
+                listener: (context, state) {
+                  if (state is Unauthenticated) {
+                    // Clear all user-scoped cubit caches so switching accounts
+                    // (e.g. Admin -> Engineer) never leaks previous user's data.
+                    context.read<ProjectsCubit>().reset();
+                    context.read<TasksCubit>().reset();
+                    context.read<DailyReportsCubit>().reset();
+                    context.read<DashboardCubit>().reset();
+                    context.read<DocumentsCubit>().reset();
+                    context.read<NotificationsCubit>().reset();
+                    context.read<AttendanceCubit>().reset();
+                    context.read<ProfileCubit>().reset();
+                  }
+                },
                 builder: (context, state) {
                   final Widget target;
                   if (!_splashMinElapsed || state is AuthInitial) {

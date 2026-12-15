@@ -30,6 +30,7 @@ class DashboardError extends DashboardState {
 }
 
 class DashboardCubit extends Cubit<DashboardState> {
+  void reset() => emit(DashboardInitial());
   final DashboardRepository _repository = DashboardRepository();
   StreamSubscription? _realtimeSub;
 

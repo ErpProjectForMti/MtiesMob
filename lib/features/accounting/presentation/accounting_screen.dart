@@ -2173,8 +2173,22 @@ class _AccountingScreenState extends State<AccountingScreen>
                 builder: (_) {
                   final user = context.read<AuthCubit>().currentUser;
                   final canReview =
-                      user != null && (user.isGeneralManager || user.isAccounting);
+                      user != null &&
+                      (user.isGeneralManager ||
+                          user.isAccounting ||
+                          user.hasPermission('Expenses.Approve'));
                   final expId = exp['id']?.toString() ?? '';
+                  final submittedById =
+                      (exp['submittedByUserId'] ?? exp['createdBy'])
+                          ?.toString()
+                          .toLowerCase() ??
+                      '';
+                  final isOwnExpense =
+                      user != null &&
+                      submittedById.isNotEmpty &&
+                      submittedById == user.id.toLowerCase();
+                  final canApproveOrReject =
+                      canReview && (!isOwnExpense || user.isGeneralManager);
                   final stLower = (exp['status']?.toString() ?? '').toLowerCase();
                   final isPending =
                       stLower == 'submitted' ||
@@ -2184,6 +2198,33 @@ class _AccountingScreenState extends State<AccountingScreen>
                   final isApproved =
                       stLower == 'approved' || stLower.contains('معتمد');
                   if (!canReview || expId.isEmpty) return const SizedBox.shrink();
+                  if (isPending && !canApproveOrReject) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.amberSoft,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: AppColors.amber.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Text(
+                          'لا يمكنك مراجعة مصروف قدمته بنفسك — بانتظار مراجعة المدير العام أو محاسب آخر.',
+                          style: GoogleFonts.cairo(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.amber,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Row(

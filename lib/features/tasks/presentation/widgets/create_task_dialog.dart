@@ -557,9 +557,9 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                             ),
                           ),
                           DropdownMenuItem(
-                            value: 'Urgent',
+                            value: 'Critical',
                             child: Text(
-                              'عاجل',
+                              'عاجل / حرج',
                               style: GoogleFonts.cairo(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,

@@ -631,7 +631,11 @@ class NotificationService {
     try {
       // ignore: deprecated_member_use
       final token = await messaging.getToken();
-      debugPrint('[NotificationService] FCM Token Obtained: $token');
+      if (kDebugMode && token != null) {
+        final suffix =
+            token.length > 8 ? token.substring(token.length - 8) : '***';
+        debugPrint('[NotificationService] FCM Token Obtained (***$suffix)');
+      }
       return token;
     } catch (e) {
       debugPrint('[NotificationService] Error obtaining FCM token: $e');

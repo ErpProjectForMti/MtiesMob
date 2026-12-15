@@ -1152,6 +1152,37 @@ class _ApprovalsCenterScreenState extends State<ApprovalsCenterScreen>
                               ),
                             ),
                           )
+                        else if (() {
+                          final me = context.read<AuthCubit>().currentUser;
+                          final subId =
+                              (x['submittedByUserId'] ?? x['createdBy'])
+                                  ?.toString()
+                                  .toLowerCase() ??
+                              '';
+                          return me != null &&
+                              !me.isGeneralManager &&
+                              subId.isNotEmpty &&
+                              subId == me.id.toLowerCase();
+                        }())
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.amberSoft,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              'لا يمكنك مراجعة مصروف قدمته بنفسك — بانتظار المدير العام أو محاسب آخر.',
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.amber,
+                              ),
+                            ),
+                          )
                         else
                           Row(
                             children: [

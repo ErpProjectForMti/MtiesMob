@@ -413,11 +413,13 @@ class _ProjectDetailsScreenState extends State<ProjectDetailsScreen> {
                             if (mounted) {
                               if (ok) {
                                 await _fetchLatestDetails();
-                                this.context
+                                if (!mounted) return;
+                                context
                                     .read<ProjectsCubit>()
                                     .loadProjectsAndSites(silent: true);
                               }
-                              ScaffoldMessenger.of(this.context).showSnackBar(
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
                                     ok

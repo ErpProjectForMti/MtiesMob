@@ -437,13 +437,21 @@ class _TasksScreenState extends State<TasksScreen> {
     String priorityText = 'متوسط';
 
     final prioLower = task.priority.toLowerCase();
-    if (prioLower == 'urgent' || prioLower == 'عاجل') {
+    if (prioLower == 'critical' ||
+        prioLower == 'urgent' ||
+        prioLower == '4' ||
+        prioLower == 'عاجل' ||
+        prioLower == 'حرج') {
       priorityColor = AppColors.rose;
       priorityText = 'عاجل طارئ';
-    } else if (prioLower == 'high' || prioLower == 'مرتفع') {
+    } else if (prioLower == 'high' ||
+        prioLower == '3' ||
+        prioLower == 'مرتفع') {
       priorityColor = AppColors.amber;
       priorityText = 'مرتفع';
-    } else if (prioLower == 'low' || prioLower == 'منخفض') {
+    } else if (prioLower == 'low' ||
+        prioLower == '1' ||
+        prioLower == 'منخفض') {
       priorityColor = AppColors.emerald;
       priorityText = 'منخفض';
     }
@@ -793,7 +801,7 @@ class _TasksScreenState extends State<TasksScreen> {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  task.status,
+                                  task.displayStatus,
                                   style: GoogleFonts.cairo(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -805,7 +813,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'الأولوية: ${task.priority}  •  الإنجاز: ${task.progressPercentage.toInt()}%',
+                            'الأولوية: ${task.displayPriority}  •  الإنجاز: ${task.progressPercentage.toInt()}%',
                             style: GoogleFonts.cairo(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,

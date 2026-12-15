@@ -31,6 +31,7 @@ class DailyReportsError extends DailyReportsState {
 }
 
 class DailyReportsCubit extends Cubit<DailyReportsState> {
+  void reset() => emit(DailyReportsInitial());
   final DailyReportsRepository _repository = DailyReportsRepository();
   StreamSubscription? _reportSub;
   String? get lastError => _repository.lastError;

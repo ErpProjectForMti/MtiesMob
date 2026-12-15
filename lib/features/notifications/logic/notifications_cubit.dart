@@ -35,6 +35,7 @@ class NotificationsError extends NotificationsState {
 }
 
 class NotificationsCubit extends Cubit<NotificationsState> {
+  void reset() => emit(NotificationsInitial());
   final NotificationsRepository _repository = NotificationsRepository();
   StreamSubscription? _notifSub;
   StreamSubscription? _ticketSub;

@@ -80,8 +80,7 @@ class UserModel {
   bool get isAccounting => roles.any((r) => _canonicalRole(r) == 'accounting');
   bool get isMaintenance =>
       roles.any((r) => _canonicalRole(r) == 'maintenance');
-  bool get isHR =>
-      isGeneralManager || roles.any((r) => _canonicalRole(r) == 'hr');
+  bool get isHR => roles.any((r) => _canonicalRole(r) == 'hr');
   bool get isProcurement =>
       roles.any((r) => _canonicalRole(r) == 'procurement');
   bool get isCustomer =>
